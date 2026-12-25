@@ -2565,3 +2565,49 @@ test("both shoulder straps span the chest and wrap over the shirt in each detail
     }
   }
 });
+
+test("Laurel saddle and irons follow the occupied hip and both boot soles", async () => {
+  const { inspect } = await import("./saddle-fit.mjs");
+  const rows = await inspect(".");
+  assert.deepEqual(
+    rows.map((x) => x.distance),
+    [3, 17],
+  );
+  for (const r of rows) {
+    assert.ok(Math.abs(r.seatGap) < 0.002);
+    assert.equal(r.stepGap.length, 2);
+    for (const gap of r.stepGap)
+      assert.ok(Number.isFinite(gap) && Math.abs(gap) < 0.001);
+    for (const part of ["thigh", "body", "lower-leg"]) {
+      assert.ok(r[part].samples >= 150);
+      assert.equal(r[part].hits, 0);
+    }
+  }
+});
+test("Laurel carving keeps five finite paint variants and switches back from aerial silhouettes", async () => {
+  const { model } = await import("../art.ts");
+  const ride = model(make(3, 0, 0));
+  const meshes = Array.from({ length: 5 }, (_, i) =>
+    ride.root.getObjectByName("carriage-" + i),
+  );
+  const sources = meshes.map((m) => m.geometry);
+  for (const d of [3, 80, 4]) {
+    ride.detail(d);
+    for (const [i, m] of meshes.entries()) {
+      const g = m.geometry;
+      assert.equal(g === sources[i], d !== 80);
+      if (d === 80) assert.ok(g.index.count < sources[i].index.count * 0.5);
+      for (const k of ["position", "color", "normal", "finish"]) {
+        const attr = g.attributes[k];
+        assert.equal(attr.count, g.attributes.position.count);
+        assert.ok(attr.array.every(Number.isFinite));
+      }
+    }
+    assert.equal(
+      new Set(
+        meshes.map((m) => m.geometry.attributes.color.array.slice(0, 3).join()),
+      ).size,
+      5,
+    );
+  }
+});

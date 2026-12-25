@@ -147,3 +147,7 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 ### 0.4.34 晴灣島海上日落
 
 專案原創。satchel.ts 保存帆布包橫截面、弧形胸袋、雙帶、扣件及落日繡章的程序母版。crowd.ts、art.ts、finishes.ts 沿用 Three.js 0.180.0 及既有自製週期雜訊，提供局部織紋、皮革與黃銅表面。遊戲畫面由 tools/satchel.py 擷取。無新增外部資產、授權或費用。
+
+### 0.4.35 月桂木馬
+
+原創程序雕刻及裝飾。art.ts 保存 galloper 的各部尺寸、五款配色及座位。laurel.ts 產出馬鬃、尾束、雕刻漆面、鞍毯及星章，使用原 Three.js 與 loft.ts。tools/laurel.py 擷取引擎遊戲畫面。升降短片由 FFmpeg 組合固定時間取樣，無音軌，無新增外部素材、付費服務或素材授權。

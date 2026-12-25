@@ -1,3 +1,39 @@
+# 0.4.35 · 月桂木馬 · 2026-12-25
+
+art/coast04 對照 9ddb34e。Node 24.22.3，npm test 76 項通過，失敗 0、跳過 0。新增髖部、雙腳間距、側向樣本、遠近切換與五組配色驗證。npm run build 通過，主 JS 788.30 kB，Vite 仍提示超過 500 kB。離線版與 ZIP 已建立，Pages 候選包解壓核對 SHA256SUMS 的 9 個檔案。
+
+## 重現
+
+OLD 為 9ddb34e 工作樹。相同依賴，舊版與本版各啟動一個 Vite。測試檔保存在 docs/evidence/v0435。
+
+```sh
+d=docs/evidence/v0435
+node --experimental-strip-types tools/saddle-fit.mjs "$OLD"
+node --experimental-strip-types tools/saddle-fit.mjs .
+node --experimental-strip-types tools/laurel-budget.mjs "$OLD"
+python tools/laurel.py http://127.0.0.1:5457 "$d/old"
+python tools/laurel.py http://127.0.0.1:5458 "$d/final"
+python tools/laurel.py http://127.0.0.1:5458 "$d/orbit" --orbit
+ffmpeg -framerate 96/19 -i "$d/orbit/phase%d.jpg" -c:v libx264 -threads 2 -preset medium -crf 16 -pix_fmt yuv420p -an -movflags +faststart "$d/laurel.mp4"
+PARK_URL=http://127.0.0.1:5458 RIDES=3 RIDE_DIR="$d/rides" python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.35.html
+python tools/measure.py ../Dreamscape-0.4.35.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.35-gallery.html --0435
+python tools/pages/package.py ../Dreamscape-0.4.35-pages.zip
+```
+
+## 乘坐和渲染證據
+
+紅衫第一席，在木馬座標中對臀部中心向下射線，扣除坐姿髖軸與褲面距離，估計 −24.91 mm → +1.00 mm。鞋底前掌沿本地法線量測，兩側各 2.18 → 0.44 mm。橫向射線從批次頂點出發，向外遇到背面且距離超過 0.5 mm 記一次疑似穿入。3 m 身體 11 → 0，小腿含鞋 32 → 0，17 m 小腿含鞋 8 → 0。不是封閉體積檢查，面內、其他服裝、轉身上下馬和牽繩接觸仍需獨立測試。
+
+初次拍攝在取樣結束後多執行一幀，發生 undefined is not iterable，已還原 tick 並重拍。16 組 844 × 500 新舊配對的時鐘、鏡頭矩陣和呼叫數相同。另五設施固定乘坐鏡頭 JPEG 解碼 RGB 各無差異，不能替代完整回歸。trial 側面顯示吊帶接點缺口，已延長並加固定扣。逐格檢視 16 張滿載畫面，依 19 秒週期的六次升降取其中一次，保留實際取樣間隔，短片 3.167 秒，沒有補幀。另以觸控模擬開園、搭乘木馬、確認相機移動並返回管理。
+
+## 幾何與效能
+
+十匹馬分成五批，單匹近景三角形由 4456 增至初版 9100，調整小型飾件後為 7920。五份近景幾何資料合計 767040 → 1235610 bytes。單匹遠景 1266 → 1562 三角形。這是可見細節的成本，未來需在保留馬具和剪影的前提下降低提交量。
+
+844 × 390 Chromium 156 SwiftShader，省電管理白天、1 倍速，合成 125 建物，122–124 人，15.03 秒，平均 1.26 FPS，P95 983.3 ms。與舊版人數不完全一致，不能推論效能改善或 iPhone 真機表現。390 × 844 畫廊解碼 91 圖，驗證 16 區及比較滑桿。本機 /Dollar-coaster/ 開園、點音效、讀取 0.4.35 選單，頁面無錯誤。live-park.jpg、live-menu.jpg 為本機。新版遠端 Actions 和 Pages 未執行。
+
 # 0.4.34 · 帆布包與乘坐接觸 · 2026-12-25
 
 art/coast04，對照 ac6cd06，證據 docs/evidence/v0434。Node 24.22.3，npm test 74 項通過，無失敗或跳過。子程序同步執行第一次遇到 EPERM，改由測試直接匯入同一量測函式。npm run build 成功，主 JS 784.16 kB，保留 Vite 超過 500 kB 警告。離線版及網站 ZIP 已建立。Pages 包解壓核對 9 檔 SHA256。

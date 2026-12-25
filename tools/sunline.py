@@ -38,7 +38,23 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0434" in sys.argv:
+if "--0435" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0435")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.35　／　月桂木馬・星紋鞍毯</p><p>朝著木馬轉動的方向看，騎手兩腳踩在黃銅鐙上，馬鬃從耳後沿頸部垂下。拖曳分隔線比較兩版。以下為 844 × 500 遊戲畫面，使用固定鏡頭與乘客。</p></header>"""
+    a,b=[json.loads((root/k/'poses.json').read_text()) for k in ['old','final']]
+    assert len(a)==len(b)==16 and all(all(x[f]==y[f] for f in ['cam','time','name','calls']) for x,y in zip(a,b))
+    def laurel(title,note,items):
+        pair(title,note,"0.4.34","0.4.35",[(label,"old/"+key,"final/"+key) for label,key in items])
+    laurel("雕花與馬具","查看馬鬃、鼻帶、耳廓和韁繩，再切到空鞍檢查馬鐙與鞍毯。",[("側面","side"),("馬頭","face"),("鬃毛","crest"),("空鞍","bare"),("另一側","reverse")])
+    laurel("乘坐間距","鞋底中心取樣到踏板約 0.44 mm，座位中央估算間距約 1 mm。",[("鞋面","spur"),("小腿","tack"),("正面","front"),("背面","back")])
+    laurel("暮色與夜燈","用同一位置比較不同材質在黃昏和夜間的表現。",[("黃昏","dusk"),("夜間","night")])
+    strip("滿載升降週期","鏡頭跟著轉盤旋轉，保持固定高度。逐格觀察 10 人乘坐時的馬鐙與鞋面，這些取樣不代表實機幀率。",[(str(i+1),"orbit/phase"+str(i)) for i in range(16)])
+    strip("其餘設施乘坐檢視","用同款紅衫乘客核對座椅、肩帶與手握位置。",[("飛車","final/coaster"),("摩天輪","final/wheel"),("自由落體","final/tower"),("飛椅","final/swing"),("海盜船","final/boat")])
+    strip("觸控操作","從示範園搭乘木馬。管理場景為合成百人存檔及 Chromium 軟體渲染。",[("搭乘","rides/board3"),("移動","rides/seat3"),("管理","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0434" in sys.argv:
     import json
     root=Path("docs/evidence/v0434")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.34　／　晴灣島的帆布背包</p><p>兩款配色共用海上日落徽章。拉動分隔線，從衣服正面看肩帶怎麼越過鎖骨，再切到側面看包底與椅背的距離。近景以 844 × 500 固定遊戲鏡頭擷取。</p></header>"""

@@ -1,3 +1,4 @@
+import { painted, strand, blanket, embroidery } from "./laurel.ts";
 import { compactRigid } from "./compact.ts";
 import { dwell } from "./station.ts";
 import { landing, treadHeight, treadRadius, trestle } from "./dock.ts";
@@ -165,10 +166,20 @@ export function batch(g, levels = false) {
 function galloper(p: T.Group, i: number) {
   const coat = [0xffeac9, 0xc56b40, 0xfff2df, 0x994932, 0xffdb9a][i % 5],
     hair = [0x743b30, 0x422332, 0xb35b35, 0xfad493, 0x60393a][i % 5],
+    highlight = [0xa65b33, 0x764436, 0xde8441, 0xffdf91, 0x946249][i % 5],
     tack = 0x573040,
     cloth = [coral, mint, blue, plum, navy][i % 5];
-  const carve = (color: number, rows: Parameters<typeof loft>[0], sides = 12) =>
-    mesh(p, loft(rows, sides), color);
+  const carve = (
+    color: number,
+    rows: Parameters<typeof loft>[0],
+    sides = 12,
+  ) => {
+    if (color !== coat) return mesh(p, loft(rows, sides), color);
+    const { near, far } = painted(rows, sides);
+    const m = mesh(p, near, color);
+    m.userData.distant = far;
+    return m;
+  };
   // Rounded hindquarters, tucked flank, barrel and chest.
   carve(
     coat,
@@ -227,6 +238,80 @@ function galloper(p: T.Group, i: number) {
     [-1.29, -0.399, 0.033, 0.052, 3.26],
     [-1.38, -0.38, 0.006, 0.014, 2.8],
   ]);
+  // Swept locks flow from the poll down to the withers. The two lengths
+  // overlap at the roots, leaving scalloped tips along each cheek.
+  for (const s of [-1, 1]) {
+    for (let j = 0; j < 6; j++) {
+      const u = j / 5;
+      const x = 0.305 + 0.337 * u,
+        y = 0.511 + 0.393 * u - 0.034 * Math.cos(Math.PI * 2 * u);
+      const h = 0.098 + 0.076 * (1 - u);
+      mesh(
+        p,
+        strand(
+          [
+            [x + 0.042, y + 0.029, 0.019 * s],
+            [x - 0.02, y + 0.037, 0.087 * s],
+            [x - 0.047, y - 0.054, (h + 0.01) * s],
+            [x - 0.054, y - 0.138, (h + 0.029) * s],
+            [x - 0.112, y - 0.19, (h + 0.011) * s],
+          ],
+          [0.02, 0.055, 0.054, 0.036, 0.003],
+          8,
+        ),
+        j % 2 ? hair : highlight,
+      ).userData.nearOnly = true;
+    }
+    for (let j = 0; j < 3; j++) {
+      const y = 0.209 - j * 0.059,
+        d = (0.047 + 0.038 * j) * s;
+      mesh(
+        p,
+        strand(
+          [
+            [-0.64, y, 0.021 * s],
+            [-0.87, y + 0.011, d],
+            [-0.984, y - 0.231, d * 1.14],
+            [-1.083, y - 0.48, d * 1.09],
+            [-1.217, y - 0.562, d * 0.86],
+            [-1.36 + j * 0.074, y - 0.529, d * 0.52],
+          ],
+          [0.018, 0.045, 0.05, 0.052, 0.03, 0.004],
+          11,
+        ),
+        j % 2 ? hair : highlight,
+      ).userData.nearOnly = true;
+    }
+  }
+  mesh(
+    p,
+    strand(
+      [
+        [0.681, 0.892, 0],
+        [0.756, 0.979, 0.019],
+        [0.848, 0.944, 0.031],
+        [0.902, 0.866, 0.042],
+        [0.93, 0.806, 0.061],
+      ],
+      [0.031, 0.078, 0.063, 0.037, 0.004],
+    ),
+    highlight,
+  ).userData.nearOnly = true;
+  // Noseband wraps the full muzzle. A second narrow enamel inlay shares
+  // its rake and sits just proud of the leather.
+  for (const [c, w, r] of [
+    [tack, 0.033, 0.121],
+    [gold, 0.006, 0.124],
+  ]) {
+    carve(
+      c,
+      [
+        [0.997 - w * 0.83, 0.617 + w * 0.55, r, r - 0.01, -0.59],
+        [0.997 + w * 0.83, 0.617 - w * 0.55, r, r - 0.01, -0.59],
+      ],
+      16,
+    ).userData.nearOnly = true;
+  }
   // A leather-wrapped brass grip passes through the carved mane.
   const handY = saddleHeight + grip.y;
   bar(p, gold, [grip.z, handY, -0.35], [grip.z, handY, 0.35], 0.028);
@@ -240,42 +325,92 @@ function galloper(p: T.Group, i: number) {
     );
     ball(p, gold, grip.z, handY, 0.348 * d, 0.052, 0.052, 0.029);
   }
-  // A raked stirrup on each side follows the splayed boot. The outer
-  // leather branches meet above the instep and return to the saddle.
+  // In the fixed riding pose the boot is turned outward 23 degrees.
+  // Place the tread against its inclined sole, then arch the iron over
+  // the toe rather than crossing the rider's ankle.
   for (const s of [-1, 1]) {
-    const step = box(p, gold, 0.305, -0.166, 0.35 * s, 0.088, 0.03, 0.22);
+    const step = box(p, gold, 0.314, -0.164, 0.352 * s, 0.088, 0.03, 0.222);
     step.rotation.set(0.143 * s, -0.403 * s, 0, "YXZ");
-    const cheek = [0.263, -0.165, 0.45 * s];
-    const join = [0.245, 0.054, 0.355 * s];
-    bar(p, tack, cheek, join, 0.018);
-    bar(p, tack, [0.347, -0.134, 0.249 * s], join, 0.018);
-    bar(p, tack, join, [0.15, 0.258, 0.216 * s], 0.024);
+    const curve = (nodes: number[][], c: number, r: number, near = false) => {
+      const path = new T.CatmullRomCurve3(
+        nodes.map(([x, y, z]) => new V(x, y, z * s)),
+      );
+      mesh(p, new T.TubeGeometry(path, 12, r, 6), c).userData.nearOnly = near;
+    };
+    curve(
+      [
+        [0.27, -0.175, 0.454],
+        [0.267, -0.109, 0.464],
+        [0.277, -0.055, 0.454],
+        [0.311, -0.015, 0.387],
+        [0.349, -0.031, 0.294],
+        [0.362, -0.075, 0.257],
+        [0.358, -0.147, 0.245],
+      ],
+      gold,
+      0.013,
+    );
+    curve(
+      [
+        [0.314, -0.01, 0.38],
+        [0.324, 0.051, 0.35],
+        [0.316, 0.14, 0.3],
+        [0.237, 0.239, 0.22],
+        [0.173, 0.274, 0.17],
+      ],
+      tack,
+      0.016,
+    );
     ball(
       p,
       gold,
-      0.245,
-      0.054,
-      0.355 * s,
-      0.03,
-      0.03,
-      0.021,
+      0.313,
+      -0.009,
+      0.381 * s,
+      0.023,
+      0.024,
+      0.02,
     ).userData.nearOnly = true;
   }
-  // Saddle blanket with piping, raised leather cantle and pommel.
-  for (const [y, c, w] of [
-    [0.177, cloth, 0.273],
-    [0.088, gold, 0.264],
-    [0.256, tack, 0.231],
-  ])
-    carve(c, [
-      [-0.405, y + 0.075, 0.057, w * 0.52],
-      [-0.342, y + 0.041, 0.111, w * 0.92],
-      [-0.26, y + 0.019, 0.12, w],
-      [-0.06, y, 0.11, w],
-      [0.146, y + 0.008, 0.112, w],
-      [0.217, y + 0.045, 0.122, w * 0.88],
-      [0.257, y + 0.06, 0.064, w * 0.46],
-    ]);
+  // A dished seat under the rider, rising into the cantle.
+  carve(
+    tack,
+    [
+      [-0.405, 0.315, 0.043, 0.119],
+      [-0.367, 0.295, 0.099, 0.199],
+      [-0.29, 0.268, 0.116, 0.235],
+      [-0.19, 0.247, 0.103, 0.234],
+      [-0.06, 0.239, 0.104, 0.226],
+      [0.092, 0.238, 0.105, 0.221],
+      [0.164, 0.25, 0.102, 0.207],
+      [0.216, 0.284, 0.111, 0.186],
+      [0.263, 0.313, 0.06, 0.107],
+    ],
+    16,
+  );
+  for (const s of [-1, 1]) {
+    // Brass tack button and a small compass star embroidered at the rear.
+    const pin = mesh(
+      p,
+      new T.SphereGeometry(1, 8, 4),
+      gold,
+      0.196,
+      0.256,
+      0.219 * s,
+    );
+    pin.scale.set(0.031, 0.033, 0.014);
+    pin.userData.nearOnly = true;
+    for (const [a, b, c] of [
+      [0, 0.62, cloth],
+      [0.62, 0.67, gold],
+      [0.67, 0.91, navy],
+      [0.91, 1, gold],
+    ]) {
+      const fabric = mesh(p, blanket(s, a, b), c);
+      fabric.userData.distant = blanket(s, a, b, 10);
+      if (!a) mesh(p, embroidery(fabric, s), cream).userData.nearOnly = true;
+    }
+  }
   for (const side of [-1, 1]) {
     const z = side * 0.172;
     carve(
@@ -287,42 +422,114 @@ function galloper(p: T.Group, i: number) {
       ],
       8,
     );
-    ball(p, 0x261c2d, 0.816, 0.785, 0.15 * side, 0.035, 0.042, 0.016);
-    ball(p, 0xfff9dd, 0.83, 0.801, 0.164 * side, 0.009).userData.nearOnly =
-      true;
-    const start = p.children.length;
-    ball(p, 0x442133, 1.08, 0.59, 0.098 * side, 0.029, 0.017, 0.01);
-    bar(
-      p,
-      tack,
-      [0.713, 0.918, 0.154 * side],
-      [0.822, 0.62, 0.17 * side],
-      0.021,
+    const eyeTint = 0x402235;
+    const detail = (g: T.BufferGeometry, color: number) => {
+      mesh(p, g, color).userData.nearOnly = true;
+    };
+    const line = (points: number[][], color: number, w: number) => {
+      detail(
+        new T.TubeGeometry(
+          new T.CatmullRomCurve3(
+            points.map(([x, y, z]) => new V(x, y, side * z)),
+          ),
+          points.length + 2,
+          w,
+          5,
+        ),
+        color,
+      );
+    };
+    const spot = (
+      c: number,
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number,
+      d: number,
+    ) => {
+      const m = mesh(p, new T.SphereGeometry(1, 8, 4), c, x, y, z * side);
+      m.scale.set(w, h, d);
+      m.userData.nearOnly = true;
+      return m;
+    };
+    spot(0xb86853, 0.685, 0.98, 0.121, 0.023, 0.07, 0.012).rotation.z = 0.29;
+    spot(0x874634, 0.826, 0.788, 0.147, 0.05, 0.042, 0.019).rotation.z = -0.21;
+    ball(p, 0x221728, 0.836, 0.789, 0.16 * side, 0.029, 0.032, 0.012);
+    spot(0xfff3dd, 0.849, 0.8, 0.171, 0.008, 0.009, 0.006);
+    line(
+      [
+        [0.79, 0.802, 0.155],
+        [0.809, 0.826, 0.155],
+        [0.846, 0.823, 0.15],
+        [0.867, 0.796, 0.137],
+      ],
+      eyeTint,
+      0.0065,
     );
-    bar(
-      p,
-      tack,
-      [0.824, 0.62, 0.15 * side],
-      [1.032, 0.534, 0.102 * side],
-      0.022,
+    line(
+      [
+        [0.785, 0.828, 0.146],
+        [0.813, 0.852, 0.141],
+        [0.864, 0.838, 0.127],
+      ],
+      hair,
+      0.007,
     );
-    bar(
-      p,
-      tack,
-      [1.032, 0.534, 0.102 * side],
-      [1.092, 0.69, 0.062 * side],
-      0.022,
+    spot(eyeTint, 1.092, 0.597, 0.091, 0.027, 0.014, 0.009).rotation.z = 0.39;
+    line(
+      [
+        [1.044, 0.508, 0.078],
+        [1.075, 0.502, 0.08],
+        [1.112, 0.494, 0.065],
+        [1.132, 0.481, 0.026],
+      ],
+      eyeTint,
+      0.005,
     );
-    ball(p, gold, 0.835, 0.621, side * 0.157, 0.044, 0.048, 0.015);
-    bar(
-      p,
+    line(
+      [
+        [0.691, 0.93, 0.135],
+        [0.753, 0.817, 0.172],
+        [0.78, 0.694, 0.179],
+        [0.831, 0.621, 0.17],
+      ],
       tack,
-      [0.835, 0.62, 0.158 * side],
-      [0.251, 0.44, 0.225 * side],
-      0.016,
+      0.018,
     );
-    for (let j = start; j < p.children.length; j++)
-      p.children[j].userData.nearOnly = true;
+    line(
+      [
+        [0.697, 0.931, 0.14],
+        [0.757, 0.817, 0.189],
+        [0.784, 0.694, 0.196],
+        [0.831, 0.621, 0.187],
+      ],
+      gold,
+      0.0038,
+    );
+    line(
+      [
+        [0.829, 0.625, 0.166],
+        [0.895, 0.59, 0.139],
+        [0.976, 0.561, 0.117],
+      ],
+      tack,
+      0.018,
+    );
+    spot(gold, 0.831, 0.625, 0.17, 0.044, 0.044, 0.019);
+    spot(cloth, 0.831, 0.625, 0.188, 0.028, 0.028, 0.007);
+    spot(gold, 0.831, 0.625, 0.195, 0.011, 0.011, 0.004);
+    line(
+      [
+        [0.831, 0.619, 0.171],
+        [0.678, 0.53, 0.205],
+        [0.454, 0.461, 0.22],
+        [0.251, 0.44, 0.225],
+        [0.176, 0.282, 0.194],
+      ],
+      tack,
+      0.013,
+    );
     // Opposite pairs extend at different angles in the carved gallop.
     for (const front of [false, true]) {
       const x = front ? 0.465 : -0.51,

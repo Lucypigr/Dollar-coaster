@@ -1,0 +1,4 @@
+{"revision":"baseline","distance":3,"calls":5,"mounts":10,"triangles":44560,"geometryBytes":767040}
+{"revision":"baseline","distance":80,"calls":5,"mounts":10,"triangles":12660,"geometryBytes":201000}
+{"revision":"candidate","distance":3,"calls":5,"mounts":10,"triangles":79200,"geometryBytes":1235610}
+{"revision":"candidate","distance":80,"calls":5,"mounts":10,"triangles":15620,"geometryBytes":259410}

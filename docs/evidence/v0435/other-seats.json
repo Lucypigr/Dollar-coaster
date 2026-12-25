@@ -1,0 +1,27 @@
+[
+  {
+    "ride": "boat",
+    "bounds": null,
+    "changed": 0
+  },
+  {
+    "ride": "wheel",
+    "bounds": null,
+    "changed": 0
+  },
+  {
+    "ride": "coaster",
+    "bounds": null,
+    "changed": 0
+  },
+  {
+    "ride": "swing",
+    "bounds": null,
+    "changed": 0
+  },
+  {
+    "ride": "tower",
+    "bounds": null,
+    "changed": 0
+  }
+]

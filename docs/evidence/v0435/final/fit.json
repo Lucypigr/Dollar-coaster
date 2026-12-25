@@ -1,0 +1,50 @@
+[
+  {
+    "distance": 3,
+    "triangles": 7920,
+    "seatGap": 0.0010000052452087127,
+    "stepGap": [
+      0.0004398625102162157,
+      0.00043986292122644155
+    ],
+    "body": {
+      "samples": 1005,
+      "hits": 0,
+      "depth": 0
+    },
+    "thigh": {
+      "samples": 304,
+      "hits": 0,
+      "depth": 0
+    },
+    "lower-leg": {
+      "samples": 592,
+      "hits": 0,
+      "depth": 0
+    }
+  },
+  {
+    "distance": 17,
+    "triangles": 7920,
+    "seatGap": 0.0010000052452087127,
+    "stepGap": [
+      0.0004398625102162157,
+      0.00043986292122644155
+    ],
+    "thigh": {
+      "samples": 304,
+      "hits": 0,
+      "depth": 0
+    },
+    "body": {
+      "samples": 247,
+      "hits": 0,
+      "depth": 0
+    },
+    "lower-leg": {
+      "samples": 156,
+      "hits": 0,
+      "depth": 0
+    }
+  }
+]
