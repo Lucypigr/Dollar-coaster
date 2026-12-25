@@ -63,3 +63,6 @@ loft.ts、art.ts 的 galloper 和 floret、crowd.ts 的服裝截面與乘坐姿�
 
 ## 0.4.11 · 風動葉片
 本專案原創。meadow.ts 的 blades、scatter 及 pasture 為葉片母版、地形依附及頂點動畫原始碼。沿用原有草坪葉紋及 Three.js，無外部素材、付費服務或新增授權。
+
+## 0.4.12 · 晴灣楓徑
+本專案原創。maple.ts 是園內楓樹木質部及落葉的程序建模母版，重用 finishes.ts 的可重複噪聲，在執行時生成 512 × 512 樹皮色圖並取其亮度作為凹凸來源。樹冠母版沿用 grove.ts。Three.js r180，未引入外部圖像、第三方模型、付費工具或新授權義務。額外費用 NT$0。

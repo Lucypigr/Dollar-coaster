@@ -37,7 +37,18 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0411" in sys.argv:
+if "--0412" in sys.argv:
+    root=Path("docs/evidence/v0412")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.12 美術候選　／　晴灣楓徑</p>
+    <p>拖動滑桿看同一棵楓樹的變化。低機位用於檢查根部，步行視線高度為 1.74 公尺。下方另有建造操作及早期版本的光照紀錄。</p></header>"""
+    pair("沿著樹幹往上看","示範園的楓樹位於 (8, 36)。留意土壤交界、樹皮紋理與枝梢。","0.4.11","0.4.12",[(t,"old/"+n,"final/"+n) for t,n in [("樹根","root"),("樹皮","trunk"),("分枝","fork"),("全樹","full")]])
+    pair("步道與全景","同一視線下的日夜照明。最後一張可比較遠景輪廓。","0.4.11","0.4.12",[(t,"old/"+n,"final/"+n) for t,n in [("日間","walk"),("黃昏","dusk"),("夜間","night"),("管理","park")]])
+    strip("根部修改過程","第一輪根部偏硬，第二輪加上的側根有接縫，最後統一使用連續曲面。",[("第一輪","trial/root"),("第二輪","spurs/root"),("候選","final/root")])
+    strip("觸控建造","建造時調高 0.25 m 並轉向，移動後存檔。拆除、復原再讀取原存檔。",[("種植","placed"),("移動","moved"),("拆除","removed"),("復原","restored"),("讀檔","loaded")])
+    strip("百人園區","Chromium 軟體渲染，尚待 iPhone 實測。",[("0.4.11","../v0411/bench"),("0.4.12","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0411" in sys.argv:
     root=Path("docs/evidence/v0411")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.11 美術候選　／　近景風動</p>
     <p>向左滑看新版。比較草葉根部、外葉弧度與行走時的遠近過渡。前兩組是相同時間及鏡頭的逐格取樣。</p></header>"""

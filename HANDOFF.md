@@ -1,3 +1,7 @@
+# 晴灣島 0.4.12 本機候選
+
+art/coast04 接續 6f1189d。閱讀 docs/QUALITY.md、docs/ART.md、docs/evidence/v0412。以 python tools/sunline.py ../Dreamscape-0.4.12-gallery.html --0412 重建對照。下一步檢查 grove.ts 的近景葉叢仰視平面感、與枝端的連接及風動，保留 0.4.12 木質部的根部接地、穩定 ID、預覽與旋轉操作。待量測近景多樹負載、iPhone 及全園回歸。Q4 尚未通過，公開推送未獲放行。
+
 # 晴灣島 0.4.11 本機候選
 
 art/coast04 接續 280f2a6。閱讀 docs/QUALITY.md、docs/ART.md、docs/evidence/v0411。以 python tools/sunline.py ../Dreamscape-0.4.11-gallery.html --0411 重建對照。下一步處理 art.ts k=11 楓樹的等寬放射狀根與樹幹樹皮，核對與草叢交界及批次 LOD。維持葉尖形狀、入口光照母版、接縫及 v1 存檔。繼續驗證近景成本、乘降路徑、iPhone 及全園回歸。Q4 尚未通過，未獲新版公開推送放行。

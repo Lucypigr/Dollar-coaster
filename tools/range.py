@@ -69,10 +69,20 @@ with sync_playwright() as pw:
   views=[('wind'+str(i),[12,.42,42,13,.06,40,0]) for i in range(5)]
  if '--stride' in sys.argv:
   views=[('step'+str(i),[12+i*.42,1.74,42-i*.36,14+i*.42,.06,39-i*.36,0]) for i in range(7)]
+ if '--maple' in sys.argv:
+  views=[
+   ('root',[9.3,.55,37.15,8,.36,36,0]),
+   ('trunk',[8.96,1.74,36.86,8,1.61,36,0]),
+   ('fork',[10,1.74,37,8,2.5,36,0]),
+   ('full',[13,1.74,42,8,2.6,36,0]),
+   ('park',[-31,36,70,0,14,-5,0]),
+   ('walk',[6,1.74,39,8,1.8,36,0]),
+   ('dusk',[6,1.74,39,8,1.8,36,1]),
+   ('night',[6,1.74,39,8,1.8,36,1])]
  for name,n in views:
   if '--wind' in sys.argv:
    p.evaluate('(i)=>debugPark().park.time=9+i*.35',len(frames))
-  if len(sys.argv)>3 and '--meadow' not in sys.argv and '--wind' not in sys.argv and '--stride' not in sys.argv and name not in sys.argv[3:]: continue
+  if len(sys.argv)>3 and '--meadow' not in sys.argv and '--wind' not in sys.argv and '--stride' not in sys.argv and '--maple' not in sys.argv and name not in sys.argv[3:]: continue
   p.evaluate("n=>shot(n)",n)
   # Read pixels in the same animation frame, before the WebGL buffer clears.
   img=p.evaluate("snap()")

@@ -1,3 +1,4 @@
+import { maple, mapleHeight } from "./maple.ts";
 import { stile } from "./gate.ts";
 import { grip, saddleHeight, seatLens } from "./grip.ts";
 import { loft } from "./loft.ts";
@@ -1901,22 +1902,9 @@ export function model(b: Building) {
     drum(g, navy, 0, 1.32, 0, 0.28, 0.05);
   }
   if (k === 11) {
-    drum(g, 0x653422, 0, 1.85, 0, 0.245, 3.7, 0.11, 11);
-    for (let i = 0; i < 10; i++) {
-      const a = i * 2.4,
-        t = i / 10,
-        x = Math.sin(a),
-        z = Math.cos(a);
-      bar(
-        g,
-        0x653422,
-        [0, 1.5 + t * 1.9, 0],
-        [x * (1 - t * 0.6), 2.55 + t * 1.94, z * (1 - t * 0.6)],
-        0.095 - t * 0.045,
-      );
-      if (i < 6)
-        bar(g, 0x653422, [0, 0.48, 0], [x * 0.57, 0.05, z * 0.57], 0.104);
-    }
+    g.position.y = 0;
+    g.scale.y = mapleHeight(b.h);
+    g.add(maple());
   }
   if (k === 12) {
     lathe(g, navy, 0, 0, 0, [

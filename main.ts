@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { createSpacing } from "./spacing.ts";
 import * as T from "three";
+import { mapleHeight } from "./maple.ts";
 import { flatGrid, sculpt } from "./ground.ts";
 import { sward, pasture } from "./meadow.ts";
 import { release, fixtureLOD } from "./lod.ts";
@@ -354,12 +355,13 @@ function rebuild() {
         batches.push(inst);
         list.forEach((b, i) => {
           let o = new T.Object3D();
-          o.position.set(b.x, b.h, b.z);
+          o.position.set(b.x, k === 11 ? 0 : b.h, b.z);
+          if (k === 11) o.scale.y = mapleHeight(b.h);
           o.rotation.y = b.a;
           o.updateMatrix();
           inst.setMatrixAt(i, o.matrix.multiply(src.matrix));
         });
-        if (k === 12 || k === 13) {
+        if (k === 11 || k === 12 || k === 13) {
           const { far, refresh } = fixtureLOD(inst, k === 12 ? 27 : 18);
           inst.userData.refresh = refresh;
           scene.add(far);
@@ -966,7 +968,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.11",
+    "夢境樂園 · 0.4.12",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1435,7 +1437,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.11",
+        version: "0.4.12",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

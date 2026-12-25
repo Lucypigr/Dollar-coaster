@@ -647,11 +647,11 @@ test("aerial posts keep a full-height cap and all rail runs keep their close mes
     );
   }
 });
-test("lamps and flowers switch detail independently, preserve matrices, hide empty batches and avoid threshold flicker", async () => {
+test("maples, lamps and flowers switch detail independently, preserve matrices, hide empty batches and avoid threshold flicker", async () => {
   const { fixtureLOD } = await import("../lod.ts");
   const { InstancedMesh, Matrix4, Vector3 } = await import("three");
   const { model } = await import("../art.ts");
-  for (const k of [12, 13]) {
+  for (const k of [11, 12, 13]) {
     const src = model(make(k, 0, 0)).root.children[0].children.find(
       (m) => m.isMesh,
     );
@@ -1278,4 +1278,44 @@ test("wind can run without re-uploading stationary grass, while edit and movemen
   cam.position.y = 25;
   grass.draw(cam, []);
   assert.equal(mesh.visible, false);
+});
+
+test("maple root collars keep continuous UV seams and height controls preserve ground contact", async () => {
+  const { model } = await import("../art.ts");
+  const tree = make(11, 0, 0);
+  for (const h of [0, 0.25, 0.5, 0.75]) {
+    tree.h = h;
+    const view = model(tree);
+    const wood = view.root.children[0].children[0];
+    assert.ok(wood.material.bumpMap && wood.material.roughness > 0.8);
+    for (const d of [1, 80, 1]) {
+      view.detail(d);
+      view.root.updateMatrixWorld(true);
+      const g = wood.geometry;
+      assert.ok(g.index.count / 3 <= (d === 80 ? 188 : 3000));
+      const { position: p, normal: n, uv } = g.attributes;
+      let minY = Infinity,
+        maxY = -Infinity,
+        first = 0;
+      for (let i = 0; i < p.count; i++) {
+        const v = new T.Vector3()
+          .fromBufferAttribute(p, i)
+          .applyMatrix4(wood.matrixWorld);
+        assert.ok(Number.isFinite(v.length()));
+        minY = Math.min(minY, v.y);
+        maxY = Math.max(maxY, v.y);
+        if (uv.getX(i) === 0) first = i;
+        if (uv.getX(i) === 1) {
+          for (const a of [p, n])
+            assert.ok(
+              new T.Vector3()
+                .fromBufferAttribute(a, first)
+                .distanceTo(new T.Vector3().fromBufferAttribute(a, i)) < 1e-6,
+            );
+        }
+      }
+      assert.ok(minY < 0 && minY > -0.1);
+      assert.ok(Math.abs(maxY - 4.61 - h) < 1e-4);
+    }
+  }
 });

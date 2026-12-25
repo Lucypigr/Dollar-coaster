@@ -1,0 +1,77 @@
+
+> test
+> node --experimental-strip-types tools/test.mjs
+
+{"seed":913,"peak":155,"repairs":11,"income":8463}
+{"seed":3742,"peak":155,"repairs":12,"income":8476}
+{"seed":55816,"peak":155,"repairs":12,"income":8687}
+✔ station clearance and unsafe modifications (14.445977ms)
+✔ road removal and funds (0.999785ms)
+✔ crowds, purchases, maintenance and closing (377.47717ms)
+✔ disconnect during operation clears riders, blocks subsequent sales (1.77992ms)
+✔ coaster runs continuously at the station after edit (9.037484ms)
+✔ budget exemption does not bypass terrain or occupied land (0.416668ms)
+✔ split exit required and departure follows rotated port (0.748326ms)
+✔ FIFO purchase, camera joins running cycle without restarting or double charge, exit position (9.51945ms)
+✔ segment authoring keeps station fixed and progress continuous through a stop (3.282121ms)
+✔ all six demo rides finish with the same operational clock when viewed (25.977256ms)
+✔ each gondola reaches platform at boarding and exit, including last passenger (0.489026ms)
+✔ close, disconnect, serialize and resume paid batches at each transfer phase (242.191686ms)
+✔ P95 uses real frames, slow samples are not clipped or dropped (0.657449ms)
+✔ three reproducible 10-minute parks preserve accounting, seat uniqueness and close after repeated repairs (1401.445497ms)
+✔ all six LOD swaps retain every camera anchor, near mesh and physical finish (1020.589195ms)
+✔ a service sign cannot displace the instanced kiosk structure (40.66835ms)
+✔ Cycles entrance contains independent secondary UVs and an actual 1024 square lightmap (9.338658ms)
+✔ lofted sections have outward normals, closed ends and a lighter distant silhouette (1.70108ms)
+✔ passenger hip stays anchored, legs straddle a mount and seated LOD clears the floor (73.599463ms)
+✔ Laurel gallopers clear the platform through the cycle and support poles remain behind the seat (97.91662ms)
+✔ Laurel and Tide overhead beams reach from the hub to each moving support (147.354588ms)
+✔ instanced supports, swinging cables and cars follow every seat across a complete cycle (196.308525ms)
+✔ coaster tread geometry follows both rails over the loop, including the station seam (567.729398ms)
+✔ aerial posts keep a full-height cap and all rail runs keep their close mesh (550.826506ms)
+✔ maples, lamps and flowers switch detail independently, preserve matrices, hide empty batches and avoid threshold flicker (77.448126ms)
+✔ seated fingers wrap both sides of each lap bar and disappear on release or distant LOD (51.491813ms)
+✔ all five outfits share two grip draws with matching skin, even after seats change (60.292231ms)
+✔ finger caps face away from the curved centreline at both ends (1.351805ms)
+✔ boarding retains the approach tangent when walking stops and a rider turns to sit (599.424271ms)
+✔ street distance reduces triangles while preserving arm, knee and sole transforms between bands (61.725343ms)
+✔ eye highlights retain their physical radius at street distance (0.514154ms)
+✔ full groups exit on the connected tile at four rotations and three port offsets (5.844578ms)
+✔ street spacing crosses a tile seam, stays fixed during pause and leaves simulation untouched (3.727732ms)
+✔ split gate funnels both files inside the 1.5 m rails before spreading (87.383178ms)
+✔ all wheel cabins follow the same dock path when aligned by time to disembark (1.12911ms)
+✔ shared and split exits keep rows separated inside the railings, including partial batches (393.339007ms)
+✔ mountain rings are deterministic, welded across north and entirely outside the playable square (60.99015ms)
+✔ angular range culling retains every frustum-intersecting triangle across the seam (57.880898ms)
+✔ terrain brush matches dense surface, seam normals and pick heights (177.968457ms)
+✔ meadow regrows deterministically and respects paved and ride footprints (43.194784ms)
+✔ grass crowns taper and stay planted on edited slopes (13.339992ms)
+✔ wind can run without re-uploading stationary grass, while edit and movement refresh it (23.809435ms)
+✖ maple root collars keep continuous UV seams and height controls preserve ground contact (18.739847ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 42
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6548.126278
+
+✖ failing tests:
+
+test at tools/test.mjs:1283:1
+✖ maple root collars keep continuous UV seams and height controls preserve ground contact (18.739847ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(Math.abs(maxY - 4.61 - h) < 1e-4)
+
+      at TestContext.<anonymous> (file:///workspace/Dollar-coaster/tools/test.mjs:1318:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
