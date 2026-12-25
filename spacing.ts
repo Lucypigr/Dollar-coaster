@@ -1,7 +1,7 @@
 import { key, type Park, type Building } from "./sim.ts";
 
 type Point = { x: number; z: number };
-type Foot = Point & { time: number; tile: Building };
+type Foot = Point & { time: number; tile: Building; alongZ?: boolean };
 // Visual feet follow the simulated route. Never feed corrections back into
 // ticketing, save coordinates or the tile the pathfinder starts from.
 export function createSpacing() {
@@ -12,7 +12,12 @@ export function createSpacing() {
   function leave(person: object, p: Point, time: number) {
     last.set(person, { x: p.x, z: p.z, time, tile: null });
   }
-  function update(park: Park, reach: Map<string, Building[]>, acc: number) {
+  function update(
+    park: Park,
+    reach: Map<string, Building[]>,
+    acc: number,
+    walker?: Point,
+  ) {
     active.length = 0;
     const time = park.time + acc;
     let moving = false;
@@ -30,7 +35,7 @@ export function createSpacing() {
       const tile = reach.get(key(x, z))?.at(-1);
       const previous = last.get(p);
       if (previous?.time !== time) moving = true;
-      const a = previous ?? { x, z, time, tile };
+      const a: Foot = previous ?? { x, z, time, tile };
       const dt = time - a.time;
       const distance = Math.hypot(x - a.x, z - a.z);
       const t =
@@ -41,6 +46,7 @@ export function createSpacing() {
       a.z += (z - a.z) * t;
       a.time = time;
       a.tile = tile;
+      a.alongZ = Math.abs(dz) >= Math.abs(dx);
       last.set(p, a);
       if (tile) active.push(a);
     }
@@ -89,6 +95,35 @@ export function createSpacing() {
       }
       for (const a of active) {
         const { x, z } = a.tile;
+        // Open a lane beside the observer, rather than carrying a walker
+        // ahead of the camera. Project along the local street cross section.
+        if (walker) {
+          const across = a.alongZ ? "x" : "z",
+            along = a.alongZ ? "z" : "x";
+          const lateral = a[across] - walker[across];
+          const forward = a[along] - walker[along];
+          if (Math.abs(forward) < 1.36 && Math.abs(lateral) < 0.69) {
+            const width = 0.69 * (1 - (forward / 1.36) ** 2);
+            if (Math.abs(lateral) < width) {
+              let sign = lateral < 0 ? -1 : 1;
+              const shift = walker[across] + sign * width;
+              // At a curb, let pedestrians pass on the inner side.
+              const edge = Math.sign(shift - a.tile[across]);
+              if (
+                Math.abs(shift - a.tile[across]) > 1.63 &&
+                !reach.has(
+                  key(
+                    x + (a.alongZ ? 4 * edge : 0),
+                    z + (a.alongZ ? 0 : 4 * edge),
+                  ),
+                )
+              )
+                sign = -sign;
+              a[across] = walker[across] + sign * width;
+              changed = true;
+            }
+          }
+        }
         const sx = Math.sign(a.x - x),
           sz = Math.sign(a.z - z);
         if (Math.abs(a.x - x) > 1.63 && !reach.has(key(x + 4 * sx, z)))

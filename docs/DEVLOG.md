@@ -161,3 +161,7 @@ Lucypigr/Dollar-coaster，art/coast04，基準 8e547e8。main.ts 初始視線調
 ### 2026-12-25 · 夢境樂園 0.4.27 · 遊客造型與提示
 
 Lucypigr/Dollar-coaster，art/coast04，基準 f550c88。從入口步道觀察五種遊客，滿載海盜船可看見髮髻與髮圈。portrait.ts、crowd.ts 和 art.ts 更新五官、髮型、帽簷與色階。main.ts 進出漫遊及乘坐立即更新提示。63 項通過，無失敗、跳過。TypeScript、Vite 及 ZIP 核對通過。24 組視角比較，另看滿載三姿態。676 × 400 模式提示從 0/4 至 4/4。另驗海盜船觸控選取、搭乘、返回。近景五人增加 10476 三角形，遠景網格相同。844 × 390 管理視角 122 至 128 人，Chromium 軟體渲染 1.19 fps，未取得 iPhone 實測。詳見 docs/QUALITY.md。後續需密集步道效能、踏階動作、全園與玩家驗收。無額外費用，未推送、未執行遠端 CI 或部署。
+
+### 2026-12-25 · 夢境樂園 0.4.28 · 人群視野與行走淨空
+
+Lucypigr/Dollar-coaster，art/coast04，基準 d0c6c4d。crowd-view.ts、crowd.ts、main.ts 與 spacing.ts 調整遊客批次與漫遊時的視覺避讓。120 人固定場景八組影像逐像素一致，側看三角形從 979660 降到 259792。120 人離園合成存檔逆向漫遊，取樣最近中心距離從 0.00545 m 至 0.69739 m。65 項測試通過，0 失敗或跳過，型別修正後 Vite 建置成功。844 × 390 省電管理場景 126–134 人，Chromium 軟體渲染 1.28 fps，iPhone 百人待驗證。見 docs/QUALITY.md。待交叉口、步態、衣料、日夜近景、全園回歸和主觀驗收。無新增費用。未推送、未執行遠端 CI 或更新 Pages。

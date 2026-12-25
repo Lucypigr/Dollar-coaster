@@ -1,0 +1,6 @@
+
+> build
+> tsc --noEmit && vite build --base=./
+
+spacing.ts(49,9): error TS2339: Property 'alongZ' does not exist on type 'Foot | { x: any; z: any; time: number; tile: { k: any; x: any; z: any; a: number; h: number; id: number; price: number; age: number; fix: number; batch: number; clock: number; earned: number; test: number; ready: boolean; exitOffset: number; points: number[][]; bend: number; cycle: number; }; }'.
+  Property 'alongZ' does not exist on type '{ x: any; z: any; time: number; tile: { k: any; x: any; z: any; a: number; h: number; id: number; price: number; age: number; fix: number; batch: number; clock: number; earned: number; test: number; ready: boolean; exitOffset: number; points: number[][]; bend: number; cycle: number; }; }'.

@@ -2096,3 +2096,90 @@ test("guest head surfaces stay closed, finite and correctly wound in both detail
     }
   }
 });
+test("crowd view preserves shadow casters and passenger tint through camera reversals", async () => {
+  const { crowdView } = await import("../crowd-view.ts");
+  const batch = new T.InstancedMesh(
+    new T.SphereGeometry(0.25),
+    new T.MeshBasicMaterial(),
+    6,
+  );
+  const matrix = new T.Matrix4(),
+    color = new T.Color();
+  const coords = [
+    [0, 0, 3],
+    [0, 0, -4],
+    [10, 0, -1],
+    [1, 0, -4],
+    [2.15, 0, -2],
+    [0, 0, 7],
+  ];
+  coords.forEach((v, i) => {
+    batch.setMatrixAt(i, matrix.makeTranslation(...v));
+    batch.setColorAt(i, new T.Color(i + 1, 0, 0));
+  });
+  const partition = crowdView([batch]),
+    cam = new T.PerspectiveCamera(90, 1, 0.1, 50),
+    sun = new T.OrthographicCamera();
+  function ids() {
+    return Array.from({ length: batch.count }, (_, i) => {
+      batch.getColorAt(i, color);
+      batch.getMatrixAt(i, matrix);
+      const xyz = new T.Vector3().setFromMatrixPosition(matrix);
+      assert(xyz.distanceTo(new T.Vector3(...coords[color.r - 1])) < 1e-5);
+      return color.r;
+    });
+  }
+  for (const [yaw, expected] of [
+    [0, [2, 4, 5]],
+    [Math.PI, [1, 6]],
+    [0, [2, 4, 5]],
+  ]) {
+    cam.rotation.y = yaw;
+    partition(cam);
+    assert.deepEqual(ids().sort(), [1, 2, 3, 4, 5, 6]);
+    batch.onBeforeRender(null, null, cam);
+    assert.deepEqual(ids().sort(), expected);
+    batch.onAfterRender();
+    assert.equal(batch.count, 6);
+    batch.onBeforeRender(null, null, sun);
+    assert.equal(batch.count, 6);
+    batch.onAfterRender();
+  }
+  batch.count = 0;
+  partition(cam);
+  batch.onBeforeRender(null, null, cam);
+  assert.equal(batch.count, 0);
+});
+test("walkers open a lane on either axis without changing routes, crossing the curb or sliding on pause", async () => {
+  const { createSpacing } = await import("../spacing.ts");
+  for (const [x, z, dx, dz] of [
+    [0, 40, 0, 4],
+    [8, 32, 4, 0],
+  ]) {
+    for (const offset of [-1.5, 0, 1.5]) {
+      const park = fresh(true),
+        net = roads(park),
+        layout = createSpacing();
+      const observer = { x: x + (dz ? offset : 0), z: z + (dx ? offset : 0) };
+      park.people = [
+        {
+          ...observer,
+          path: [[observer.x + dx, observer.z + dz]],
+          state: "walk",
+        },
+      ];
+      const snapshot = JSON.stringify(park),
+        actor = park.people[0];
+      layout.update(park, net.reach, 0, observer);
+      const feet = layout.at(actor);
+      assert(Math.hypot(feet.x - observer.x, feet.z - observer.z) > 0.68);
+      assert(Math.abs(feet.x - x) <= 1.63 && Math.abs(feet.z - z) <= 1.63);
+      const paused = structuredClone(feet);
+      layout.update(park, net.reach, 0, observer);
+      assert.deepEqual(feet, paused);
+      assert.equal(JSON.stringify(park), snapshot);
+      layout.update(park, net.reach, 0.1);
+      assert(Math.hypot(feet.x - paused.x, feet.z - paused.z) <= 0.232001);
+    }
+  }
+});

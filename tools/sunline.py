@@ -38,7 +38,25 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0427" in sys.argv:
+if "--0428" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0428")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.28　／　迎面而來的遊客</p><p>點「漫遊」，沿大門步道往人群走。第一組是在遊戲中載入 120 人測試存檔後按住 W 步行。兩次實際行走取樣點相差約 10 公分，遊客進度略有不同。</p></header>"""
+    pairs=json.loads((root/'pairs.json').read_text())
+    picks=sorted(pairs,key=lambda r:r[3])[:5]
+    pair("步行穿越人群","選擇舊版離遊客最近的五幀。數字是舊版沿著步道的 Z 座標。","0.4.27","0.4.28",[(f"{z:.1f} m",f"pathOld/{i:02}",f"path/{j:02}") for i,j,z,_,_ in picks])
+    for title,file in [('調整後','path'),('原版','pathOld')]:
+        body+=f'<h2>{title}</h2><p>逐幀取自遊戲畫布，無聲，每秒 5 幀播放。影片播放速度無法代表實機幀率。</p><video controls playsinline preload="metadata" style="width:100%" src="{data(root/(file+".mp4"),"video/mp4")}"></video>'
+    pair("繪製成本與陰影","這組固定站位用來檢查裁切，沒有啟動漫遊。相機可能位於行人內部。兩側輸出應完全一致。","裁切前","裁切後",[(t,f"old/{n}.png",f"final/{n}.png") for t,n in [("入口","all"),("側看","cross"),("回頭","back"),("邊界","edge"),("黃昏","dusk"),("夜間","night")]])
+    body+='<h2>送往主畫面的三角形</h2><p>左為調整前，右為調整後。包含畫面中的其他設施和植被。投影仍保留完整人群。</p>'
+    a,b=[json.loads((root/v/'data.json').read_text()) for v in ('old','final')]
+    for label,i in [('入口',0),('側看',2),('回頭',3),('邊界',5),('黃昏',6),('夜間',7)]:
+        x,y=a[i]['triangles'],b[i]['triangles']
+        body+=f'<label><span>{label}</span><span>{x:,} → {y:,}</span></label><div style="height:9px;background:#35585c"><div style="width:{100*y/x:.2f}%;height:9px;background:#ffda93"></div></div>'
+    strip("管理視角","844 × 390 百人測試，Chromium 軟體渲染。",[("本機量測","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0427" in sys.argv:
     root=Path("docs/evidence/v0427")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.27　／　晴灣島的訪客</p><p>從入口步道靠近遊客，或在海盜船上看看同行的乘客。下方的五位訪客在同一位置排開，讓你拖曳滑桿比對頭部、髮型和帽子。近拍為遊戲內固定姿勢測試。</p></header>"""
     names=["側分","黃帽","盤髮","短髮","紅帽"]

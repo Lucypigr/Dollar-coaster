@@ -1,3 +1,4 @@
+import { crowdView } from "./crowd-view.ts";
 import { bill, face, coiffure, knot, capCrown } from "./portrait.ts";
 import {
   reach,
@@ -528,6 +529,7 @@ export function createCrowd(scene: T.Scene) {
     meshes.push(proxy);
     intermediate.set(m, proxy);
   }
+  const partition = crowdView(meshes);
   const joint = new T.Object3D(),
     world = new T.Matrix4(),
     knee = new T.Matrix4(),
@@ -678,7 +680,8 @@ export function createCrowd(scene: T.Scene) {
         );
       }
     },
-    finish() {
+    finish(camera?: T.Camera) {
+      partition(camera);
       for (const m of meshes) {
         m.visible = m.count > 0;
         if (m.visible) {
