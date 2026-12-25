@@ -17,6 +17,15 @@ export const group = (o, x = 0, y = 0, z = 0) => {
   o.add(g);
   return g;
 };
+const glazing = new T.MeshStandardMaterial({
+  color: 0x83daed,
+  transparent: true,
+  opacity: 0.18,
+  roughness: 0.15,
+  metalness: 0.23,
+  side: T.DoubleSide,
+  depthWrite: false,
+});
 const materials = new Map(),
   unit = new T.BoxGeometry(),
   sphere = new T.SphereGeometry(1, 10, 7);
@@ -395,22 +404,24 @@ export function model(b: Building) {
     let hub = group(g, 0, 13);
     for (let z of [-2, 2]) {
       for (let x of [-6, 6]) bar(g, navy, [x, 0, z * 1.7], [0, 13, z], 0.38);
-      ring(hub, coral, 10, 0, 0.22, z * 0.57);
-      ring(hub, gold, 9, 0, 0.1, z * 0.57);
+      // Both truss rings sit behind the cantilevered gondolas.
+      const rim = -0.93 + z * 0.16;
+      ring(hub, coral, 10, 0, 0.22, rim);
+      ring(hub, gold, 9, 0, 0.1, rim);
       for (let j = 0; j < 16; j++) {
         let a = (j * tau) / 16;
         bar(
           hub,
           cream,
-          [0, 0, z * 0.57],
-          [10 * Math.cos(a), 10 * Math.sin(a), z * 0.57],
+          [0, 0, rim],
+          [10 * Math.cos(a), 10 * Math.sin(a), rim],
           0.085,
         );
         bar(
           hub,
           cream,
-          [9 * Math.cos(a + 0.39), 9 * Math.sin(a + 0.39), z * 0.57],
-          [10 * Math.cos(a), 10 * Math.sin(a), z * 0.57],
+          [9 * Math.cos(a + 0.39), 9 * Math.sin(a + 0.39), rim],
+          [10 * Math.cos(a), 10 * Math.sin(a), rim],
           0.07,
         );
       }
@@ -419,14 +430,14 @@ export function model(b: Building) {
     ball(hub, gold, 0, 0, 2.45, 1, 0.98, 0.24);
     const pods = [];
     for (let i = 0; i < 16; i++) {
-      let a = (i * tau) / 16,
-        p = group(hub, 10 * Math.cos(a), 10 * Math.sin(a));
+      let a = (i * tau) / 16 - Math.PI / 2,
+        p = group(hub, 10 * Math.cos(a), 10 * Math.sin(a), 0.84);
       pods.push(p);
       bar(
         hub,
         gold,
-        [p.position.x, p.position.y, -1.2],
-        [p.position.x, p.position.y, 1.2],
+        [p.position.x, p.position.y, -1.39],
+        [p.position.x, p.position.y, 1.03],
       );
       ball(p, palette[i % 5], 0, -1.95, 0, 1.15, 0.64, 1.04);
       drum(p, palette[i % 5], 0, -0.29, 0, 1.16, 0.38, 0.26);
@@ -434,12 +445,20 @@ export function model(b: Building) {
         for (let z of [-0.63, 0.63])
           bar(p, cream, [x, -1.9, z], [x, -0.39, z], 0.052);
       ring(p, gold, 1.04, -1.49).rotation.x = Math.PI / 2;
+      seat(p, navy, 0, -1.74, 0);
       eye(p, 0, -0.83, 0);
       batch(p);
+      const windowPanel = new T.Mesh(
+        new T.CylinderGeometry(0.97, 0.98, 1.04, 24, 1, true),
+        glazing,
+      );
+      windowPanel.position.y = -0.96;
+      p.add(windowPanel);
     }
     batch(hub);
     tick = (t) => {
-      hub.rotation.z = (t * tau) / duration;
+      const a = (t * tau) / duration;
+      hub.rotation.z = a - Math.sin(a) * 0.62;
       pods.forEach((p) => (p.rotation.z = -hub.rotation.z));
     };
   }

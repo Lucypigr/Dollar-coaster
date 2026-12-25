@@ -360,6 +360,7 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
     shops.some((b) => net.linked(b) && b.ready)
   ) {
     people.push({
+      outfit: Math.floor(Math.random() * 5),
       x: 0,
       z: 48,
       money: 35 + Math.random() * 60,

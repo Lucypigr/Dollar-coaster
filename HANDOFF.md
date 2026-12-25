@@ -1,4 +1,4 @@
-# 晴灣島 0.1 開發候選
+# 晴灣島 0.2 開發候選
 
 基準 140b55d，候選分支 dreamscape/park-v01。兩項模式皆關。尚未獲准合併及正式發布。
 
@@ -8,3 +8,8 @@
 下一步依品質紀錄擴測。尚欠實機、複雜軌道的連續碰撞驗證、上下客過渡、近景細節及效能驗收。未找到同名 Notion 專案頁，不將開發紀錄寫入共用技術庫。
 
 桌面完整操作及手機尺寸數據見 docs/QUALITY.md。已補測合法擴建及讀檔。工作區本地 work，預定遠端 dreamscape/park-v01。公開推送待使用者明示同意，禁止繞過自動審核。WebKit 下載被環境拒絕。離線封裝執行 python tools/offline.py ../Dreamscape.html。
+
+## 0.2 本機候選
+
+4dd054a 完成雙出口、可增刪節點、實際派車與乘坐同步。後續加入近景人物關節、服務座位與摩天輪吊艙視野調整。舊檔基準為 0da9ced 合成測試檔。執行 python tools/recovery.py、python tools/rides.py 與 python tools/mobile.py，使用同一個開發伺服器並依序測量。執行 python tools/gallery.py ../Dreamscape-gallery.html 可再生成圖集。保留 0.1 產物可獨立回退。
+下一步比對 Safari 真機幀時間、遮擋與各分流方向，補足上車及下車步行。尚未取得公開推送授權，未改 main。

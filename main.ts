@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import * as T from "three";
+import { createCrowd } from "./crowd.ts";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import {
@@ -256,7 +257,7 @@ function highlights() {
     if (b.k === 2)
       for (let i = 0; i < 64; i++) {
         let a = (i * Math.PI) / 32;
-        for (let z of [-1.4, 1.4])
+        for (let z of [-1.5, -0.36])
           add(10 * Math.sin(a), 13 + 10 * Math.cos(a), z, i % 4 ? amber : ice);
       }
     if (b.k === 4)
@@ -363,51 +364,8 @@ function rebuild() {
   lamps.computeBoundingSphere();
   highlights();
 }
-const people = [];
-for (let i = 0; i < 5; i++) {
-  let g = new T.Group(),
-    skin = [0xffcc97, 0x985331, 0xe9a674][i % 3];
-  ball(g, skin, 0, 1.53, 0, 0.215, 0.245, 0.213);
-  ball(g, 0x432a28, 0, 1.65, -0.04, 0.228, 0.157, 0.22);
-  ball(
-    g,
-    [0xe43e37, 0x2d72af, 0xffbe33, 0x00988a, 0xdf5890][i],
-    0,
-    1,
-    0,
-    0.277,
-    0.39,
-    0.18,
-  );
-  for (let j of [-1, 1]) {
-    ball(g, skin, 0.29 * j, 1, 0, 0.083, 0.33, 0.084);
-    box(g, 0x154162, 0.12 * j, 0.4, 0, 0.17, 0.76, 0.2);
-    box(g, 0xffefcf, 0.12 * j, 0.11, 0.04, 0.19, 0.14, 0.28);
-  }
-  batch(g);
-  let m = new T.InstancedMesh((g.children[0] as T.Mesh).geometry, solid, 160);
-  m.frustumCulled = false;
-  m.castShadow = true;
-  scene.add(m);
-  people.push(m);
-  let proxy = new T.Group();
-  box(
-    proxy,
-    [0xe43e37, 0x2d72af, 0xffbe33, 0x00988a, 0xdf5890][i],
-    0,
-    1,
-    0,
-    0.51,
-    0.79,
-    0.34,
-  );
-  box(proxy, skin, 0, 1.52, 0, 0.4, 0.4, 0.4);
-  box(proxy, 0x432a28, 0, 1.72, 0, 0.43, 0.15, 0.43);
-  box(proxy, 0x154162, 0, 0.39, 0, 0.39, 0.76, 0.25);
-  batch(proxy);
-  m.userData.near = m.geometry;
-  m.userData.far = (proxy.children[0] as T.Mesh).geometry;
-}
+const crowd = createCrowd(scene);
+const localUp = new T.Vector3(0, 1, 0);
 let marker = new T.Box3Helper(new T.Box3(), 0xffdd44);
 scene.add(marker);
 let ghost = null;
@@ -783,7 +741,8 @@ function enter(id) {
   speed = 1;
   mode = id ? "乘坐" : "漫遊";
   pos.set(0, 1.72, 59);
-  look = tilt = 0;
+  look = 0;
+  tilt = park.items.find((b) => b.id === id)?.k === 2 ? -0.15 : 0;
   $("#pad").hidden = !!id;
   dock();
 }
@@ -864,7 +823,10 @@ function validate(s) {
     }
     ids.add(b.id);
   }
-  for (let p of s.people)
+  for (const [i, p] of s.people.entries()) {
+    p.outfit ??= i % 5;
+    if (!Number.isInteger(p.outfit) || p.outfit < 0 || p.outfit >= 5)
+      throw Error();
     if (
       ![
         p.x,
@@ -887,6 +849,7 @@ function validate(s) {
           )))
     )
       throw Error();
+  }
   return s;
 }
 function load(str) {
@@ -904,7 +867,7 @@ const slot = "dreamscape.v1";
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.1",
+    "夢境樂園 · 0.2",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1262,14 +1225,10 @@ function frame(now) {
   for (const b of park.items)
     if (b.k && b.k <= 9) queueFor(park, b).forEach((p, i) => places.set(p, i));
   let counts = {};
-  people.forEach((m) => {
-    m.count = 0;
-    m.geometry =
-      mode === "管理" && dist > 63 ? m.userData.far : m.userData.near;
-  });
+  camera(dt);
+  crowd.reset();
   park.people.forEach((p, i) => {
-    let m = people[i % 5],
-      b = park.items.find((o) => o.id === p.target);
+    let b = park.items.find((o) => o.id === p.target);
     dummy.position.set(p.x, 0.11, p.z);
     dummy.rotation.set(0, p.yaw || 0, 0);
     dummy.scale.setScalar(1);
@@ -1277,12 +1236,24 @@ function frame(now) {
       let index = p.seat ?? (counts[p.target] || 0);
       let seat = views.get(p.target)?.seats[index];
       counts[p.target] = (counts[p.target] || 0) + 1;
-      if (!seat || (mode === "乘坐" && riding === p.target && index === 0))
-        return;
-      seat.getWorldPosition(dummy.position);
-      seat.getWorldQuaternion(dummy.quaternion);
-      dummy.position.y -= 1.13;
-      dummy.scale.y = 0.76;
+      if (b?.k === 9 || b?.k === 7) {
+        dummy.position.set(
+          b.k === 9 ? (index - 0.5) * 1.06 : (index - 1) * 0.83,
+          b.k === 9 ? 0.69 : 0.26,
+          b.k === 9 ? 0 : 1.88,
+        );
+        dummy.position
+          .applyAxisAngle(localUp, b.a)
+          .add(new T.Vector3(b.x, b.h, b.z));
+        dummy.rotation.y = b.a + (b.k === 7 ? Math.PI : 0);
+      } else {
+        if (!seat || (mode === "乘坐" && riding === p.target && index === 0))
+          return;
+        seat.getWorldPosition(dummy.position);
+        seat.getWorldQuaternion(dummy.quaternion);
+        dummy.rotateY(Math.PI);
+        dummy.translateY(-0.92);
+      }
     } else if (p.state === "queue" && b) {
       let j = places.get(p) ?? 0;
       dummy.position
@@ -1294,12 +1265,27 @@ function frame(now) {
         .applyAxisAngle(new T.Vector3(0, 1, 0), b.a)
         .add(new T.Vector3(b.x, b.h, b.z));
       dummy.rotation.y = b.a + Math.PI;
-    } else dummy.position.y += 0.048 * Math.sin(park.time * 13 + i);
-    dummy.updateMatrix();
-    m.setMatrixAt(m.count++, dummy.matrix);
+    } else if (p.state === "walk" && p.path?.length) {
+      const [gx, gz] = p.path[0],
+        dx = gx - p.x,
+        dz = gz - p.z;
+      const fraction = Math.min(
+        1,
+        (acc * 1.95) / Math.max(0.01, Math.hypot(dx, dz)),
+      );
+      dummy.position.x += dx * fraction;
+      dummy.position.z += dz * fraction;
+    }
+    crowd.draw(
+      dummy,
+      p.outfit ?? i,
+      b?.k === 7 && p.state === "ride" ? "shop" : p.state,
+      park.time + acc,
+      cam.position,
+      low,
+    );
   });
-  people.forEach((m) => (m.instanceMatrix.needsUpdate = true));
-  camera(dt);
+  crowd.finish();
   if (now > nextHud) {
     hud();
     nextHud = now + 240;
