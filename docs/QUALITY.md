@@ -1,3 +1,33 @@
+# 0.4.21 · 園界林下 · 2026-12-25
+
+art/coast04，基準 aa5f221。原始檔於 docs/evidence/v0421。Node 24.22.3，npm ci --offline --ignore-scripts --no-audit、npm test、npm run build。55 項通過，無失敗或跳過。Vite 主程式大於 500 kB 的警告仍在。Web ZIP 與 dist 逐檔比對一致。
+
+- 初稿闊葉樹根在底端僅留 4 px，收窄根張後重新擷取。八種樹形於 16 個水平區段保有 12 px 邊距。原本嘗試從正式單檔讀取場景，因 debugPark 限於開發站而失敗。改從兩版 Vite 站以同一視窗讀取，確認兩組矩陣、色調、圖集索引緩衝摘要吻合。當下提交 304 張闊葉樹片與 640 張針葉樹片。此測試使用存檔的量測記錄，重繪時必須重新擷取。
+- Chromium SwiftShader 844 × 500，匯入 97 棵楓樹合成園區，暫停且無遊客。15 組鏡位前後相機矩陣、各樹片提交量、陰影批次、總三角形與繪製呼叫相同。13 組有遠山樹片的畫面均有改變，另兩組逐像素一致。園界 245,869 / 422,000 像素改變。此值量測影響範圍，無法代表品質。檢視轉向連拍、山脊與側坡可見針葉層高低交錯。部分樹冠交叉接縫、根部與草地的硬邊仍明顯。
+- 經營新局觸控模擬造景，放置、移動、存檔、拆除、復原及重載通過。檢查五張圖與實例記錄。楓樹從 (-12,28) 移至 (0,28)，讀回高度偏移 0.25、方向 2，拆除後畫面與樹木批次均清除。
+
+重現方式。先在 5420 啟動 aa5f221、5421 啟動候選版的 Vite 站。安裝與測試依 AGENTS.md。對照組的鏡位重用 v0420/final。
+
+```sh
+d=docs/evidence/v0421
+url=http://127.0.0.1:5421
+python tools/leaf-source.py http://127.0.0.1:5420 "$d/20.json" "$d/20"
+python tools/leaf-source.py "$url" "$d/21.json" "$d/21"
+npm test
+python tools/range.py "$d/final" "$url" --orchard --foliage --outline
+python tools/ridge-proof.py
+python tools/maple-play.py "$d" "$url"
+npm run build
+python tools/offline.py ../Dreamscape-0.4.21.html
+python tools/measure.py ../Dreamscape-0.4.21.html "$d/bench"
+PARK_URL="$url" RIDE_DIR="$d/rides" python tools/rides.py
+python tools/sunline.py ../Dreamscape-0.4.21-gallery.html --0421
+```
+
+離線檔 844 × 390，省電管理，1 倍速、125 建物，122–128 名遊客。Chromium SwiftShader 15.4827 秒共 20 幀，平均 1.29 FPS，P95 866.6 ms，最慢 866.7 ms，第一幀 7,412 ms。上版 123–130 人時 1.35 FPS。此次較低，單次取樣與遊客數差異不足以歸因。iPhone 30 FPS 仍未驗收。
+
+示範園觸控點選六項設施，星環飛車、晨曦之輪、月桂木馬、極光塔、潮汐飛椅與星河海盜船均進入乘坐，運轉計時器啟動，相機矩陣改變且能返回管理。已檢視 12 張乘坐畫面，海盜船斜撐佔據部分視野，飛椅兩次取樣的差距很小，須再檢查完整運轉週期。此項未涵蓋各設施新建與舊檔全回歸。圖集 390 × 844 觸控模擬解碼 87 張，17 組切換、滑桿及頁寬通過。未執行遠端 CI 或正式發布。
+
 # 0.4.20 · 林帶輪廓 · 2026-12-25
 
 本機 art/coast04 接續 fc886b5。證據位於 docs/evidence/v0420。Node 24.22.3，npm ci --offline --ignore-scripts --no-audit、npm test、npm run build 成功。54 項通過，無失敗或跳過。新增檢查涵蓋八種樹形的原圖範圍、外框、UV 與法線。主程式仍有 Vite 500 kB 警告。Web ZIP 已與 dist 核對。

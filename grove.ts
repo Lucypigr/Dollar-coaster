@@ -147,55 +147,123 @@ function ridge(forest, scene, evergreen) {
         bark,
       );
     }
+    const detail = randomStream(14921 + variant * 391 + (evergreen ? 0 : 23));
+    // Root flare, longitudinal ridges and split bark share the trunk axis.
+    const radius = (t: number) => 10 - 9 * t + 14 * Math.exp(-t * 23);
+    const stem = (t: number, s: number) => axis(t) + radius(t) * s;
+    for (let i = 0; i < 17; i++) {
+      const u = i / 8 - 1;
+      const light = 29 + 9 * Math.cos(u * 2 + 0.7) + detail() * 8;
+      for (let j = 0; j < 45; j++) {
+        const t = j / 56;
+        const x = (v: number) =>
+          stem(v, u + 0.053 * Math.sin(v * 38 + i * 0.55));
+        line(
+          x(t),
+          629 - t * 565,
+          x(t + 1 / 56),
+          629 - (t + 1 / 56) * 565,
+          0.17 * radius(t),
+          "hsl(30, 20%, " + (light - 14 * t + detail() * 7) + "%)",
+        );
+      }
+    }
+    for (let i = 0; i < 210; i++) {
+      const t = detail() * 0.66,
+        s = detail() * 1.8 - 0.9,
+        h = detail() * 0.031;
+      line(
+        stem(t, s),
+        629 - t * 565,
+        stem(t + h, s + 0.095 * detail()),
+        629 - (t + h) * 565,
+        0.5 + detail(),
+        detail() < 0.6 ? "#42382a" : "#ad906a",
+      );
+    }
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 5; i++) {
+        const t = 0.04 + detail() * 0.095,
+          spread = side * (14 + detail() * (evergreen ? 24 : 19));
+        c.fillStyle = ["#524534", "#79664b", "#564931", "#685842", "#887354"][
+          i
+        ];
+        c.beginPath();
+        c.moveTo(stem(t, side * 0.5), 629 - t * 565);
+        c.quadraticCurveTo(
+          256 + side * 14,
+          618,
+          256 + spread,
+          627 + detail() * 5,
+        );
+        c.lineTo(256 + side * detail() * 11, 631);
+        c.fill();
+      }
+    }
     if (evergreen) {
-      // Draw drooping, irregular tiers with a turned-up leading shoot.
-      // Each fork carries its own dark needles and a bright upper edge.
-      for (let j = 0; j < 22; j++) {
-        const t = j / 22,
-          y = 525 - 465 * t,
-          x = axis((629 - y) / 565);
-        for (const side of [-1, 1]) {
-          const length =
-            (184 + variant * 10) *
-            Math.pow(1 - t, 0.79) *
-            (0.51 + rng() * 0.55);
-          const depth = length * (0.12 + rng() * 0.24);
-          const branch = (u: number) =>
-            y + depth * (1.55 * u - 0.72 * u * u) - u * u * u * 12;
-          const hue = 140 - variant * 8;
-          const light = 18 + t * 12 + rng() * 6;
-          for (let n = 0; n < 16; n++) {
-            const u = n / 16,
-              bx = x + side * length * u,
-              by = branch(u);
-            line(
-              bx,
-              by,
-              x + side * length * (u + 0.065),
-              branch(u + 0.065),
-              4 - 2 * t,
-              bark,
-            );
-            const fan = (1 - 0.7 * u) * (0.6 + rng() * 0.72) * (32 - 17 * t);
-            for (let k = 0; k < 7; k++) {
-              const w = k / 6;
-              const tx = bx + side * fan * (0.36 + 0.72 * w),
-                ty = by + fan * (0.85 - 1.18 * w);
+      // Quantise brush colours before passing them to the canvas CSS parser.
+      const pigment = (h: number, s: number, l: number) =>
+        `hsl(${Math.round(h)},${s}%,${Math.round(l)}%)`;
+      // Project whorls from oblique azimuths. Paint lower limbs first,
+      // with shadowed hanging shoots underneath the fresh tips.
+      const count = 83 + variant * 6;
+      for (let j = 0; j < count; j++) {
+        const t = j / count,
+          a = j * 2.39996 + variant + detail() * 0.45,
+          dx = Math.cos(a),
+          z = Math.sin(a),
+          y = 513 - 456 * t + detail() * 19,
+          x = axis((629 - y) / 565),
+          len =
+            (177 + variant * 6) *
+            Math.pow(1 - t, 0.78) *
+            (0.54 + detail() * 0.47),
+          droop = len * (0.08 + 0.31 * detail() + 0.14 * z),
+          lift = 12 + detail() * 25,
+          hue = 104 + variant * 5 + detail() * 9,
+          l = 21 + 12 * t + z * 6 + detail() * 7;
+        const bx = (u: number) => x + dx * len * u + Math.sin(u * 4) * z * 8;
+        const by = (u: number) =>
+          y + droop * u * (1.7 - 0.7 * u) - lift * u * u * u;
+        const steps = Math.ceil(len / 5) + 4;
+        for (let n = 0; n < steps; n++) {
+          const u = n / steps;
+          line(
+            bx(u),
+            by(u),
+            bx(u + 1 / steps),
+            by(u + 1 / steps),
+            3.4 - 2 * u,
+            "#665236",
+          );
+          if (u < 0.12 && z < 0) continue;
+          const span = (14 + detail() * 24) * (1 - 0.55 * u) * (1 - 0.56 * t);
+          for (let k = 0; k < 5; k++) {
+            const w = k / 4,
+              sx = bx(u),
+              sy = by(u);
+            const tx =
+                sx +
+                span *
+                  (dx * 0.46 +
+                    z * (detail() - 0.5) * 1.5 +
+                    detail() * 0.4 -
+                    0.2),
+              ty = sy + span * (1.09 - 1.47 * w + detail() * 0.38);
+            const tone = l + 14 * w + 6 * u - 12 + detail() * 5;
+            line(sx, sy, tx, ty, 3.3 - 1.7 * t, pigment(hue, 26, tone));
+            for (let b = 1; b <= 4; b++) {
+              const p = b * 0.25,
+                xx = sx + (tx - sx) * p,
+                yy = sy + (ty - sy) * p;
+              const light = tone + detail() * 9;
               line(
-                bx,
-                by,
-                tx,
-                ty,
-                4.5 - 2 * t,
-                "hsl(" + hue + ", 36%, " + (light - 6 + 11 * w) + "%)",
-              );
-              line(
-                tx,
-                ty,
-                tx + side * (2 + rng() * 7),
-                ty - 3 - rng() * 8,
-                2.8,
-                "hsl(" + (hue - 10) + ", 44%, " + (light + 11 * w) + "%)",
+                xx,
+                yy,
+                xx + (b % 2 ? 1 : -1) * (2 + detail() * 5) + dx * 3,
+                yy + 4 - w * 10 - detail() * 5,
+                1.3 + detail() * 1.3,
+                pigment(hue - w * 16, 32, light),
               );
             }
           }
@@ -211,7 +279,35 @@ function ridge(forest, scene, evergreen) {
         const u =
           x + (j % 2 ? 1 : -1) * (35 + rng() * 116) * Math.sqrt(1 - t * 0.8);
         const v = y - 57 - rng() * 72;
-        line(x, y, u, v, 9 - 6 * t, bark);
+        // A split cambium highlight follows each bend into the canopy.
+        let px = x,
+          py = y;
+        const arch = (detail() - 0.5) * 17;
+        for (let n = 1; n <= 8; n++) {
+          const f = n / 8,
+            width = (10 - 6 * t) * (1 - 0.54 * f),
+            q = x + (u - x) * f + arch * Math.sin(f * Math.PI),
+            r = y + (v - y) * f + 11 * f * (1 - f);
+          line(px, py, q, r, width, bark);
+          line(
+            px,
+            py - width * 0.21,
+            q,
+            r - width * 0.21,
+            width * 0.29,
+            detail() > 0.36 ? "#927655" : "#7c634b",
+          );
+          line(
+            px,
+            py + width * 0.3,
+            q,
+            r + width * 0.3,
+            width * 0.18,
+            "#403529",
+          );
+          px = q;
+          py = r;
+        }
         for (let k = 0; k < 4; k++) {
           const bx = u + rng() * 54 - 27,
             by = Math.max(80, v - rng() * 40);
@@ -270,14 +366,17 @@ function ridge(forest, scene, evergreen) {
   geo.setAttribute("patchOrigin", uv);
   const m = new T.InstancedMesh(geo, material, forest.length * 2);
   const obj = new T.Object3D();
+  // Preserve the 0.4.20 instance sequence independently of needle detail.
+  const placement = evergreen ? randomStream(3273353857) : rng;
   forest.forEach((b, i) => {
-    const wide = (evergreen ? 0.77 : 0.89) * b.size * (0.8 + rng() * 0.41);
-    const phi = b.a - Math.PI / 4 + (rng() - 0.5) * 0.37,
-      tint = 0.83 + rng() * 0.28;
+    const wide =
+      (evergreen ? 0.77 : 0.89) * b.size * (0.8 + placement() * 0.41);
+    const phi = b.a - Math.PI / 4 + (placement() - 0.5) * 0.37,
+      tint = 0.83 + placement() * 0.28;
     const paint = new T.Color().setRGB(
-      tint * (0.84 + rng() * 0.45),
+      tint * (0.84 + placement() * 0.45),
       tint,
-      tint * (0.83 + rng() * 0.37),
+      tint * (0.83 + placement() * 0.37),
     );
     for (let j = 0; j < 2; j++) {
       const v = (b.id + j) % 4;

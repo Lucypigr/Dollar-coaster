@@ -1851,3 +1851,40 @@ test("both woodland silhouettes include all measured atlas bands, match UVs and 
     assert.ok(size > 0.5 && size < 0.8);
   }
 });
+test("repainted ridge atlas preserves pose, tint, patch and filtered margins", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { outline } = await import("../outline.ts");
+  const [previous, current] = [20, 21].map(
+    (v) =>
+      JSON.parse(
+        readFileSync(
+          new URL(`../docs/evidence/v0421/${v}.json`, import.meta.url),
+        ),
+      ).groups,
+  );
+  for (const i of [0, 1]) {
+    const a = previous[i],
+      b = current[i];
+    for (const key of ["poses", "tints", "uv", "size", "count"]) {
+      assert.ok(a[key]);
+      assert.equal(a[key], b[key], key);
+    }
+    assert.equal(b.bands.length, 16);
+    const profile = outline(i === 1);
+    for (const [j, [left, right]] of b.bands.entries()) {
+      if (left > right) continue;
+      const from = j * 40,
+        to = from + 40;
+      for (let y = from; y <= to; y++) {
+        const k = profile.findIndex(([row], n) => n > 0 && row >= y);
+        const [x, w] = profile[k - 1],
+          [z, v] = profile[k];
+        const half = w + ((v - w) * (y - x)) / (z - x);
+        assert.ok(
+          half >= Math.max(256 - left, right + 1 - 256) + 12,
+          JSON.stringify({ i, j, y, left, right, half }),
+        );
+      }
+    }
+  }
+});

@@ -1,6 +1,10 @@
 """Touch each attraction in the demo and verify that the eye moves with a real cycle."""
 from playwright.sync_api import sync_playwright
 import os
+from pathlib import Path
+
+out=Path(os.getenv('RIDE_DIR','/tmp'))
+out.mkdir(parents=True,exist_ok=True)
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
@@ -31,6 +35,8 @@ with sync_playwright() as pw:
         def pose():
             return page.evaluate('debugPark().cam.matrixWorld.elements.slice()')
         start=pose()
+        if 'RIDE_DIR' in os.environ:
+            page.screenshot(path=out/f'board{k}.jpg',quality=91)
         if k==2:
             page.locator('#speed').tap()
             page.locator('#speed').tap()
@@ -38,7 +44,7 @@ with sync_playwright() as pw:
             page.locator('#speed').tap()
             page.locator('#speed').tap()
         page.wait_for_timeout(1200)
-        page.screenshot(path='/tmp/seat%d.jpg'%k,quality=91)
+        page.screenshot(path=out/f'seat{k}.jpg',quality=91)
         assert pose()!=start
         page.get_by_text('↩ 返回管理',exact=True).tap()
         page.wait_for_function('debugPark().mode==="管理"')

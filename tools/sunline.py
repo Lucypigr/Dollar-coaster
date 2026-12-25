@@ -38,7 +38,21 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0420" in sys.argv:
+if "--0421" in sys.argv:
+    root=Path("docs/evidence/v0421")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.21 美術候選　／　園界的林下視角</p><p>拖曳滑桿比較同一座園區。看左側闊葉樹的分枝、針葉間透出的天光，再轉向檢查樹冠接縫。林帶使用交叉樹片，近看部分角度仍有平面感。</p></header>"""
+    pair("從林下到高空","844 × 500 實際遊戲擷取。人物暫停且移出，鏡位固定。","0.4.20","0.4.21",[(t,"../v0420/final/"+n+".png","final/"+n+".png") for t,n in [('園界','edge'),('山脊','crest'),('側坡','slope'),('回望','reverse'),('黃昏','dusk'),('夜間','night')]])
+    body+="<style>.trees .pair{background:#c7d5c4}.trees .pair img:first-child{clip-path:inset(0 calc(100% - var(--pct,50%)) 0 0)}</style><div class='trees'>"
+    pair("八種樹形","由兩版開發站直接擷取的透明圖集。每格 512 × 640，背景襯色方便檢查輪廓。","舊版","新版",[(t,"20/trees%d.png"%i,"21/trees%d.png"%i) for i,t in enumerate(["闊葉","針葉"])])
+    body+="</div>"
+    strip("樹根與分枝修整","初稿根部離外框太近。修訂版保留取樣邊距，分枝隨彎曲方向明暗變化。",[("初稿","study/edge.png"),("修訂","final/edge.png")])
+    strip("向右轉","同一位置的五個連續角度。",[("原位","final/edge.png")]+[(f"角度 {i+1}",f"final/turn{i}.png") for i in range(4)])
+    pair("搭乘視角","從示範園開園，依序點選設施並搭乘。左右是同一趟乘坐的兩個時間點。畫面可比較視野，無法據此判定連續幀率。","登乘","運轉中",[(name,f"rides/board{k}",f"rides/seat{k}") for k,name in enumerate(["星環飛車","晨曦之輪","月桂木馬","極光塔","潮汐飛椅","星河海盜船"],1)])
+    strip("造景與存檔","觸控模擬從經營新局開始。",[(t,n) for t,n in [('放置','placed'),('移動','moved'),('拆除','removed'),('復原','restored'),('重讀','loaded')]])
+    strip("百人園區","844 × 390 省電模式，Chromium 軟體渲染。",[('上版白天','../v0420/bench'),('本版白天','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0420" in sys.argv:
     import json
     root=Path("docs/evidence/v0420")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.20 美術候選　／　林帶輪廓</p><p>沿著園界看遠山。拖曳滑桿，檢查樹梢、枝葉空隙與林下的透光。兩版各拍攝 15 個固定視角，這裡選出其中六組。完整無損圖收錄在原始碼包。</p></header>"""

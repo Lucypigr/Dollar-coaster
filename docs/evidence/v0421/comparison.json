@@ -1,0 +1,62 @@
+{
+  "crest": {
+    "changed": 42390,
+    "mae": 1.78488
+  },
+  "edge": {
+    "changed": 245869,
+    "mae": 15.55262
+  },
+  "turn0": {
+    "changed": 244598,
+    "mae": 15.33386
+  },
+  "turn1": {
+    "changed": 241601,
+    "mae": 15.08051
+  },
+  "turn2": {
+    "changed": 239202,
+    "mae": 15.053
+  },
+  "turn3": {
+    "changed": 235447,
+    "mae": 14.74287
+  },
+  "slope": {
+    "changed": 33454,
+    "mae": 1.33392
+  },
+  "rim": {
+    "changed": 0,
+    "mae": 0.0
+  },
+  "overhead": {
+    "changed": 26512,
+    "mae": 1.4592
+  },
+  "lane": {
+    "changed": 10721,
+    "mae": 0.4073
+  },
+  "cross": {
+    "changed": 4760,
+    "mae": 0.18039
+  },
+  "under": {
+    "changed": 0,
+    "mae": 0.0
+  },
+  "reverse": {
+    "changed": 49212,
+    "mae": 2.47273
+  },
+  "dusk": {
+    "changed": 4580,
+    "mae": 0.07767
+  },
+  "night": {
+    "changed": 4462,
+    "mae": 0.03839
+  }
+}
