@@ -13,7 +13,7 @@ import { limestone, clock, phaseIndex, turf, horizon } from "./finishes.ts";
 import { crowns, coast } from "./grove";
 import { meter } from "./metrics.ts";
 import { stage, span, passenger } from "./station.ts";
-import { transition, queuePosition } from "./transfer.ts";
+import { transition, chairIndex, queuePosition } from "./transfer.ts";
 import { riderDrop } from "./grip.ts";
 import { createCrowd } from "./crowd.ts";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -834,6 +834,7 @@ function validate(s) {
     )
       throw Error();
     b.batch ??= 0;
+    if (b.k === 5) b.paired = b.paired === true;
     if (
       !Number.isInteger(b.batch) ||
       b.batch < 0 ||
@@ -974,7 +975,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.29",
+    "夢境樂園 · 0.4.30",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1389,7 +1390,7 @@ function frame(now) {
       blend: number | undefined;
     if (p.state === "ride") {
       let index = p.seat ?? (counts[p.target] || 0);
-      const seatNumber = b?.k === 2 && b.batch ? (16 - index) % 16 : index;
+      const seatNumber = chairIndex(b, index);
       let seat = views.get(p.target)?.seats[seatNumber];
       counts[p.target] = (counts[p.target] || 0) + 1;
       if (b?.k === 9 || b?.k === 7) {
@@ -1464,7 +1465,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.29",
+        version: "0.4.30",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

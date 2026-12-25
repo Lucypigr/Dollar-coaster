@@ -1,0 +1,98 @@
+[
+  {
+    "phase": "enter",
+    "offset": 0,
+    "lod": 3,
+    "min": 0.001499934196472097,
+    "max": 0.0015000343322753018,
+    "frames": 1917,
+    "buried": 0,
+    "air": 0,
+    "contacts": 1917,
+    "levels": 11
+  },
+  {
+    "phase": "enter",
+    "offset": 0,
+    "lod": 18,
+    "min": 0.001499934196472097,
+    "max": 0.0015000343322753018,
+    "frames": 1917,
+    "buried": 0,
+    "air": 0,
+    "contacts": 1917,
+    "levels": 11
+  },
+  {
+    "phase": "exit",
+    "offset": -4,
+    "lod": 3,
+    "min": 0.001499934196472097,
+    "max": 0.0015000343322753018,
+    "frames": 1280,
+    "buried": 0,
+    "air": 0,
+    "contacts": 1280,
+    "levels": 11
+  },
+  {
+    "phase": "exit",
+    "offset": -4,
+    "lod": 18,
+    "min": 0.001499934196472097,
+    "max": 0.0015000343322753018,
+    "frames": 1280,
+    "buried": 0,
+    "air": 0,
+    "contacts": 1280,
+    "levels": 11
+  },
+  {
+    "phase": "exit",
+    "offset": 0,
+    "lod": 3,
+    "min": 0.001499934196472097,
+    "max": 0.0015000343322753018,
+    "frames": 1556,
+    "buried": 0,
+    "air": 0,
+    "contacts": 1556,
+    "levels": 11
+  },
+  {
+    "phase": "exit",
+    "offset": 0,
+    "lod": 18,
+    "min": 0.001499934196472097,
+    "max": 0.0015000343322753018,
+    "frames": 1556,
+    "buried": 0,
+    "air": 0,
+    "contacts": 1556,
+    "levels": 11
+  },
+  {
+    "phase": "exit",
+    "offset": 4,
+    "lod": 3,
+    "min": 0.001499934196472097,
+    "max": 0.0015000343322753018,
+    "frames": 1280,
+    "buried": 0,
+    "air": 0,
+    "contacts": 1280,
+    "levels": 10
+  },
+  {
+    "phase": "exit",
+    "offset": 4,
+    "lod": 18,
+    "min": 0.001499934196472097,
+    "max": 0.0015000343322753018,
+    "frames": 1280,
+    "buried": 0,
+    "air": 0,
+    "contacts": 1280,
+    "levels": 10
+  }
+]

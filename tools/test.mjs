@@ -2230,3 +2230,39 @@ test("flying-chair shoes hold each tread through stance with connected knees", a
         }
       }
 });
+test("paired swing riders keep shoulder clearance and stay within leg reach across all batch sizes", async () => {
+  const { scan } = await import("./lanes.mjs");
+  const samples = await scan(process.cwd(), Math.PI / 2);
+  assert.equal(samples.length, 66);
+  for (const r of samples) {
+    assert(
+      r.reach > 0.5 && r.reach <= 0.625 && r.height > 0.5,
+      JSON.stringify(r),
+    );
+    for (const band of r.stats) assert(band.min >= 0.53, JSON.stringify(r));
+  }
+});
+test("an old flying-chair trip keeps its seat order until the next dispatch", async () => {
+  const { chairIndex } = await import("../transfer.ts");
+  const { board } = await import("../sim.ts");
+  const b = make(5, 0, 0),
+    s = fresh();
+  delete b.paired;
+  b.batch = 12;
+  b.clock = 3;
+  const order = () => Array.from({ length: 12 }, (_, i) => chairIndex(b, i));
+  assert.deepEqual(
+    order(),
+    Array.from({ length: 12 }, (_, i) => i),
+  );
+  b.clock = 0;
+  b.batch = 0;
+  board(s, { missing: () => false }, b);
+  assert(b.paired);
+  assert.equal(order()[0], 0);
+  assert.equal(new Set(order()).size, 12);
+  assert.deepEqual(
+    order().sort((a, b) => a - b),
+    Array.from({ length: 12 }, (_, i) => i),
+  );
+});

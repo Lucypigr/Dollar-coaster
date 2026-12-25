@@ -173,6 +173,7 @@ export function make(k, x, z, a = 0) {
     age: 0,
     fix: 0,
     batch: 0,
+    ...(k === 5 ? { paired: true } : {}),
     clock: 0,
     earned: 0,
     test: 0,
@@ -338,6 +339,7 @@ function dispatch(s: Park, b: Building, manual: boolean) {
     if (occupied === cap) break;
   }
   if (occupied || manual) {
+    if (b.k === 5) b.paired = true;
     b.batch = b.k <= 6 ? occupied : 0;
     b.clock = span(b);
   }

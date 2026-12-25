@@ -5,7 +5,7 @@ import { treadHeight, treadRadius } from "../dock.ts";
 import assert from "node:assert/strict";
 const base = process.argv[2];
 const { model } = await import(base + "/art.ts"),
-  { transition } = await import(base + "/transfer.ts"),
+  { transition, chairIndex } = await import(base + "/transfer.ts"),
   { createCrowd } = await import(base + "/crowd.ts");
 const b = make(5, 0, 0),
   ride = model(b),
@@ -16,7 +16,8 @@ const b = make(5, 0, 0),
   v = new Vector3();
 ride.tick(0);
 ride.root.updateMatrixWorld(true);
-b.batch = 1;
+const full = process.argv.includes("--full");
+b.batch = full ? ride.seats.length : 1;
 const floor = (r) =>
   treadHeight(
     Math.max(0, Math.min(10, 1 + Math.floor((treadRadius(1) - r) / 0.32))),
@@ -33,8 +34,9 @@ for (const phase of ["enter", "exit"]) {
         air = 0,
         contacts = 0;
       const steps = new Set();
-      for (const [index, eye] of ride.seats.entries())
+      for (const index of ride.seats.keys())
         for (let j = 0; j <= 600; j++) {
+          const eye = ride.seats[full ? chairIndex(b, index) : index];
           eye.getWorldPosition(actor.position);
           eye.getWorldQuaternion(actor.quaternion);
           actor.rotateY(Math.PI);

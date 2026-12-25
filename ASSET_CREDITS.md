@@ -127,3 +127,7 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 ### 0.4.29 潮汐飛椅踏階動畫
 
 本專案原創程式動作。stair.ts 依 dock.ts 站體規格產生左右腳目標與骨架矩陣，沿用 crowd.ts 原有鞋服剖面。無新外部動捕、材質、音樂或授權費。tools/stair-film.py 以 Chromium 擷取遊戲畫布，FFmpeg 編碼無聲影片。
+
+### 0.4.30 飛椅雙列上車與離場
+
+專案原創轉乘路徑與排序，使用既有乘客、服裝、吊椅與站台。母版保存在 transfer.ts，tools/flight-film.py 擷取固定時鐘的 Chromium 畫面，FFmpeg 輸出無聲 MP4。無新增外部音樂、動捕、模型或費用。

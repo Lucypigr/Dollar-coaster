@@ -1,3 +1,43 @@
+# 0.4.30 · 飛椅滿載轉乘 · 2026-12-25
+
+art/coast04 基準 34e7843。Node 24.22.3。npm test 68 項通過，0 失敗或跳過，含旋轉 90 度的站台、兩列乘客中心間距、髖踝距離和舊行程切換。npm run build 成功，主 JS 775.05 kB，仍有分包警告。dist 與部署 ZIP 已逐檔核對。證據在 docs/evidence/v0430。
+
+## 比較與重現
+
+將 34e7843 解到 OLD，沿用相同鎖檔依賴。以下工具從新版本執行。兩個 Vite 站台分別啟動於 5439 和 5440。
+
+```sh
+node tools/lanes.mjs "$OLD"
+node tools/lanes.mjs "$PWD"
+node tools/stair-scan.mjs "$PWD" --full
+node tools/stair-scan.mjs "$PWD"
+node tools/steps.mjs
+node tools/hold.mjs "$OLD"
+node tools/transfer-check.mjs "$OLD"
+python tools/flight-film.py http://127.0.0.1:5439 /tmp/old-flight
+python tools/flight-film.py http://127.0.0.1:5440 /tmp/new-flight
+RIDES=5 PARK_URL=http://127.0.0.1:5440 RIDE_DIR=/tmp/rides python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.30.html
+node tools/flight-save.mjs "$OLD" >/tmp/flight430.json
+python tools/flight-save.py ../Dreamscape-0.4.30.html /tmp/flight430.json
+python tools/measure.py ../Dreamscape-0.4.30.html /tmp/bench430
+python tools/sunline.py ../Dreamscape-0.4.30-gallery.html --0430
+```
+
+每版以 1/60 秒間隔觀察上下車各 6 秒。每批 2 至 12 人，三種出口共 66 組。每一時間點取全部乘客兩兩的水平中心距離，共 619476 筆。站台、階梯、閘口及外部步道分區，未經過的區域 total 為 0，min 的 99 代表無樣本。
+
+|指標|0.4.29|0.4.30|
+|---|---:|---:|
+|最近中心距離|1.31 cm|53.75 cm|
+|小於 53 cm|99060|0|
+|小於 30 cm|46983|0|
+
+早期放大樓梯轉向的版本曾使髖踝距離達 90.6 cm，超出總骨長 62.5 cm，已淘汰。改採後方座位先行、離場反向排序與縮小橫移，最後最大髖踝距離 62.1 cm。鞋底取樣滿載 12066 筆、單人 13098 筆，階梯內每筆最小間距在 4 mm 內，無穿入超過 5 mm 的取樣。未對背包、手肘、吊桿或非乘客做網格碰撞驗證。停站時間固定，步頻與部分平台轉身仍偏快。
+
+Chromium 704 × 420，共用出入口、合成 12 人，固定時鐘上下車各 19 張，每 0.3 秒一張。兩版鏡頭矩陣及時間完全相同。已檢視全部縮圖和部分放大畫面。另以 844 × 500 觸控模擬從示範園開園，選取飛椅、搭乘、確認鏡位改變並返回管理通過。影片以 4 fps 播放，不用於評估即時流暢度。
+
+離線版 844 × 390 觸控模擬。由 34e7843 的 sim.ts 合成載有十二名乘客的存檔，使用匯入檔案欄位及存檔、讀檔、再存檔，確認舊行程 paired 為 false、時鐘 20 秒、12 個座號、個人餘額、設施收入 132 及園區資金不變。非真實玩家舊檔。另以省電管理模式、Chromium SwiftShader、123–128 人測得 15.20 秒共 20 幀，1.32 fps，P95 833.3 ms。未達 30 fps，未實測 iPhone。圖冊 390 × 844 檢查 68 張圖片、13 組切換及比較控制、4 段影片起播與寬度通過。待全園回歸、CI、正式站及最終美術驗收。
+
 # 0.4.29 · 潮汐飛椅分腳踏階 · 2026-12-25
 
 art/coast04，基準 053a790。Node 24，npm test 通過 66 項，失敗與跳過均為 0。新增左右轉向及上下行的承重腳鎖定、骨長與接點測試。npm run build 通過，主 JS 774.32 kB 仍有分包警告。ZIP 已核對 dist 內容。詳見 docs/evidence/v0429。

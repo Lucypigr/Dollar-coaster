@@ -13,7 +13,26 @@ function toWorld(p: Vector3, b: Building) {
   p.z += b.z;
   return p;
 }
+// Retain the original seat order for a saved trip already underway.
+// Keep the front chair for the player. Both files then fill from the back.
+export function chairIndex(b: Building | undefined, i: number) {
+  if (b?.k === 2 && b.batch) return (16 - i) % 16;
+  if (b?.k === 5 && b.paired)
+    return i === 0 ? 0 : i % 2 ? 6 - Math.floor(i / 2) : 6 + i / 2;
+  return i;
+}
 export function queuePosition(p: Vector3, b: Building, j: number) {
+  if (b.k === 5 && b.paired) {
+    const z = 8.62 + Math.floor(j / 2) * 0.65;
+    return toWorld(
+      p.set(
+        -stile.shared + (j % 2 ? 1 : -1) * stile.lane,
+        z > 10 ? 0.11 - b.h : 0.26,
+        z,
+      ),
+      b,
+    );
+  }
   const side = b.exitOffset ? ((j % 4) - 1.5) * 0.65 : -0.98 + (j % 2) * 0.56;
   const z =
     types[b.k][1] * 2 - 1.38 + Math.floor(j / (b.exitOffset ? 4 : 2)) * 0.63;
@@ -46,7 +65,15 @@ export function transition(
   // local coordinates, including rotated and left-side station exits.
   const group = entering || b.k === 2 ? 1 : b.batch || 1;
   const side = index % 2 ? 1 : -1;
-  const rank = group === 1 ? 0 : Math.floor(index / 2);
+  const row = Math.floor(index / 2);
+  // Reverse each file on exit so the nearest occupied chairs clear
+  // the landing before riders from the far side reach them.
+  const rank =
+    group === 1
+      ? 0
+      : b.k === 5 && b.paired && index > 0
+        ? Math.floor((group - 1 - index) / 2) + (index % 2 ? 0 : 1)
+        : row;
   const rows = Math.ceil(group / 2);
   const wide = group > 6;
   const lateral =
@@ -54,7 +81,7 @@ export function transition(
   const depth =
     ((Math.ceil(rows / (wide ? 2 : 1)) - 1) / 2 -
       Math.floor(rank / (wide ? 2 : 1))) *
-    0.74;
+    (b.k === 5 && b.paired ? 0.93 : 0.74);
   if (entering) {
     queuePosition(road, b, index);
   } else {
@@ -62,7 +89,11 @@ export function transition(
     if (group === 1) road.set(x + 0.7 * (lane ?? 0), 0.11, z);
     else
       road
-        .set(lateral, 0, depth)
+        .set(
+          lateral + (b.k === 5 && b.paired && !b.exitOffset ? 0.4 : 0),
+          0,
+          depth,
+        )
         .applyAxisAngle(up, b.a)
         .add(platform.set(x, 0.11, z));
   }
@@ -70,29 +101,56 @@ export function transition(
   road.z -= b.z;
   road.y -= b.h;
   road.applyAxisAngle(up, -b.a);
+  const paired = b.k === 5 && b.paired && (b.batch ?? 0) > 1;
   const gate = entering
-    ? -0.7
-    : (b.exitOffset || stile.shared) + (group > 1 ? side * stile.lane : 0);
+    ? paired
+      ? -stile.shared + side * stile.lane
+      : -0.7
+    : (b.exitOffset || stile.shared) +
+      (group > 1 ? side * (paired && b.exitOffset ? 0.332 : stile.lane) : 0);
   // Earlier rows reach the mouth first. Keep two files inside the rails
   // and only turn towards the curb once the shoulders have cleared them.
   // Synchronise each file in physical seconds. Different boarding lags
   // must not cause the following row to catch up inside the handrails.
   const duration = dwell(b) - (b.k === 2 ? 0 : Math.min(0.9, index * 0.08));
   const departing = !entering && duration > 0;
-  const lastDepth = 2 - (Math.ceil(rows / (wide ? 2 : 1)) - 1) * 0.37;
-  const stride = lastDepth + 1.65 + 0.71 * (rows - rank - 1);
+  const lastDepth =
+    2 - (Math.ceil(rows / (wide ? 2 : 1)) - 1) * (paired ? 0.465 : 0.37);
+  const stride = lastDepth + 1.65 + (paired ? 0.8 : 0.71) * (rows - rank - 1);
   const velocity = 2.85;
-  const through = departing ? stride / (velocity * duration) : 0.87 * 0.22;
+  const through = departing
+    ? stride / (velocity * duration)
+    : paired
+      ? (0.25 + 0.33 * row - (dwell(b) - duration)) / duration
+      : 0.87 * 0.22;
   const join =
     departing && b.k !== 5 ? through + 1.02 / (duration * velocity) : through;
   const floor = 0.36;
   const gateAngle = Math.atan2(gate, r - 1.65);
   const seatAngle = Math.atan2(seat.x, seat.z);
-  const turnAngle = Math.atan2(
-    Math.sin(seatAngle - gateAngle),
-    Math.cos(seatAngle - gateAngle),
-  );
-  const approachEnd = 0.54;
+  const turnAngle = paired
+    ? (index === 1 && seatAngle < 0 ? seatAngle + 2 * Math.PI : seatAngle) -
+      gateAngle
+    : Math.atan2(
+        Math.sin(seatAngle - gateAngle),
+        Math.cos(seatAngle - gateAngle),
+      );
+  // Stagger approach times in seconds. The six-second dwell includes
+  // each passenger's delay, the approach, the turn and the seat blend.
+  const approachEnd = paired
+    ? (entering ? 2.23 - 0.06 * row : 1.49 + 0.08 * rank) /
+      (duration * (0.87 - join))
+    : 0.54;
+  // Limit sideways stride on the stairs. At the left gate the left
+  // file needs extra clearance around the front passenger's turn.
+  const fanTurn = paired
+    ? ((turnAngle +
+        (!entering && rank > 0 && side < 0 && b.exitOffset === -4
+          ? -0.44
+          : 0)) *
+        0.13) /
+      0.085
+    : turnAngle;
   const apron = 4.34;
   function path(p: Vector3, u: number) {
     if (u < through) {
@@ -139,9 +197,16 @@ export function transition(
         across,
       );
       const angle =
-        railAngle(gateAngle, turnAngle, stepAt(distance)) +
-        0.915 * turnAngle * arc * arc * (2 - arc);
-      const radius = distance - 0.34 * arc;
+        railAngle(gateAngle, fanTurn, stepAt(distance)) +
+        (turnAngle - 0.085 * fanTurn) *
+          arc *
+          (paired ? (index === 0 && entering ? arc : 1) : arc * (2 - arc));
+      const radius =
+        distance -
+        (paired && (index === 0 || (!entering && Math.abs(turnAngle) < 0.2))
+          ? 0.74
+          : 0.34) *
+          arc;
       return p.set(
         Math.sin(angle) * radius,
         0.35 + 0.01 * (1 - across),
@@ -223,7 +288,7 @@ export function transition(
       stairs = {
         q: stepAt(radius),
         gate: gateAngle + b.a,
-        turn: turnAngle,
+        turn: fanTurn,
         x: b.x,
         z: b.z,
         base: b.h,

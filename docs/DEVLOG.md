@@ -169,3 +169,7 @@ Lucypigr/Dollar-coaster，art/coast04，基準 d0c6c4d。crowd-view.ts、crowd.t
 ### 2026-12-25 · 夢境樂園 0.4.29 · 潮汐飛椅踏階
 
 Lucypigr/Dollar-coaster，art/coast04，基準 053a790。開園後在潮汐飛椅入口觀察遊客踏階。stair.ts、crowd.ts、transfer.ts、main.ts 接入獨立雙腳、膝蓋與平台轉向。舊版 10068 個取樣中 5187 個穿入超過 5 mm，新版 13098 個中未測到。66 項測試通過，無失敗或跳過。建置、離線及 ZIP 核對成功。新舊版各查 50 幀，另以觸控模擬搭乘、返回。844 × 390 管理 122–130 人，Chromium 軟體渲染 1.45 fps。詳見 docs/QUALITY.md。步頻偏快，滿載交錯、iPhone 百人、全園驗收及玩家確認仍待處理。無新增費用。未推送，遠端 CI、Pages 未更新。
+
+### 2026-12-25 · 夢境樂園 0.4.30 · 飛椅雙列轉乘
+
+Lucypigr/Dollar-coaster，art/coast04，基準 34e7843。示範園開園後觀察潮汐飛椅入口分列與平台轉向。transfer.ts、main.ts 和 sim.ts 保留第一席與舊行程，後續班次調整座位分配和離場排序。每版 619476 筆乘客配對，水平中心距離低於 53 cm 從 99060 筆降到 0。68 項測試通過，0 失敗或跳過，型別、Vite、ZIP、觸控搭乘、舊版合成檔匯入與重載通過。比較 38 組滿載畫面，另查單人與滿載踏階。Chromium 軟體渲染 844 × 390 管理視角 123–128 人為 1.32 fps。步頻、吊桿與背包淨空、實機百人及全園美術仍待驗收。詳見 docs/QUALITY.md。無新增費用。未推送、未啟動遠端 CI 或更新 Pages。
