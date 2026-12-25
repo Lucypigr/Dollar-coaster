@@ -50,7 +50,7 @@ function field(g) {
     return inside ? dist : 0;
   };
 }
-export async function scan(base, all = false) {
+export async function scan(base, all = false, offset = 0) {
   const load = (name) => import(resolve(base, name + ".ts"));
   const { createCrowd } = await load("crowd"),
     { make } = await load("sim"),
@@ -58,6 +58,7 @@ export async function scan(base, all = false) {
     { transition } = await load("transfer"),
     { riderDrop } = await load("grip");
   const b = make(3, 0, 0);
+  b.exitOffset = offset;
   b.batch = 10;
   const ride = model(b),
     scene = new T.Scene(),

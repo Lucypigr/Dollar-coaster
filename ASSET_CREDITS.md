@@ -159,3 +159,7 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 ### 2026-12-25 · 0.4.37
 
 木馬十席進場動畫資料為專案自製。tools/gate-motion.mjs 從 f429a68 產出 tools/boarding-trace.txt。tools/gate-bake.py 在本機以 NumPy 2.3.5、SciPy 1.17.0 求解，匯出 boarding.ts。兩者僅為離線工具，網站未包含 Python 相依套件。遊戲比較影片沿用專案內模型與材質，無音軌，無新增外部素材或費用。
+
+### 2026-12-25 · 0.4.38
+
+原創木馬退場動作。tools/exit-guide.txt 是本次按座位方位排序後、尚未套用曲線的站內參考點，三種出口各 51 幀，每幀 10 人，平面座標以公尺為單位。tools/exit-bake.py 以 NumPy 2.3.5、SciPy 1.17.0 離線生成 exits.ts，網站僅載入軌跡資料。比較影片使用本遊戲渲染，無音軌、外部資產或新增費用。

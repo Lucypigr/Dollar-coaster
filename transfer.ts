@@ -1,3 +1,4 @@
+import { exits } from "./exits.ts";
 import { boarding } from "./boarding.ts";
 import {
   approach,
@@ -73,18 +74,26 @@ export function transition(
   // Wheel cabins unload singly. Simultaneous departures fan out in
   // local coordinates, including rotated and left-side station exits.
   const group = entering || b.k === 2 ? 1 : b.batch || 1;
-  const side = index % 2 ? 1 : -1;
+  // Keep two independent files in angular order, including partial loads.
+  // The first bay left of the opening is 8, 0 or 1 in rotor coordinates.
+  const laurel = !entering && b.k === 3 && !!b.batch;
+  const first = b.exitOffset === -4 ? 8 : b.exitOffset === 4 ? 1 : 0;
+  const bay = (index - first + 10) % 10;
+  const side = laurel ? (bay > 0 && bay <= 5 ? 1 : -1) : index % 2 ? 1 : -1;
   const row = Math.floor(index / 2);
   // Reverse each file on exit so the nearest occupied chairs clear
   // the landing before riders from the far side reach them.
-  const rank =
-    group === 1
+  const rank = laurel
+    ? side > 0
+      ? bay - 1
+      : (10 - bay) % 10
+    : group === 1
       ? 0
       : b.k === 5 && b.paired && index > 0
         ? Math.floor((group - 1 - index) / 2) + (index % 2 ? 0 : 1)
         : row;
-  const rows = Math.ceil(group / 2);
-  const wide = group > 6;
+  const rows = laurel ? 5 : Math.ceil(group / 2);
+  const wide = laurel || group > 6;
   const lateral =
     side * (wide && rank % 2 === 0 && rank !== rows - 1 ? 1.11 : 0.37);
   const depth =
@@ -95,11 +104,12 @@ export function transition(
     queuePosition(road, b, index);
   } else {
     const [x, z] = port(b, true);
-    if (group === 1) road.set(x + 0.7 * (lane ?? 0), 0.11, z);
+    if (group === 1 && !laurel) road.set(x + 0.7 * (lane ?? 0), 0.11, z);
     else
       road
         .set(
-          lateral + (b.k === 5 && b.paired && !b.exitOffset ? 0.4 : 0),
+          lateral +
+            ((laurel || (b.k === 5 && b.paired)) && !b.exitOffset ? 0.4 : 0),
           0,
           depth,
         )
@@ -118,7 +128,9 @@ export function transition(
         ? -stile.shared + side * stile.lane
         : -0.7
     : (b.exitOffset || stile.shared) +
-      (group > 1 ? side * (paired && b.exitOffset ? 0.332 : stile.lane) : 0);
+      (group > 1 || laurel
+        ? side * (paired && b.exitOffset ? 0.332 : stile.lane)
+        : 0);
   // Earlier rows reach the mouth first. Keep two files inside the rails
   // and only turn towards the curb once the shoulders have cleared them.
   // Synchronise each file in physical seconds. Different boarding lags
@@ -128,7 +140,7 @@ export function transition(
   const lastDepth =
     2 - (Math.ceil(rows / (wide ? 2 : 1)) - 1) * (paired ? 0.465 : 0.37);
   const stride = lastDepth + 1.65 + (paired ? 0.8 : 0.71) * (rows - rank - 1);
-  const velocity = 2.85;
+  const velocity = laurel ? 3.6 : 2.85;
   const through = departing
     ? stride / (velocity * duration)
     : paired
@@ -167,13 +179,21 @@ export function transition(
     : turnAngle;
   const apron = 4.34;
   function path(p: Vector3, u: number) {
-    // Both exit configurations keep the same two entrance lanes. Sample the
-    // baked approach in station time, then blend back into the live saddle arc.
-    const curve = entering && b.k === 3 ? boarding[index] : undefined;
-    const frame = curve
-      ? Math.max(Math.ceil(index * 0.8), (5 - (1 - u) * duration) * 10)
-      : 0;
-    if (curve && frame < 29) {
+    // The entry path is shared. Each exit has a separate curved approach
+    // that joins the live straight lane before the first rail post.
+    const departure =
+      laurel && (b.exitOffset === 4 || b.exitOffset === -4 || !b.exitOffset);
+    const curve = departure
+      ? exits[1 + (b.exitOffset || 0) / 4][index]
+      : entering && b.k === 3
+        ? boarding[index]
+        : undefined;
+    const frame = departure
+      ? (5 - u * duration) * 10 - 15
+      : curve
+        ? Math.max(Math.ceil(index * 0.8), (5 - (1 - u) * duration) * 10)
+        : 0;
+    if (curve && (departure ? frame >= 1 && u > through : frame < 29)) {
       const j = Math.max(0, Math.floor(frame));
       const f = frame - j;
       const sample = (axis: number) => {
@@ -191,7 +211,9 @@ export function transition(
           1000
         );
       };
-      const y = MathUtils.lerp(road.y, floor, Math.min(u / through, 1));
+      const y = departure
+        ? floor
+        : MathUtils.lerp(road.y, floor, Math.min(u / through, 1));
       return p.set(sample(0), y, sample(1));
     }
     if (u < through) {

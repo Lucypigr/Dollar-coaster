@@ -1,0 +1,116 @@
+[
+  {
+    "phase": "exit",
+    "distance": 3,
+    "rows": {
+      "body": {
+        "frames": 710,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0
+      },
+      "paired": {
+        "frames": 2040,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0
+      },
+      "boot0": {
+        "frames": 710,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0
+      },
+      "boot1": {
+        "frames": 710,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0
+      },
+      "rider-upper": {
+        "frames": 800,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0
+      },
+      "rider-left": {
+        "frames": 400,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0,
+        "gripSamples": 630
+      },
+      "rider-right": {
+        "frames": 400,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0,
+        "gripSamples": 610
+      }
+    }
+  },
+  {
+    "phase": "exit",
+    "distance": 17,
+    "rows": {
+      "paired": {
+        "frames": 2040,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0
+      },
+      "body": {
+        "frames": 710,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0
+      },
+      "boot0": {
+        "frames": 710,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0
+      },
+      "boot1": {
+        "frames": 710,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0
+      },
+      "rider-upper": {
+        "frames": 800,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0
+      },
+      "rider-left": {
+        "frames": 400,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0,
+        "gripSamples": 410
+      },
+      "rider-right": {
+        "frames": 400,
+        "hit": 0,
+        "peak": 0,
+        "first": 1,
+        "last": 0,
+        "gripSamples": 420
+      }
+    }
+  }
+]

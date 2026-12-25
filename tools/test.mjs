@@ -2704,3 +2704,15 @@ test("Laurel cubic paths clear posts and avoid a sprint spike between keys", asy
   // Do not exceed the fastest approach of the 0.4.36 station.
   assert.ok(metrics.peak <= 5.69);
 });
+
+test("Laurel departure curves keep every load clear through all three openings", async () => {
+  const { departures } = await import("./exit-motion.mjs");
+  const results = await departures(".");
+  assert.equal(results.length, 30);
+  for (const row of results) {
+    const detail = JSON.stringify(row);
+    assert.ok(row.size === 1 || row.min >= 0.53, detail);
+    assert.ok(row.rail > 0.394 && Number.isFinite(row.rail), detail);
+    assert.ok(row.peak < 8.7, detail);
+  }
+});

@@ -38,7 +38,20 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0437" in sys.argv:
+if "--0438" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0438")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.38　／　月桂木馬・分列退場</p><p>示範園的右側出口，十位乘客離座後依座位方位分成兩列。拖曳分隔線觀察彎道與護欄間的距離。每格為固定時刻的實際遊戲取樣。</p></header>"""
+    a,b=[json.loads((root/k/'poses.json').read_text()) for k in ['old','final']]
+    assert len(a)==len(b)==21 and all(x['name']==y['name'] and abs(x['time']-y['time'])<1e-6 and x['cam']==y['cam'] for x,y in zip(a,b))
+    pair("從木馬走向出口","注意原本在柱子旁交錯的乘客。時間從木馬停轉開始計算。","0.4.37","0.4.38",[(f"{2.6+i*.09:.2f} 秒",'old/out'+str(i),'final/out'+str(i))for i in (9,0,4,6,12,15,18,20)])
+    strip("右側出口","每格相隔 0.09 秒，部分乘客步速仍偏快。",[(str(i+1),"final/out"+str(i))for i in range(21)])
+    strip("實際搭乘與管理","示範園觸控操作及合成百人園區。",[("上座","rides/board3"),("搭乘","rides/seat3"),("管理","bench")])
+    root=Path("docs/evidence/v0437")
+    strip("上一版進場動作","0.4.37 的入口雙列與全身跨鞍畫面。",[(str(i+1),"final/body"+str(i))for i in range(11)])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0437" in sys.argv:
     import json
     root=Path("docs/evidence/v0437")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.37　／　月桂木馬・雙列進場</p><p>從閘口側面看後排乘客如何繞過前排。重點是第 1.68 秒，第四、五位乘客的水平中心距從 2 mm 增至 59.4 cm。拖曳分隔線查看相同時間與鏡位的遊戲畫面。</p></header>"""

@@ -1,3 +1,35 @@
+# 0.4.38 · 月桂木馬退場 · 2026-12-25
+
+art/coast04 對照 ebb3e29。Node 24.22.3，npm test 81 項通過，無失敗或跳過。npm run build 成功，JS 803.99 kB，Vite 仍提示大於 500 kB。Pages 候選包解壓後 9 個網站檔案 SHA256SUMS 全符。本機子目錄 /Dollar-coaster/ 以 Chromium 156 開園、啟用音訊、讀取選單版本 0.4.38 通過。live-park.jpg、live-menu.jpg 是本機結果。
+
+## 重現
+
+OLD 為 ebb3e29 工作樹，Vite 分別於 5481、5482 啟動舊版與新版，5483 為相同新版。NumPy 2.3.5、SciPy 1.17.0。在本機以同一母版再次求解並以 cmp 確認逐位元相符。
+
+```sh
+d=docs/evidence/v0438
+OPENBLAS_NUM_THREADS=1 python tools/exit-bake.py tools/exit-guide.txt >/tmp/exit-check.ts
+cmp /tmp/exit-check.ts exits.ts
+node tools/exit-motion.mjs "$OLD"
+node tools/exit-motion.mjs .
+node tools/mount-spacing.mjs . --all
+node --input-type=module -e 'import {scan} from "./tools/mount-fit.mjs";for(const k of [-4,0,4])console.log(JSON.stringify((await scan(".",true,k)).filter(r=>r.phase==="exit")))'
+python tools/exit-film.py http://127.0.0.1:5481 "$d/old"
+python tools/exit-film.py http://127.0.0.1:5482 "$d/final"
+PARK_URL=http://127.0.0.1:5483 RIDES=3 RIDE_DIR="$d/rides" python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.38.html
+python tools/measure.py ../Dreamscape-0.4.38.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.38-gallery.html --0438
+python tools/pages/package.py ../Dreamscape-0.4.38-pages.zip
+```
+
+- motion.json 依出口 −4、0、+4，分別取載客 1 到 10 人。五秒每 5 ms 一次，共 30 組，統計同一時刻乘客兩兩之間的水平中心距。低於 53 cm 的配對取樣數從 3079、1584、2556 皆降至零，最近距離由 6.7 mm 增至 53.6 cm。三種出口直段中心至欄杆軸線至少 42.2 cm。此檢查未覆蓋所有肢體或排隊人群。
+- 中間版本誤取已開始散開的橫向座標作為護欄內引導點，修正為固定雙列。把插值終點改回直線開始處，解決出閘突然加速。三種出口的最高水平速度分別由 10.43、8.70、9.83 降至 6.96、6.65、7.31 m/s。原五秒限制下遠端座位仍有快跑，需改善步幅與步頻。
+- 初版第 8 席在離座進度 35% 時測到 5.65 mm 網格穿入，延後側移至站穩後再轉彎。三種出口各 10 席，3 m、17 m 各 71 姿勢，合計 4260 組離座姿勢。dismount 系列報告的指定方向取樣均無超限穿入，見 0.4.36 的容差與限制。
+- 844 × 500 示範園右側出口，10 人五套服裝，停轉後 2.60 至 4.40 秒每 90 ms 取一幀，21 組時間與相機矩陣相符。FFmpeg hstack 左舊右新，100/9 fps，H.264 CRF 16 無音軌。逐格查看新版可見兩列分流。前景柱遮擋部分肢體，較早的速度峰值亦不在影片內。
+- 844 × 500 觸控上座與返回管理通過，390 × 844 畫廊 96 張圖、14 區切換及滑桿通過。省電管理模式 100 calls、252966 三角形。node tools/ride-budget.mjs 產出 budget.jsonl，距離 80 時飛車與木馬分別為 34000、30888 個三角形。此為模型統計，不含視錐剔除或多次繪製。
+Chromium SwiftShader 844 × 390，省電管理，合成 123–126 人，15.366 秒 22 幀，1.43 FPS、P95 783.4 ms。無法推論 iPhone 效能。
+
 # 0.4.37 · 月桂木馬入口 · 2026-12-25
 
 art/coast04 對照 f429a68。Node 24.22.3，npm test 通過 80 項，失敗、跳過均 0。新增三門進場間距與 200 Hz 補間檢查。初次由測試啟動子程序遇到 spawnSync EPERM，改成在測試內直接呼叫相同量測。npm run build 成功，JS 794.33 kB，Vite 仍提示超過 500 kB。Pages 候選包核對 9 個網站檔案 SHA256SUMS。Chromium 156 本機子路徑觸控開園、音訊、版本及頁面錯誤檢查通過。live-park.jpg 和 live-menu.jpg 均屬本機。
