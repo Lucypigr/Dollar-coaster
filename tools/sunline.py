@@ -38,7 +38,21 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0425" in sys.argv:
+if "--0426" in sys.argv:
+    root=Path("docs/evidence/v0426")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.26　／　星河海盜船</p><p>從示範園點選左側海盜船，再按「搭乘」。起始視線朝向兩根吊桿之間，拖曳仍可自由轉頭。</p></header>"""
+    pair("滿載時的視線","同一座位與同一船身姿態。指定滿載的模型測試，省略玩家自己的身體。拖曳滑桿比較前後版本。","舊朝向","新朝向",[(title,f"full/{t}-0.78",f"full/{t}--0.18") for title,t in [("靠站",0),("上仰",.45),("俯視",.55)]])
+    strip("選擇起始朝向","停靠時水平方向試拍。數值為弧度，這組尚未加入最終的抬頭角度。",[(t,"angles/0-"+n) for t,n in [("−0.30","-0.3"),("正前方","-0.0"),("0.15","0.15"),("0.32","0.32"),("0.78","0.78"),("1.57","1.57")]])
+    body+=f'<h2>從發車到回站</h2><p>這段是實際觸控搭乘。閉園後出發，途中按兩倍速。影片以每秒 8 幀播放，沒有插幀與音軌。前後版本在不同時刻錄製，僅供檢視視野。</p>'
+    for title,path in [("新朝向","ship.mp4"),("先前朝向 · 0.4.24","../v0424/ship.mp4")]:
+        body+=f'<p>{title}</p><video controls playsinline preload="metadata" style="width:100%" src="{data(root/path,"video/mp4")}"></video>'
+    strip("回站提示","畫面中的返回管理按鈕可離開設施。",[("新朝向","player/dock6"),("舊朝向","../v0424/player/dock6")])
+    strip("六座設施 · 乘坐途中","同一輪示範園逐座透過觸控搭乘，保留當時的遊戲介面。",[(label,f"rides/seat{i}") for i,label in enumerate(["星環飛車","晨曦之輪","月桂木馬","極光塔","潮汐飛椅","星河海盜船"],1)])
+    root=Path("docs/evidence/v0425")
+    strip("0.4.25 管理視角","座椅批次及遠景階梯改版時錄製。",[(title+phase,f"final/{k}-58-{n}.png") for k,title in [(6,"船塢"),(5,"飛椅")] for n,phase in enumerate(["日","暮","夜"])])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0425" in sys.argv:
     root=Path("docs/evidence/v0425")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.25　／　遠景與第一排</p><p>兩座設施固定在運轉進度 45%，不放入遊客，避免隨機人流干擾對照。比較滑桿兩側應該非常接近。後面的百人測試另載入存檔。</p></header>"""
     for k,name,note in [(6,"星河海盜船","14 張座椅共用一個模型。全景由 74 次繪製降到 61 次。船上整批送出多 2,088 個三角形，少 4 次繪製。"),(5,"潮汐飛椅","遠景每一道踏面與金屬收邊共用 48 段圓弧。從 58 公尺拉近，45 公尺仍維持遠景，38 公尺已回到原來的 96 段。")]:

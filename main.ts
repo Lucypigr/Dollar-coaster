@@ -764,8 +764,9 @@ function enter(id) {
   pos.set(0, 1.72, 59);
   // Face the open side of each seat. Only the initial head turn changes.
   const ride = park.items.find((b) => b.id === id)?.k;
-  look = ride === 4 ? 1.12 : ride === 5 ? -0.67 : ride === 6 ? 0.78 : 0;
-  tilt = ride === 2 ? -0.15 : ride === 5 ? -0.08 : 0;
+  // Look between the two stays, above the high seat backs.
+  look = ride === 4 ? 1.12 : ride === 5 ? -0.67 : ride === 6 ? -0.18 : 0;
+  tilt = ride === 2 ? -0.15 : ride === 5 ? -0.08 : ride === 6 ? 0.085 : 0;
   $("#pad").hidden = !!id;
   dock();
 }
@@ -971,7 +972,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.25",
+    "夢境樂園 · 0.4.26",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1453,7 +1454,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.25",
+        version: "0.4.26",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

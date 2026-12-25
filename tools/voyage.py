@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     page.locator('#open').tap()
     page.wait_for_function('!debugPark().park.open && debugPark().park.items.filter(o=>[5,6].includes(o.k)).every(o=>!o.clock)')
     for k,title in enumerate(['星環飛車','晨曦之輪','月桂木馬','極光塔','潮汐飛椅','星河海盜船'],1):
-        if k not in (5,6):
+        if k not in (5,6) or (os.getenv("RIDES") and str(k) not in os.environ["RIDES"].split(",")):
             continue
         for dx,dz in [(0,0),(4,1),(-4,0),(0,3),(-2,-2)]:
             x,y=page.evaluate('''([k,dx,dz])=>{
@@ -40,7 +40,9 @@ with sync_playwright() as pw:
             draw.call(this,scene,camera)
             if(camera!==cam||debugPark().mode!=='乘坐')return
             const position=eye.getWorldPosition(cam.position.clone())
-            trip.push({clock:b.clock,cycle:b.cycle,eye:position.toArray(),error:position.distanceTo(cam.position),
+            const expected=eye.getWorldQuaternion(cam.quaternion.clone())
+            const head=expected.invert().multiply(cam.quaternion)
+            trip.push({head:head.toArray(),clock:b.clock,cycle:b.cycle,eye:position.toArray(),error:position.distanceTo(cam.position),
               q:cam.quaternion.toArray(),jpg:this.domElement.toDataURL('image/jpeg',.91).split(',')[1]})
             if(b.clock===0||trip.length>400){window.arrived=true;this.render=draw}
           }
