@@ -103,7 +103,7 @@ test("empty trials show a real stall, high-g stop, collision and derailment with
   const d = design(1);
   d[5][4] = 0;
   const stop = design(0);
-  stop[4][1] = 14;
+  stop[4][1] = 13;
   for (const [n, kind] of [
     [a, "失速"],
     [c, "撞擊"],
@@ -126,7 +126,7 @@ test("empty trials show a real stall, high-g stop, collision and derailment with
 test("same track, two dispatch seeds: arrival or paid evacuation; resume cannot double charge", () => {
   const prev = Math.random;
   try {
-    for (const key of [6, 7]) {
+    for (const key of [10, 11]) {
       let seed = key;
       Math.random = () => {
         seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -139,14 +139,14 @@ test("same track, two dispatch seeds: arrival or paid evacuation; resume cannot 
       assert.ok(approveRisk(b));
       s.open = true;
       for (let i = 0; i < 240 && !b.incident && !b.reactions; i++) step(s, net);
-      if (key === 7) {
+      if (key === 11) {
         assert.equal(b.reactions, 8);
         assert.equal(s.reputation, 100);
         continue;
       }
       assert.equal(b.incident.kind, "脫軌");
-      assert.equal(b.incident.injured, 3);
-      assert.equal(s.people.filter((p) => p.injured).length, 3);
+      assert.equal(b.incident.injured, 4);
+      assert.equal(s.people.filter((p) => p.injured).length, 4);
       assert.ok(s.reputation < 100);
       const copy = JSON.parse(JSON.stringify(s)),
         r = copy.items.at(-1),

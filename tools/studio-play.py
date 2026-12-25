@@ -39,6 +39,47 @@ with sync_playwright() as pw:
  def land(x,z):tap(*p.evaluate('a=>projectGround(a)',[x,z]))
  def state():return p.evaluate('sample()')
  try:
+  if 'modules' in sys.argv:
+   play();draw();click('#menu');click('沙盒新局');click('建立');draw()
+   click('＋ 建造');click('星環飛車 $5200');land(0,20);click('自由軌道工坊');draw()
+   for i,label in enumerate(['直行','彎道','環形','螺旋','起伏','提升','推進','減速']):
+    click('從月台開始');p.locator('aside .row').filter(has_text='螺旋').get_by_text(label,exact=True).tap();click('放置這段');click('自動接軌')
+    p.locator('aside').evaluate('e=>e.scrollTop=0')
+    draw('module'+str(i))
+    print(label,p.locator('aside p').inner_text()[:48])
+    assert state()['closed'] and not state()['issue'] and '安全' in p.locator('aside p').inner_text()
+   sys.exit(0)
+  if 'dual' in sys.argv:
+   play();draw();click('#menu');click('經營新局');click('建立');draw()
+   click('步道');land(0,44);click('確認');click('取消')
+   click('＋ 建造');click('星環飛車 $5200');land(0,20);click('自由軌道工坊');draw('start')
+   click('從月台開始');click('起伏');draw('preview')
+   for label,value in [('段長','22'),('轉向','-10'),('升降','3'),('傾斜','5')]:
+    p.get_by_label(label,exact=True).fill(value)
+   draw('adjust');click('起伏');click('放置這段');before=state()['points'];assert len(before)==9
+   click('專業編輯');assert state()['points']==before and not state()['closed']
+   click('逐段建造');click('環形');draw('ring');click('放置這段');click('自動接軌');draw('joined')
+   def signature():return (state()['points'],p.locator('aside h2').inner_text(),p.locator('aside p').inner_text())
+   closed=signature()
+   assert state()['closed'] and not state()['issue'] and '安全' in closed[2],closed
+   print('joined',len(closed[0]),closed[1:])
+   click('專業編輯');assert signature()==closed
+   click('負荷熱圖');click('多段起點');click('›');click('›');click('全推進')
+   assert all(a[4]==2 for a in state()['points'][2:5]);draw('range')
+   click('↶');assert signature()==closed
+   click('多段起點');click('‹');click('區間平滑')
+   assert state()['points']!=closed[0]
+   click('↶');click('逐段建造');assert signature()==closed
+   click('確認');draw('built')
+   assert state()['park']['items'][-1]['points']==closed[0]
+   click('親乘試車')
+   for i in range(8):draw('ride'+str(i),2.6)
+   draw('finish',6);assert state()['park']['items'][-1]['ready']
+   click('↩ 返回管理');click('#open');draw('paying',70)
+   bld=state()['park']['items'][-1]
+   assert bld['reactions'] and bld['earned']
+   print('dual passed',bld['earned'],bld['reactions'],b.version)
+   sys.exit(0)
   if 'fit' in sys.argv:
    for name in ['edge','demo']:
     play();draw();click('#menu');click('示範園' if name=='demo' else '沙盒新局');click('建立');draw()
@@ -52,7 +93,7 @@ with sync_playwright() as pw:
      click(label);draw(name+str(i))
      print(name,label,state()['station'],state()['issue'],p.locator('aside p').inner_text()[:64],flush=True)
      assert not state()['issue'] and state()['park']['items']==old
-    click('海風家庭');previous=state()['points']
+    click('專業編輯');click('海風家庭');previous=state()['points']
     for action in ['左轉','右轉','抬高','降低','平滑']:
      click(action);assert state()['points']!=previous
      click('↶');assert state()['points']==previous
@@ -67,7 +108,7 @@ with sync_playwright() as pw:
   click('雷霆俯衝');click('取消')
   assert len(state()['park']['items'])==2 and state()['park']['cash']==9980
   click('＋ 建造');click('星環飛車 $5200');land(0,20);click('自由軌道工坊');draw()
-  click('從車站畫');click('確認');assert not state()['closed']
+  click('專業編輯');click('從車站畫');click('確認');assert not state()['closed']
   for x,z in [(15,11),(17,-3),(12,-14),(0,-17),(-13,-13),(-17,0),(-14,12)]:
    tap(*p.evaluate('a=>nodePoint(a)',[x,2,z]))
   click('閉合回站');draw('hand');print('hand',state()['issue'])

@@ -226,3 +226,4 @@ body:has(#pad:not([hidden])) footer {
 aside input[type=range] { min-width:105px; height:36px; accent-color:#08776e; }
 aside p.danger,aside p.caution {border-left:4px solid #ae4325;background:#ffe0cb;color:#7b2614;padding:6px 9px;border-radius:7px;line-height:1.45}
 aside p.caution {border-color:#a87413;background:#fff1be;color:#715019}
+aside button.picked {background:#096258;color:white;box-shadow:inset 0 -3px #f6c253} aside .row input[type=range]{flex:1;min-width:90px;width:105px}

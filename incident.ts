@@ -20,7 +20,7 @@ export function upset(e: Incident, car: number, height: number, acc = 0) {
     z: impact
       ? force * (slide * 0.9 + pulse * 0.32)
       : e.kind === "失速"
-        ? -0.34 * slide
+        ? -0.05 * pulse
         : 0.14 * pulse,
     roll: force * (skid ? -0.96 * slide : impact ? 0.28 * slide : 0.06 * pulse),
     pitch: force * pulse * (impact ? 0.43 : 0.13),

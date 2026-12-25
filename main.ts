@@ -1,7 +1,9 @@
 /// <reference types="vite/client" />
+import { connect, presets, pieceError, type Piece } from "./pieces.ts";
 import { alarmFX } from "./incident.ts";
 import {
   configure,
+  resumeTrack,
   approveRisk,
   startTrial,
   needsConsent,
@@ -625,7 +627,11 @@ function report(b: Building) {
       " G",
   );
   row(
-    "刺激 " +
+    "恐懼 " +
+      f.fear +
+      "　低負荷 " +
+      f.airtime.toFixed(1) +
+      " 秒 · 刺激 " +
       f.thrill +
       "　舒適 " +
       f.comfort +
@@ -643,7 +649,8 @@ function report(b: Building) {
 function fitTrack() {
   const e = sketch,
     box = new T.Box3();
-  for (const [x, y, z] of e.nodes) box.expandByPoint(new T.Vector3(x, y, z));
+  for (const [x, y, z] of e.simple && !e.closed ? e.plan() : e.nodes)
+    box.expandByPoint(new T.Vector3(x, y, z));
   const mid = box.getCenter(new T.Vector3()),
     size = box.getSize(new T.Vector3());
   const vertical = innerWidth <= 560;
@@ -713,9 +720,11 @@ function studio(b: Building) {
       f.comfort
     : "";
 
-  const price = park.free ? 0 : quote(b, old);
+  const price = park.free || !e.closed ? 0 : quote(b, old);
   show(
-    "星環工坊 · " + (old ? "修改" : "建造") + " $" + price,
+    "星環工坊 · " +
+      (old ? "修改" : "建造") +
+      (e.closed ? " $" + price : " · " + n.length + "/80 點"),
     [
       e.note,
       msg || badge,
@@ -742,6 +751,25 @@ function studio(b: Building) {
     act("↷", () => e.undo(true)),
     button("確認", commit, "primary"),
   );
+  const tab = (label: string, on: boolean, fn: () => void) =>
+    button(
+      label,
+      () => {
+        fn();
+        studio(b);
+        panel.scrollTop = 0;
+      },
+      on ? "picked" : "",
+    );
+  row(
+    tab("逐段建造", e.simple, () => {
+      e.simple = true;
+      e.vertical = false;
+    }),
+    tab("專業編輯", !e.simple, () => {
+      e.simple = false;
+    }),
+  );
   row(
     ...names.map((name, i) =>
       act(name, () => {
@@ -752,187 +780,363 @@ function studio(b: Building) {
       }),
     ),
   );
-  row(
-    act("從車站畫", () =>
-      e.change(() => {
-        b.points = structuredClone(station);
-        e.closed = false;
-        e.index = 1;
-      }),
-    ),
-    act(e.closed ? "延伸末端" : "閉合回站", () => {
-      if (!e.closed && n.length < 6)
-        return say("至少再加 " + (6 - n.length) + " 點");
-      e.change(() => {
-        e.closed = !e.closed;
-        e.index = n.length - 1;
-      });
-    }),
-  );
-  row(
-    act("看全線", fitTrack),
-    act("平滑", () => {
-      if (n.length > 3)
-        e.change(() => {
-          b.points = smoothTrack(n);
-          e.note = "已平滑，可按 ↶ 還原";
-        });
-    }),
-    act("移車站", () => {
-      if (!e.closed) return say("請先閉合");
-      e.layer.remove();
-      sketch = null;
-      buildPanel();
-      panel.scrollTop = 0;
-      return false;
-    }),
-  );
-  row(
-    e.closed
-      ? "拖曳圓點 · 橙色負荷高，藍色慢速"
-      : "點空地接續，最後點「回」或閉合",
-  );
-  if (e.bad >= 0)
-    row(
-      act("定位問題段", () => {
-        e.index = Math.max(2, f.samples[e.bad].segment);
-        focus.copy(e.world(f.samples[e.bad].p.toArray()));
-        dist = 50;
-      }),
-    );
-  const p = e.selected,
-    i = e.index;
-  if (i >= 2) {
-    row(
-      act(
-        e.vertical ? "拖曳高度" : "拖曳平面",
-        () => (e.vertical = !e.vertical),
-      ),
-      act("刪除 " + (i + 1), () => {
-        if (n.length <= (e.closed ? 6 : 2))
-          return say("請保留月台與最低節點數");
-        e.change(() => {
-          n.splice(i, 1);
-          e.index = Math.min(n.length - 1, Math.max(2, e.index - 1));
-        });
-      }),
-      act("插入", () => {
-        if (n.length >= 80) return say("已到 80 點");
-        if (!e.closed && i === n.length - 1) return e.extend(0, 0);
-        const a = f
-          ? f.curve.getPoint((i + 0.5) / n.length).toArray()
-          : p.slice(0, 3).map((v, k) => (v + n[i + 1][k]) / 2);
-        e.change(() => {
-          n.splice(i + 1, 0, [...a, ...p.slice(3)]);
-          e.index++;
-        });
-      }),
-    );
-    row(
-      act("‹", () => (e.index = i > 2 ? i - 1 : n.length - 1)),
-      "第 " + (i + 1) + " 段",
-      act("›", () => (e.index = i < n.length - 1 ? i + 1 : 2)),
-    );
-    row(
-      act("動力 · " + drives[p[4]], () =>
-        e.change(() => (p[4] = (p[4] + 1) % 4)),
-      ),
-      act(e.advanced ? "基本" : "進階", () => (e.advanced = !e.advanced)),
-    );
-    const prev = n[i - 1],
-      angle = Math.atan2(
-        p[1] - prev[1],
-        Math.hypot(p[0] - prev[0], p[2] - prev[2]),
-      );
-    row(
-      "入坡 " +
-        Math.round((angle * 180) / Math.PI) +
-        "° · 方位 " +
-        Math.round(
-          (Math.atan2(p[0] - prev[0], prev[2] - p[2]) * 180) / Math.PI,
-        ) +
-        "°",
-    );
-    function slider(
-      label: string,
-      j: number,
-      min: number,
-      max: number,
-      step: number,
-    ) {
-      const r = document.createElement("input"),
-        v = document.createElement("span");
-      r.type = "range";
-      r.min = String(min);
-      r.max = String(max);
-      r.step = String(step);
-      const dx = p[0] - prev[0],
-        dz = p[2] - prev[2],
-        run = Math.hypot(dx, dz);
-      const initial =
-        j === 6
-          ? (Math.atan2(dx, dz) * 180) / Math.PI
-          : j === 7
-            ? (angle * 180) / Math.PI
-            : p[j];
-      r.value = String(initial);
-      r.ariaLabel = label;
-      const original = e.snapshot();
-      v.textContent = label + " " + Number(initial.toFixed(2));
-      r.oninput = () => {
-        v.textContent = label + " " + r.value;
-      };
-      r.onchange = () => {
-        const a = (Number(r.value) * Math.PI) / 180;
-        if (j === 6) {
-          p[0] = prev[0] + run * Math.sin(a);
-          p[2] = prev[2] + run * Math.cos(a);
-        } else if (j === 7)
-          p[1] = T.MathUtils.clamp(prev[1] + run * Math.tan(a), 1.5, 42);
-        else p[j] = Number(r.value);
-        e.record(original);
-        studio(b);
-      };
-      row(v, r);
-    }
-    slider("高度", 1, 1.5, 42, 0.25);
-    row(
-      ...["左轉", "右轉"].map((label, j) =>
-        act(label, () =>
+  if (e.simple) {
+    if (e.closed) {
+      row("選模板直接試玩，或從月台開始。橙色提示負荷，紅色可定位。");
+      row(
+        act("從月台開始", () => {
           e.change(() => {
-            const v = new T.Vector3(
-              p[0] - prev[0],
-              0,
-              p[2] - prev[2],
-            ).applyAxisAngle(localUp, j ? -0.175 : 0.175);
-            p[0] = prev[0] + v.x;
-            p[2] = prev[2] + v.z;
+            b.points = structuredClone(station);
+            e.closed = false;
+            e.index = 1;
+          });
+          fitTrack();
+        }),
+        act("延伸末段", () =>
+          e.change(() => {
+            e.closed = false;
+            e.index = n.length - 1;
           }),
         ),
+      );
+      row(
+        act("平滑全線", () => e.change(() => (b.points = smoothTrack(n)))),
+        act("看全線", fitTrack),
+      );
+    } else {
+      function checkPiece(next: number[][]) {
+        const problem = pieceError(next);
+        if (problem) return problem;
+        for (const v of next.slice(n.length)) {
+          const p = e.world(v);
+          if (
+            Math.max(Math.abs(p.x), Math.abs(p.z)) > 60.3 ||
+            (Math.abs(p.x) < 6 && p.z > 48)
+          )
+            return "超出園界或擋住入口，請縮短或轉向";
+        }
+        return "";
+      }
+      row(
+        act("放置這段", () => {
+          const next = e.plan(),
+            issue = checkPiece(next);
+          if (issue) return say(issue);
+          e.change(() => {
+            b.points = next;
+            e.index = next.length - 1;
+          });
+          fitTrack();
+        }),
+        act("自動接軌", () => {
+          const points = connect(n);
+          if (!points || !validNodes(points))
+            return say("請先放置一段並預留接軌空間");
+          e.load(points);
+          fitTrack();
+        }),
+      );
+      row("金色預覽。選模組再放置，自動接軌會補回程、提升鏈或煞車。");
+      row(
+        ...Object.keys(presets).map((kind: Piece) =>
+          button(
+            kind,
+            () => {
+              e.kind = kind;
+              e.options = [...presets[kind]];
+              fitTrack();
+              studio(b);
+            },
+            e.kind === kind ? "picked" : "",
+          ),
+        ),
+      );
+      const tip = document.createElement("span");
+      function update() {
+        const [length, turn] = e.options;
+        tip.textContent =
+          checkPiece(e.plan()) ||
+          (turn
+            ? "彎道半徑 " +
+              ((length * 180) / Math.PI / Math.abs(turn)).toFixed(1) +
+              " m"
+            : "直線") +
+            " · " +
+            drives[e.options[4]];
+        e.draw();
+      }
+      row(tip);
+      for (const [j, name] of ["段長", "轉向", "升降", "傾斜"].entries()) {
+        const r = document.createElement("input"),
+          v = document.createElement("span");
+        r.type = "range";
+        r.ariaLabel = name;
+        r.min = String([4, -360, -12, -55][j]);
+        r.max = String([84, 360, 12, 55][j]);
+        r.step = String([1, 5, 0.5, 5][j]);
+        r.value = String(e.options[j]);
+        const label = () =>
+          (v.textContent =
+            name + " " + r.value + (j === 0 || j === 2 ? "m" : "°"));
+        label();
+        r.oninput = () => {
+          e.options[j] = Number(r.value);
+          label();
+          update();
+        };
+        row(v, r);
+      }
+      row(
+        ...drives.map((name, i) =>
+          button(
+            name,
+            () => {
+              e.options[4] = i;
+              studio(b);
+            },
+            i === e.options[4] ? "picked" : "",
+          ),
+        ),
+      );
+      row(act("看全線", fitTrack));
+      update();
+    }
+    if (e.bad >= 0)
+      row(
+        act("定位問題段", () => {
+          e.index = Math.max(2, f.samples[e.bad].segment);
+          focus.copy(e.world(f.samples[e.bad].p.toArray()));
+          dist = 50;
+          e.simple = false;
+          panel.scrollTop = 0;
+        }),
+      );
+  } else {
+    row(
+      act("從車站畫", () =>
+        e.change(() => {
+          b.points = structuredClone(station);
+          e.closed = false;
+          e.index = 1;
+        }),
       ),
-      act("抬高", () => e.change(() => (p[1] = Math.min(42, p[1] + 1)))),
-      act("降低", () => e.change(() => (p[1] = Math.max(1.5, p[1] - 1)))),
+      act(e.closed ? "延伸末端" : "閉合回站", () => {
+        if (!e.closed && n.length < 6)
+          return say("至少再加 " + (6 - n.length) + " 點");
+        e.change(() => {
+          e.closed = !e.closed;
+          e.index = n.length - 1;
+        });
+      }),
     );
-    if (e.advanced) {
-      slider("方向°", 6, -180, 180, 1);
-      slider("入坡°", 7, -48, 48, 1);
-      slider("東西", 0, -100, 100, 0.25);
-      slider("南北", 2, -100, 100, 0.25);
-      slider("側傾°", 3, -55, 55, 1);
-      slider("曲線", 5, 0.15, 0.85, 0.025);
+    row(
+      act("看全線", fitTrack),
+      act("平滑", () => {
+        if (n.length > 3)
+          e.change(() => {
+            b.points = smoothTrack(n);
+            e.note = "已平滑，可按 ↶ 還原";
+          });
+      }),
+      act("移車站", () => {
+        if (!e.closed) return say("請先閉合");
+        e.layer.remove();
+        sketch = null;
+        buildPanel();
+        panel.scrollTop = 0;
+        return false;
+      }),
+    );
+    row(
+      e.closed
+        ? "拖曳圓點 · 橙色負荷高，藍色慢速"
+        : "點空地接續，最後點「回」或閉合",
+    );
+    if (e.bad >= 0)
+      row(
+        act("定位問題段", () => {
+          e.index = Math.max(2, f.samples[e.bad].segment);
+          focus.copy(e.world(f.samples[e.bad].p.toArray()));
+          dist = 50;
+        }),
+      );
+    const p = e.selected,
+      i = e.index;
+    if (i >= 2) {
+      row(
+        act(
+          e.vertical ? "拖曳高度" : "拖曳平面",
+          () => (e.vertical = !e.vertical),
+        ),
+        act("刪除 " + (i + 1), () => {
+          if (n.length <= (e.closed ? 6 : 2))
+            return say("請保留月台與最低節點數");
+          e.change(() => {
+            n.splice(i, 1);
+            e.index = Math.min(n.length - 1, Math.max(2, e.index - 1));
+          });
+        }),
+        act("插入", () => {
+          if (n.length >= 80) return say("已到 80 點");
+          if (!e.closed && i === n.length - 1) return e.extend(0, 0);
+          const a = f
+            ? f.curve.getPoint((i + 0.5) / n.length).toArray()
+            : p.slice(0, 3).map((v, k) => (v + n[i + 1][k]) / 2);
+          e.change(() => {
+            n.splice(i + 1, 0, [...a, ...p.slice(3)]);
+            e.index++;
+          });
+        }),
+      );
+      row(
+        act("‹", () => (e.index = i > 2 ? i - 1 : n.length - 1)),
+        "第 " + (i + 1) + " 段",
+        act("›", () => (e.index = i < n.length - 1 ? i + 1 : 2)),
+      );
+      row(
+        act("動力 · " + drives[p[4]], () =>
+          e.change(() => (p[4] = (p[4] + 1) % 4)),
+        ),
+        act(e.advanced ? "基本" : "進階", () => (e.advanced = !e.advanced)),
+      );
+      const prev = n[i - 1],
+        angle = Math.atan2(
+          p[1] - prev[1],
+          Math.hypot(p[0] - prev[0], p[2] - prev[2]),
+        );
+      row(
+        "入坡 " +
+          Math.round((angle * 180) / Math.PI) +
+          "° · 方位 " +
+          Math.round(
+            (Math.atan2(p[0] - prev[0], prev[2] - p[2]) * 180) / Math.PI,
+          ) +
+          "°",
+      );
+      function slider(
+        label: string,
+        j: number,
+        min: number,
+        max: number,
+        step: number,
+      ) {
+        const r = document.createElement("input"),
+          v = document.createElement("span");
+        r.type = "range";
+        r.min = String(min);
+        r.max = String(max);
+        r.step = String(step);
+        const dx = p[0] - prev[0],
+          dz = p[2] - prev[2],
+          run = Math.hypot(dx, dz);
+        const initial =
+          j === 6
+            ? (Math.atan2(dx, dz) * 180) / Math.PI
+            : j === 7
+              ? (angle * 180) / Math.PI
+              : p[j];
+        r.value = String(initial);
+        r.ariaLabel = label;
+        const original = e.snapshot();
+        v.textContent = label + " " + Number(initial.toFixed(2));
+        r.oninput = () => {
+          v.textContent = label + " " + r.value;
+        };
+        r.onchange = () => {
+          const a = (Number(r.value) * Math.PI) / 180;
+          if (j === 6) {
+            p[0] = prev[0] + run * Math.sin(a);
+            p[2] = prev[2] + run * Math.cos(a);
+          } else if (j === 7)
+            p[1] = T.MathUtils.clamp(prev[1] + run * Math.tan(a), 1.5, 42);
+          else p[j] = Number(r.value);
+          e.record(original);
+          studio(b);
+        };
+        row(v, r);
+      }
+      slider("高度", 1, 1.5, 42, 0.25);
+      row(
+        ...["左轉", "右轉"].map((label, j) =>
+          act(label, () =>
+            e.change(() => {
+              const v = new T.Vector3(
+                p[0] - prev[0],
+                0,
+                p[2] - prev[2],
+              ).applyAxisAngle(localUp, j ? -0.175 : 0.175);
+              p[0] = prev[0] + v.x;
+              p[2] = prev[2] + v.z;
+            }),
+          ),
+        ),
+        act("抬高", () => e.change(() => (p[1] = Math.min(42, p[1] + 1)))),
+        act("降低", () => e.change(() => (p[1] = Math.max(1.5, p[1] - 1)))),
+      );
+      if (e.advanced) {
+        slider("方向°", 6, -180, 180, 1);
+        slider("入坡°", 7, -48, 48, 1);
+        slider("東西", 0, -100, 100, 0.25);
+        slider("南北", 2, -100, 100, 0.25);
+        slider("側傾°", 3, -55, 55, 1);
+        slider("曲線", 5, 0.15, 0.85, 0.025);
+      }
+    }
+    row(
+      ...["直線", "上坡", "下坡"].map((label, j) =>
+        act(label, () => e.extend(0, [0, 4, -4][j])),
+      ),
+    );
+    row(
+      act("左彎", () => e.extend(-40, 0)),
+      act("側傾彎", () => e.extend(-45, 1, -24)),
+      act("右彎", () => e.extend(40, 0)),
+    );
+    if (f && !f.error) {
+      const selected = f.samples.filter((s) => s.segment === i);
+      row(
+        act(e.heat ? "關閉熱圖" : "負荷熱圖", () => (e.heat = !e.heat)),
+        act(
+          e.anchor < 2 ? "多段起點" : "取消多選",
+          () => (e.anchor = e.anchor < 2 ? i : -1),
+        ),
+      );
+      if (e.anchor >= 2 && i >= 2 && e.anchor < n.length) {
+        const lo = Math.min(e.anchor, i),
+          hi = Math.max(e.anchor, i);
+        row(
+          "第 " + (lo + 1) + " 至 " + (hi + 1) + " 段",
+          act("區間平滑", () =>
+            e.change(() => {
+              const sm = smoothTrack(n);
+              b.points = n.map((a, j) => (j >= lo && j <= hi ? sm[j] : a));
+            }),
+          ),
+        );
+        row(
+          ...drives.map((d, k) =>
+            act("全" + d, () =>
+              e.change(() => {
+                for (let j = lo; j <= hi; j++) n[j][4] = k;
+              }),
+            ),
+          ),
+        );
+      }
+      if (e.heat) row("藍色低負荷，黃色中等，紅色高負荷");
+      if (selected.length)
+        row(
+          "第 " +
+            (i + 1) +
+            " 段 · " +
+            Math.round(Math.max(...selected.map((s) => s.speed)) * 3.6) +
+            " km/h · " +
+            Math.max(...selected.map((s) => s.g)).toFixed(2) +
+            " G",
+        );
+      report(b);
     }
   }
-  row(
-    ...["直線", "上坡", "下坡"].map((label, j) =>
-      act(label, () => e.extend(0, [0, 4, -4][j])),
-    ),
-  );
-  row(
-    act("左彎", () => e.extend(-40, 0)),
-    act("側傾彎", () => e.extend(-45, 1, -24)),
-    act("右彎", () => e.extend(40, 0)),
-  );
-  if (f && !f.error) report(b);
   const key = "dreamscape.flight.1";
   try {
     const list = JSON.parse(localStorage.getItem(key) || "[]");
@@ -1303,6 +1507,7 @@ function inspect(b) {
 function enter(id) {
   reset();
   riding = id;
+  headPitch = headLift = headRoll = 0;
 
   paused = speed;
   speed = 1;
@@ -1378,7 +1583,7 @@ function validate(s) {
   }
   for (const b of s.items)
     if (freeTrack(b)) {
-      configure(s, b);
+      resumeTrack(s, b);
       for (const key of ["accepted", "tested", "pending"]) {
         b[key] ??= false;
         if (typeof b[key] !== "boolean") throw Error();
@@ -1386,8 +1591,6 @@ function validate(s) {
       if (b.incident) {
         const e = b.incident;
         if (
-          !b.hazard ||
-          e.kind !== b.hazard.kind ||
           !Number.isFinite(e.elapsed) ||
           e.elapsed < 0 ||
           e.elapsed > 9 ||
@@ -1399,9 +1602,6 @@ function validate(s) {
           b.fix
         )
           throw Error();
-        const f = profile(b.points);
-        e.time = f.seconds[b.hazard.index];
-        e.speed = f.samples[b.hazard.index].speed;
       }
       if (b.pending && (!b.clock || !b.hazard)) throw Error();
       if (!permission(b) && !b.clock) b.ready = false;
@@ -1582,7 +1782,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.5.1",
+    "夢境樂園 · 0.5.2",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -1723,7 +1923,9 @@ function hud() {
           : mode + " · 拖曳轉頭"
         : draft
           ? sketch
-            ? "工坊 · 拖曳節點或雙指轉動視角"
+            ? sketch.simple
+              ? "逐段建造 · 雙指縮放與旋轉"
+              : "專業編輯 · 拖曳節點或雙指轉動視角"
             : "點地面定位，再按確認"
           : !park.open
             ? "從大門步道接到設施入口，點「已閉園」開園"
@@ -1999,6 +2201,9 @@ function resize() {
   }
 }
 onresize = resize;
+let headPitch = 0,
+  headLift = 0,
+  headRoll = 0;
 function camera(dt) {
   if (following && mode === "管理")
     views.get(following)?.seats[0].getWorldPosition(focus);
@@ -2036,7 +2241,8 @@ function camera(dt) {
     cam.position.copy(pos);
     cam.rotation.set(tilt, look, 0, "YXZ");
   } else {
-    const coaster = park.items.find((o) => o.id === riding)?.k === 1;
+    const ride = park.items.find((o) => o.id === riding),
+      coaster = ride?.k === 1;
     let seat = views.get(riding).seats[coaster ? [0, 4, 6][seatChoice] : 0];
     seat.getWorldPosition(cam.position);
     seat.getWorldQuaternion(cam.quaternion);
@@ -2044,6 +2250,36 @@ function camera(dt) {
       const e = new T.Euler().setFromQuaternion(cam.quaternion, "YXZ");
       e.z *= 0.28;
       cam.quaternion.setFromEuler(e);
+    }
+    if (coaster && freeTrack(ride)) {
+      const f = profile(ride.points),
+        u = f.at(ridePhase(ride, acc)) * f.samples.length;
+      const a = f.samples[Math.floor(u) % f.samples.length],
+        next = f.samples[(Math.floor(u) + 1) % f.samples.length];
+      const mix = (k: string) => T.MathUtils.lerp(a[k], next[k], u % 1);
+      // Seat-relative spring response. Keep eyes inside the seat envelope.
+      const gain =
+        ride.incident || !(ride.clock || ride.test) || mix("speed") < 1
+          ? 0
+          : stableView
+            ? 0.3
+            : 1;
+      const alpha = dt > 0 ? 1 - Math.exp(-dt * 8) : 1;
+      headPitch +=
+        alpha *
+        (gain * T.MathUtils.clamp(mix("longitudinal") * 0.009, -0.065, 0.065) -
+          headPitch);
+      headLift +=
+        alpha *
+        (gain * T.MathUtils.clamp((1 - mix("normal")) * 0.085, -0.065, 0.095) -
+          headLift);
+      headRoll +=
+        alpha *
+        (gain * T.MathUtils.clamp(mix("lateral") * 0.035, -0.075, 0.075) -
+          headRoll);
+      cam.translateY(headLift);
+      cam.rotateX(headPitch);
+      cam.rotateZ(headRoll);
     }
     cam.rotateY(look);
     cam.rotateX(tilt);
@@ -2158,7 +2394,17 @@ function frame(now) {
               .applyQuaternion(dummy.quaternion)
               .add(dummy.position);
             foot.y = soilLevel(lawn, foot.x, foot.z) + 0.1;
-            dummy.position.lerp(foot, T.MathUtils.smoothstep(u, 0, 0.45));
+            const drop = T.MathUtils.clamp(u / 0.45, 0, 1);
+            const y0 = dummy.position.y;
+            dummy.position.lerp(foot, T.MathUtils.smoothstep(drop, 0, 1));
+            if (p.injured) {
+              dummy.position.y = Math.max(
+                foot.y,
+                T.MathUtils.lerp(y0, foot.y, drop * drop) +
+                  0.35 * Math.sin(Math.PI * drop),
+              );
+              dummy.rotateX(0.65 * Math.sin(Math.PI * drop));
+            }
             dummy.position.lerp(
               new T.Vector3(x + p.lane, 0.11, z + index * 0.44),
               T.MathUtils.smoothstep(u, 0.45, 1),
@@ -2234,7 +2480,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.5.1",
+        version: "0.5.2",
         width: canvas.width,
         height: canvas.height,
         quality: low

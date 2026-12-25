@@ -1,8 +1,17 @@
+import { appendPiece, presets, type Piece } from "./pieces.ts";
 import * as T from "three";
-import { profile, station, validNodes, design } from "./flight.ts";
+import { Route, profile, station, validNodes, design } from "./flight.ts";
 import type { Building } from "./sim.ts";
 const up = new T.Vector3(0, 1, 0);
 export class Sketch {
+  simple = true;
+  kind: Piece = "環形";
+  options = [...presets.環形];
+  anchor = -1;
+  heat = false;
+  plan() {
+    return appendPiece(this.nodes, this.kind, this.options);
+  }
   index = 2;
   closed = true;
   advanced = false;
@@ -18,6 +27,7 @@ export class Sketch {
   cam: T.Camera;
   constructor(b: Building, cam: T.Camera, canvas: HTMLCanvasElement) {
     this.b = b;
+    this.simple = !b.id;
     this.cam = cam;
     this.layer.style.pointerEvents = "none";
     canvas.after(this.layer);
@@ -50,17 +60,21 @@ export class Sketch {
   }
   change(fn: () => void) {
     const s = this.snapshot();
+    this.note = "";
     fn();
     this.record(s);
   }
   undo(forward = false) {
     const stack = forward ? this.future : this.past;
     if (stack.length) {
+      this.note = "";
+      this.anchor = -1;
       (forward ? this.past : this.future).push(this.snapshot());
       this.restore(stack.pop()!);
     }
   }
   load(points: number[][]) {
+    this.anchor = -1;
     if (!validNodes(points)) throw Error("Invalid blueprint");
     this.change(() => {
       this.b.points = structuredClone(points);
@@ -91,6 +105,7 @@ export class Sketch {
     return j;
   }
   down(e: PointerEvent) {
+    if (this.simple) return;
     const i = this.nearest(e.clientX, e.clientY);
     if (i < 2) return;
     this.index = i;
@@ -139,6 +154,7 @@ export class Sketch {
     this.draw();
   }
   tap(x: number, y: number) {
+    if (this.simple) return;
     const i = this.nearest(x, y);
     if (!this.closed) {
       if (i === 0 && this.nodes.length >= 6) {
@@ -183,6 +199,7 @@ export class Sketch {
       this.index = i + 1;
     });
   }
+  private rendered = "";
   draw() {
     const c = this.layer,
       w = innerWidth,
@@ -192,6 +209,26 @@ export class Sketch {
       c.width = w * dpr;
       c.height = h * dpr;
     }
+    // Skip repainting the overlay between camera or track edits.
+    const key = JSON.stringify([
+      w,
+      h,
+      dpr,
+      this.cam.matrixWorld.elements,
+      this.cam.projectionMatrix.elements,
+      this.nodes,
+      this.simple,
+      this.kind,
+      this.options,
+      this.index,
+      this.anchor,
+      this.closed,
+      this.heat,
+      this.bad,
+      !!this.drag,
+    ]);
+    if (this.rendered === key) return;
+    this.rendered = key;
     const g = c.getContext("2d");
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
@@ -205,7 +242,46 @@ export class Sketch {
     };
     g.lineCap = "round";
     const pts = this.nodes.map((p) => this.screen(p));
-    if (!this.closed || this.drag) {
+    if (this.simple && !this.closed) {
+      const planned = this.plan(),
+        curve = new Route(planned);
+      let prev = pts[0];
+      for (let j = 1; j < planned.length; j++) {
+        const color = j >= pts.length ? "#ffcb38" : "#62ffe5";
+        g.beginPath();
+        g.moveTo(prev[0], prev[1]);
+        for (let k = 1; k <= 10; k++) {
+          const v = curve.getPoint((j - 1 + k / 10) / planned.length),
+            q = this.screen(v.toArray());
+          g.lineTo(q[0], q[1]);
+          prev = q;
+        }
+        g.strokeStyle = "#0e3949";
+        g.lineWidth = 8;
+        g.stroke();
+        g.strokeStyle = color;
+        g.lineWidth = 4;
+        g.stroke();
+        const a = planned[j],
+          end = this.screen(a);
+        line(end, this.screen([a[0], 0, a[2]]), "#143747aa", 2);
+        if (j >= pts.length) {
+          const angle = (a[3] * Math.PI) / 180,
+            dir = curve.getTangent(j / planned.length);
+          const side = new T.Vector3(dir.z, 0, -dir.x)
+            .normalize()
+            .applyAxisAngle(dir, angle)
+            .multiplyScalar(1.5);
+          const v = new T.Vector3(...a.slice(0, 3));
+          line(
+            this.screen(v.clone().add(side).toArray()),
+            this.screen(v.sub(side).toArray()),
+            color,
+            3,
+          );
+        }
+      }
+    } else if (!this.closed || this.drag) {
       for (let i = 1; i < pts.length; i++)
         line(pts[i - 1], pts[i], "#ffd878", 5);
       if (this.closed) line(pts.at(-1), pts[0], "#ffd878", 5);
@@ -225,16 +301,23 @@ export class Sketch {
             path[(i + 1) % path.length],
             width === 8
               ? "#143747"
-              : danger.has(s.segment) ||
-                  (this.bad >= 0 && s.segment === f.samples[this.bad]?.segment)
-                ? "#ff413a"
-                : s.warning.startsWith("慢")
-                  ? "#7acaff"
-                  : s.warning
-                    ? "#ff9933"
-                    : s.segment === this.index
-                      ? "#ffeb73"
-                      : "#63ffe3",
+              : !this.simple && this.heat
+                ? s.g > 2
+                  ? "#ff493f"
+                  : s.g > 1.25
+                    ? "#ffde64"
+                    : "#59dbff"
+                : danger.has(s.segment) ||
+                    (this.bad >= 0 &&
+                      s.segment === f.samples[this.bad]?.segment)
+                  ? "#ff413a"
+                  : s.warning.startsWith("慢")
+                    ? "#7acaff"
+                    : s.warning
+                      ? "#ff9933"
+                      : s.segment === this.index
+                        ? "#ffeb73"
+                        : "#63ffe3",
             width,
           );
         });
@@ -246,7 +329,15 @@ export class Sketch {
       const p = this.nodes[i];
       line([x, y], this.screen([p[0], 0, p[2]]), "#123a4588", 1.5);
       g.fillStyle =
-        i === this.index ? "#ffdb66" : i < 2 ? "#ba4733" : "#104854";
+        i === this.index ||
+        (!this.simple &&
+          this.anchor >= 2 &&
+          i >= Math.min(this.index, this.anchor) &&
+          i <= Math.max(this.index, this.anchor))
+          ? "#ffdb66"
+          : i < 2
+            ? "#ba4733"
+            : "#104854";
       g.beginPath();
       g.arc(x, y, i === this.index ? 14 : 11, 0, Math.PI * 2);
       g.fill();

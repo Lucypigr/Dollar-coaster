@@ -113,7 +113,7 @@ export function design(n: number) {
     ]),
   ];
 }
-class Route extends Curve<V> {
+export class Route extends Curve<V> {
   pts: V[];
   tangents: V[];
   constructor(nodes: number[][]) {
@@ -220,6 +220,9 @@ export function flight(nodes: number[][]) {
       bank: roll(u),
       drive: nodes[segment][4],
       speed: 0,
+      longitudinal: 0,
+      normal: 1,
+      lateral: 0,
       g: 1,
       warning: "",
     };
@@ -299,6 +302,7 @@ export function flight(nodes: number[][]) {
   limits.push(0);
   for (let i = n - 1; i >= 0; i--)
     limits[i] = Math.min(limits[i], Math.sqrt(limits[i + 1] ** 2 + 11 * ds));
+  let airtime = 0;
   const speed = [0],
     seconds = [0];
   let peak = 0,
@@ -312,12 +316,17 @@ export function flight(nodes: number[][]) {
       d = tangents[i],
       v = (s.speed = speed[i]),
       motor = s.drive === 1 || s.drive === 2;
-    const energy = v * v - 19.62 * d.y - (0.42 + 0.004 * v * v) * ds;
-    const next = Math.min(
-      limits[i + 1],
-      Math.sqrt(v * v + (s.drive === 2 ? 12 : 8) * ds),
-      Math.sqrt(Math.max(0, energy, motor ? (s.drive === 1 ? 36 : 324) : 0)),
-    );
+    // Work per unit mass. Limit driven acceleration, never cap gravity on a descent.
+    const dsActual = d.length();
+    const energy = v * v - 19.62 * d.y - (0.42 + 0.004 * v * v) * dsActual;
+    const traction = motor
+      ? Math.min(
+          s.drive === 1 ? 36 : 324,
+          v * v + (s.drive === 2 ? 12 : 8) * dsActual,
+        )
+      : 0;
+    const next = Math.min(limits[i + 1], Math.sqrt(Math.max(energy, traction)));
+    s.longitudinal = (next * next - v * v) / (2 * Math.max(dsActual, 1e-6));
     if (i < n - 1 && next < 0.35)
       flag(i, "失速", 80, "可能失速卡在坡道，請在上坡前加提升鏈");
     speed.push(next);
@@ -332,7 +341,10 @@ export function flight(nodes: number[][]) {
       .applyAxisAngle(d.clone().normalize(), s.bank);
     a.y += 1;
     s.g = a.length();
-    const lat = Math.abs(side.dot(a));
+    s.lateral = side.dot(a);
+    s.normal = a.dot(d.clone().normalize().cross(side));
+    if (s.normal < 0.55 && v > 4) airtime += seconds[i + 1] - seconds[i];
+    const lat = Math.abs(s.lateral);
     peak = Math.max(peak, s.g);
     lateral += lat;
     jerk += Math.abs(s.g - prev);
@@ -377,6 +389,9 @@ export function flight(nodes: number[][]) {
   );
   const nausea = Math.round(clamp((lateral / n) * 105 + (jerk / length) * 95));
   const comfort = Math.round(clamp(103 - nausea * 0.86 - 12 * (peak - 1)));
+  const fear = Math.round(
+    clamp(peak * 8 + nausea * 0.45 + airtime * 10 + thrill * 0.24),
+  );
   const appeal = Math.round(
     clamp(
       comfort * 0.47 +
@@ -402,6 +417,8 @@ export function flight(nodes: number[][]) {
     maxSpeed,
     peak,
     thrill,
+    fear,
+    airtime,
     nausea,
     comfort,
     appeal,
@@ -475,7 +492,8 @@ export function review(b: Building, p: { fav: number; lane?: number }) {
     (f.appeal - 40) * 0.36 +
       f.comfort * 0.09 -
       Math.abs(goal - f.thrill) * 0.43 -
-      f.nausea * 0.14,
+      f.nausea * 0.14 -
+      Math.max(0, f.fear - goal) * 0.08,
   );
 }
 const world = (b: Building, p: V) =>

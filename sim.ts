@@ -355,6 +355,7 @@ export function queueFor(s: Park, b: Building) {
 // departure. Only simulated customers pay, once, at the actual departure.
 export type Incident = {
   kind: Hazard["kind"];
+  index: number;
   time: number;
   elapsed: number;
   trial: boolean;
@@ -367,6 +368,27 @@ export function configure(s: Park, b: Building) {
   const layout = survey(s, b, types);
   b.piers = layout.piers;
   b.hazard = worse(profile(b.points).risk, layout.risk);
+}
+// Version 0.5.1 recorded the impact sample on the hazard. Keep the actual
+// impact even if a physics update changes the predicted worst point.
+export function resumeTrack(s: Park, b: Building) {
+  const saved = b.hazard,
+    e = b.incident;
+  configure(s, b);
+  if (!e) return;
+  const f = profile(b.points);
+  const index = e.index ?? saved?.index;
+  if (
+    !Number.isSafeInteger(index) ||
+    !f.samples[index] ||
+    f.samples[index].segment + 1 !== e.segment ||
+    !["失速", "急停", "撞擊", "脫軌"].includes(e.kind) ||
+    !Number.isFinite(e.speed) ||
+    e.speed < 0
+  )
+    throw Error("Invalid incident sample");
+  e.index = index;
+  e.time = f.seconds[index];
 }
 export function needsConsent(b: Building) {
   return (b.hazard?.severity ?? 0) >= 30;
@@ -403,7 +425,7 @@ export function occurrence(b: Building) {
 }
 function emergency(s: Park, b: Building, dt: number) {
   const h = b.hazard;
-  if (!h || (!b.test && !b.clock)) return false;
+  if ((!h && !b.incident) || (!b.test && !b.clock)) return false;
   if (!b.incident) {
     const f = profile(b.points),
       t = f.seconds[h.index];
@@ -412,6 +434,7 @@ function emergency(s: Park, b: Building, dt: number) {
     const trial = !!b.test,
       impact = h.kind === "脫軌" || h.kind === "撞擊";
     const ev: Incident = (b.incident = {
+      index: h.index,
       kind: h.kind,
       time: t,
       elapsed: 0,
@@ -509,7 +532,24 @@ export function board(s: Park, net: ReturnType<typeof roads>, b: Building) {
   return "";
 }
 export function ridePhase(b: Building, acc = 0) {
-  if (b.incident) return b.incident.time;
+  if (b.incident) {
+    const e = b.incident;
+    if (e.kind !== "失速") return e.time;
+    const f = profile(b.points),
+      i = e.index;
+    // Roll back along the same rail until the catch engages, at most 2 m.
+    const t = Math.min(1, (e.elapsed + acc) / 1.55);
+    const rise = f.samples[(i + 1) % f.samples.length].p.y - f.samples[i].p.y;
+    const retreat =
+      Math.min(
+        i,
+        Math.max(0, 9.81 * rise) * 2,
+        (2 * f.samples.length) / f.length,
+      ) *
+      (0.5 - 0.5 * Math.cos(t * Math.PI));
+    const j = Math.floor(i - retreat);
+    return f.seconds[j] + (i - retreat - j) * (f.seconds[j + 1] - f.seconds[j]);
+  }
   if (b.clock) return runningTime(b, acc);
   return b.test ? Math.min(b.cycle, Math.max(0, b.cycle - b.test + acc)) : 0;
 }

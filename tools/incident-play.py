@@ -43,7 +43,7 @@ with sync_playwright() as pw:
   play();draw();click('#menu');click('經營新局');click('建立');draw()
   click('步道');land(0,44);click('確認');click('取消')
   click('＋ 建造');click('星環飛車 $5200');land(0,20);click('自由軌道工坊');draw('entry')
-  click('雷霆俯衝')
+  click('專業編輯');click('雷霆俯衝')
   for _ in range(3):click('›')
   click('動力 · 煞車')
   assert '危險' in p.locator('aside p').inner_text()
@@ -58,25 +58,27 @@ with sync_playwright() as pw:
   click('風險營運');click('承擔風險並開放');assert car()['ready']
   click('#open');click('#menu');click('存檔');click('關閉')
   def seeded(seed):
-   p.evaluate("""seed=>{const prev=Math.random;try{
+   p.evaluate("""seed=>{
    Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
    for(let i=0;i<250;i++){step(park,net);const b=park.items.at(-1);if(b.reactions||b.pending)break}
-   }finally{Math.random=prev}}""",seed)
-  seeded(7);draw('clean')
-  assert car()['reactions']>0 and not car()['incident'];print('seed 7 finished',car()['reactions'])
+   }""",seed)
+  seeded(11);draw('clean')
+  assert car()['reactions']>0 and not car()['incident'];print('seed 11 finished',car()['reactions'])
   click('#menu');click('讀檔');draw()
-  seeded(6);assert car()['pending'] and car()['batch']==8
+  seeded(10);assert car()['pending'] and car()['batch']==8
   land(0,38)
   click('觀察列車')
   p.evaluate("""()=>{const b=park.items.at(-1);const stop=profile(b.points).seconds[b.hazard.index]
    for(let i=0;i<200&&ridePhase(b)<stop-.65;i++)step(park,net)}""")
   for i in range(12):draw('impact%02d'%i,.2)
-  ev=car()['incident'];print('seed 6',ev,state()['park']['reputation'])
+  ev=car()['incident'];print('seed 10',ev,state()['park']['reputation'])
   assert ev['kind']=='脫軌' and ev['injured'] and ev['loss']>0
   click('#menu');click('存檔');before=state()['park'];click('讀檔');draw('resume')
   assert state()['park']['cash']==before['cash'] and car()['incident']==ev
   click('#menu');click('回到全景');draw();land(0,38);click('車上視角');draw('cab');assert state()['mode']=='乘坐'
-  click('↩ 返回管理');click('#menu');click('回到全景');draw();land(0,38);click('觀察列車');draw('evacuate',3);draw('stopped',6)
+  click('↩ 返回管理');click('#menu');click('回到全景');draw();land(0,38);click('觀察列車')
+  for i in range(8):draw('fall%02d'%i,.4)
+  draw('evacuate',.4);draw('stopped',6)
   assert car()['age']>=180 and not car()['clock'] and not any(v['state']=='ride' for v in state()['park']['people'])
   click('#menu');click('回到全景');draw();land(0,38);draw('damage')
   click('派工維修 $60');draw('',9);assert car()['age']==0 and not car()['ready']
