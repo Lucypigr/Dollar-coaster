@@ -2833,3 +2833,56 @@ test("ship restraint stays centred on both hand targets and inside a paired seat
     }
   }
 });
+
+test("ship badge sits against an outward facing crown and leaves the far shell intact", async () => {
+  const { model } = await import("../art.ts");
+  const ship = model(make(6, 0, 0));
+  const bank = ship.root.getObjectByName("ship-seats");
+  for (const distance of [3, 80, 3]) {
+    ship.detail(distance);
+    const geo = bank.geometry;
+    const sample = new T.Mesh(geo, new T.MeshBasicMaterial());
+    const layers = (x,y) => new T.Raycaster(
+      new T.Vector3(x,y,-1), new T.Vector3(0,0,1)
+    ).intersectObject(sample).map(h => ({
+      z:h.point.z,
+      color:new T.Color().fromBufferAttribute(geo.attributes.color,h.face.a).getHex()
+    }));
+    if (distance===80) {
+      assert.equal(layers(0,0.68)[0].color,0xe95239);
+      continue;
+    }
+    assert.equal(layers(0,0.68)[0].color,0xffb232);
+    for (const x of [-0.25,-0.12,0,0.12,0.25]) {
+      for (const y of [0.65,0.68,0.71]) {
+        const hits=layers(x,y);
+        const pad=hits.find(h=>h.color===0x245667);
+        const rim=hits.findLast(h=>h.color===0xffb232);
+        const shell=hits.find(h=>h.color===0xe95239);
+        assert.ok(pad && rim && shell);
+        assert.ok(rim.z<pad.z && pad.z<shell.z && shell.z-rim.z<0.035);
+      }
+    }
+    for(const d of [-1,1]){
+      // The original shell used to pierce the rolled front at its bevel.
+      for(const u of [0.315,0.34,0.35,0.375]){
+        const front=new T.Raycaster(new T.Vector3(u*d,0.727,0),new T.Vector3(0,0,-1));
+        const hit=front.intersectObject(sample)[0];
+        assert.equal(new T.Color().fromBufferAttribute(geo.attributes.color,hit.face.a).getHex(),0x245667);
+      }
+      assert.equal(layers(0.12*d,0.7)[0].color,0xffe9ba);
+      assert.equal(layers(0.162*d,0.26)[0].color,0xa9babb);
+    }
+  }
+});
+
+test("both bag styles clear the ship upholstery in close and street views", async () => {
+  const { measure } = await import("./pack-clearance.mjs");
+  const rows = await measure(".", true);
+  assert.equal(rows.length,4);
+  for (const row of rows) {
+    assert.ok(row.samples >= 40);
+    assert.ok(row.minDepthMm > 12);
+    assert.equal(row.penetration, 0);
+  }
+});

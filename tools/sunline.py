@@ -38,7 +38,33 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0441" in sys.argv:
+if "--0442" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0442")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.42　／　晴灣島・座椅背面與頭墊</p><p>從海盜船第一席往前看。向左拉可看完整新版，向右拉可看改版前。</p></header>"""
+    rides=[('海盜船','boat',6),('摩天輪','wheel',2),('極光塔','tower',4)]
+    def compare(title,note,folders,choices):
+        left,right=folders
+        pair(title,note,'0.4.41','0.4.42',[(label,left+'/'+key+'.png',right+'/'+key+'.png') for label,key in choices])
+    for left,right,count in [('old','final',15),('before','empty',8)]:
+        a,b=[json.loads((root/k/'poses.json').read_text()) for k in (left,right)]
+        assert len(a)==len(b)==count
+        for x,y in zip(a,b):
+            assert all(x[k]==y[k] for k in ('name','cam','time'))
+            name=x['name']+'.png'
+            if x['name'] in ('day','night','dusk','ride-coaster','ride-side','ride-swing'):
+                assert (root/left/name).read_bytes()==(root/right/name).read_bytes()
+            if x['name'] in ('boat','wheel','tower','ride-boat','rear-wheel','rear-boat','rear-tower'):
+                assert (root/left/name).read_bytes()!=(root/right/name).read_bytes()
+    compare('乘坐視野','以第一席檢查前排高度及視線。',('old','final'),[(label,'ride-'+key) for label,key,_ in rides])
+    compare('椅背與頭墊','切換前後角度，查看星芒飾板、金屬肋條及頭墊邊緣。',('before','empty'),[(label+view,prefix+key) for view,prefix in [('後','rear-'),('前','')] for label,key,_ in rides])
+    compare('乘客近景','保留原座位、背包與握桿位置。',('old','final'),[(label,key) for label,key,_ in rides])
+    strip('觸控搭乘','透過示範園的搭乘按鈕進入。',[(label+view,'rides/'+prefix+str(i)) for label,_,i in rides for view,prefix in [('登車','board'),('途中','seat')]])
+    strip('全園遠景','三個時段各自與舊版同鏡位比較。',[('白天','final/day.png'),('黃昏','final/dusk.png'),('夜間','final/night.png')])
+    strip('本機驗證','Chromium 軟體渲染。',[('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0441" in sys.argv:
     import json
     root=Path("docs/evidence/v0441")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.41　／　晴灣島・座艙細節</p><p>拖曳分隔線比較扶手輪廓、側板與握桿。木馬和飛椅保留原設計，供對照。</p></header>"""

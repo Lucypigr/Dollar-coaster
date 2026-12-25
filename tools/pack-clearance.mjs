@@ -1,22 +1,22 @@
 // In the chair frame, measure depth along -Z to the first occupied shell
-// surface. Extract the real shell triangles, excluding slider and trim.
+// surface. Tide isolates its sliding assembly. Ship includes the new crown.
 import * as T from "three";
 import { resolve } from "node:path";
 import { make } from "../sim.ts";
 import { model } from "../art.ts";
 import { hipLift } from "../grip.ts";
 import assert from "node:assert/strict";
-export async function measure(base) {
+export async function measure(base, ship = false) {
   const rows = [];
   const { createCrowd } = await import(resolve(base, "crowd.ts"));
-  const ride = model(make(5, 0, 0));
+  const ride = model(make(ship ? 6 : 5, 0, 0));
   const scene = new T.Scene(),
     crowd = createCrowd(scene);
   for (const distance of [3, 17]) {
     ride.detail(distance);
-    const geo = ride.root.getObjectByName("tide-chairs").geometry;
+    const geo = ride.root.getObjectByName(ship ? "ship-seats" : "tide-chairs").geometry;
     const index = Array.from(geo.index.array).filter(
-      (i) => geo.attributes.shell.getX(i) === 1,
+      (i) => ship || geo.attributes.shell.getX(i) === 1,
     );
     assert(index.length > 0 && index.length % 3 === 0);
     const shell = new T.Mesh(
@@ -37,7 +37,7 @@ export async function measure(base) {
         1,
         false,
         true,
-        5,
+        ship ? 6 : 5,
       );
       crowd.finish();
       let samples = 0,
@@ -83,5 +83,5 @@ export async function measure(base) {
   return rows;
 }
 if (import.meta.main)
-  for (const row of await measure(process.argv[2]))
+  for (const row of await measure(process.argv[2], process.argv.includes("--ship")))
     console.log(JSON.stringify(row));

@@ -1331,6 +1331,157 @@ function tideTrim(g: T.Group) {
   mesh(g, new T.TubeGeometry(piping, 22, 0.018, 6), cream).userData.nearOnly =
     true;
 }
+// A rolled upholstered crown with a pressed enamel back. The shoulder
+// folds taper into the moulding, keeping the original front contact plane.
+function seatBack(g: T.Group, x: number, y: number, z: number, ship: boolean) {
+  const begin = g.children.length;
+  const fabric = ship ? 0x245667 : 0x358394;
+  const sections = [
+    [-0.392, 0.75, 0.8],
+    [-0.378, 0.91, 0.94],
+    [-0.342, 1, 1],
+    [-0.264, 1.035, 1.02],
+    [0, 1.08, 1.03],
+    [0.264, 1.035, 1.02],
+    [0.342, 1, 1],
+    [0.378, 0.91, 0.94],
+    [0.392, 0.75, 0.8],
+  ];
+  // Sweep the same contour between the paired end folds. The internal
+  // bottom seam is buried inside the original load-bearing shell.
+  const contour = [
+    [0.59, -0.35],
+    [0.688, -0.309],
+    [0.726, -0.303],
+    [0.766, -0.319],
+    [0.816, -0.353],
+    [0.84, -0.418],
+    [0.833, -0.474],
+    [0.798, -0.518],
+    [0.762, -0.536],
+    [0.61, -0.525],
+    [0.563, -0.501],
+    [0.575, -0.409],
+  ];
+  const vertices: number[] = [],
+    indices: number[] = [];
+  const n = contour.length;
+  for (const [i, [u, h, d]] of sections.entries()) {
+    for (const [j, [v, w]] of contour.entries()) {
+      vertices.push(u, 0.695 + (v - 0.695) * h, -0.419 + (w + 0.419) * d);
+      if (!i) continue;
+      const a = (i - 1) * n + j,
+        b = (i - 1) * n + ((j + 1) % n);
+      indices.push(a, a + n, b, b, a + n, b + n);
+    }
+  }
+  const end = vertices.length / 3 - n;
+  for (let j = 1; j < n - 1; j++)
+    indices.push(0, j, j + 1, end, end + j + 1, end + j);
+  const crown = new T.BufferGeometry();
+  crown.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+  crown.setIndex(indices);
+  crown.computeVertexNormals();
+  mesh(g, crown, fabric, x, y, z);
+
+  // Inlay follows the inclined face. Artwork is authored from behind,
+  // with the star and paired fins contained inside the brass border.
+  function inlay(
+    points: number[][],
+    color: number,
+    depth: number,
+    thickness = 0,
+  ) {
+    const shape = new T.Shape(points.map(([a, b]) => new T.Vector2(a, b)));
+    const face = thickness
+      ? new T.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false })
+      : new T.ShapeGeometry(shape);
+    const pos = face.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const v = pos.getY(i);
+      pos.setZ(i, pos.getZ(i) - thickness + depth + (v - 0.68) * 0.071);
+    }
+    face.computeVertexNormals();
+    face.rotateY(Math.PI);
+    mesh(g, face, color, x, y, z);
+  }
+  const outline = [
+    [-0.32, 0.738],
+    [-0.286, 0.755],
+    [0, 0.771],
+    [0.286, 0.755],
+    [0.32, 0.738],
+    [0.306, 0.638],
+    [0.263, 0.621],
+    [0, 0.58],
+    [-0.263, 0.621],
+    [-0.306, 0.638],
+  ];
+  inlay(outline, gold, 0.538, 0.035);
+  inlay(
+    outline.map(([a, b]) => [a * 0.966, 0.68 + (b - 0.68) * 0.9]),
+    navy,
+    0.54,
+  );
+  const star = Array.from({ length: 16 }, (_, j) => {
+    const theta = (tau * j) / 16,
+      r = j % 2 ? 0.021 : j % 4 ? 0.041 : 0.068;
+    return [r * Math.sin(theta), 0.68 + r * Math.cos(theta)];
+  });
+  inlay(star, gold, 0.542);
+  for (const d of [-1, 1]) {
+    inlay(
+      [
+        [0.071, 0.697],
+        [0.286, 0.722],
+        [0.265, 0.693],
+        [0.11, 0.681],
+      ].map(([a, b]) => [a * d, b]),
+      cream,
+      0.542,
+    );
+    inlay(
+      [
+        [0.06, 0.67],
+        [0.232, 0.677],
+        [0.209, 0.654],
+        [0.089, 0.65],
+      ].map(([a, b]) => [a * d, b]),
+      mint,
+      0.542,
+    );
+  }
+  // Tapered rear stiffeners follow the shell rake from the pedestal
+  // to just below the upholstered seam.
+  for (const side of [-1, 1]) {
+    const rib = [
+      [0.09, -0.08],
+      [0.172, -0.08],
+      [0.255, 0.432],
+      [0.249, 0.502],
+      [0.225, 0.527],
+      [0.191, 0.506],
+    ];
+    inlay(
+      rib.map(([u, v]) => [side * u, v]),
+      0xa9babb,
+      0.527,
+      0.022,
+    );
+    inlay(
+      [
+        [0.119, -0.06],
+        [0.145, -0.06],
+        [0.231, 0.435],
+        [0.221, 0.48],
+        [0.207, 0.448],
+      ].map(([u, v]) => [side * u, v]),
+      navy,
+      0.529,
+    );
+  }
+  for (const m of g.children.slice(begin)) m.userData.nearOnly = true;
+}
 function seat(g, c, x, y, z, tide = false) {
   const shell = new T.Shape();
   shell.moveTo(-0.43, -0.11);
@@ -2106,6 +2257,7 @@ export function model(b: Building) {
             bar(p, cream, [x, -1.9, z], [x, -0.39, z], 0.052);
         ring(p, gold, 1.04, -1.49).rotation.x = Math.PI / 2;
         seat(p, navy, 0, -1.74, 0);
+        seatBack(p, 0, -1.74, 0, false);
         box(p, navy, 0, -2.027, 0, 0.57, 0.386, 0.335);
         box(p, navy, 0, -1.975, 0.36, 0.69, 0.046, 0.46);
         for (const s of [-1, 1])
@@ -2472,6 +2624,7 @@ export function model(b: Building) {
       a.rotation.y = (i * tau) / 6;
       box(a, navy, 0, 0.326, 2, 0.63, 0.138, 0.32);
       seat(a, navy, 0, 0.47, 2);
+      seatBack(a, 0, 0.47, 2, false);
       eye(a, 0, 0.47 + seatLens[4], 2);
       batch(a, true);
     }
@@ -2572,6 +2725,7 @@ export function model(b: Building) {
     const prototype = new T.Group();
     box(prototype, navy, 0, -0.126, 0, 0.59, 0.109, 0.32);
     seat(prototype, coral, 0, 0, 0);
+    seatBack(prototype, 0, 0, 0, true);
     batch(prototype, true);
     const bank = new T.InstancedMesh(
       (prototype.children[0] as T.Mesh).geometry,

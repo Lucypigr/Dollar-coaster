@@ -1,3 +1,27 @@
+# 0.4.42 · 曲面頭墊與椅背 · 2026-12-25
+
+art/coast04 對照 77dd79f。npm test 86 項通過，失敗與跳過各 0。新測試驗證布面朝向、前方倒角遮蓋、徽章接合、左右肋條與兩套背包。海盜船座位近景兩套服裝各取樣 532 點，最小間距 16.71 mm，街景各 50 點，最小間距 24.62 mm。測點僅涵蓋指定範圍與姿態。npm run build 成功，JS 809.90 kB，仍有 500 kB 提示。Pages 候選包 9 個網站檔案通過 SHA256SUMS。本機 /Dollar-coaster/ 以 Chromium 156 觸控 844×390 開園、啟用音訊與確認選單 0.4.42 通過，無頁面錯誤。
+
+## 重現
+
+舊版沿用 docs/evidence/v0441/final 與 empty，分別放在本版 old 與 before。候選在 5525 啟動 Vite，固定鏡位由測試工具安排乘客和時刻。觸控測試用同一版 5522 埠。
+
+```sh
+d=docs/evidence/v0442
+node tools/budget.mjs
+node --experimental-strip-types tools/pack-clearance.mjs . --ship
+python tools/ride-views.py http://127.0.0.1:5525 "$d/final"
+python tools/ride-views.py http://127.0.0.1:5525 "$d/empty" --empty
+PARK_URL=http://127.0.0.1:5522 RIDES=2,4,6 RIDE_DIR="$d/rides" python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.42.html
+python tools/measure.py ../Dreamscape-0.4.42.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.42-gallery.html --0442
+```
+
+23 組同鏡位同時刻比較。第一輪頭墊繞序錯誤，後方射線先碰原椅殼，修正後補足飾板厚度。第二輪極光塔空座正面露出兩個椅殼角，加入 0.726 m 控制點並補拍。海盜船視野可見新頭墊。三時段全園遠景與對照版 PNG 位元組相同。36 席近景各增加 324 個三角形，六設施近景合計 496874 個，遠景 141664 個，模型繪製批次仍為 66。此處為模型總數，實際負載依鏡位、剔除和陰影而異。
+
+三種設施的 844×500 觸控搭乘、鏡頭移動及返回管理通過。Chromium 156、SwiftShader、844×390 觸控模擬，省電管理模式 122–127 人，16166 ms 取樣 22 幀，平均 1.36 FPS，P95 866.7 ms。未達 30 FPS，iPhone 實機待測。
+
 # 0.4.41 · 座艙與壓桿 · 2026-12-25
 
 art/coast04 對照 af9f753。npm test 84 項通過，失敗與跳過各 0。新增海盜船實際座椅批次的射線測試，近遠近切換後核對左右手位、握套材質、端蓋與雙座間隙。npm run build 成功，JS 808.01 kB，仍有 500 kB 警告。Pages 候選包 9 個網站檔案 SHA256SUMS 全符。Chromium 156 在本機 /Dollar-coaster/ 以 844×390 觸控開園、啟用音訊與確認選單 0.4.41 通過，無頁面錯誤。

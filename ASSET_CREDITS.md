@@ -174,3 +174,6 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 
 ### 0.4.41 · 晴灣島座艙
 本專案原創。母版在 art.ts 的 seat，依 grip.ts 和既有椅殼尺寸繪製側板、嵌線、護墊、支臂及軸套截面，套用 finishes.ts。供星環飛車、晨曦之輪、極光塔與星河海盜船共用。沿用 Three.js r180 和既有授權聲明，無新增外部模型、貼圖、音樂或費用。npm run build 可重建。
+
+### 0.4.42 · 星芒椅背
+本專案原創。art.ts 的 seatBack 保留橫截面、側翼尺寸、八芒星與雙翼飾線母版。沿用 Three.js r180 與 finishes.ts 的織物、琺瑯及金屬材質。無新增第三方依賴、外部素材或費用。npm run build 重建。
