@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         page.locator("aside").wait_for()
         menu = page.locator("aside").inner_text()
         print("營業中", menu.splitlines()[0])
-        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.5.1"
+        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.5.2"
         page.screenshot(path="live-version.jpg")
         def tap(label):
             page.get_by_text(label, exact=True).tap()
@@ -35,6 +35,12 @@ with sync_playwright() as pw:
         tap("自由軌道工坊")
         tap("雙灣交錯")
         assert "可試車" in page.locator("aside p").inner_text()
+        before = page.locator("aside p").inner_text()
+        tap("專業編輯")
+        assert page.locator("aside p").inner_text() == before
+        tap("逐段建造")
+        assert page.locator("aside p").inner_text() == before
+        print("雙模式",before)
         page.screenshot(path="live-studio.jpg")
         tap("確認")
         tap("親乘試車")
