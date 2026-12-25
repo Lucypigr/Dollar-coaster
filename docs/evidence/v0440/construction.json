@@ -1,0 +1,62 @@
+[
+  {
+    "candidate": false,
+    "ms": 1822.0191839999998,
+    "rides": 6
+  },
+  {
+    "candidate": true,
+    "ms": 1326.574888,
+    "rides": 6
+  },
+  {
+    "candidate": true,
+    "ms": 1090.005889,
+    "rides": 6
+  },
+  {
+    "candidate": false,
+    "ms": 979.5304889999998,
+    "rides": 6
+  },
+  {
+    "candidate": false,
+    "ms": 777.545709,
+    "rides": 6
+  },
+  {
+    "candidate": true,
+    "ms": 1031.9887209999997,
+    "rides": 6
+  },
+  {
+    "candidate": true,
+    "ms": 1078.0157999999992,
+    "rides": 6
+  },
+  {
+    "candidate": false,
+    "ms": 1066.256820999999,
+    "rides": 6
+  },
+  {
+    "candidate": false,
+    "ms": 1163.4088770000017,
+    "rides": 6
+  },
+  {
+    "candidate": true,
+    "ms": 1187.403483,
+    "rides": 6
+  },
+  {
+    "candidate": true,
+    "ms": 1009.7290520000006,
+    "rides": 6
+  },
+  {
+    "candidate": false,
+    "ms": 1303.374323,
+    "rides": 6
+  }
+]

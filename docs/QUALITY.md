@@ -1,3 +1,41 @@
+# 0.4.40 · 六種設施的頂點資料 · 2026-12-25
+
+art/coast04 對照 e5fc61b。Node 24.22.3，npm test 83 項通過，失敗與跳過各 0。新增測試驗證獨立車廂姿態、預覽與正本隔離、近遠切換及每份幾何只釋放一次。npm run build 完成，主 JS 806.45 kB，仍有 500 kB 提示。Pages 候選包 9 個網站檔案 SHA256SUMS 全符。Chromium 156 在本機 /Dollar-coaster/ 觸控開園、啟用音訊與確認選單 0.4.40 通過，未見頁面錯誤。live-park.jpg、live-menu.jpg 來自本機。
+
+## 重現
+
+OLD 指向 e5fc61b 工作樹。舊版與候選分別在 5501、5502 啟動 Vite，5503、5505 同為候選。以本機軟體渲染執行，原始檔存於 docs/evidence/v0440。
+
+```sh
+d=docs/evidence/v0440
+node tools/budget.mjs
+node tools/compare-rides.mjs "$OLD"
+node --expose-gc tools/build-rides.mjs "$OLD"
+python tools/ride-views.py http://127.0.0.1:5501 "$d/old"
+python tools/ride-views.py http://127.0.0.1:5502 "$d/final"
+PARK_URL=http://127.0.0.1:5503 RIDES=1,2,3,4,5,6 RIDE_DIR="$d/rides" python tools/rides.py
+python tools/reload-geometry.py http://127.0.0.1:5505 "$d/memory.json"
+python tools/offline.py ../Dreamscape-0.4.40.html
+python tools/measure.py ../Dreamscape-0.4.40.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.40-gallery.html --0440
+python tools/pages/package.py ../Dreamscape-0.4.40-pages.zip
+```
+
+## 幾何與影像對照
+
+- geometry.json 比對 6 種設施在距離 3、80、3 的順序切換。逐一核對有索引網格展開後的頂點屬性、繪製範圍、分組、實例矩陣和世界變換。各距離以幾何物件去重，計算索引及屬性陣列的 byteLength，未計入材質、紋理、實例變換或驅動程式記憶體。
+- 近景 13784495 → 11948930 bytes，少 13.32%。遠景 5497860 → 5012859 bytes，少 8.82%。各算一次，不把兩個距離相加。三角形總計分別保持 441210 與 143560。飛椅沿用已有的頂點合併，不重複計算收益。
+- construction.json 交替建立六種設施，兩版各先暖機一次，再各量五次。舊版中位 1066.3 ms，新版 1078.0 ms，與本機渲染同時執行，無建模加速結論。
+- 844 × 500 以固定時鐘檢查六種設施的乘客近景、第一席視角及三種日照的全園遠景。15 組相機矩陣、時間及 PNG 逐位元相符。第一張木馬圖實際場景繪製由 65 次、270970 三角形變成 66 次、270982 三角形，原因未確認。其餘 14 張統計一致。固定機位圖不代表完整玩家操作或動態幀率。
+
+## 操作及生命週期
+
+- Chromium 156，844 × 500 觸控模擬。六座設施皆從開園、點選、搭乘、確認視角矩陣變動至返回管理逐一通過。檢視 rides 內各兩幀的操作截圖。兩個時點可證明相機移動，仍不足以確認整段動畫節奏或 iPhone 幀率。
+- Chromium 844 × 390 連續四次匯入同一份合成 120 人園區。四節車身每次只有一份幾何，WebGL 幾何物件數 108、109、109、109，紋理數全為 26，未見 GL 錯誤。短測未觀察到持續累積，不能推論長期記憶體上限。
+- tools/recovery.py 使用 tools/v01.json.gz，將本機埠改至 5506 並將圖片存至 legacy 目錄。初次匯入與再次儲存、重載皆維持 89 人、收入 169、相同現金與飛車剩餘週期比 0.755332，並已檢查漫遊前進、轉向與返回。只覆蓋這份舊檔。
+- 百人測試紀錄 bench.json 與漫遊並行。Chromium SwiftShader 省電管理 844 × 390，120–122 人，15.233 秒 8 幀，0.53 FPS，P95 5383.2 ms。另以相同命令改輸出至 solo 取得獨立測值。
+- 單獨執行 solo.json，126–131 人，15.049 秒 20 幀，1.33 FPS，P95 899.9 ms。軟體渲染不能推論 iPhone 效能。390 × 844 圖庫 87 張圖、16 區切換、滑桿及展開歷史紀錄通過。
+
 # 0.4.39 · 固定日光投影 · 2026-12-25
 
 art/coast04 對照 449fcd6，Three.js 0.180.0，Node 24.22.3。npm test 82 項通過，無失敗或跳過。新增的模擬渲染器檢查動態更新、固定物搬移、LOD、日光方向、切換 2048、附件不完整時的回退及資源釋放。npm run build 通過，主 JS 806.33 kB，仍有 500 kB 提示。Pages 候選包 9 個網站檔案 SHA256SUMS 通過。本機 /Dollar-coaster/ 觸控開園、音訊及選單版本通過，無頁面錯誤。live-park.jpg、live-menu.jpg 屬本機驗證。

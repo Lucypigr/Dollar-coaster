@@ -72,10 +72,19 @@ export function bindLOD(root: T.Object3D) {
     for (let item of list) item.m.geometry = far ? item.far : item.near;
   };
 }
-export function release(m: T.Mesh) {
-  const near = m.userData.primary || m.geometry;
-  near.userData.detail?.dispose();
-  near.dispose();
+// A train owns one body shared between several independent transforms.
+export function releaseModel(root: T.Object3D) {
+  const released = new Set<T.BufferGeometry>();
+  root.traverse((m) => {
+    if (!(m instanceof T.Mesh)) return;
+    if (m instanceof T.InstancedMesh) m.dispose();
+    const near = m.userData.primary || m.geometry;
+    for (const geo of [near, near.userData.detail]) {
+      if (!geo || released.has(geo)) continue;
+      released.add(geo);
+      geo.dispose();
+    }
+  });
 }
 
 // Partition repeated fixtures by camera distance. Keep an immutable transform

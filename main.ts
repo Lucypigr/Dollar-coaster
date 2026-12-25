@@ -7,7 +7,7 @@ import { screenLists } from "./visibility.ts";
 import { mapleHeight } from "./maple.ts";
 import { flatGrid, sculpt } from "./ground.ts";
 import { sward, pasture } from "./meadow.ts";
-import { release, fixtureLOD } from "./lod.ts";
+import { releaseModel, fixtureLOD } from "./lod.ts";
 import { enamel } from "./sign.ts";
 import { borders, edges, understory } from "./verge.ts";
 import { limestone, clock, phaseIndex, turf, horizon } from "./finishes.ts";
@@ -316,10 +316,7 @@ function rebuild() {
     });
   for (let v of views.values()) {
     scene.remove(v.root);
-    v.root.traverse((m: any) => {
-      if (m.isInstancedMesh) m.dispose();
-      if (m.isMesh) release(m);
-    });
+    releaseModel(v.root);
   }
   views.clear();
   for (let m of batches) {
@@ -403,10 +400,7 @@ let ghost = null;
 function preview() {
   if (ghost) {
     scene.remove(ghost);
-    ghost.traverse((m) => {
-      if (m.isInstancedMesh) m.dispose();
-      if (m.isMesh) release(m);
-    });
+    releaseModel(ghost);
     ghost = null;
   }
   if (!draft) return;
@@ -990,7 +984,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.39",
+    "夢境樂園 · 0.4.40",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1483,7 +1477,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.39",
+        version: "0.4.40",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

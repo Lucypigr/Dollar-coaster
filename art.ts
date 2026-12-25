@@ -1832,25 +1832,25 @@ export function model(b: Building) {
     const axle = carrier(g),
       frame = new T.Object3D(),
       length = track.curve.getLength();
+    // The moulded body is identical on all four cars. Bake its normals
+    // once, before sharing either level of detail within this train.
+    const mould = new T.Group();
+    coach(mould);
+    for (const x of [-0.46, 0.46]) seat(mould, navy, x, 0.77, 0);
+    batch(mould, true);
+    const body = mould.children[0] as T.Mesh;
+    for (const geo of [body.geometry, body.geometry.userData.detail]) {
+      const a = geo.attributes.position;
+      for (let i = 0; i < a.count; i++) {
+        const z = a.getZ(i);
+        a.setZ(i, z - Math.sign(z) * Math.max(0, Math.abs(z) - 0.55) * 0.38);
+      }
+      geo.computeVertexNormals();
+    }
     for (let j = 0; j < 4; j++) {
-      let car = group(g);
-      coach(car);
-      for (let x of [-0.46, 0.46]) {
-        seat(car, navy, x, 0.77, 0);
-        eye(car, x, 0.77 + seatLens[1], 0);
-      }
-      batch(car, true);
-      // Pull in both overhangs outside the seat pan, keeping the wheelbase and camera unchanged.
-      const skin = (car.children.find((m) => m instanceof T.Mesh) as T.Mesh)
-        .geometry;
-      for (const geo of [skin, skin.userData.detail]) {
-        const a = geo.attributes.position;
-        for (let i = 0; i < a.count; i++) {
-          const z = a.getZ(i);
-          a.setZ(i, z - Math.sign(z) * Math.max(0, Math.abs(z) - 0.55) * 0.38);
-        }
-        geo.computeVertexNormals();
-      }
+      const car = group(g);
+      for (const x of [-0.46, 0.46]) eye(car, x, 0.77 + seatLens[1], 0);
+      car.add(body.clone());
       let prev = tick;
       tick = (t) => {
         prev(t);
@@ -2666,13 +2666,21 @@ export function model(b: Building) {
     }
   }
   batch(g, true);
-  if (k === 5)
-    g.traverse((node: any) => {
-      if (!node.isMesh || node.material !== solid) return;
+  if (k >= 1 && k <= 6) {
+    const packed = new Set<T.BufferGeometry>();
+    g.traverse((node) => {
+      if (
+        !(node instanceof T.Mesh) ||
+        node.material !== solid ||
+        packed.has(node.geometry)
+      )
+        return;
+      packed.add(node.geometry);
       compactRigid(node.geometry);
       if (node.geometry.userData.detail)
         compactRigid(node.geometry.userData.detail);
     });
+  }
   tick(0);
   return { root, tick, seats, duration, detail: bindLOD(root) };
 }

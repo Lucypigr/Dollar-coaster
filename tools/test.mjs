@@ -2781,3 +2781,31 @@ test("sun cache restores dynamic depth each frame and invalidates on layout, lig
   assert.deepEqual(frame(),full);
   assert.equal(disposed,2);
 });
+
+test("coaster shares body buffers within one train and releases both levels once", async () => {
+  const { model } = await import("../art.ts");
+  const { releaseModel } = await import("../lod.ts");
+  const train = model(make(1, 0, 0));
+  const ghost = model(make(1, 0, 0));
+  const shells = ride => ride.seats.filter((_,i) => !(i%2))
+    .map(seat => seat.parent.children.find(o => o.isMesh));
+  const cars = shells(train), preview = shells(ghost);
+  assert.equal(cars.length,4);
+  assert.equal(new Set(cars.map(m=>m.parent)).size,4);
+  const buffers = [cars[0].geometry,cars[0].geometry.userData.detail];
+  const disposed = [0,0];
+  buffers.forEach((g,i)=>g.addEventListener("dispose",()=>disposed[i]++));
+  for (const d of [3,80,3,80]) {
+    train.detail(d);
+    ghost.detail(d);
+    for(const m of cars) assert.equal(m.geometry,buffers[Number(d===80)]);
+    assert.notEqual(preview[0].geometry,cars[0].geometry);
+  }
+  releaseModel(ghost.root);
+  assert.deepEqual(disposed,[0,0]);
+  train.tick(train.duration*.37);
+  train.root.updateMatrixWorld(true);
+  assert.equal(new Set(cars.map(m=>m.matrixWorld.elements.join())).size,4);
+  releaseModel(train.root);
+  assert.deepEqual(disposed,[1,1]);
+});
