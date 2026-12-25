@@ -183,3 +183,6 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 
 ### 0.4.44 · 晨曦之輪登乘平台
 平台母版為 art.ts 的 wheelLanding。木面板、銅邊、止滑條、放射狀扇形欄杆與柱燈由本專案原創，沿用 finishes.ts 的木紋、金屬及乳白玻璃和 Three.js r180，無新增第三方資產或費用。可用 npm run build 重建。
+
+### 0.4.45 · 直梯步態
+stair.ts 的輪艙腳步曲線與 transfer.ts 的直梯定位為本專案原創。沿用現有鞋子、角色網格、骨架及 Three.js r180。對照影片用 tools/stair-film.py 及 tools/wheel-replay.py 重現，標籤由本機 FFmpeg drawtext 繪製。未加入外部動畫、音訊、付費服務或執行期依賴。

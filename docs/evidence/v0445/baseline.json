@@ -1,0 +1,98 @@
+[
+  {
+    "phase": "enter",
+    "offset": 0,
+    "distance": 3,
+    "frames": 381,
+    "min": -0.06826005705786409,
+    "max": 0.1244450140230492,
+    "air": 164,
+    "buried": 157,
+    "contacts": 17,
+    "levels": 4
+  },
+  {
+    "phase": "enter",
+    "offset": 0,
+    "distance": 18,
+    "frames": 381,
+    "min": -0.062220472755492806,
+    "max": 0.13303210171987356,
+    "air": 179,
+    "buried": 136,
+    "contacts": 20,
+    "levels": 4
+  },
+  {
+    "phase": "exit",
+    "offset": -4,
+    "distance": 3,
+    "frames": 305,
+    "min": -0.07968245036031996,
+    "max": 0.14378257971106445,
+    "air": 127,
+    "buried": 118,
+    "contacts": 17,
+    "levels": 4
+  },
+  {
+    "phase": "exit",
+    "offset": -4,
+    "distance": 18,
+    "frames": 305,
+    "min": -0.07337020949554707,
+    "max": 0.159958106775839,
+    "air": 147,
+    "buried": 104,
+    "contacts": 13,
+    "levels": 4
+  },
+  {
+    "phase": "exit",
+    "offset": 0,
+    "distance": 3,
+    "frames": 305,
+    "min": -0.06947640146519507,
+    "max": 0.14378257971106445,
+    "air": 111,
+    "buried": 129,
+    "contacts": 20,
+    "levels": 4
+  },
+  {
+    "phase": "exit",
+    "offset": 0,
+    "distance": 18,
+    "frames": 305,
+    "min": -0.06637020949554706,
+    "max": 0.159958106775839,
+    "air": 131,
+    "buried": 110,
+    "contacts": 16,
+    "levels": 4
+  },
+  {
+    "phase": "exit",
+    "offset": 4,
+    "distance": 3,
+    "frames": 305,
+    "min": -0.061870092809218846,
+    "max": 0.14378257971106445,
+    "air": 108,
+    "buried": 125,
+    "contacts": 27,
+    "levels": 4
+  },
+  {
+    "phase": "exit",
+    "offset": 4,
+    "distance": 18,
+    "frames": 305,
+    "min": -0.05835485661686235,
+    "max": 0.15990473132381633,
+    "air": 128,
+    "buried": 102,
+    "contacts": 25,
+    "levels": 4
+  }
+]

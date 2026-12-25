@@ -376,6 +376,24 @@ export function transition(
   }
   // The approach and return use the same landing, even at split exits.
   let stairs: Flight | undefined;
+  if (b.k === 2) {
+    const q = (5.02 - walk.z) / 0.38;
+    const weight =
+      MathUtils.smoothstep(q, -1.6, -0.4) *
+      (1 - MathUtils.smoothstep(q, 4.75, 5.85));
+    if (weight > 0 && t < 0.85)
+      stairs = {
+        q,
+        gate: b.a,
+        turn: 0,
+        x: b.x,
+        z: b.z,
+        base: b.h,
+        up: entering,
+        weight,
+        wheelSlope: gate / (r - 1.65 - 1.8),
+      };
+  }
   if (b.k === 5) {
     const radius = Math.hypot(walk.x, walk.z);
     walk.y += apronHeight(radius) - landing.base;

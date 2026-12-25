@@ -10,29 +10,45 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('console',lambda e:errors.append(e.text[:300]) if e.type=='error' else None)
+    if "--wheel" in sys.argv:
+        p.add_init_script("""{
+          const raf=requestAnimationFrame.bind(window), now=performance.now.bind(performance);
+          performance.now=()=>1000;
+          addEventListener('DOMContentLoaded',()=>performance.now=now,{once:true});
+          window.requestAnimationFrame=cb=>raf(cb.name==='frame'?()=>cb(1000):cb);
+        }""")
     p.goto(sys.argv[1],wait_until='networkidle')
     p.wait_for_function('debugPark().stone.lightMap.image?.width===1024')
-    rows=p.evaluate("""async()=>{
+    rows=p.evaluate("""async wheel=>{
       const {cam,renderer,park,views}=debugPark(),{clock}=await import('/finishes.ts')
       for(let i=0;i<3;i++)document.querySelector('#speed').click()
       const offset=clock.value-park.time
       park.open=false;park.time=9-offset
-      const ride=park.items.find(o=>o.k===5),v=views.get(ride.id),tick=v.tick
+      const ride=park.items.find(o=>o.k===(wheel?2:5)),v=views.get(ride.id),tick=v.tick
       ride.exitOffset=0;ride.batch=1
       park.people.length=0
       park.people.push({state:'ride',seat:0,target:ride.id,outfit:0,happy:80,lane:0})
       const first=views.values().next().value,detail=first.detail,draw=renderer.render
       const samples=[],rows=[]
-      for(const dir of ['enter','exit'])for(let i=0;i<=24;i++)samples.push({dir,i,t:dir==='enter'?.195+.015*i:.60-.015*i})
+      for(const dir of ['enter','exit'])for(let i=0;i<=(wheel?16:24);i++)samples.push({dir,i,t:wheel?(dir==="enter"?.55+.01*i:.765-.008*i):dir==='enter'?.195+.015*i:.60-.015*i})
       v.tick=()=>{
         const {dir,t}=samples[0]
         ride.clock=offset+(dir==='enter'?ride.cycle+12-6*t:6*t)
+        if(wheel){
+          const elapsed=dir==='enter'?5*t:ride.cycle+10-5*t
+          ride.clock=offset+ride.cycle+10-elapsed
+          park.time=9+elapsed-offset
+        }
         tick(0)
       }
       first.detail=()=>{
         const shift=samples[0].dir==='enter'?-.7:.73
         const point=(x,y,z)=>v.root.localToWorld(cam.position.clone().set(x+shift,y,z))
         cam.position.copy(point(3.9,2.75,7.9));cam.lookAt(point(0,1.86,6.18))
+        if(wheel){
+          const at=(x,y,z)=>v.root.localToWorld(cam.position.clone().set(x+shift*.4,y+ride.h,z))
+          cam.position.copy(at(1.58,1.06,4.99));cam.lookAt(at(0,.74,4.08))
+        }
         detail(cam.position.distanceTo(first.root.position))
       }
       return new Promise(resolve=>{
@@ -44,7 +60,7 @@ with sync_playwright() as pw:
           if(!samples.length){this.render=draw;first.detail=detail;v.tick=tick;resolve(rows)}
         }
       })
-    }""")
+    }""","--wheel" in sys.argv)
     for r in rows:(out/(r['name']+'.jpg')).write_bytes(base64.b64decode(r.pop('jpg')))
     (out/'poses.json').write_text(json.dumps(rows)+'\n')
     assert not errors,errors

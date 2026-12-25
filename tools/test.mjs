@@ -2999,3 +2999,69 @@ test("wheel culling retains all shadow casters and restores every cabin after a 
     }
   }
 });
+
+test("wheel shoe meshes stay grounded across all treads at both crowd distances", async () => {
+  const { scan } = await import("./wheel-feet.mjs");
+  const rows = await scan(".");
+  assert.equal(rows.length, 8);
+  for (const row of rows) {
+    assert.ok(row.frames > 300);
+    assert.equal(row.contacts, row.frames);
+    assert.equal(row.levels, 4);
+    assert.equal(row.buried + row.air, 0);
+    assert.ok(row.min >= 0 && row.max < 0.004);
+  }
+});
+
+test("rotated wheel exits keep feet fixed in stance with connected knees and smooth hip travel", async () => {
+  const { transition } = await import("../transfer.ts");
+  const { stairSolver } = await import("../stair.ts");
+  const solve = stairSolver(),
+    actor = new T.Object3D();
+  for (const phase of ["enter", "exit"])
+    for (const exit of [-4, 0, 4]) {
+      const b = make(2, -8, 12);
+      b.a = Math.PI / 2;
+      b.h = 0.65;
+      b.exitOffset = exit;
+      b.batch = 16;
+      const planted = new Map();
+      let previous;
+      for (let i = 0; i <= 5000; i++) {
+        actor.position.set(b.x + 0.84, b.h + 1.45, b.z);
+        actor.rotation.set(0, b.a, 0);
+        const { stairs } = transition(
+          actor,
+          b,
+          0,
+          { phase, progress: i / 5000 },
+          0,
+        );
+        if (!stairs || stairs.weight !== 1) continue;
+        const legs = solve(stairs, actor);
+        if (previous !== undefined)
+          assert.ok(Math.abs(previous - actor.position.y) < 0.0015);
+        previous = actor.position.y;
+        for (const l of legs) {
+          assert.ok(
+            new T.Vector3(0, -0.35, 0)
+              .applyMatrix4(l.thigh)
+              .distanceTo(new T.Vector3().setFromMatrixPosition(l.calf)) < 1e-6,
+          );
+          assert.ok(
+            new T.Vector3(0, -0.275, 0)
+              .applyMatrix4(l.calf)
+              .distanceTo(l.ankle) < 1e-6,
+          );
+        }
+        const n = Math.round(stairs.q);
+        if (n < 1 || n > 4 || Math.abs(n - stairs.q) > 0.48) continue;
+        const sole = new T.Vector3(0, -0.393, 0.052).applyMatrix4(
+          legs[n % 2].shoe,
+        );
+        if (!planted.has(n)) planted.set(n, sole);
+        assert.ok(sole.distanceTo(planted.get(n)) < 1e-6);
+      }
+      assert.equal(planted.size, 4);
+    }
+});

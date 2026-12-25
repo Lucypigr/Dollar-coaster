@@ -1,3 +1,31 @@
+# 0.4.45 · 晨曦之輪步態 · 2026-12-25
+
+art/coast04 對照 c33186c。npm test 91 項通過，失敗與跳過各 0。新測試涵蓋鞋底頂點、旋轉及墊高的設施、三種出口、支撐腳固定、膝踝接合和骨盆高度變化。npm run build 成功，JS 814.53 kB，仍有 500 kB 提示。Pages 候選包 9 個網站檔案通過 SHA256SUMS。
+
+## 重現
+
+OLD 指向 c33186c 工作樹，兩版分別在 5550、5551 啟動 Vite。候選搭乘測試用 5552。
+
+```sh
+d=docs/evidence/v0445
+node --experimental-strip-types tools/wheel-feet.mjs "$OLD" > "$d/baseline.json"
+node --experimental-strip-types tools/wheel-feet.mjs . > "$d/contact.json"
+node --experimental-strip-types tools/stair-scan.mjs "$PWD" > "$d/tide.json"
+python tools/stair-film.py http://127.0.0.1:5550 "$d/before" --wheel
+python tools/stair-film.py http://127.0.0.1:5551 "$d/after" --wheel
+python tools/wheel-replay.py "$d"
+PARK_URL=http://127.0.0.1:5552 RIDES=2 RIDE_DIR="$d/rides" python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.45.html
+python tools/measure.py ../Dreamscape-0.4.45.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.45-gallery.html --0445
+```
+
+固定局部 z=3.24–5.08 m 的直梯範圍，從 3 m 和 18 m 檢查遊戲實際繪製的鞋底頂點，與踏面、止滑條及地板高度比較。上階與下階左、中、右出口共 2592 個取樣。舊版有 981 次深入超過 5 mm、1095 次雙腳離地超過 20 mm。新版兩者各 0 次，最近鞋底頂點約高 1.5 mm。另跑飛椅 13098 個取樣，未檢出相同異常。測量不含遠景人形、整段排隊路線或全身碰撞。
+
+相同時刻、同鏡位上階與下階各 17 張，逐格檢視新版並與舊版比較。慢放每秒 5 個樣本，實際取樣間隔分別為模擬時間 50 和 40 毫秒。影片由指定時刻的遊戲渲染組成，不代表裝置即時幀率。
+
+晨曦之輪的 844×500 觸控搭乘、鏡頭移動及返回管理通過。Chromium 156、SwiftShader、844×390 觸控模擬，省電管理模式 124–135 人，15599.4 ms 取樣 24 幀，平均 1.54 FPS，P95 766.6 ms。未達 30 FPS，iPhone 實機待測。
+
 # 0.4.44 · 晨曦之輪登乘平台與鏡頭外吊艙 · 2026-12-25
 
 art/coast04 對照 64be326。npm test 89 項通過，失敗與跳過各 0。新增三種出口、雙向踏面和扶手間距測試，以及三段運轉位置的乘坐、背向和遠距鏡頭切換。舊版最低階定位 y=0.3388，踏面 y=0.41，原案例失敗。調整後四階中央取樣偏差小於 1 cm。路徑中心至扶手中心線最短約 0.653 m。四張上階圖使用固定運轉時刻，檢驗角色整體高度。前後腳跨階仍沿用原步態，未逐腳求解落腳點。

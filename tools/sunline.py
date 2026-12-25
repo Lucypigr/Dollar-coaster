@@ -38,7 +38,24 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0444" in sys.argv:
+if "--0445" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0445")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.45　／　晨曦之輪・上階與下階</p><p>左側 0.4.44，右側 0.4.45。影片取自遊戲實際渲染，每段 17 個時刻，以每秒 5 張慢放。影片播放速度不代表遊戲幀率。</p></header>"""
+    old,new=[json.loads((root/k/'poses.json').read_text()) for k in ('before','after')]
+    assert len(old)==34 and old==new
+    for direction,label in [('enter','上階'),('exit','下階')]:
+        body+=f'<h2 style="margin-top:1.6em">{label}慢放</h2><video playsinline muted loop controls style="width:100%;border-radius:6px" src="{data(root/(direction+".mp4"),"video/mp4")}"></video>'
+        pair(label+'定格','選擇時間點，向左拉看新版。','0.4.44','0.4.45',[(str(i+1),'before/'+direction+'-%02d'%i,'after/'+direction+'-%02d'%i) for i in (0,3,6,9,12,16)])
+    old,new=[json.loads((root/(k+'.json')).read_text()) for k in ('baseline','contact')]
+    def total(rows,k):return sum(r[k] for r in rows)
+    assert total(old,'frames')==total(new,'frames')==total(new,'contacts')
+    body+=f"""<h2 style="margin-top:2em">鞋底間距</h2><p>在上階、三種出口下階及兩個觀看距離共取樣 {total(new,'frames'):,} 次。鞋底深入踏面超過 5 毫米的取樣由 {total(old,'buried')} 次降到 {total(new,'buried')} 次。雙腳同時離地超過 2 公分的取樣由 {total(old,'air'):,} 次降到 {total(new,'air')} 次。資料涵蓋直梯區段。</p>"""
+    strip('搭乘驗證','以觸控從示範園選取晨曦之輪。',[('登車','rides/board2'),('升空','rides/seat2')])
+    strip('本機管理畫面','Chromium 軟體渲染。',[('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0444" in sys.argv:
     import json
     root=Path("docs/evidence/v0444")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.44　／　晨曦之輪・登乘平台</p><p>向左拖動看新版，向右看舊版。從階梯前方、扶手旁和第一席觀察平台。</p></header>"""
