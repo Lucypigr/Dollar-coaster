@@ -1,0 +1,30 @@
+name: Art candidate check
+on:
+  push:
+    branches: [art-review/0.4]
+    paths: ['review/**', 'checks/art04.py', '.github/workflows/art-review.yml', 'ART-SHA256SUMS']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify candidate and test touch controls
+        run: |
+          sha256sum --check ART-SHA256SUMS
+          python3 -m venv "$RUNNER_TEMP/preview"
+          source "$RUNNER_TEMP/preview/bin/activate"
+          pip install -q playwright==1.56.0
+          python -m http.server --bind 127.0.0.1 --directory review 5187 &
+          python checks/art04.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-screens
+          path: review-*.jpg
+          retention-days: 3
+          if-no-files-found: ignore
