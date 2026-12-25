@@ -115,3 +115,7 @@ Lucypigr/Dollar-coaster · art/coast04 · 基準 7bae860。依 art/Promenade.svg
 ## 2026-12-25 · 晴灣島 0.4.16 本機美術候選
 
 Lucypigr/Dollar-coaster · art/coast04 · 基準 eb5a9e6。main.ts 依四秒服務時間驅動 crowd.ts 手勢，三位顧客依序抬手、指向口味、收手。promenade.ts 加入冰品刮痕、果粒、堅果和金屬盤緣。未調整收費或存檔格式。50 項測試、建置、觸控建造存讀及 0.4.15 合成存檔接續通過。四秒定點取樣及證據見 docs/evidence/v0416。SwiftShader 122–128 位遊客，15.10 秒 21 幀，平均 1.39 FPS，P95 783.4 ms，最慢 799.9 ms。iPhone、全園回歸與主觀美術待驗。未推送，未觸發 CI 或部署，額外費用 NT$0。
+
+## 2026-12-25 · 晴灣島 0.4.17 本機美術候選
+
+Lucypigr/Dollar-coaster · art/coast04 · 基準 3e29262。lantern.ts 分區直接光，main.ts 移除冰果屋舊環形光點與地面光片，finishes.ts 和 promenade.ts 加入材質受光與雲層遮月。51 項測試、建置、13 組日夜對照與觸控移燈存讀通過。SwiftShader 夜間 1.27 FPS，白天 1.29 FPS。詳見 docs/evidence/v0417。逐燈遮擋、iPhone、全園回歸與最終美術確認待驗。未推送、觸發 CI 或部署。額外費用 NT$0。

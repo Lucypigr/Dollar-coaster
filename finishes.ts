@@ -1,3 +1,4 @@
+import { litByStreet } from "./lantern.ts";
 import * as T from "three";
 
 // Two packs of periodic value noise and a fine grain channel. The same source
@@ -86,7 +87,7 @@ export function turf(borders: T.Texture, grass: T.Texture) {
  `,
       );
   };
-  return m;
+  return litByStreet(m, phaseIndex);
 }
 const timber = new Set([
   0x944c24, 0xb45b30, 0x874332, 0x9b6036, 0xd19862, 0xc8824a, 0xc58652,
@@ -167,7 +168,7 @@ export function surfaces() {
  `,
       );
   };
-  return m;
+  return litByStreet(m, phaseIndex);
 }
 export function horizon(scene: T.Scene) {
   const sky = new T.Mesh(
@@ -190,7 +191,19 @@ export function horizon(scene: T.Scene) {
  vec3 lightDir=normalize(vec3(.96,phase<.5?1.4:phase<1.5?.54:1.1,1.));
  float sun=max(0.,dot(lightDir,d));
  col=mix(col,haze*(.88+.6*puff.g),cover);
- col+=haze*pow(sun,24.)*.63+vec3(4.)*smoothstep(.99954,.99972,sun);
+ if(phase>1.5){
+   vec3 east=normalize(cross(lightDir,vec3(0.,1.,0.)));
+   vec2 lunar=vec2(dot(east,d),dot(cross(east,lightDir),d))/.029;
+   float radius=length(lunar);
+   float aa=max(.012,fwidth(radius));
+   float disc=(1.-smoothstep(1.-aa,1.+aa,radius))*step(.99,sun);
+   float rim=sqrt(max(0.,1.-dot(lunar,lunar)));
+   float light=max(0.,dot(vec3(lunar,rim),normalize(vec3(.8,.4,.64))));
+   float seas=texture2D(field,lunar*.24+.34).r;
+   vec3 moon=vec3(.72,.84,1.)*(.13+light*(.82+1.25*seas));
+   col+=vec3(.13,.21,.42)*pow(sun,330.)*(1.-.5*cover);
+   col=mix(col,moon,disc*(1.-.75*cover));
+ }else col+=haze*pow(sun,24.)*.63+vec3(4.)*smoothstep(.99954,.99972,sun);
  if(phase>1.5)col+=vec3(.95)*step(.997,texture2D(field,(floor(d.xz/(y+.01)*450.)+.5)/512.).b)*smoothstep(.03,.24,y);
  gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>

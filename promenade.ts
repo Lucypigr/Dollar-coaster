@@ -1,6 +1,7 @@
+import { litByStreet } from "./lantern.ts";
 import * as T from "three";
 import { enamel } from "./sign.ts";
-import { randomStream } from "./finishes.ts";
+import { phaseIndex, randomStream } from "./finishes.ts";
 
 const navy = 0x174658,
   brass = 0xc99643,
@@ -12,6 +13,7 @@ const ceramic = new T.MeshStandardMaterial({
   color: 0xffffff,
   roughness: 0.28,
 });
+litByStreet(ceramic, phaseIndex);
 const clear = new T.MeshStandardMaterial({
   color: 0xbfeaff,
   transparent: true,

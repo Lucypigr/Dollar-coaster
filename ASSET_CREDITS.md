@@ -78,3 +78,6 @@ promenade.ts 為本專案依 art/Promenade.svg 原創的建築、展示櫃、杯
 
 ### 晴灣長廊 0.4.16
 crowd.ts 點餐手勢、promenade.ts 冰品刮紋、配料及金屬盤緣均為專案原創，沿用專案手臂輪廓及 Three.js。tools/order.py 使用遊戲內模型擷取畫面，tools/sunline.py 用 FFmpeg 輸出無聲影片，未加入第三方影音或新遊戲依賴。額外費用 NT$0。
+
+### 晴灣夜燈 0.4.17
+lantern.ts 的燈位資料、分區運算與直接光著色器，finishes.ts 的月面及雲層遮月為專案原創，沿用既有 Three.js 和程序噪聲。無新增第三方資產、署名條件或費用。既有入口離線烘焙與環境材質授權維持原樣。

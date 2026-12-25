@@ -1628,3 +1628,64 @@ test("order fingertip clears the case throughout the service, including the stre
   crowd.finish();
   assert.ok(!scene.children.some((m) => m.visible && m.name === "order-hand"));
 });
+test("fixture light tiles follow rotated raised walls and are cleared after edits", async () => {
+  const { lampGrid, cells, capacity, stride } = await import("../lantern.ts");
+  const { texture, rebuild } = lampGrid(),
+    data = texture.image.data;
+  const index = (x, z) =>
+    (Math.floor(z * 0.5 + 32) * cells + Math.floor(x * 0.5 + 32)) * stride;
+  const b = make(7, 0, 0);
+  b.a = Math.PI / 2;
+  b.h = 0.75;
+  rebuild([b]);
+  const off = index(0, 0);
+  assert.equal(data[off + 3], 2);
+  assert.equal(data[off + 11], 2);
+  assert.equal(data[off + 19], 3);
+  assert.ok(
+    Math.abs(data[off] - 1.316) < 0.00001 &&
+      Math.abs(data[off + 1] - 2.985) < 0.00001 &&
+      Math.abs(Math.abs(data[off + 2]) - 1.61) < 0.00001,
+  );
+  assert.ok(
+    Math.abs(data[off + 4] - 1) < 0.00001 && Math.abs(data[off + 5]) < 0.00001,
+  );
+  const version = texture.version;
+  rebuild([b, make(11, 16, 0)]);
+  assert.equal(texture.version, version);
+  b.x = -32;
+  rebuild([b]);
+  assert.equal(data[off + 3], 0);
+  assert.equal(data[index(-32, 0) + 3], 2);
+  b.k = 8;
+  rebuild([b]);
+  assert.equal(data[index(-32, 0) + 19], 0);
+  rebuild([]);
+  assert.ok(data.every((v) => v === 0));
+  const lamps = [];
+  for (let z = -60; z <= 60; z += 4)
+    for (let x = -60; x <= 60; x += 4) lamps.push(make(12, x, z));
+  rebuild(lamps);
+  assert.equal(texture.image.width, capacity * 2 * cells);
+  assert.ok(data.every(Number.isFinite));
+  for (let i = 0; i < data.length; i += stride) {
+    let end = false;
+    for (let j = i; j < i + stride; j += 8) {
+      if (data[j + 3] === 0) {
+        end = true;
+        continue;
+      }
+      assert.ok(!end);
+      assert.equal(data[j + 3], 1);
+      assert.ok(data[j + 7] > 0);
+    }
+  }
+  for (const lamp of lamps) {
+    let included = false;
+    const o = index(lamp.x, lamp.z);
+    for (let j = o; j < o + stride; j += 8)
+      if (data[j] === lamp.x && data[j + 2] === lamp.z && data[j + 3])
+        included = true;
+    assert.ok(included);
+  }
+});

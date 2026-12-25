@@ -136,3 +136,11 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 冰品表面以 24 × 24 網格作出刮勺紋理，配料錨點與網格頂點對齊，種子固定。遠景採用 6 × 6 網格，只移除配料與原有近景細節。保持展示櫃弧面、分盤及原有五個色系。
 
 從根目錄執行 python tools/order.py 輸出目錄 開發站網址，舊版另加 --old。保留 docs/evidence/v0416 的設備條件、定點鏡位與時間參數。這是暫停後逐格設定服務時計的視覺測試，另以 tools/shop-play.py 實際開園、服務、結算。調整手勢時同時執行 npm test 的櫃前淨空及既有乘坐握把測試。審圖頁由 python tools/sunline.py ../Dreamscape-0.4.16-gallery.html --0416 建立，需 FFmpeg 與 libx264。
+
+## 晴灣夜燈 0.4.17
+
+- 晴灣長廊立面改型後，停用舊圓頂的 36 個環形光點。星燈的乳白罩自發光保留，不疊透明地面光片。壁燈暖黃、冰品展示燈較接近白色。夜空使用方向光方位，保留一側受光、一側暗面、月面明暗及雲層遮月。
+- lantern.ts 將每個 2 m 格子附近的燈存入 64 × 64 空間索引。每燈兩個 RGBA32F 紋素，分別保存世界位置和類型、朝向和衰減參數。單一 1536 × 64 資料貼圖，約 1.5 MiB，最近鄰取樣，不需要浮點紋理過濾或浮點渲染目標。燈位變更時才更新。每格上限十二盞，超額時用格子邊緣的估計光強保留主要貢獻，極密集佈局可能出現格界變化。
+- 分區直接光寫入 MeshStandardMaterial 的 directDiffuse，使用受光面法線、距離衰減、朝向、燈罩錐角及日照時段。套用於草地表面、合批實體、遊客及磁磚牆。此項不含局部燈投影或鏡面反光，也不代表新 GI 烘焙。保留入口石拱門既有烘焙、太陽投影與 IBL。額外光線可能穿越遮擋物，需再驗證密集建築。
+- 維護時分別使用 python tools/range.py 輸出目錄 開發站網址 --light 及 python tools/lantern-play.py 輸出目錄 開發站網址。以 docs/evidence/v0417 的 old 和 final 目錄格式保存結果，執行 python tools/night-proof.py docs/evidence/v0417。保留招牌裁切範圍、日照往返和模型位置。不可用全畫面降曝光處理局部亮斑。
+- 執行 python tools/measure.py 獨立版HTML 輸出前綴 --night，比較同版及前版夜間。移除 --night 可測白天。以裝置實測驗收手機效能。

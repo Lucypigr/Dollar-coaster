@@ -23,6 +23,8 @@ with sync_playwright() as pw:
     menu()
     page.locator('#file').set_input_files({'name':'crowd.json','mimeType':'application/json','buffer':sample})
     page.wait_for_function('document.querySelector("aside").hidden')
+    if "--night" in sys.argv:
+        for _ in range(2):page.locator("#sun").tap()
     menu();tap('本機效能');tap('開始量測')
     page.wait_for_function('document.querySelector("#hint").innerText.includes("量測完成")')
     menu();tap('本機效能')
@@ -32,6 +34,7 @@ with sync_playwright() as pw:
     report=json.loads(Path(prefix.with_suffix('.json')).read_text())
     frames=report.pop('intervalsMs')
     print(report,flush=True)
+    assert report["phase"]==(2 if "--night" in sys.argv else 0)
     assert report['minGuests']>=100 and report['durationMs']>=15000
     assert report['frames']==len(frames)
     assert abs(1000*len(frames)/sum(frames)-report['fps'])<.02

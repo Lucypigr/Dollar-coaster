@@ -132,6 +132,19 @@ with sync_playwright() as pw:
    ('dusk',[-6.1,1.74,34.6,-8,2.32,28,1]),
    ('night',[14.45,1.74,34.35,16,2.1,28,1]),
    ('lit',[-6.1,1.74,34.6,-8,2.32,28,0])]
+ if '--light' in sys.argv:
+  front=[-6.1,1.74,34.6,-8,2.32,28]
+  lane=[.9,1.74,42,0,2,25]
+  sky=[0,2,38,48,57,88]
+  views=[
+   ('day',front+[0]),('street',lane+[0]),('sun',sky+[0]),
+   ('dusk',front+[1]),('evening',lane+[0]),
+   ('lit',front+[1]),('walk',lane+[0]),('moon',sky+[0]),
+   ('wc',[14.45,1.74,34.35,16,2.1,28,0]),
+   ('lamp',[-1.6,1.74,37.9,-4,3.3,32,0]),
+   ('roof',[-12,6.4,32,-8,2.48,28,0]),
+   ('park',[-31,36,70,0,14,-5,0]),
+   ('return',front+[1])]
  for name,n in views:
   if '--wind' in sys.argv or '--gust' in sys.argv:
    p.evaluate('(i)=>debugPark().park.time=9+i*.35',len(frames))

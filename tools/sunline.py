@@ -37,7 +37,28 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0416" in sys.argv:
+if "--0417" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0417")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.17 美術候選　／　晴灣夜燈</p>
+    <p>沿步道看向冰果屋，拖動滑桿檢查招牌的金邊、紙杯和磚縫。兩版固定相機與時間，示範園暫停並移除測試畫面的遊客。路燈、壁燈與櫃燈現在按表面方向、距離及燈罩開口照亮附近材質。</p></header>"""
+    pair("招牌與屋簷","招牌和右側簷口範圍內，夜間 RGB 三色皆達 245 的像素從 2,499 降為 0。白天的店面圖像保持一致。","0.4.16","0.4.17",[(t,"old/"+n,"final/"+n) for t,n in [("夜間","lit"),("黃昏","dusk"),("白天","day"),("屋簷","roof"),("側面","lamp"),("洗手間","wc")]])
+    pair("沿著步道","檢查燈下地面的明暗、遠方燈具與雲層遮月。保留白天日照和設施燈飾。","0.4.16","0.4.17",[(t,"old/"+n,"final/"+n) for t,n in [("夜行","walk"),("黃昏","evening"),("白天","street"),("全景","park"),("月光","moon"),("日照","sun")]])
+    body+='<section><h2>路燈移動測試</h2><p>從經營新局用觸控操作。夜間切到同一台測試相機，檢查左、右兩處的照明與草地。拆除後對照最初空地，復原後對照移動結果。</p>'
+    choices=[('空地','empty'),('放置','placed'),('移動','moved'),('拆除','removed'),('復原','restored'),('重讀','loaded')]
+    for i,(t,n) in enumerate(choices):
+        body+=f'<button aria-pressed="{str(i==0).lower()}">{t}</button>'
+    for i,(t,n) in enumerate(choices):
+        hide=' hidden' if i else ''
+        body+=f'<img src="{data(root/(n+".png"),"image/png")}" alt="{t}"{hide}>'
+    body+='</section>'
+    def result(n):
+        r=json.loads((root/(n+".json")).read_text())
+        return f"{r['version']} {r['minGuests']} 至 {r['maxGuests']} 人，平均 {r['fps']} FPS，P95 {r['p95Ms']} ms"
+    strip("百人園區","844 × 390，Chromium 軟體渲染。夜間 "+result("before")+"。夜間 "+result("night")+"。白天 "+result("bench")+"。客流會變動，手機實機待驗。",[("原夜間","before"),("新夜間","night"),("新白天","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0416" in sys.argv:
     import json,subprocess
     root=Path("docs/evidence/v0416")
     old,new=[json.loads((root/n/"trace.json").read_text()) for n in ("old","final")]

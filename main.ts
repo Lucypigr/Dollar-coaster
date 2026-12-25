@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { street } from "./lantern.ts";
 import { createSpacing } from "./spacing.ts";
 import * as T from "three";
 import { screenLists } from "./visibility.ts";
@@ -203,28 +204,16 @@ const bulbs = new T.Points(
     blending: T.AdditiveBlending,
   }),
 );
-const pools = new T.InstancedMesh(
-  new T.PlaneGeometry(11, 11).rotateX(-Math.PI / 2),
-  new T.MeshBasicMaterial({
-    map: halo,
-    color: 0xffb953,
-    transparent: true,
-    opacity: 0.55,
-    blending: T.AdditiveBlending,
-    depthWrite: false,
-  }),
-  2500,
-);
-scene.add(bulbs, pools);
+scene.add(bulbs);
 function highlights() {
   const pts = [],
     colors = [];
-  pools.count = 0;
+  street.rebuild(park.items);
   const amber = 0xffb743,
     rose = 0xff4455,
     ice = 0x35e6ff;
   for (const b of park.items) {
-    if (!b.k || (b.k > 7 && b.k !== 12)) continue;
+    if (!b.k || b.k > 6) continue;
     const r = types[b.k][1] * 2;
     const add = (x, y, z, c = amber) => {
       let p = new T.Vector3(x, y, z)
@@ -233,14 +222,6 @@ function highlights() {
       pts.push(...p.toArray());
       colors.push(...new T.Color(c).multiplyScalar(3.2).toArray());
     };
-    if (b.k === 12) {
-      add(0, 4.2, 0);
-      pools.setMatrixAt(
-        pools.count++,
-        new T.Matrix4().makeTranslation(b.x, b.h + 0.115, b.z),
-      );
-      continue;
-    }
     if (b.k <= 6) {
       for (let i = -3; i <= 3; i++)
         add(i * 0.48, 3.47, r - 0.12, i % 2 ? amber : ice);
@@ -254,13 +235,13 @@ function highlights() {
     if (b.k === 4)
       for (let i = 1; i <= 31; i++)
         for (let x of [-1.24, 1.24]) add(x, i, 1.24, i % 4 ? rose : amber);
-    if ([3, 5, 7].includes(b.k))
+    if ([3, 5].includes(b.k))
       for (let i = 0; i < 36; i++) {
         let a = (i * Math.PI) / 18,
-          w = b.k === 3 ? 5.14 : b.k === 5 ? 4.47 : 1.99;
+          w = b.k === 3 ? 5.14 : 4.47;
         add(
           w * Math.sin(a),
-          b.k === 3 ? 4 : b.k === 5 ? 8.17 : 3.17,
+          b.k === 3 ? 4 : 8.17,
           w * Math.cos(a),
           i % 2 ? amber : rose,
         );
@@ -286,8 +267,6 @@ function highlights() {
   bulbs.geometry = new T.BufferGeometry();
   bulbs.geometry.setAttribute("position", new T.Float32BufferAttribute(pts, 3));
   bulbs.geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-  pools.instanceMatrix.needsUpdate = true;
-  pools.computeBoundingSphere();
 }
 
 function light() {
@@ -302,7 +281,7 @@ function light() {
   stone.lightMapIntensity = location.search.includes("nobake")
     ? 0
     : [2, 1.4, 0.15][phase];
-  bulbs.visible = pools.visible = phase > 0;
+  bulbs.visible = phase > 0;
   $("#sun").textContent = ["☀", "◒", "☾"][phase];
 }
 const treeBatches = screenLists();
@@ -991,7 +970,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.16",
+    "夢境樂園 · 0.4.17",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1467,7 +1446,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.16",
+        version: "0.4.17",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",
