@@ -1,3 +1,7 @@
+# 晴灣島 0.4.15 本機候選
+
+art/coast04 接續 7bae860。參閱 docs/QUALITY.md、docs/ART.md 及 docs/evidence/v0415。python tools/sunline.py ../Dreamscape-0.4.15-gallery.html --0415 可重建對照。保留 v1 存檔、格位、模型母版與前方淨空測試。下輪檢查服務動作、展示櫃內容質感與夜間逆光招牌，繼續檢查樹冠及遊客效能。iPhone、乘降及全園回歸仍待驗。Q4 尚未通過，公開推送未獲放行。
+
 # 晴灣島 0.4.14 本機候選
 
 art/coast04 接續 0bc0819。閱讀 docs/QUALITY.md、docs/ART.md 及 docs/evidence/v0414。python tools/sunline.py ../Dreamscape-0.4.14-gallery.html --0414 可重建對照，node tools/orchard.mjs 產生 97 棵樹測試檔。保留視野和陰影分離、v1 存檔、風動及葉柄錨點。下一步依 art/Promenade.svg 處理 art.ts k=7、8 的商店及洗手間立面，保留格位與顧客操作。內層樹冠紙片感、透明像素負載、iPhone、乘降及全園回歸仍待驗。Q4 尚未通過，公開推送未獲放行。

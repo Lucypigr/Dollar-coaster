@@ -72,3 +72,6 @@ loft.ts、art.ts 的 galloper 和 floret、crowd.ts 的服裝截面與乘坐姿�
 
 ## 0.4.14 · 林蔭步道與立面研究
 植被沿用 0.4.12–0.4.13 的原創母版，未變更幾何、貼圖或授權。art/Promenade.svg 為本專案原創向量設計研究，使用 SVG 圖形及本機字型參照，不嵌入字型。未套用至遊戲。無外部素材或新增費用。
+
+### 晴灣長廊 0.4.15
+promenade.ts 為本專案依 art/Promenade.svg 原創的建築、展示櫃、杯具、甜筒、招牌支架與釉面磁磚生成器。沿用 sign.ts 字牌與 finishes.ts 亂數工具，使用既有 Three.js。無新增外部資產、署名義務或費用。

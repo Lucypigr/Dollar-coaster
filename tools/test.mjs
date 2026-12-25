@@ -1499,3 +1499,73 @@ test("camera compaction observes fresh LOD transforms and the animated foliage e
     assert.equal(fine.count, count);
   }
 });
+test("promenade meshes fit each rotated plot and leave space for customers", async () => {
+  const { model } = await import("../art.ts");
+  for (const k of [7, 8]) {
+    const { root } = model(make(k, 0, 0));
+    let special = false,
+      near = 0,
+      far = 0;
+    root.updateMatrixWorld(true);
+    root.traverse((m) => {
+      if (!m.isMesh) return;
+      special ||= k === 7 ? m.material.transparent : !!m.material.bumpMap;
+      for (const g of [m.geometry, m.geometry.userData.detail ?? m.geometry]) {
+        const pos = g.attributes.position,
+          v = new T.Vector3();
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+          assert.ok(
+            Number.isFinite(v.y) && Math.max(Math.abs(v.x), Math.abs(v.z)) <= 2,
+            v.toArray().join(),
+          );
+          if (Math.abs(v.x) < 1.15 && v.y > 0.28 && v.y < 2.2)
+            assert.ok(v.z < 1.54, v.toArray().join());
+        }
+      }
+      near += m.geometry.index.count;
+      far += (m.geometry.userData.detail ?? m.geometry).index.count;
+    });
+    assert.ok(special && near > far);
+    for (let i = 0; i < 4; i++) {
+      root.rotation.y = (i * Math.PI) / 2;
+      const b = new T.Box3().setFromObject(root, true);
+      assert.ok(
+        Math.min(b.min.x, b.min.z) >= -2 && Math.max(b.max.x, b.max.z) <= 2,
+      );
+    }
+  }
+});
+test("kiosk and washroom charge once and satisfy the appropriate need", () => {
+  for (const k of [7, 8]) {
+    const s = fresh(true),
+      b = s.items.find((o) => o.k === k),
+      net = roads(s);
+    const p = {
+      outfit: 0,
+      x: 0,
+      z: 32,
+      money: 50,
+      fav: 1,
+      hunger: 99,
+      tired: 99,
+      happy: 80,
+      target: b.id,
+      state: "queue",
+      wait: 6,
+      last: 0,
+      visits: 0,
+      lane: 0,
+    };
+    s.people = [p];
+    s.open = true;
+    step(s, net, 0.2);
+    assert.equal(p.state, "ride");
+    s.open = false;
+    for (let i = 0; i < 60 && b.clock; i++) step(s, net, 0.2);
+    assert.equal(p.visits, 1);
+    assert.equal(b.earned, k === 7 ? 5 : 0);
+    assert.equal(p.money, 50 - b.earned);
+    assert.ok((k === 7 ? p.hunger : p.tired) < 1);
+  }
+});

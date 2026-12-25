@@ -1,0 +1,64 @@
+
+> test
+> node --experimental-strip-types tools/test.mjs
+
+{"seed":913,"peak":155,"repairs":11,"income":8463}
+{"seed":3742,"peak":155,"repairs":12,"income":8476}
+{"seed":55816,"peak":155,"repairs":12,"income":8687}
+✔ station clearance and unsafe modifications (30.673709ms)
+✔ road removal and funds (1.612838ms)
+✔ crowds, purchases, maintenance and closing (764.767212ms)
+✔ disconnect during operation clears riders, blocks subsequent sales (9.488244ms)
+✔ coaster runs continuously at the station after edit (9.49128ms)
+✔ budget exemption does not bypass terrain or occupied land (0.458751ms)
+✔ split exit required and departure follows rotated port (0.596037ms)
+✔ FIFO purchase, camera joins running cycle without restarting or double charge, exit position (31.096535ms)
+✔ segment authoring keeps station fixed and progress continuous through a stop (4.638794ms)
+✔ all six demo rides finish with the same operational clock when viewed (82.037276ms)
+✔ each gondola reaches platform at boarding and exit, including last passenger (0.49791ms)
+✔ close, disconnect, serialize and resume paid batches at each transfer phase (354.65624ms)
+✔ P95 uses real frames, slow samples are not clipped or dropped (0.84322ms)
+✔ three reproducible 10-minute parks preserve accounting, seat uniqueness and close after repeated repairs (2304.201361ms)
+✔ all six LOD swaps retain every camera anchor, near mesh and physical finish (1351.537781ms)
+✔ a service sign cannot displace the instanced kiosk structure (90.787879ms)
+✔ Cycles entrance contains independent secondary UVs and an actual 1024 square lightmap (9.04002ms)
+✔ lofted sections have outward normals, closed ends and a lighter distant silhouette (1.731507ms)
+✔ passenger hip stays anchored, legs straddle a mount and seated LOD clears the floor (95.077211ms)
+✔ Laurel gallopers clear the platform through the cycle and support poles remain behind the seat (204.073079ms)
+✔ Laurel and Tide overhead beams reach from the hub to each moving support (248.741752ms)
+✔ instanced supports, swinging cables and cars follow every seat across a complete cycle (228.953847ms)
+✔ coaster tread geometry follows both rails over the loop, including the station seam (573.676157ms)
+✔ aerial posts keep a full-height cap and all rail runs keep their close mesh (691.035909ms)
+✔ maples, lamps and flowers switch detail independently, preserve matrices, hide empty batches and avoid threshold flicker (113.37202ms)
+✔ seated fingers wrap both sides of each lap bar and disappear on release or distant LOD (71.709908ms)
+✔ all five outfits share two grip draws with matching skin, even after seats change (61.544525ms)
+✔ finger caps face away from the curved centreline at both ends (1.163872ms)
+✔ boarding retains the approach tangent when walking stops and a rider turns to sit (608.321554ms)
+✔ street distance reduces triangles while preserving arm, knee and sole transforms between bands (64.074253ms)
+✔ eye highlights retain their physical radius at street distance (0.334904ms)
+✔ full groups exit on the connected tile at four rotations and three port offsets (5.872982ms)
+✔ street spacing crosses a tile seam, stays fixed during pause and leaves simulation untouched (7.665079ms)
+✔ split gate funnels both files inside the 1.5 m rails before spreading (100.351458ms)
+✔ all wheel cabins follow the same dock path when aligned by time to disembark (1.002459ms)
+✔ shared and split exits keep rows separated inside the railings, including partial batches (521.388512ms)
+✔ mountain rings are deterministic, welded across north and entirely outside the playable square (139.850343ms)
+✔ angular range culling retains every frustum-intersecting triangle across the seam (100.7852ms)
+✔ terrain brush matches dense surface, seam normals and pick heights (162.7851ms)
+✔ meadow regrows deterministically and respects paved and ride footprints (69.025767ms)
+✔ grass crowns taper and stay planted on edited slopes (28.139424ms)
+✔ wind can run without re-uploading stationary grass, while edit and movement refresh it (53.937923ms)
+✔ maple root collars keep continuous UV seams and height controls preserve ground contact (29.274572ms)
+✔ maple foliage grows from all eighteen terminal branches after rotation, elevation and culling (6.052662ms)
+✔ folded leaves stay attached to wind-deformed twigs and only the tips are free to flutter (1.768492ms)
+✔ screen batches keep full sun casters, paired colors and stable order across camera reversals (45.652439ms)
+✔ camera compaction observes fresh LOD transforms and the animated foliage envelope (4.579744ms)
+✔ promenade meshes fit each rotated plot and leave space for customers (111.236165ms)
+✔ kiosk and washroom charge once and satisfy the appropriate need (4.318001ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 49
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9428.295791

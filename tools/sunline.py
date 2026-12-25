@@ -37,7 +37,17 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0414" in sys.argv:
+if "--0415" in sys.argv:
+    root=Path("docs/evidence/v0415")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.15 美術候選　／　晴灣長廊</p><p>由立面設計到實際遊戲。拖曳滑桿對照兩版的同一座示範園，切換日照和拍攝角度。固定視角拍攝時暫停遊客活動。</p></header>"""
+    body+=f'<img src="{data(Path("art/Promenade.svg"),"image/svg+xml")}" alt="原創立面概念稿">'
+    pair("冰果屋","檢查玻璃展示櫃、波浪遮棚和屋頂甜筒。","0.4.14","0.4.15",[(t,"old/"+n,"final/"+n) for t,n in [("外觀","gelato"),("展示櫃","case"),("屋頂","roof"),("黃昏","dusk"),("夜間","lit")]])
+    pair("洗手間與園區","檢查磁磚、拱窗、百葉及門前空間。","0.4.14","0.4.15",[(t,"old/"+n,"final/"+n) for t,n in [("立面","wc"),("門扇","door"),("側窗","side"),("夜間","night"),("全景","park")]])
+    strip("觸控建造與營運","經營新局鋪路、建造、旋轉及存讀檔。讀檔後加入五名測試顧客，再從介面開園。服務近景使用測試鏡位。",[("建造","built"),("讀檔","loaded"),("營業","busy"),("近景","guests")])
+    strip("百人園區","兩次獨立執行，遊客位置及人數會隨模擬改變。",[("0.4.14","../v0414/bench"),("0.4.15","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0414" in sys.argv:
     import json
     root=Path("docs/evidence/v0414")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.14 美術候選　／　林蔭步道</p>

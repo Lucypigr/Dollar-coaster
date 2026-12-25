@@ -1,3 +1,4 @@
+import { promenade } from "./promenade.ts";
 import { maple, mapleHeight } from "./maple.ts";
 import { stile } from "./gate.ts";
 import { grip, saddleHeight, seatLens } from "./grip.ts";
@@ -1236,8 +1237,9 @@ export function model(b: Building) {
         }
       }
     }
-    for (let i of [-1, 0, 1])
-      stationRail(g, i * 2 * stile.shared, r, i === 1 ? blue : mint);
+    if (k !== 7 && k !== 8)
+      for (let i of [-1, 0, 1])
+        stationRail(g, i * 2 * stile.shared, r, i === 1 ? blue : mint);
     if (b.h)
       box(g, cream, 0, -b.h / 2, r, 3, 0.15, 2).rotation.x = Math.atan(b.h / 2);
   }
@@ -1821,49 +1823,7 @@ export function model(b: Building) {
         Math.sin((t * tau * 5) / duration) *
         Math.sin((Math.PI * t) / duration));
   }
-  if (k === 7 || k === 8) {
-    box(g, k === 7 ? coral : mint, 0, 1.68, -0.3, 3.35, 3, 2.9);
-    box(g, navy, 0, 1.88, 1.17, 2.8, 1.6, 0.07);
-    for (let i = -3; i <= 3; i++)
-      box(
-        g,
-        i % 2 ? cream : gold,
-        i * 0.52,
-        2.9,
-        1.36,
-        0.52,
-        0.16,
-        1.1,
-      ).rotation.x = 0.3;
-    for (const side of [-1, 1]) {
-      for (const z of [-1.71, 1.14]) {
-        box(g, cream, 1.61 * side, 1.76, z, 0.26, 3.19, 0.27);
-        box(g, navy, 1.61 * side, 0.6, z, 0.3, 0.74, 0.31);
-      }
-      for (let i = 0; i < 10; i++)
-        box(g, cream, side * 1.68, 0.98 + i * 0.2, -0.28, 0.035, 0.034, 2.65);
-    }
-    box(g, navy, 0, 2.91, 1.949, 2.54, 0.466, 0.044);
-    for (const x of [-1.12, 1.12])
-      bar(g, gold, [x, 2.74, 1.92], [x, 2.51, 1.21], 0.038);
-    box(g, cream, 0, 3.19, -0.29, 3.69, 0.22, 3.32);
-    box(g, navy, 0, 3.35, -0.29, 3.83, 0.13, 3.45);
-    enamel(g, k === 7 ? "G E L A T O" : "W C", 0, 2.91, 1.977, 2.47);
-    if (k === 7) {
-      box(g, cream, 0, 1, 1.42, 3.2, 0.19, 0.74);
-      for (let j = 0; j < 6; j++) {
-        drum(g, cream, j * 0.42 - 1.07, 1.25, 1.37, 0.118, 0.31, 0.16, 10);
-        ball(g, palette[j % 5], j * 0.42 - 1.07, 1.4, 1.37, 0.156);
-      }
-    }
-    canopy(g, 3.53, 1.86, k === 7 ? plum : blue);
-    if (k === 7) {
-      drum(g, gold, 0, 4.6, 0, 0.06, 0.98, 0.45);
-      ball(g, 0xff86a6, 0, 5.18, 0, 0.55);
-    } else
-      for (let x of [-0.64, 0.64])
-        box(g, cream, x, 1.46, 1.23, 0.96, 2.42, 0.08);
-  }
+  if (k === 7 || k === 8) promenade(g, k, { mesh, box, ball, drum });
   if (k === 9) {
     for (let x of [-1, 1]) box(g, navy, x, 0.28, 0, 0.15, 0.56, 0.76);
     for (const x of [-1, 1]) {
