@@ -144,3 +144,11 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 - 分區直接光寫入 MeshStandardMaterial 的 directDiffuse，使用受光面法線、距離衰減、朝向、燈罩錐角及日照時段。套用於草地表面、合批實體、遊客及磁磚牆。此項不含局部燈投影或鏡面反光，也不代表新 GI 烘焙。保留入口石拱門既有烘焙、太陽投影與 IBL。額外光線可能穿越遮擋物，需再驗證密集建築。
 - 維護時分別使用 python tools/range.py 輸出目錄 開發站網址 --light 及 python tools/lantern-play.py 輸出目錄 開發站網址。以 docs/evidence/v0417 的 old 和 final 目錄格式保存結果，執行 python tools/night-proof.py docs/evidence/v0417。保留招牌裁切範圍、日照往返和模型位置。不可用全畫面降曝光處理局部亮斑。
 - 執行 python tools/measure.py 獨立版HTML 輸出前綴 --night，比較同版及前版夜間。移除 --night 可測白天。以裝置實測驗收手機效能。
+
+## 屋簷與側巷 0.4.18
+
+星燈到牆體的遮擋採兩階段計算。lantern.ts 的 enclosures 在建築變更時更新 1024 × 2 RGBA32F 資料，共 32 KiB。依星燈到 2 m 格子的路徑找附近冰果屋與洗手間，最多保留八棟候選，距離優先。候選索引以 10 位元整數成對保存。星燈代號 1 表示不需測試牆體，4 表示第二紋素提供候選索引。壁燈和櫃燈維持代號 2、3。沒有候選時省去星燈第二次取樣。超過八棟的極端配置需另測。
+
+片段著色器以房屋局部座標測試光線線段和兩個定向盒的相交深度。牆身及屋簷各一個盒子，依 promenade.ts 的位置略為內縮以減少自身表面變暗。碰到稜角時用相交長度平滑過渡。這是直接光遮擋近似，無額外陰影攝影機。柱子、窗洞、斜屋面、樹木、遊客、設施及地形沒有獨立的星燈遮擋體。保留太陽陰影、入口 GI、IBL、壁燈及展示櫃受光。
+
+使用 tools/arcade.py 輸出目錄 開發站網址 拍攝兩燈、移除路燈和白天機位，再加 --single 拍攝僅保留後牆星燈的對照。兩個版本分別輸出至 old、final。執行 python tools/arcade-proof.py docs/evidence/v0418 檢查機位及區域差異。審圖使用 python tools/sunline.py ../Dreamscape-0.4.18-gallery.html --0418。保留側巷、門前與櫃面四倍局部視圖，勿拉高亮度或變更對照區域。

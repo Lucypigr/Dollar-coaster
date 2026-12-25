@@ -37,7 +37,35 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0417" in sys.argv:
+if "--0418" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0418")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.18 美術候選　／　牆角的光</p>
+    <p>路燈設在冰果屋後方和洗手間側巷。從店面看向燈，光線會被牆和屋簷擋住。白天和沒有路燈時的相同機位用來核對原有照明。</p></header>"""
+    body+='<style>.focus{aspect-ratio:2}.focus img{height:100%;object-fit:cover;transform-origin:0 0;position:absolute;inset:0}.focus .cut{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pct,50%))}</style>'
+    def comparison(title,desc,items,zoom=False):
+        global body
+        body+=f'<section><h2>{title}</h2><p>{desc}</p>'
+        for i,(t,n,x,y) in enumerate(items):
+            body+=f'<button aria-pressed="{str(i==0).lower()}">{t}</button>'
+        for i,(t,n,x,y) in enumerate(items):
+            hidden=' hidden' if i else ''
+            src=[data(root/k/(n+'.png'),'image/png') for k in ('old','final')]
+            if zoom:
+                # Both layers use the same crop of the original 844 x 500 image.
+                style=f'width:400%;height:auto;transform:translate({-100*(x-105.5)/844:.3f}%,{-100*(y-52.75)/500:.3f}%)'
+                body+=f'<div class="pair focus"{hidden}><img style="{style}" src="{src[0]}" alt="{t} 原版"><div class="cut"><img style="{style}" src="{src[1]}" alt="{t} 新版"></div></div>'
+            else:
+                body+=f'<div class="pair"{hidden}><img src="{src[0]}" alt="{t} 原版"><img src="{src[1]}" alt="{t} 新版"></div>'
+        body+='<label><span>0.4.17</span><span>0.4.18</span></label><input type="range" value="50" aria-label="左右對照"></section>'
+    cases=[("後巷","alley",340,220),("展示櫃","angle",340,220),("店前地面","counter",180,420),("門前步道","door",180,420),("兩棟建築","street",580,300)]
+    comparison("四倍局部比較","左右拖動滑桿看牆角、展示櫃和燈後步道。兩側使用相同定位的遊戲截圖，未拉高亮度。",cases,True)
+    comparison("完整遊戲鏡位","同一座測試園區。關閉路燈的對照組保留壁燈、展示櫃和天光。",cases+[("移除路燈","unlit-alley",0,0),("單燈","isolated",0,0),("白天","day",0,0)])
+    strip("觸控建造與存讀","經營新局放置星燈、旋轉抬高、移動、拆除、復原再重新讀檔。",[(t,'ui-'+n) for t,n in [('放置','placed'),('移動','moved'),('拆除','removed'),('復原','restored'),('重讀','loaded')]])
+    strip("百人示範園","844 × 390 省電模式，Chromium 軟體渲染。前版取自 0.4.17 的量測。",[('上版夜間','../v0417/night'),('本版夜間','night'),('本版白天','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0417" in sys.argv:
     import json
     root=Path("docs/evidence/v0417")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.17 美術候選　／　晴灣夜燈</p>

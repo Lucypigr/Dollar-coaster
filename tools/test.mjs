@@ -1689,3 +1689,36 @@ test("fixture light tiles follow rotated raised walls and are cleared after edit
     assert.ok(included);
   }
 });
+test("street occluders track elevated, rotated and deleted shops and skip distant cells", async () => {
+  const { lampGrid, cells, stride, slots } = await import("../lantern.ts");
+  const g = lampGrid(),
+    lights = g.texture.image.data,
+    blocks = g.blockers.texture.image.data;
+  const lamp = make(12, 0, 0),
+    shop = make(7, 0, 4),
+    wc = make(8, 4, 4, Math.PI / 2);
+  wc.h = 0.25;
+  const offset = (x, z) =>
+    (Math.floor(z * 0.5 + 32) * cells + Math.floor(x * 0.5 + 32)) * stride;
+  const ids = (x, z) => {
+    const o = offset(x, z);
+    assert.equal(lights[o + 3], 4);
+    return [...lights.slice(o + 4, o + 8)]
+      .flatMap((p) => [p % slots, Math.floor(p / slots)])
+      .filter(Boolean);
+  };
+  g.rebuild([lamp, shop, wc]);
+  assert.deepEqual(ids(1, 7), [1, 2]);
+  assert.deepEqual(ids(-3, 7), [1]);
+  assert.equal(lights[offset(-1, -7) + 3], 1);
+  assert.deepEqual([...blocks.slice(8, 12)], [4, 0.25, 4, 8]);
+  assert.ok(Math.abs(blocks[4 * slots + 8] - 1) < 1e-6);
+  shop.x = -32;
+  g.rebuild([lamp, shop, wc]);
+  assert.deepEqual(ids(1, 7), [2]);
+  g.rebuild([lamp, wc]);
+  assert.deepEqual(ids(1, 7), [1]);
+  g.rebuild([lamp]);
+  assert.equal(lights[offset(1, 7) + 3], 1);
+  assert.ok(blocks.every((v) => !v));
+});

@@ -1,3 +1,7 @@
+# 晴灣島 0.4.18 本機候選
+
+art/coast04 接續 29b8534。參閱 docs/QUALITY.md、docs/ART.md、docs/evidence/v0418。python tools/sunline.py ../Dreamscape-0.4.18-gallery.html --0418 可重建審圖頁。保護白天與無路燈基準、牆角對照及移燈還原。下一輪檢查植被透明像素負載、遊客動態、全園回歸。星燈遮擋僅涵蓋兩種建築牆與簷。iPhone 及最終美術驗收未完成。公開推送未獲放行。
+
 # 晴灣島 0.4.17 本機候選
 
 art/coast04 接續 3e29262。詳見 docs/QUALITY.md、docs/ART.md 和 docs/evidence/v0417。python tools/sunline.py ../Dreamscape-0.4.17-gallery.html --0417 可重建審圖頁。保護白天基準、既有 GI、三段日照、觸控移燈及存讀清除流程。下一輪檢查密集園區局部光遮擋與手機繪製成本，續查樹冠透明像素、遊客移動及全園回歸。未取得 iPhone 效能與最終美術驗收。公開推送未獲放行。
