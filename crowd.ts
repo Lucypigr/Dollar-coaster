@@ -19,7 +19,7 @@ const hair = [0x382025, 0x251b1c, 0xab5429, 0x70372b, 0x2a2037];
 const jeans = [0x223959, 0x553a31, 0x274361, 0x373755, 0x295678];
 
 function form(scene: T.Scene, g: T.Group, limit = 160) {
-  batch(g);
+  batch(g, true);
   const m = new T.InstancedMesh(
     (g.children[0] as T.Mesh).geometry,
     solid,
@@ -151,7 +151,7 @@ function outfit(scene: T.Scene, i: number) {
   for (const side of [-1, 1]) {
     box(far, pants, 0.109 * side, 0.38, 0, 0.16, 0.76, 0.22);
     box(resting, pants, 0.109 * side, 0.743, 0.166, 0.16, 0.165, 0.46);
-    box(resting, pants, 0.109 * side, 0.55, 0.34, 0.15, 0.41, 0.16);
+    box(resting, pants, 0.109 * side, 0.571, 0.35, 0.15, 0.314, 0.16);
     box(
       mounted,
       pants,
@@ -312,8 +312,79 @@ function outfit(scene: T.Scene, i: number) {
   );
   drum(thigh, pants, 0, -0.175, 0, 0.083, 0.365, 0.1, 10);
   ball(thigh, pants, 0, -0.35, 0, 0.086, 0.089, 0.086);
-  drum(shin, pants, 0, -0.15, 0, 0.071, 0.305, 0.086, 10);
-  ball(shin, 0xfff5d6, 0, -0.327, 0.05, 0.091, 0.084, 0.153);
+  cloth(
+    shin,
+    pants,
+    [
+      [-0.287, 0.068, 0.068],
+      [-0.261, 0.071, 0.069],
+      [-0.196, 0.075, 0.078],
+      [-0.111, 0.087, 0.086],
+      [-0.04, 0.081, 0.081],
+      [0.008, 0.076, 0.078],
+    ],
+    10,
+  );
+  cloth(
+    shin,
+    0x344c66,
+    [
+      [-0.279, 0.073, 0.075],
+      [-0.257, 0.075, 0.075],
+    ],
+    10,
+  ).userData.nearOnly = true;
+  // Woven tongue and crossing laces sit on top of the inclined instep.
+  const tongue = box(shin, lining, 0, -0.307, 0.112, 0.072, 0.009, 0.065);
+  tongue.rotation.x = 0.248;
+  tongue.userData.nearOnly = true;
+  for (let j = 0; j < 3; j++) {
+    const lace = box(
+      shin,
+      0xfff7e6,
+      0,
+      -0.296 - j * 0.0045,
+      0.097 + j * 0.017,
+      0.087,
+      0.006,
+      0.008,
+    );
+    lace.rotation.set(0.25, j % 2 ? 0.11 : -0.11, 0);
+    lace.userData.nearOnly = true;
+  }
+  // Sole, welt and upper are separate profiles. Flat bottom is 393 mm
+  // below the knee at rest, with a narrowed heel and raised toe box.
+  cloth(
+    shin,
+    0x25363e,
+    [
+      [-0.393, 0.078, 0.129, 0.051],
+      [-0.385, 0.086, 0.14, 0.052],
+      [-0.37, 0.088, 0.141, 0.052],
+    ],
+    12,
+  );
+  cloth(
+    shin,
+    0xfff5d6,
+    [
+      [-0.37, 0.088, 0.141, 0.052],
+      [-0.345, 0.086, 0.138, 0.052],
+      [-0.32, 0.079, 0.127, 0.046],
+      [-0.302, 0.076, 0.089, 0.008],
+      [-0.277, 0.072, 0.078, 0.002],
+    ],
+    12,
+  );
+  cloth(
+    shin,
+    lining,
+    [
+      [-0.293, 0.075, 0.083, 0.002],
+      [-0.275, 0.076, 0.08, 0.002],
+    ],
+    12,
+  );
   return {
     far: form(scene, far),
     resting: form(scene, resting),
@@ -331,9 +402,31 @@ export function createCrowd(scene: T.Scene) {
   const outfits = shirts.map((_, i) => outfit(scene, i));
   for (const o of outfits) {
     o.upper.name = "rider-upper";
+    o.shin.name = "lower-leg";
   }
   const { left, right } = hands(scene);
   const meshes = [...outfits.flatMap((o) => Object.values(o)), left, right];
+  // Use the same skeleton at street distance. Only split detailed meshes,
+  // avoiding a duplicate draw for components that have no cheaper profile.
+  const previousBand = new WeakMap<object, boolean>();
+  const intermediate = new Map<T.InstancedMesh, T.InstancedMesh>();
+  for (const m of meshes.slice()) {
+    const detail = m.geometry.userData.detail;
+    if (!detail || detail.index.count >= m.geometry.index.count) continue;
+    const proxy = new T.InstancedMesh(detail, solid, m.instanceMatrix.count);
+    proxy.castShadow = true;
+    proxy.frustumCulled = false;
+    proxy.name = m.name;
+    proxy.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    if (m.instanceColor) {
+      proxy.setColorAt(0, skinTones[0]);
+      proxy.instanceColor!.setUsage(T.DynamicDrawUsage);
+    }
+    proxy.count = 0;
+    scene.add(proxy);
+    meshes.push(proxy);
+    intermediate.set(m, proxy);
+  }
   const joint = new T.Object3D(),
     world = new T.Matrix4(),
     knee = new T.Matrix4(),
@@ -367,6 +460,8 @@ export function createCrowd(scene: T.Scene) {
       blend = state === "ride" ? 1 : 0,
       horse = false,
       hasGrip = false,
+      rideKind = 0,
+      identity?: object,
     ) {
       const o = outfits[index % 5],
         sitting = blend;
@@ -374,8 +469,26 @@ export function createCrowd(scene: T.Scene) {
         state === "walk"
           ? Math.sin(time * 8.9 + index * 1.73) * (1 - blend)
           : 0;
-      const near =
-        actor.position.distanceToSquared(camera) < (low ? 26 : 35) ** 2;
+      const distance = actor.position.distanceToSquared(camera);
+      const near = distance < (low ? 26 : 35) ** 2;
+      const middle =
+        near &&
+        distance >
+          ((low ? 11 : 15) +
+            (identity && previousBand.get(identity) ? 0 : 2)) **
+            2;
+      if (identity) previousBand.set(identity, middle);
+      const part = (m: T.InstancedMesh) =>
+        middle ? (intermediate.get(m) ?? m) : m;
+      const seatedPitch =
+        Math.PI / 2 + (rideKind === 6 ? Math.asin(0.03 / 0.35) : 0);
+      // Compensate for the non-linear projection of a rotating thigh.
+      if (hasGrip && !horse && blend > 0 && blend < 1) {
+        actor.position.y +=
+          0.35 *
+          (Math.cos(seatedPitch * blend) -
+            T.MathUtils.lerp(1, Math.cos(seatedPitch), blend));
+      }
       actor.position.y += 0.035 * Math.abs(walk);
       actor.updateMatrix();
       upright.copy(actor.matrix);
@@ -386,12 +499,13 @@ export function createCrowd(scene: T.Scene) {
         proxy.setMatrixAt(proxy.count++, upright);
         return;
       }
-      o.body.setMatrixAt(o.body.count++, upright);
+      const torso = part(o.body);
+      torso.setMatrixAt(torso.count++, upright);
       for (const d of [-1, 1]) {
         if (hasGrip && blend > 0) {
           const swing = d * walk * 0.44;
           add(
-            o.upper,
+            part(o.upper),
             upright,
             grip.side * d,
             shoulder,
@@ -399,7 +513,7 @@ export function createCrowd(scene: T.Scene) {
             swing + upperAngle * blend,
           );
           knee.copy(world);
-          const forearm = d < 0 ? left : right;
+          const forearm = part(d < 0 ? left : right);
           forearm.setColorAt(forearm.count, skinTones[index % 5]);
           add(
             forearm,
@@ -411,16 +525,16 @@ export function createCrowd(scene: T.Scene) {
           );
         } else
           add(
-            o.arm,
+            part(o.arm),
             upright,
             0.258 * d,
             1.264,
             0,
             (horse ? -0.56 : -0.94) * blend + d * walk * 0.44,
           );
-        const swing = (horse ? -0.66 : -Math.PI / 2) * blend - d * walk * 0.52;
+        const swing = (horse ? -0.66 : -seatedPitch) * blend - d * walk * 0.52;
         add(
-          o.thigh,
+          part(o.thigh),
           upright,
           (0.108 + (horse ? 0.044 * blend : 0)) * d,
           0.773,
@@ -430,12 +544,12 @@ export function createCrowd(scene: T.Scene) {
         );
         knee.copy(world);
         add(
-          o.shin,
+          part(o.shin),
           knee,
           0,
           -0.35,
           0,
-          (horse ? 0.74 : 1.5) * blend + Math.max(0, -d * walk) * 0.52,
+          (horse ? 0.74 : seatedPitch) * blend + Math.max(0, -d * walk) * 0.52,
           horse ? -0.62 * d * blend : 0,
         );
       }

@@ -1,5 +1,5 @@
 import { Object3D, Vector3, MathUtils } from "three";
-import { Building, types, port } from "./sim.ts";
+import { type Building, types, port } from "./sim.ts";
 
 const up = new Vector3(0, 1, 0);
 function toWorld(p: Vector3, b: Building) {
@@ -85,9 +85,13 @@ export function transition(
     }
     return p;
   }
-  path(walk, t);
-  path(ahead, t + 0.012);
+  // At the end of the approach both samples used to coincide, snapping
+  // the rider to world-forward just before the final turn into the seat.
+  const u = Math.min(t, 0.858);
+  path(ahead, u + 0.012);
+  path(walk, u);
   const facing = Math.atan2(ahead.x - walk.x, ahead.z - walk.z);
+  if (u !== t) path(walk, t);
   const blend = MathUtils.smoothstep(t, 0.85, 1);
   walk.lerp(seat, blend);
   actor.position.copy(toWorld(walk, b));

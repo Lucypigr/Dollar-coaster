@@ -31,7 +31,8 @@ export function simplify(geo: T.BufferGeometry) {
       p.radius > 4 ? 44 : p.radius > 1 ? 22 : 10,
     );
   }
-  if (geo instanceof T.SphereGeometry) return smallSphere;
+  if (geo instanceof T.SphereGeometry)
+    return geo.parameters.radius === 1 ? smallSphere : geo;
   if (geo instanceof T.LatheGeometry)
     return new T.LatheGeometry(geo.parameters.points, 10);
   if (geo instanceof T.ExtrudeGeometry)

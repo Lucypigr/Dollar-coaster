@@ -81,3 +81,9 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 保留 c7965b0 以及 docs/evidence/v045/base 的六個角度。安全桿軸與木馬握把分別以座椅或雕刻本體為基準。調整手臂長度及坐高必須核對左右拇指、前臂與桿面、雙腿和腳底。手掌中心與握把軸對齊不代表所有皮膚表面都無穿模。
 
 驗證使用 npm test、node tools/hold.mjs <c7965b0 工作樹>、python tools/grip.py <輸出目錄> <開發網址>。固定檢查鏡頭只驗姿勢，乘降另以 PARK_URL 指定開發站執行 python tools/boarding.py。手指屬手工建模的握姿，未實作逐指物理碰撞。遠景無獨立手指。不可將此結果套用至新增設施或任意比例的遊客。
+
+## 0.4.6 腿部淨空與鞋履
+
+保留 17143e6 和 docs/evidence/v046/base。座椅曲線前緣要避開脛骨。飛車底盤在兩輪軸間保留鞋底空間與止滑踏板，車底不可穿越軌道。木馬腳鐙配合跨坐足部方向。檢查鞋頭、鞋跟、膝關節、鞋帶、腳鐙和不同距離切換，不可移動鏡頭掩蓋相交。
+
+執行 node tools/steps.mjs 取樣有支撐面的四座設施，另執行 node tools/clearance.mjs。以 python tools/legroom.py <目錄> <開發站網址> 固定六個視角。中距離成本與近景分開量測，node tools/crowd-budget.mjs <前版目錄> 的數據不含環境和陰影通道。

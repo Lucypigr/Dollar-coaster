@@ -834,3 +834,101 @@ test("finger caps face away from the curved centreline at both ends", async () =
   }
   assert.equal(count, 2 * (n - 2));
 });
+
+test("boarding retains the approach tangent when walking stops and a rider turns to sit", async () => {
+  const { transition } = await import("../transfer.ts");
+  const { model } = await import("../art.ts");
+  const { riderDrop } = await import("../grip.ts");
+  const { Object3D } = await import("three");
+  for (let k = 1; k <= 6; k++) {
+    const b = make(k, -12, 4, Math.PI / 2),
+      ride = model(b);
+    ride.root.updateMatrixWorld(true);
+    const anchor = new Object3D(),
+      eye = ride.seats[0];
+    eye.getWorldPosition(anchor.position);
+    eye.getWorldQuaternion(anchor.quaternion);
+    anchor.rotateY(Math.PI);
+    anchor.translateY(-riderDrop(k));
+    for (const phase of ["enter", "exit"]) {
+      const pose = (t) => {
+        const actor = anchor.clone();
+        transition(
+          actor,
+          b,
+          0,
+          { phase, progress: phase === "enter" ? t : 1 - t },
+          0,
+        );
+        return actor;
+      };
+      assert.ok(
+        pose(0.86999).quaternion.angleTo(pose(0.87001).quaternion) < 0.002,
+      );
+      assert.ok(pose(1).position.distanceTo(anchor.position) < 1e-6);
+      assert.ok(pose(1).quaternion.angleTo(anchor.quaternion) < 1e-6);
+    }
+  }
+});
+
+test("street distance reduces triangles while preserving arm, knee and sole transforms between bands", async () => {
+  const { createCrowd } = await import("../crowd.ts");
+  const { Scene, Object3D, Vector3, Matrix4 } = await import("three");
+  const scene = new Scene(),
+    crowd = createCrowd(scene),
+    id = {};
+  function draw(distance) {
+    crowd.reset();
+    crowd.draw(
+      new Object3D(),
+      1,
+      "ride",
+      0,
+      new Vector3(0, 0, distance),
+      true,
+      1,
+      false,
+      true,
+      6,
+      id,
+    );
+    crowd.finish();
+    const live = scene.children.filter((m) => m.visible);
+    const transforms = {};
+    for (const name of [
+      "rider-right",
+      "rider-left",
+      "lower-leg",
+      "rider-upper",
+    ]) {
+      const batch = live.find((m) => m.name === name);
+      transforms[name] = Array.from({ length: batch.count }, (_, i) => {
+        const matrix = new Matrix4();
+        batch.getMatrixAt(i, matrix);
+        return matrix.elements;
+      });
+    }
+    return {
+      transforms,
+      triangles: live.reduce(
+        (n, m) => n + (m.count * m.geometry.index.count) / 3,
+        0,
+      ),
+    };
+  }
+  const close = draw(3);
+  assert.deepEqual(draw(12), close);
+  const mid = draw(18);
+  assert.ok(mid.triangles < close.triangles);
+  assert.deepEqual(mid.transforms, close.transforms);
+  assert.deepEqual(draw(12), mid);
+  assert.deepEqual(draw(10), close);
+});
+
+test("eye highlights retain their physical radius at street distance", async () => {
+  const { simplify } = await import("../lod.ts");
+  const { SphereGeometry } = await import("three");
+  const eye = simplify(new SphereGeometry(0.005, 6, 4));
+  eye.computeBoundingSphere();
+  assert.ok(Math.abs(eye.boundingSphere.radius - 0.005) < 1e-7);
+});

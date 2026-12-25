@@ -194,6 +194,27 @@ function galloper(p: T.Group, i: number) {
     );
     ball(p, gold, grip.z, handY, 0.348 * d, 0.052, 0.052, 0.029);
   }
+  // A raked stirrup on each side follows the splayed boot. The outer
+  // leather branches meet above the instep and return to the saddle.
+  for (const s of [-1, 1]) {
+    const step = box(p, gold, 0.305, -0.166, 0.35 * s, 0.088, 0.03, 0.22);
+    step.rotation.set(0.143 * s, -0.403 * s, 0, "YXZ");
+    const cheek = [0.263, -0.165, 0.45 * s];
+    const join = [0.245, 0.054, 0.355 * s];
+    bar(p, tack, cheek, join, 0.018);
+    bar(p, tack, [0.347, -0.134, 0.249 * s], join, 0.018);
+    bar(p, tack, join, [0.15, 0.258, 0.216 * s], 0.024);
+    ball(
+      p,
+      gold,
+      0.245,
+      0.054,
+      0.355 * s,
+      0.03,
+      0.03,
+      0.021,
+    ).userData.nearOnly = true;
+  }
   // Saddle blanket with piping, raised leather cantle and pommel.
   for (const [y, c, w] of [
     [0.177, cloth, 0.273],
@@ -628,9 +649,9 @@ function pavilion(g: T.Group) {
 function seat(g, c, x, y, z) {
   const shell = new T.Shape();
   shell.moveTo(-0.43, -0.11);
-  shell.lineTo(0.35, -0.11);
-  shell.quadraticCurveTo(0.48, -0.04, 0.38, 0.09);
-  shell.lineTo(-0.17, 0.09);
+  shell.lineTo(0.173, -0.11);
+  shell.quadraticCurveTo(0.255, -0.023, 0.189, 0.052);
+  shell.lineTo(-0.17, 0.052);
   shell.quadraticCurveTo(-0.3, 0.09, -0.3, 0.28);
   shell.lineTo(-0.34, 0.72);
   shell.quadraticCurveTo(-0.37, 0.85, -0.49, 0.75);
@@ -670,19 +691,41 @@ function seat(g, c, x, y, z) {
 function coach(car: T.Group) {
   const shell = (c: number, rows: Parameters<typeof loft>[0]) =>
     mesh(car, loft(rows, 20).rotateY(-Math.PI / 2), c);
-  shell(coral, [
+  // Drop the tub beneath the shoe soles. Keep the original overhang and
+  // outside mouldings, and retain every well section at both detail levels.
+  const tub: Parameters<typeof loft>[0] = [
     [-1.04, 0.61, 0.04, 0.81],
     [-0.99, 0.605, 0.102, 0.93],
     [-0.79, 0.6, 0.133, 1.01],
     [-0.46, 0.589, 0.12, 1.025],
-    [0.33, 0.588, 0.117, 1.02],
+    [0.055, 0.557, 0.085, 1.024],
+    [0.212, 0.509, 0.039, 1.022],
+    [0.581, 0.512, 0.038, 1.005],
     [0.67, 0.606, 0.13, 0.98],
     [0.89, 0.64, 0.154, 0.89],
     [1.02, 0.665, 0.148, 0.72],
     [1.1, 0.675, 0.11, 0.47],
     [1.145, 0.67, 0.028, 0.1],
-  ]);
-  box(car, navy, 0, 0.596, -0.055, 1.69, 0.14, 1.76);
+  ];
+  const belly = shell(coral, tub);
+  belly.userData.distant = loft(tub, 12).rotateY(-Math.PI / 2);
+  box(car, navy, 0, 0.59, -0.366, 1.69, 0.139, 1.137);
+  box(car, navy, 0, 0.532, 0.392, 1.68, 0.052, 0.382);
+  for (const d of [-1, 1]) {
+    box(car, navy, d * 0.848, 0.602, 0.38, 0.1, 0.178, 0.52);
+    box(car, navy, d * 0.46, 0.588, 0.185, 0.32, 0.17, 0.076);
+    for (let j = 0; j < 4; j++)
+      box(
+        car,
+        0xa9babb,
+        d * 0.46,
+        0.558,
+        0.292 + j * 0.07,
+        0.475,
+        0.004,
+        0.016,
+      ).userData.nearOnly = true;
+  }
   // Raised rear fairing, curved wind deflector and enamel belt mouldings.
   shell(navy, [
     [-1.02, 0.71, 0.085, 0.82],
@@ -1250,6 +1293,27 @@ export function model(b: Building) {
             bar(p, cream, [x, -1.9, z], [x, -0.39, z], 0.052);
         ring(p, gold, 1.04, -1.49).rotation.x = Math.PI / 2;
         seat(p, navy, 0, -1.74, 0);
+        box(p, navy, 0, -2.027, 0, 0.57, 0.386, 0.335);
+        box(p, navy, 0, -1.975, 0.36, 0.69, 0.046, 0.46);
+        for (const s of [-1, 1])
+          bar(
+            p,
+            0xa9babb,
+            [0.28 * s, -1.856, 0.09],
+            [0.28 * s, -1.98, 0.46],
+            0.024,
+          );
+        for (let j = 0; j < 4; j++)
+          box(
+            p,
+            0xa9babb,
+            0,
+            -1.952,
+            0.265 + 0.078 * j,
+            0.54,
+            0.004,
+            0.02,
+          ).userData.nearOnly = true;
         batch(p, true);
         const body = p.children[0] as T.Mesh;
         const shell = new T.InstancedMesh(
@@ -1450,6 +1514,7 @@ export function model(b: Building) {
     for (let i = 0; i < 6; i++) {
       let a = group(pad);
       a.rotation.y = (i * tau) / 6;
+      box(a, navy, 0, 0.326, 2, 0.63, 0.138, 0.32);
       seat(a, navy, 0, 0.47, 2);
       eye(a, 0, 0.47 + seatLens[4], 2);
       batch(a, true);
@@ -1554,6 +1619,7 @@ export function model(b: Building) {
       for (let z of [-0.75, 0.75]) {
         let o = group(boat, 1.36 * i, -6.7, z);
         o.rotation.y = i > 0 ? -Math.PI / 2 : Math.PI / 2;
+        box(o, navy, 0, -0.126, 0, 0.59, 0.109, 0.32);
         seat(o, coral, 0, 0, 0);
         eye(o, 0, seatLens[6], 0);
         batch(o, true);

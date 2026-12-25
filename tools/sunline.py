@@ -37,7 +37,19 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--045" in sys.argv:
+if "--046" in sys.argv:
+    root=Path("docs/evidence/v046")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.6 美術候選　／　乘客與座艙</p>
+    <p>將滑桿向左移可看新版。A 與 B 是 Chromium 844 × 500 固定座位相對鏡頭，使用同一名檢查乘客。下方另附實際搭乘及存讀檔操作紀錄。</p></header>"""
+    views=[("極光塔","tower"),("星環飛車","coaster"),("晨曦之輪","wheel"),("星河海盜船","boat"),("潮汐飛椅","swing"),("月桂木馬","mount")]
+    pair("A　座艙與腿部","檢查小腿與椅墊前緣、鞋底、飛車腳踏空間、吊艙踏板和木馬腳鐙。","0.4.5","0.4.6",[(t,"base/"+n,"final/"+n) for t,n in views])
+    pair("B　鞋面及腳鐙","首次調整座艙後，再改褲管、鞋舌與鞋帶，為木馬加上皮帶及腳鐙。","第一輪","本輪候選",[(t,"trial/"+n,"final/"+n) for t,n in views])
+    pair("B2　步道人群","同一組 25 名遊客與兩種固定視距。","0.4.5","0.4.6",[("近看","base/street4","final/street4"),("街景","base/street14","final/street14")])
+    strip("C　排隊、乘降與存檔","透過讀取選單匯入排隊中的園區，乘客入座時閉園、存檔與讀檔。運轉期間改為 4 倍速。",[(t,n) for t,n in [("排隊","waiting"),("上車","boarding"),("運轉","running"),("乘坐","riders"),("離座","leaving"),("離場","exited")]])
+    strip("D　百人園區","844 × 390、1 倍速、省電模式。兩次測試的遊客人數略有不同，均為軟體渲染。",[("0.4.5","../v045/production"),("0.4.6","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--045" in sys.argv:
     root=Path("docs/evidence/v045")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.5 美術候選　／　乘客與握把</p>
     <p>向左拉看新版。A 與 B 在 Chromium 844 × 500 暫停示範園，放置同一服裝的乘客並固定車廂相對鏡頭。C 則經遊戲存檔選單匯入排隊中的園區，觀察實際乘降。</p></header>"""

@@ -8,10 +8,10 @@ const { createCrowd: prior } = await import(
 );
 const rows = [];
 for (const pose of ["walk", "ride"])
-  for (const distance of [3, 80])
+  for (const distance of [3, 18, 80])
     for (const [version, create] of [
-      ["0.4.4", prior],
-      ["0.4.5", createCrowd],
+      ["0.4.5", prior],
+      ["0.4.6", createCrowd],
     ]) {
       const scene = new Scene(),
         c = create(scene),

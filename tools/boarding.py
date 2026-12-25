@@ -56,6 +56,9 @@ with sync_playwright() as pw:
     tap('讀檔')
     wait('b.clock<21')
     shot('running')
+    if os.getenv('FAST_RETURN')=='1':
+        speed();speed()
+        page.wait_for_function("document.querySelector('#speed').textContent==='4×'")
     wait('b.clock<14')
     shot('riders')
     wait('b.clock<4.6 && b.clock>0')
