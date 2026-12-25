@@ -3516,3 +3516,20 @@ test("stationary instance union respects opposing faces, matrix updates and LOD 
   draw(full);
   draw(full);
 });
+
+import { wideView, pixelRatio } from "../resolution.ts";
+test("only an opted-in distant management view increases power-saver pixel density", () => {
+  assert.equal(wideView(false,true,104,false),false);
+  assert.equal(wideView(true,false,104,true),false);
+  assert.equal(wideView(true,true,75,false),true);
+  assert.equal(wideView(true,true,70,true),true);
+  assert.equal(wideView(true,true,70,false),false);
+  assert.equal(wideView(true,true,64,true),false);
+  for(const dpr of [1,1.1,2,3]){
+    assert.equal(pixelRatio(true,false,dpr,844*390),1);
+    assert.equal(pixelRatio(false,true,dpr,844*390),Math.min(1.65,dpr));
+    assert.equal(pixelRatio(true,true,dpr,844*390),Math.min(1.25,dpr));
+    assert.equal(pixelRatio(true,true,dpr,900000),1);
+    assert.ok(pixelRatio(true,true,dpr,540000)**2*540000<600001);
+  }
+});

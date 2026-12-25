@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { pixelRatio, wideView } from "./resolution.ts";
 import { roadLayer } from "./paving.ts";
 import { arrival } from "./arrival.ts";
 import { entrance } from "./entrance.ts";
@@ -103,6 +104,8 @@ let park = fresh(true),
   views = new Map<number, ReturnType<typeof model>>(),
   phase = 0,
   low = innerWidth < 900,
+  clearDistance = false,
+  wide = false,
   speed = 1,
   sense = 1;
 let selected = 0,
@@ -974,8 +977,11 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.56",
-    "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
+    "夢境樂園 · 0.4.58",
+    "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
+      (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
+        ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
+        : ""),
   );
   row(
     button("存檔", () => {
@@ -1029,6 +1035,13 @@ function menu() {
       resize();
       menu();
     }),
+    ...(low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
+      ? [button(clearDistance ? "遠景 · 清晰" : "遠景 · 標準", () => {
+          clearDistance = !clearDistance;
+          resize();
+          menu();
+        })]
+      : []),
     button("靈敏 " + sense, () => {
       sense = sense === 1.5 ? 0.5 : sense + 0.5;
       menu();
@@ -1277,7 +1290,9 @@ onblur = () => {
 function resize() {
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
-  renderer.setPixelRatio(Math.min(low ? 1 : 1.65, devicePixelRatio));
+  wide = wideView(low && clearDistance, mode === "管理", dist, wide);
+  const ratio = pixelRatio(low, wide, devicePixelRatio, innerWidth * innerHeight);
+  if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.shadowMap.enabled = true;
   const side = low ? 1024 : 2048;
@@ -1358,6 +1373,7 @@ function frame(now) {
     queueFor(park, b).forEach((p, i) => places.set(p, i + reserved));
   }
   let counts = {};
+  if (wideView(low && clearDistance, mode === "管理", dist, wide) !== wide) resize();
   camera(dt);
   for (const view of views.values())
     view.detail(cam.position.distanceTo(view.root.position));
@@ -1470,10 +1486,10 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.56",
+        version: "0.4.58",
         width: canvas.width,
         height: canvas.height,
-        quality: low ? "省電" : "高",
+        quality: low ? (wide && renderer.getPixelRatio() > 1 ? "省電 · 清晰遠景" : "省電") : "高",
         mode,
         speed,
         phase,
