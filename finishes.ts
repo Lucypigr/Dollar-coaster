@@ -44,10 +44,11 @@ noise.minFilter = T.LinearMipmapLinearFilter;
 noise.needsUpdate = true;
 export const clock = { value: 0 };
 export const phaseIndex = { value: 0 };
-export function turf(borders: T.Texture) {
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+export function turf(borders: T.Texture, grass: T.Texture) {
+  const m = new T.MeshStandardMaterial({ roughness: 0.95 });
   m.onBeforeCompile = (s) => {
     s.uniforms.field = { value: noise };
+    s.uniforms.swardMap = { value: grass };
     s.uniforms.border = { value: borders };
     s.vertexShader =
       "varying vec2 land;\n" +
@@ -56,7 +57,7 @@ export function turf(borders: T.Texture) {
         "#include <begin_vertex>\nland=position.xz;",
       );
     s.fragmentShader =
-      "uniform sampler2D field,border; varying vec2 land;\n" +
+      "uniform sampler2D field,border,swardMap; varying vec2 land;\n" +
       s.fragmentShader.replace(
         "#include <color_fragment>",
         `
@@ -70,7 +71,18 @@ export function turf(borders: T.Texture) {
  vec2 useMask=texture2D(border,.5+land/144.).rg;
  float soil=smoothstep(.05,.68,useMask.x+useMask.y*.93+(c.g-.5)*.39);
  meadow=mix(meadow,vec3(.215,.137,.065)+.25*vec3(.6,.47,.28)*b.g,soil);
- diffuseColor.rgb*=meadow*(.60+.42*b.g+.32*c.g+.14*c.b);
+ vec2 warp=land+vec2(b.r,c.r)*.22;
+ float fibre=texture2D(swardMap,warp*.37).r;
+ float grain=texture2D(swardMap,mat2(.63,.79,-.79,.63)*land*.163+.23*a.rg).r;
+ float weave=mix(fibre,grain,.31+.41*b.r);
+ float lane=land.x+.26*land.y+1.85*sin(.12*land.y)+.62*a.g;
+ float mow=sin(lane*1.63+.28*b.g)*.052;
+ float cut=(.5+.5*sin(.07*land.x+.13*land.y))*.38+.62;
+ float fringe=smoothstep(49.,78.,max(abs(land.x),abs(land.y)));
+ meadow=mix(meadow,vec3(.057,.135,.044)+vec3(.185,.159,.033)*b.r,fringe*.69);
+ float detail=(weave-.49)*.79+(grain-.49)*.35+mow*cut;
+ float dye=1.+.02*cos(land.x*.43)*sin(land.y*.51);
+ diffuseColor.rgb*=meadow*(.61+.38*b.g+.29*c.g+.19*c.b+detail*(1.-soil*.81))*dye;
  `,
       );
   };

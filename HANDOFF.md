@@ -1,3 +1,7 @@
+# 晴灣島 0.4.10 本機候選
+
+art/coast04 接續 da4d6e6。詳見 docs/QUALITY.md、docs/ART.md 及 docs/evidence/v0410。執行 python tools/sunline.py ../Dreamscape-0.4.10-gallery.html --0410 可重建審圖頁。維持 v1 存檔、坡面對角線與光照母版。後續檢查移動鏡頭的草地過渡、台階、樹根與坡面交界，追蹤百人場景的幀時間尖峰。保留乘降路徑、手機及全園待驗項目。Q4 未完成，公開推送審查未放行，正式站沿用 0.3。
+
 # 晴灣島 0.4.9 本機候選
 
 art/coast04 接續 94fd9d4。閱讀 docs/QUALITY.md、docs/ART.md 及 docs/evidence/v049。以 python tools/sunline.py ../Dreamscape-0.4.9-gallery.html --049 重建審圖頁。維持 v1 存檔、繪製範圍接縫測試、園內既有地形和操作。下一步處理管理視角低角度空草地與移動過渡，量測草地網格成本並檢查建造點選、iPhone 真機與全園回歸。保留乘降路徑待驗項目。Q4 尚未完成。公開推送審查未放行，0.3 正式站維持原狀。

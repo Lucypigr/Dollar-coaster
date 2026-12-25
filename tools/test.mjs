@@ -1144,3 +1144,86 @@ test("angular range culling retains every frustum-intersecting triangle across t
     }
   }
 });
+
+import * as T from "three";
+import { flatGrid, sculpt, soilLevel } from "../ground.ts";
+import { scatter } from "../meadow.ts";
+
+test("terrain brush matches dense surface, seam normals and pick heights", () => {
+  const g = flatGrid(),
+    ref = flatGrid();
+  const land = { "0,0": 3, "1,0": -2, "-6,4": 4, "15,15": 2, "-15,-15": -1 };
+  sculpt(g, land);
+  const p = ref.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let h = 0;
+    for (const [key, d] of Object.entries(land)) {
+      const [x, z] = key.split(",").map(Number);
+      h +=
+        d *
+        Math.max(0, 1 - Math.hypot(p.getX(i) - 4 * x, p.getZ(i) - 4 * z) / 6);
+    }
+    p.setY(i, h);
+    assert.ok(Math.abs(g.attributes.position.getY(i) - h) < 1e-6);
+  }
+  ref.computeVertexNormals();
+  const edges = new Map();
+  for (let i = 0; i < g.drawRange.count; i++) {
+    const a = g.index.getX(i),
+      b = g.index.getX(i % 3 === 2 ? i - 2 : i + 1);
+    const key = [Math.min(a, b), Math.max(a, b)].join(",");
+    edges.set(key, (edges.get(key) || 0) + 1);
+    assert.ok(
+      new T.Vector3()
+        .fromBufferAttribute(g.attributes.normal, a)
+        .distanceTo(
+          new T.Vector3().fromBufferAttribute(ref.attributes.normal, a),
+        ) < 1e-5,
+    );
+  }
+  for (const [edge, count] of edges) {
+    const [a, b] = edge.split(",").map(Number);
+    const boundary = ["getX", "getZ"].some(
+      (f) => Math.abs(p[f](a)) === 144 && p[f](a) === p[f](b),
+    );
+    assert.equal(count, boundary ? 1 : 2, edge);
+  }
+  const meshes = [g, ref].map((geo) => new T.Mesh(geo));
+  for (const [x, z] of [
+    [0, 0],
+    [1.9, -1.3],
+    [4.3, 2.1],
+    [-24, 16.5],
+    [24, 10],
+    [-24.1, 16],
+    [-59.3, -60.4],
+    [60.7, 61.8],
+    [48, 48],
+  ]) {
+    const ray = new T.Raycaster(
+      new T.Vector3(x, 50, z),
+      new T.Vector3(0, -1, 0),
+    );
+    for (const m of meshes)
+      assert.ok(
+        Math.abs(ray.intersectObject(m)[0].point.y - soilLevel(g, x, z)) < 1e-5,
+      );
+  }
+  sculpt(g, {});
+  assert.equal(g.drawRange.count, 864);
+  assert.equal(soilLevel(g, 0, 0), 0);
+});
+test("meadow regrows deterministically and respects paved and ride footprints", () => {
+  const g = flatGrid();
+  sculpt(g, { "0,0": 2 });
+  const s = scatter(g, [], 0, 0);
+  assert.ok(s.some((t) => t.y > 1));
+  for (const k of [0, 3]) {
+    const covered = scatter(g, [make(k, 0, 0)], 0, 0);
+    assert.ok(covered.length < s.length);
+    assert.ok(
+      covered.every((t) => Math.max(Math.abs(t.x), Math.abs(t.z)) >= 2.34),
+    );
+  }
+  assert.deepEqual(scatter(g, [], 0, 0), s);
+});

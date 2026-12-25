@@ -57,3 +57,6 @@ loft.ts、art.ts 的 galloper 和 floret、crowd.ts 的服裝截面與乘坐姿�
 ## 0.4.9
 
 山脈地形、坡地分布、岩壁著色與針葉樹枝葉圖集均由本專案原創程式產生。母版為 range.ts、grove.ts、finishes.ts。無新外部素材與付費服務。保留 Three.js 及既有素材授權。圖集與地形可由相同種子重建，Canvas 像素結果可能隨瀏覽器而異。
+
+## 0.4.10 · 晴灣草地
+本專案原創。meadow.ts 生成 512 × 512 可重複葉紋與九葉草叢，finishes.ts 將葉紋與土壤覆蓋度混合，main.ts 在園內地表使用。製作母版即上述原始碼，執行時由 Canvas 2D 與 Three.js r180 生成。無外部貼圖或新增授權，額外費用 NT$0。

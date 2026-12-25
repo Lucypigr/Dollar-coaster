@@ -1,6 +1,8 @@
 /// <reference types="vite/client" />
 import { createSpacing } from "./spacing.ts";
 import * as T from "three";
+import { flatGrid, sculpt } from "./ground.ts";
+import { sward, pasture } from "./meadow.ts";
 import { release, fixtureLOD } from "./lod.ts";
 import { enamel } from "./sign.ts";
 import { borders, edges, understory } from "./verge.ts";
@@ -108,9 +110,8 @@ const say = (msg) => {
   message = msg;
   expires = performance.now() + 3200;
 };
-const lawn = new T.PlaneGeometry(288, 288, 144, 144);
-lawn.rotateX(-Math.PI / 2);
-const ground = new T.Mesh(lawn, turf(borders));
+const lawn = flatGrid();
+const ground = new T.Mesh(lawn, turf(borders, sward()));
 ground.receiveShadow = true;
 scene.add(ground);
 function height(x, z) {
@@ -121,20 +122,10 @@ function height(x, z) {
   }
   return h;
 }
+const grass = pasture(scene, lawn);
 function landscape() {
-  let p = lawn.attributes.position,
-    c = [];
-  for (let i = 0; i < p.count; i++) {
-    let x = p.getX(i),
-      z = p.getZ(i),
-      v = 1.0 + 0.02 * Math.cos(x * 0.43) * Math.sin(z * 0.51);
-    p.setY(i, height(x, z));
-    c.push(v, v, v);
-  }
-  lawn.setAttribute("color", new T.Float32BufferAttribute(c, 3));
-  p.needsUpdate = true;
-  lawn.computeVertexNormals();
-  lawn.computeBoundingSphere();
+  sculpt(lawn, park.land);
+  grass.invalidate();
 }
 landscape();
 const scenery = group(scene);
@@ -315,6 +306,7 @@ function light() {
 let canopyMesh: T.InstancedMesh | null = null;
 function rebuild() {
   edges(park.items);
+  grass.invalidate();
   if (canopyMesh) {
     scene.remove(canopyMesh);
     canopyMesh.geometry.dispose();
@@ -974,7 +966,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.9",
+    "夢境樂園 · 0.4.10",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1435,6 +1427,7 @@ function frame(now) {
     nextHud = now + 240;
   }
   clock.value = park.time + acc;
+  grass.draw(cam, park.items);
   renderer.render(scene, cam);
   if (!firstFrameMs) firstFrameMs = Math.round(performance.now());
   if (bench.active) {
@@ -1442,7 +1435,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.9",
+        version: "0.4.10",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

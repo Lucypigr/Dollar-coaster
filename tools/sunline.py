@@ -37,7 +37,18 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--049" in sys.argv:
+if "--0410" in sys.argv:
+    root=Path("docs/evidence/v0410")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.10 美術候選　／　晴灣草地</p>
+    <p>向左拉看新版。比較近景的草葉、陰影交界及遠景的草色。前兩組為固定鏡頭，整地組從經營新局開始操作。</p></header>"""
+    pair("路旁的草地","示範園 844 × 500，同一組鏡頭切換版本。","0.4.9","0.4.10",[(t,"old/"+n,"final/"+n) for t,n in [("草坪","lawn"),("步道","verge"),("日間","low"),("黃昏","dusk"),("夜間","night")]])
+    pair("管理鏡頭","平坦區域合併網格，編輯過的地形保留原有精度。","0.4.9","0.4.10",[(t,"old/"+n,"final/"+n) for t,n in [("俯視","field"),("低角度","shallow"),("全景","park")]])
+    strip("草尖的風動","固定低機位，遊戲時鐘每張推進 0.35 秒。",[(f"{i*.35:.2f} s",f"wind/wind{i}") for i in range(5)])
+    strip("觸控模擬","連續升高兩次，鋪設入口步道並存檔。整平後鋪路，再復原並讀取原存檔。",[("升高","raised"),("整平鋪路","paved"),("讀檔","loaded")])
+    strip("百人園區","Chromium 軟體渲染，尚待 iPhone 實測。",[("0.4.9","../v049/bench"),("0.4.10","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--049" in sys.argv:
     root=Path("docs/evidence/v049")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.9 美術候選　／　晴灣山林</p>
     <p>向左拉看新版。前兩組以相同相機固定取景，實際操作組從遊戲管理畫面進入。請留意山稜、樹冠與設施輪廓的分離。</p></header>"""

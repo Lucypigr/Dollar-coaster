@@ -46,7 +46,7 @@ with sync_playwright() as pw:
   })
  }""")
  frames=[]
- for name,n in [
+ views=[
   ('shallow',[0,26.90,177.98,0,0,0,0]),
   ('north',[0,1.74,-32,0,7,-74,0]),
   ('wheel',[None,0,0,0,0,0,0]),
@@ -54,8 +54,23 @@ with sync_playwright() as pw:
   ('park',[-31,36,70,0,14,-5,0]),
   ('pass',[0,48,-36,0,18,-158,0]),
   ('dusk',[0,1.74,-32,0,7,-74,1]),
-  ('night',[0,1.74,-32,0,7,-74,1])]:
-  if len(sys.argv)>3 and name not in sys.argv[3:]: continue
+  ('night',[0,1.74,-32,0,7,-74,1])]
+ if '--meadow' in sys.argv:
+  views=[
+   ('shallow',[0,26.90,177.98,0,0,0,0]),
+   ('lawn',[12,1.74,42,14,.06,39,0]),
+   ('verge',[1,1.74,-29,4,.1,-31,0]),
+   ('low',[13,1.74,43,8,1,25,0]),
+   ('park',[-31,36,70,0,14,-5,0]),
+   ('field',[26,12,48,22,0,39,0]),
+   ('dusk',[13,1.74,43,8,1,25,1]),
+   ('night',[13,1.74,43,8,1,25,1])]
+ if '--wind' in sys.argv:
+  views=[('wind'+str(i),[12,.42,42,13,.06,40,0]) for i in range(5)]
+ for name,n in views:
+  if '--wind' in sys.argv:
+   p.evaluate('(i)=>debugPark().park.time=9+i*.35',len(frames))
+  if len(sys.argv)>3 and '--meadow' not in sys.argv and '--wind' not in sys.argv and name not in sys.argv[3:]: continue
   p.evaluate("n=>shot(n)",n)
   # Read pixels in the same animation frame, before the WebGL buffer clears.
   img=p.evaluate("snap()")
