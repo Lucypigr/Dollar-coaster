@@ -1,3 +1,4 @@
+import { span, runningTime, passenger, rotations } from "./station.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
 export const types = [
   ["花磚步道", 1, 20],
@@ -171,6 +172,7 @@ export function make(k, x, z, a = 0) {
     price: types[k][3] || 0,
     age: 0,
     fix: 0,
+    batch: 0,
     clock: 0,
     earned: 0,
     test: 0,
@@ -335,7 +337,10 @@ function dispatch(s: Park, b: Building, manual: boolean) {
     p.seat = occupied++;
     if (occupied === cap) break;
   }
-  if (occupied || manual) b.clock = b.cycle;
+  if (occupied || manual) {
+    b.batch = b.k <= 6 ? occupied : 0;
+    b.clock = span(b);
+  }
 }
 export function board(s: Park, net: ReturnType<typeof roads>, b: Building) {
   if (b.k < 1 || b.k > 6 || !b.ready || b.test || b.age >= 180 || b.fix)
@@ -345,9 +350,8 @@ export function board(s: Park, net: ReturnType<typeof roads>, b: Building) {
   return "";
 }
 export function ridePhase(b: Building, acc = 0) {
-  return b.clock || b.test
-    ? Math.min(b.cycle, Math.max(0, b.cycle - (b.clock || b.test) + acc))
-    : 0;
+  if (b.clock) return runningTime(b, acc);
+  return b.test ? Math.min(b.cycle, Math.max(0, b.cycle - b.test + acc)) : 0;
 }
 export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
   s.time += dt;
@@ -394,22 +398,29 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
     expense += types[b.k][2] * 0.00014 * dt;
     if (b.clock > 0) {
       b.clock = Math.max(0, b.clock - dt);
-      if (!b.clock) {
-        b.age += b.cycle;
-        for (let p of people)
-          if (p.target === b.id && p.state === "ride") {
-            p.state = "choose";
-            const [ex, ez] = port(b, true);
-            p.x = ex + p.lane * 0.7;
-            p.z = ez;
-            delete p.seat;
-            p.last = b.id;
-            p.visits++;
-            p.happy = Math.min(100, p.happy + 8);
-            if (b.k === 7) p.hunger = 0;
-            if (b.k >= 8) p.tired = 0;
+      if (!b.clock) b.age += b.cycle * rotations(b);
+      // A gondola releases its rider at the platform, independently of
+      // later riders. Other rides release everyone after the exit walk.
+      if (!b.clock || rotations(b) > 1) {
+        for (const p of people) {
+          if (p.target !== b.id || p.state !== "ride") continue;
+          if (b.clock) {
+            const crossing = passenger(b, p.seat);
+            if (crossing.phase !== "exit" || crossing.progress < 1) continue;
           }
+          p.state = "choose";
+          const [ex, ez] = port(b, true);
+          p.x = ex + p.lane * 0.7;
+          p.z = ez;
+          delete p.seat;
+          p.last = b.id;
+          p.visits++;
+          p.happy = Math.min(100, p.happy + 8);
+          if (b.k === 7) p.hunger = 0;
+          if (b.k >= 8) p.tired = 0;
+        }
       }
+      if (!b.clock) b.batch = 0;
     } else if (b.age < 180 && s.open) {
       dispatch(s, b, false);
     }

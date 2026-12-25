@@ -1,5 +1,8 @@
 /// <reference types="vite/client" />
 import * as T from "three";
+import { meter } from "./metrics.ts";
+import { stage, span, passenger } from "./station.ts";
+import { transition, queuePosition } from "./transfer.ts";
 import { createCrowd } from "./crowd.ts";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
@@ -313,6 +316,7 @@ function rebuild() {
   for (let v of views.values()) {
     scene.remove(v.root);
     v.root.traverse((m: any) => {
+      if (m.isInstancedMesh) m.dispose();
       if (m.isMesh) m.geometry.dispose();
     });
   }
@@ -373,6 +377,7 @@ function preview() {
   if (ghost) {
     scene.remove(ghost);
     ghost.traverse((m) => {
+      if (m.isInstancedMesh) m.dispose();
       if (m.isMesh) m.geometry.dispose();
     });
     ghost = null;
@@ -807,23 +812,45 @@ function validate(s) {
         (!trackShape(b.points, b.bend) || rail(b.points, b.bend).error))
     )
       throw Error();
+    b.batch ??= 0;
+    if (
+      !Number.isInteger(b.batch) ||
+      b.batch < 0 ||
+      b.batch > (b.k <= 6 ? (types[b.k][4] ?? 0) : 0) ||
+      b.clock < 0 ||
+      b.clock > span(b) ||
+      (b.batch && !b.clock)
+    )
+      throw Error();
     if (b.k === 1) {
-      if (
-        b.cycle <= 0 ||
-        b.clock < 0 ||
-        b.test < 0 ||
-        b.clock > b.cycle ||
-        b.test > b.cycle
-      )
+      if (b.cycle <= 0 || b.clock < 0 || b.test < 0 || b.test > b.cycle)
         throw Error();
       const next = rail(b.points, b.bend).time;
       b.test = (b.test / b.cycle) * next;
-      b.clock = (b.clock / b.cycle) * next;
+      b.clock = (b.clock / span(b)) * span({ ...b, cycle: next });
       b.cycle = next;
     }
     ids.add(b.id);
   }
+  const occupied = new Set();
   for (const [i, p] of s.people.entries()) {
+    if (p.state === "ride") {
+      const building = s.items.find((b) => b.id === p.target);
+      if (!building?.clock || !types[building.k][4]) throw Error();
+      if (p.seat === undefined) {
+        p.seat = 0;
+        while (occupied.has(p.target + "/" + p.seat)) p.seat++;
+      }
+      const slot = p.target + "/" + p.seat;
+      if (
+        !Number.isInteger(p.seat) ||
+        p.seat < 0 ||
+        p.seat >= (building.batch || types[building.k][4]) ||
+        occupied.has(slot)
+      )
+        throw Error();
+      occupied.add(slot);
+    }
     p.outfit ??= i % 5;
     if (!Number.isInteger(p.outfit) || p.outfit < 0 || p.outfit >= 5)
       throw Error();
@@ -864,10 +891,69 @@ function load(str) {
   }
 }
 const slot = "dreamscape.v1";
+const bench = meter();
+let firstFrameMs = 0;
+function performancePanel() {
+  const r = bench.result;
+  show(
+    "本機效能",
+    r
+      ? "平均 " +
+          r.fps +
+          " FPS　P95 " +
+          r.p95Ms +
+          " ms<br>遊客 " +
+          r.minGuests +
+          "–" +
+          r.maxGuests +
+          " 人 · " +
+          r.frames +
+          " 幀<br>" +
+          r.width +
+          " × " +
+          r.height +
+          " · " +
+          r.quality +
+          " · " +
+          r.speed +
+          "×<br>" +
+          (r.minGuests < 100 ? "未全程達到百人。" : "全程至少百人。")
+      : "量測 15 秒。百人測試請先開啟示範園，等遊客達到 100 人後以正常速度開始。過程中請維持同一畫質與視窗大小。",
+  );
+  if (r)
+    row(
+      button("下載數據 JSON", () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(r, null, 2)], { type: "application/json" }),
+        );
+        a.download = "Dreamscape-metrics.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      }),
+    );
+  row(
+    button(bench.active ? "停止量測" : "開始量測", () => {
+      if (bench.active) bench.cancel();
+      else {
+        if (!speed) return say("請先解除暫停");
+        bench.begin();
+      }
+      reset();
+    }),
+    button("關閉", reset),
+  );
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && bench.active) {
+    bench.cancel();
+    say("已離開前景，量測取消");
+  }
+});
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.2",
+    "夢境樂園 · 0.3",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -928,6 +1014,7 @@ function menu() {
     }),
   );
   row(
+    button("本機效能", performancePanel),
     button("回到全景", () => {
       focus.set(0, 0, 2);
       dist = 104;
@@ -965,7 +1052,9 @@ function hud() {
     train.volume =
       mode === "乘坐" &&
       speed > 0 &&
-      park.items.some((b) => b.id === riding && b.clock && b.k === 1)
+      park.items.some(
+        (b) => b.id === riding && stage(b) === "運轉中" && b.k === 1,
+      )
         ? 0.55
         : 0;
   let b = current(),
@@ -982,8 +1071,9 @@ function hud() {
     stars;
   $("#open").textContent = park.open ? "營業中" : "已閉園";
   $("#speed").textContent = speed ? speed + "×" : "Ⅱ";
-  $("#hint").textContent =
-    performance.now() < expires
+  $("#hint").textContent = bench.active
+    ? bench.caption
+    : performance.now() < expires
       ? message
       : mode !== "管理"
         ? mode === "乘坐" && !park.items.find((o) => o.id === riding)?.clock
@@ -1020,7 +1110,7 @@ function hud() {
                   : !b.ready
                     ? "待試車"
                     : b.clock
-                      ? "運轉中"
+                      ? stage(b) + " · " + Math.ceil(b.clock) + " 秒"
                       : park.open
                         ? "候客"
                         : "休園") +
@@ -1030,6 +1120,9 @@ function hud() {
           types[b.k][4] +
           "　排隊 " +
           park.people.filter((p) => p.target === b.id && p.state === "queue")
+            .length +
+          "　已購票乘客 " +
+          park.people.filter((p) => p.target === b.id && p.state === "ride")
             .length +
           "　收入 $" +
           b.earned +
@@ -1222,8 +1315,15 @@ function frame(now) {
     v.tick(ridePhase(b, acc));
   }
   const places = new Map();
-  for (const b of park.items)
-    if (b.k && b.k <= 9) queueFor(park, b).forEach((p, i) => places.set(p, i));
+  for (const b of park.items) {
+    if (!b.k || b.k > 9) continue;
+    let reserved = 0;
+    for (let i = 0; i < b.batch; i++) {
+      const c = passenger(b, i, acc);
+      if (c.phase === "enter" && c.progress < 0.22) reserved = i + 1;
+    }
+    queueFor(park, b).forEach((p, i) => places.set(p, i + reserved));
+  }
   let counts = {};
   camera(dt);
   crowd.reset();
@@ -1232,9 +1332,12 @@ function frame(now) {
     dummy.position.set(p.x, 0.11, p.z);
     dummy.rotation.set(0, p.yaw || 0, 0);
     dummy.scale.setScalar(1);
+    let pose = p.state,
+      blend: number | undefined;
     if (p.state === "ride") {
       let index = p.seat ?? (counts[p.target] || 0);
-      let seat = views.get(p.target)?.seats[index];
+      const seatNumber = b?.k === 2 && b.batch ? (16 - index) % 16 : index;
+      let seat = views.get(p.target)?.seats[seatNumber];
       counts[p.target] = (counts[p.target] || 0) + 1;
       if (b?.k === 9 || b?.k === 7) {
         dummy.position.set(
@@ -1253,17 +1356,16 @@ function frame(now) {
         seat.getWorldQuaternion(dummy.quaternion);
         dummy.rotateY(Math.PI);
         dummy.translateY(-0.92);
+        const crossing = passenger(b, index, acc);
+        if (crossing.phase !== "seated") {
+          const movement = transition(dummy, b, index, crossing, p.lane);
+          pose = movement.pose;
+          blend = movement.blend;
+        }
       }
     } else if (p.state === "queue" && b) {
       let j = places.get(p) ?? 0;
-      dummy.position
-        .set(
-          -0.7 + (Math.floor(j / 5) % 3) * 0.64,
-          0.22,
-          types[b.k][1] * 2 - 1.5 + (j % 5) * 0.61 + Math.floor(j / 15) * 0.5,
-        )
-        .applyAxisAngle(new T.Vector3(0, 1, 0), b.a)
-        .add(new T.Vector3(b.x, b.h, b.z));
+      queuePosition(dummy.position, b, j);
       dummy.rotation.y = b.a + Math.PI;
     } else if (p.state === "walk" && p.path?.length) {
       const [gx, gz] = p.path[0],
@@ -1279,10 +1381,11 @@ function frame(now) {
     crowd.draw(
       dummy,
       p.outfit ?? i,
-      b?.k === 7 && p.state === "ride" ? "shop" : p.state,
+      b?.k === 7 && p.state === "ride" ? "shop" : pose,
       park.time + acc,
       cam.position,
       low,
+      blend,
     );
   });
   crowd.finish();
@@ -1291,6 +1394,32 @@ function frame(now) {
     nextHud = now + 240;
   }
   renderer.render(scene, cam);
+  if (!firstFrameMs) firstFrameMs = Math.round(performance.now());
+  if (bench.active) {
+    const status = bench.sample(
+      now,
+      park.people.length,
+      {
+        version: "0.3",
+        width: canvas.width,
+        height: canvas.height,
+        quality: low ? "省電" : "高",
+        mode,
+        speed,
+        phase,
+        buildings: park.items.length,
+      },
+      () => ({
+        firstFrameMs,
+        calls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        jsHeapBytes:
+          (performance as Performance & { memory?: { usedJSHeapSize: number } })
+            .memory?.usedJSHeapSize ?? null,
+      }),
+    );
+    if (status) say(status);
+  }
   requestAnimationFrame(frame);
 }
 if (import.meta.env.DEV)

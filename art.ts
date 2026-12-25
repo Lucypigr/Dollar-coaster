@@ -369,6 +369,19 @@ export function model(b: Building) {
       }
     }
     box(g, cream, 0, 1, 18.5, 14, 2, 2.5);
+    for (let j = 0; j < 9; j++) {
+      const height = 1.98 - j * 0.19;
+      box(
+        g,
+        j % 2 ? 0xc58652 : 0xdc9d61,
+        0,
+        height / 2,
+        19.82 + j * 0.186,
+        11,
+        height,
+        0.2,
+      );
+    }
     for (let i of [-6, 0, 6]) drum(g, coral, i, 3.5, 19, 0.13, 3.4);
     for (let i of [-1, 1])
       box(g, mint, 0, 5.45, 17 + i * 1.45, 15, 0.24, 3.2).rotation.x = i * 0.26;
@@ -428,7 +441,29 @@ export function model(b: Building) {
     }
     drum(hub, mint, 0, 0, 0, 1.5, 4.8).rotation.x = Math.PI / 2;
     ball(hub, gold, 0, 0, 2.45, 1, 0.98, 0.24);
-    const pods = [];
+    box(g, navy, 0, 0.39, 2.25, 5, 0.58, 2.1);
+    for (let j = 0; j < 4; j++)
+      box(g, cream, 0, 0.6 - 0.09 * j, 3.5 + j * 0.38, 5, 0.16, 0.42);
+    // The transforms retain seat anchors for the ride camera. Render the
+    // repeated opaque cabins by paint colour and share one window mesh.
+    const pods: T.Group[] = [];
+    const shells: T.InstancedMesh[] = [];
+    const windows = new T.InstancedMesh(
+      new T.CylinderGeometry(0.97, 0.98, 1.04, 24, 1, true).translate(
+        0,
+        -0.96,
+        0,
+      ),
+      glazing,
+      16,
+    );
+    function addInstances(m: T.InstancedMesh) {
+      m.userData.keep = true;
+      m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      m.boundingSphere = new T.Sphere(new V(), 13);
+      hub.add(m);
+    }
+    addInstances(windows);
     for (let i = 0; i < 16; i++) {
       let a = (i * tau) / 16 - Math.PI / 2,
         p = group(hub, 10 * Math.cos(a), 10 * Math.sin(a), 0.84);
@@ -439,27 +474,44 @@ export function model(b: Building) {
         [p.position.x, p.position.y, -1.39],
         [p.position.x, p.position.y, 1.03],
       );
-      ball(p, palette[i % 5], 0, -1.95, 0, 1.15, 0.64, 1.04);
-      drum(p, palette[i % 5], 0, -0.29, 0, 1.16, 0.38, 0.26);
-      for (let x of [-0.72, 0.72])
-        for (let z of [-0.63, 0.63])
-          bar(p, cream, [x, -1.9, z], [x, -0.39, z], 0.052);
-      ring(p, gold, 1.04, -1.49).rotation.x = Math.PI / 2;
-      seat(p, navy, 0, -1.74, 0);
+      if (i < palette.length) {
+        ball(p, palette[i % 5], 0, -1.95, 0, 1.15, 0.64, 1.04);
+        drum(p, palette[i % 5], 0, -0.29, 0, 1.16, 0.38, 0.26);
+        for (let x of [-0.72, 0.72])
+          for (let z of [-0.63, 0.63])
+            bar(p, cream, [x, -1.9, z], [x, -0.39, z], 0.052);
+        ring(p, gold, 1.04, -1.49).rotation.x = Math.PI / 2;
+        seat(p, navy, 0, -1.74, 0);
+        batch(p);
+        const body = p.children[0] as T.Mesh;
+        const shell = new T.InstancedMesh(
+          body.geometry,
+          solid,
+          Math.ceil((16 - i) / palette.length),
+        );
+        shell.castShadow = shell.receiveShadow = true;
+        addInstances(shell);
+        shells.push(shell);
+        p.remove(body);
+      }
       eye(p, 0, -0.83, 0);
-      batch(p);
-      const windowPanel = new T.Mesh(
-        new T.CylinderGeometry(0.97, 0.98, 1.04, 24, 1, true),
-        glazing,
-      );
-      windowPanel.position.y = -0.96;
-      p.add(windowPanel);
     }
     batch(hub);
     tick = (t) => {
       const a = (t * tau) / duration;
-      hub.rotation.z = a - Math.sin(a) * 0.62;
-      pods.forEach((p) => (p.rotation.z = -hub.rotation.z));
+      // Slow each cabin as it passes the boarding platform.
+      hub.rotation.z = a - (0.88 * Math.sin(a * 16)) / 16;
+      pods.forEach((p, i) => {
+        p.rotation.z = -hub.rotation.z;
+        p.updateMatrix();
+        windows.setMatrixAt(i, p.matrix);
+        shells[i % palette.length].setMatrixAt(
+          Math.floor(i / palette.length),
+          p.matrix,
+        );
+      });
+      windows.instanceMatrix.needsUpdate = true;
+      for (const m of shells) m.instanceMatrix.needsUpdate = true;
     };
   }
   if (k === 3 || k === 5) {
@@ -544,6 +596,22 @@ export function model(b: Building) {
     };
   }
   if (k === 6) {
+    // Boarding bridge stays outside the swept hull and meets the deck at rest.
+    box(g, 0x9b6036, 0, 2.02, 3.28, 10, 4.04, 1.15);
+    for (let j = 0; j < 16; j++) {
+      const rise = 4.06 - 0.231 * j;
+      box(
+        g,
+        j % 2 ? 0xd19862 : 0xc8824a,
+        0,
+        rise / 2,
+        4 + j * 0.263,
+        10,
+        rise,
+        0.27,
+      );
+    }
+    for (let x of [-5, 5]) bar(g, gold, [x, 1.3, 8.2], [x, 5, 4], 0.065);
     let boat = group(g, 0, 11);
     for (let z of [-3, 3])
       for (let x of [-6, 6]) {

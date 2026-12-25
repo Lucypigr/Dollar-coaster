@@ -2,7 +2,7 @@
 
 |素材|來源及母版|用途與處理|
 |---|---|---|
-|六座設施、軌道、服務建築、人物與植栽|本專案原創 art.ts、main.ts、crowd.ts|執行時建立幾何，合併固定零件與共用實例|
+|六座設施、軌道、服務建築、人物與植栽|本專案原創 art.ts、main.ts、crowd.ts、transfer.ts|執行時建立幾何，合併固定零件與共用實例|
 |海灣入口石拱門、GI、天空|原創 tools/bake.py，Blender 4.3.2|arc.glb 保留兩套 UV。gi.png 是 512² Cycles diffuse indirect，lagoon.hdr 為程序建立的線性高動態天空。沒有使用外部 HDRI|
 |park.mp3、rail.mp3|本次 OpenAI Sound 生成，10 秒環境音及軌道聲各一段|masters 內的 WAV 母版用 FFmpeg 轉 128 kbps MP3。依使用者帳戶適用的 OpenAI 條款處理，未另行授予 CC0。上線前覆聽及確認散布條件|
 |Three.js 0.180.0|[Three.js 作者群](https://github.com/mrdoob/three.js/tree/r180)，MIT|WebGLRenderer、載入器、幾何工具，授權全文隨 public/THREE-LICENSE.txt 發行|

@@ -106,17 +106,21 @@ export function createCrowd(scene: T.Scene) {
       time: number,
       camera: T.Vector3,
       low: boolean,
+      blend = state === "ride" ? 1 : 0,
     ) {
       const o = outfits[index % 5],
-        sitting = state === "ride";
-      const walk = state === "walk" ? Math.sin(time * 8.9 + index * 1.73) : 0;
+        sitting = blend;
+      const walk =
+        state === "walk"
+          ? Math.sin(time * 8.9 + index * 1.73) * (1 - blend)
+          : 0;
       const near =
-        actor.position.distanceToSquared(camera) < (low ? 16 : 26) ** 2;
+        actor.position.distanceToSquared(camera) < (low ? 26 : 35) ** 2;
       actor.position.y += 0.035 * Math.abs(walk);
       actor.updateMatrix();
       upright.copy(actor.matrix);
       if (sitting)
-        upright.multiply(new T.Matrix4().makeTranslation(0, -0.78, 0));
+        upright.multiply(joint.matrix.makeTranslation(0, -0.78 * blend, 0));
       if (!near) {
         o.far.setMatrixAt(o.far.count++, upright);
         return;
@@ -129,9 +133,9 @@ export function createCrowd(scene: T.Scene) {
           0.276 * d,
           1.264,
           0,
-          sitting ? -0.94 : d * walk * 0.44,
+          -0.94 * blend + d * walk * 0.44,
         );
-        const swing = sitting ? -Math.PI / 2 : -d * walk * 0.52;
+        const swing = (-Math.PI / 2) * blend - d * walk * 0.52;
         add(o.thigh, upright, 0.108 * d, 0.773, 0, swing);
         knee.copy(world);
         add(
@@ -140,7 +144,7 @@ export function createCrowd(scene: T.Scene) {
           0,
           -0.35,
           0,
-          sitting ? 1.5 : Math.max(0, -d * walk) * 0.52,
+          1.5 * blend + Math.max(0, -d * walk) * 0.52,
         );
       }
     },

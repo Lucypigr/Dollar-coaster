@@ -131,6 +131,12 @@ test("FIFO purchase, camera joins running cycle without restarting or double cha
   assert.equal(s.people[1].seat, 0);
   assert.equal(s.income, b.price * 2);
   step(s, n);
+  assert.equal(ridePhase(b), 0);
+  assert.equal(stage(b), "上車中");
+  const saved = b.clock;
+  assert.equal(board(s, n, b), "");
+  assert.equal(b.clock, saved);
+  for (let i = 0; i < 26; i++) step(s, n);
   let t = ridePhase(b);
   assert.ok(t > 0);
   assert.equal(board(s, n, b), "");
@@ -171,4 +177,139 @@ test("all six demo rides finish with the same operational clock when viewed", ()
     assert.equal(b.age, b.cycle);
   }
   assert.equal(s.income, 0);
+});
+import { passenger, stage, span, dwell } from "../station.ts";
+test("each gondola reaches platform at boarding and exit, including last passenger", () => {
+  const b = make(2, 0, 0);
+  b.batch = 16;
+  for (let seat = 0; seat < 16; seat++) {
+    b.clock = span(b) - dwell(b) - (seat * b.cycle) / 16;
+    assert.equal(passenger(b, seat).phase, "seated");
+    const angle = (ridePhase(b) * 2 * Math.PI) / b.cycle;
+    const offset = (((16 - seat) % 16) * Math.PI) / 8;
+    assert.ok(Math.abs(Math.cos(angle + offset) - 1) < 1e-7);
+    b.clock -= b.cycle;
+    assert.equal(passenger(b, seat).phase, "exit");
+    assert.equal(passenger(b, seat).progress, 0);
+  }
+});
+test("close, disconnect, serialize and resume paid batches at each transfer phase", () => {
+  for (const k of [1, 2, 3, 4, 5, 6]) {
+    let s = fresh(true),
+      b = s.items.find((o) => o.k === k);
+    s.people = Array.from({ length: 3 }, (_, i) => ({
+      x: 0,
+      z: 0,
+      target: b.id,
+      state: "queue",
+      wait: 5 + i,
+      money: 100,
+      lane: 0,
+      hunger: 0,
+      tired: 0,
+      happy: 75,
+      visits: 0,
+    }));
+    assert.equal(board(s, roads(s), b), "");
+    const charge = s.income;
+    s.open = false;
+    const [x, z] = port(b);
+    s.items = s.items.filter((o) => o.x !== x || o.z !== z);
+    const phases = new Set();
+    for (let j = 0; j < 520 && b.clock; j++) {
+      const label = stage(b);
+      if (!phases.has(label)) {
+        phases.add(label);
+        s = JSON.parse(JSON.stringify(s));
+        b = s.items.find((o) => o.k === k);
+        assert.equal(board(s, roads(s), b), "");
+        assert.equal(s.income, charge);
+      }
+      step(s, roads(s));
+    }
+    assert.ok(phases.has("上車中") && phases.has("下車中"));
+    assert.equal(b.clock, 0);
+    assert.equal(s.income, b.price * 3);
+    for (let j = 0; j < 400; j++) step(s, roads(s));
+    assert.equal(s.people.length, 0);
+  }
+});
+import { meter, summarize } from "../metrics.ts";
+test("P95 uses real frames, slow samples are not clipped or dropped", () => {
+  const periods = [...Array(18).fill(10), 40, 500];
+  const result = summarize(periods, 98, 120);
+  assert.equal(result.p95Ms, 40);
+  assert.equal(result.worstMs, 500);
+  assert.equal(result.fps, 27.78);
+  const m = meter();
+  m.begin();
+  m.sample(1, 100, { speed: 1 }, () => ({}));
+  m.sample(8000, 98, { speed: 1 }, () => ({}));
+  m.sample(15001, 121, { speed: 1 }, () => ({}));
+  assert.equal(m.result.minGuests, 98);
+  assert.equal(m.result.maxGuests, 121);
+  assert.equal(m.result.durationMs, 15000);
+  m.begin();
+  m.sample(123, 100, { speed: 1 }, () => ({}));
+  assert.match(
+    m.sample(234, 100, { speed: 2 }, () => ({})),
+    /取消/,
+  );
+  assert.equal(m.result, null);
+});
+test("three reproducible 10-minute parks preserve accounting, seat uniqueness and close after repeated repairs", () => {
+  const random = Math.random;
+  try {
+    for (const seed of [913, 3742, 55816]) {
+      let state = seed;
+      Math.random = () =>
+        (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+      const s = fresh(true),
+        net = roads(s);
+      let peak = 0,
+        repairs = 0,
+        previousIncome = 0;
+      for (let i = 0; i < 3000; i++) {
+        for (const b of s.items) {
+          if (b.age >= 180 && !b.fix) {
+            s.cash -= 60;
+            s.cost += 60;
+            b.fix = 8;
+            repairs++;
+          }
+        }
+        step(s, net);
+        peak = Math.max(peak, s.people.length);
+        if (i % 10) continue;
+        assert.ok(s.income >= previousIncome);
+        previousIncome = s.income;
+        const taken = new Set();
+        for (const p of s.people) {
+          assert.ok(
+            Number.isFinite(p.x + p.z + p.money + p.happy) && p.money >= 0,
+          );
+          if (p.state !== "ride") continue;
+          const id = p.target + "/" + p.seat;
+          assert.ok(!taken.has(id));
+          taken.add(id);
+          const b = s.items.find((b) => b.id === p.target);
+          assert.ok(b && b.clock > 0);
+        }
+        assert.ok(Math.abs(s.cash - (10000 + s.income - s.cost)) < 0.00001);
+        assert.equal(
+          s.income,
+          s.items.reduce((v, b) => v + b.earned, 0),
+        );
+      }
+      assert.ok(peak >= 100 && repairs > 0);
+      s.open = false;
+      const income = s.income;
+      for (let j = 0; j < 900; j++) step(s, net);
+      assert.equal(s.people.length, 0);
+      assert.equal(s.income, income);
+      console.log(JSON.stringify({ seed, peak, repairs, income }));
+    }
+  } finally {
+    Math.random = random;
+  }
 });

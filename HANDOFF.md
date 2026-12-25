@@ -1,4 +1,4 @@
-# 晴灣島 0.2 開發候選
+# 晴灣島 0.3 開發候選
 
 基準 140b55d，候選分支 dreamscape/park-v01。兩項模式皆關。尚未獲准合併及正式發布。
 
@@ -13,3 +13,9 @@
 
 4dd054a 完成雙出口、可增刪節點、實際派車與乘坐同步。後續加入近景人物關節、服務座位與摩天輪吊艙視野調整。舊檔基準為 0da9ced 合成測試檔。執行 python tools/recovery.py、python tools/rides.py 與 python tools/mobile.py，使用同一個開發伺服器並依序測量。執行 python tools/gallery.py ../Dreamscape-gallery.html 可再生成圖集。保留 0.1 產物可獨立回退。
 下一步比對 Safari 真機幀時間、遮擋與各分流方向，補足上車及下車步行。尚未取得公開推送授權，未改 main。
+
+## 0.3 本機候選
+
+已補乘降與逐艙對位，付費批次上下車各增加 4 至 6 秒。保留舊檔無 batch 的計時語意。勿將試車、空車與付費乘客重複計費。詳見 docs/QUALITY.md。保留前版產物。
+執行 npm test、npm run build，再開啟 127.0.0.1:5173 開發伺服器，依序執行 python tools/boarding.py 及 python tools/rides.py。使用 python tools/offline.py ../Dreamscape-0.3.html 封裝，再以 python tools/measure.py ../Dreamscape-0.3.html 驗證。
+待取得公開候選分支授權及實機。用 Safari 進入百人示範園，選「☰ → 本機效能 → 開始量測」，前景執行 15 秒再開面板匯出。保留裝置型號、系統版本及 JSON。接著定位瓶頸，補驗完整建造流程、近景乘降、軌道與正式美術。尚未同步遠端及 Notion。
