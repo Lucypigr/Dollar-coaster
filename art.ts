@@ -215,11 +215,12 @@ export function model(b: Building) {
         let edge = group(g);
         edge.rotation.y = (i * Math.PI) / 2;
         for (let d of [-1, 1]) {
-          let length = r - 2.1;
+          const opening = i === 0 && d * b.exitOffset > 0 ? 5.38 : 2.1;
+          let length = r - opening;
           box(
             edge,
             0x256c45,
-            d * (r / 2 + 0.85),
+            d * (r / 2 + opening / 2 - 0.2),
             0.56,
             r - 0.45,
             length,
@@ -227,7 +228,7 @@ export function model(b: Building) {
             0.68,
           );
           for (let j = 0; j < length; j += 1.35) {
-            let x = d * (2.2 + j);
+            let x = d * (opening + 0.1 + j);
             ball(edge, j % 2 ? cream : gold, x, 1, r - 0.45, 0.23, 0.21, 0.22);
           }
           drum(edge, navy, d * (r - 1), 2.1, r - 1, 0.065, 3.9, 0.05, 7);
@@ -244,6 +245,40 @@ export function model(b: Building) {
           );
         }
         batch(edge);
+      }
+    }
+    if (k <= 6) {
+      for (const exit of [false, true]) {
+        const x = exit ? b.exitOffset || 0.71 : -0.71;
+        const paint = exit ? blue : mint;
+        const dir = exit ? 1 : -1;
+        box(g, paint, x, 0.323, r - 1, 1.22, 0.03, 1.94);
+        box(g, cream, x, 0.35, r - 1, 0.14, 0.022, 1.16);
+        for (const side of [-1, 1])
+          box(
+            g,
+            cream,
+            x + side * 0.17,
+            0.35,
+            r - 1 + dir * 0.39,
+            0.13,
+            0.027,
+            0.57,
+          ).rotation.y = -dir * side * 0.8;
+        if (exit && b.exitOffset) {
+          for (const side of [-1, 1])
+            bar(
+              g,
+              blue,
+              [x + side * 0.75, 1, r - 1.9],
+              [x + side * 0.75, 1, r],
+              0.06,
+            );
+          if (b.h)
+            box(g, cream, x, -b.h / 2, r, 1.6, 0.15, 2).rotation.x = Math.atan(
+              b.h / 2,
+            );
+        }
       }
     }
     for (let i of [-1, 0, 1]) {
@@ -344,7 +379,11 @@ export function model(b: Building) {
       tick = (t) => {
         prev(t);
         let { p, d } = pose(
-          (track.at(t) + 1 - (j * 2.48) / track.curve.getLength() + 0.065) % 1,
+          (track.at(t) +
+            1 -
+            (j * 2.48) / track.curve.getLength() +
+            track.start) %
+            1,
         );
         car.position.copy(p);
         car.quaternion.setFromUnitVectors(new V(0, 0, 1), d);

@@ -12,6 +12,11 @@ import {
   rail,
   conflict,
   port,
+  board,
+  ridePhase,
+  queueFor,
+  splitSegment,
+  trackShape,
   Building,
 } from "./sim.ts";
 import { model, box, ball, batch, group, solid } from "./art.ts";
@@ -83,7 +88,6 @@ let selected = 0,
   tilt = 0,
   pos = new T.Vector3(),
   riding = 0,
-  rideTime = 0,
   paused = 1;
 let message = "",
   expires = 0;
@@ -419,17 +423,20 @@ function preview() {
   ghost = model(draft).root;
   scene.add(ghost);
   if (draft.k > 0 && draft.k <= 9) {
-    let [x, z] = port(draft);
-    box(
-      ghost,
-      net.linked(draft) ? 0x29cc85 : 0xffae2c,
-      0,
-      0.25,
-      (types[draft.k][1] + 1) * 2,
-      3,
-      0.18,
-      3,
-    );
+    for (const exit of draft.exitOffset ? [false, true] : [false]) {
+      const [x, z] = port(draft, exit);
+      const local = ghost.worldToLocal(new T.Vector3(x, 0.26, z));
+      box(
+        ghost,
+        net.connected(draft, exit) ? (exit ? 0x45bdff : 0x29cc85) : 0xff9b13,
+        local.x,
+        local.y,
+        local.z,
+        3,
+        0.18,
+        3,
+      );
+    }
   }
 }
 function invalid() {
@@ -572,7 +579,7 @@ function buildPanel() {
     types[b.k][0] + (b.id ? " · 移動或修改" : " · $" + types[b.k][2]),
     invalid() ||
       (b.k && b.k < 10 && !net.linked(b)
-        ? "入口尚未連通，接上步道後才能營運"
+        ? net.missing(b) + "，接上橙色格才能營運"
         : "位置可用"),
   );
   row(button("取消", reset), button("確認", commit, "primary"));
@@ -591,6 +598,21 @@ function buildPanel() {
         buildPanel();
       }),
     );
+  if (b.k >= 1 && b.k <= 6)
+    row(
+      button(
+        "出口 · " +
+          (b.exitOffset === 4
+            ? "右側"
+            : b.exitOffset === -4
+              ? "左側"
+              : "共用步道"),
+        () => {
+          b.exitOffset = b.exitOffset === 4 ? -4 : b.exitOffset === -4 ? 0 : 4;
+          buildPanel();
+        },
+      ),
+    );
   if (b.k === 1) {
     row(
       button(editing ? "收合軌道" : "編輯軌道", () => {
@@ -599,23 +621,47 @@ function buildPanel() {
       }),
     );
     if (editing) {
+      point = Math.min(point, b.points.length - 1);
       let p = b.points[point];
       row(
         button("‹", () => {
-          point = point <= 2 ? 8 : point - 1;
+          point = point <= 2 ? b.points.length - 1 : point - 1;
           buildPanel();
         }),
-        button("節點 " + (point + 1) + " / 9", () => say("首兩點固定於月台")),
+        button("節點 " + (point + 1) + " / " + b.points.length, () =>
+          say("首兩點固定於月台"),
+        ),
         button("›", () => {
-          point = point >= 8 ? 2 : point + 1;
+          point = point >= b.points.length - 1 ? 2 : point + 1;
           buildPanel();
         }),
       );
+      row(
+        button("插入節點", () => {
+          if (!splitSegment(b, point)) return say("最多 20 個節點");
+          point++;
+          buildPanel();
+        }),
+        button("移除節點", () => {
+          if (b.points.length <= 6) return say("至少需要 6 個節點");
+          b.points.splice(point, 1);
+          buildPanel();
+        }),
+      );
+      const profile = rail(b.points, b.bend);
+      if (!profile.error)
+        row(
+          "最高 " +
+            Math.round(profile.maxSpeed * 3.6) +
+            " km/h　全程 " +
+            profile.time.toFixed(1) +
+            " 秒",
+        );
       for (let [i, label] of ["東西", "高度", "南北", "彎曲"].entries()) {
         let adjust = (sign) => {
           if (i === 3)
             b.bend = Math.min(0.85, Math.max(0.25, b.bend + sign * 0.05));
-          else p[i] += sign;
+          else p[i] = Math.round((p[i] + sign) * 10) / 10;
           let scroll = panel.scrollTop;
           buildPanel();
           panel.scrollTop = scroll;
@@ -699,8 +745,8 @@ function inspect(b) {
         button(
           "搭乘",
           () => {
-            if (!b.ready || b.fix || b.age >= 180)
-              return say("請先完成試車或維修");
+            const blocked = board(park, net, b);
+            if (blocked) return say(blocked);
             enter(b.id);
           },
           "primary",
@@ -732,7 +778,7 @@ function inspect(b) {
 function enter(id) {
   reset();
   riding = id;
-  rideTime = 0;
+
   paused = speed;
   speed = 1;
   mode = id ? "乘坐" : "漫遊";
@@ -770,6 +816,12 @@ function validate(s) {
     throw Error();
   let ids = new Set();
   for (let b of s.items) {
+    if (b.exitOffset === undefined) b.exitOffset = 0;
+    if (
+      ![0, 4, -4].includes(b.exitOffset) ||
+      (b.exitOffset && (b.k < 1 || b.k > 6))
+    )
+      throw Error();
     if (
       !Number.isSafeInteger(b.id) ||
       b.id < 1 ||
@@ -792,9 +844,24 @@ function validate(s) {
         b.fix,
       ].every(Number.isFinite) ||
       conflict(s, b) ||
-      (b.k === 1 && (b.points.length !== 9 || rail(b.points, b.bend).error))
+      (b.k === 1 &&
+        (!trackShape(b.points, b.bend) || rail(b.points, b.bend).error))
     )
       throw Error();
+    if (b.k === 1) {
+      if (
+        b.cycle <= 0 ||
+        b.clock < 0 ||
+        b.test < 0 ||
+        b.clock > b.cycle ||
+        b.test > b.cycle
+      )
+        throw Error();
+      const next = rail(b.points, b.bend).time;
+      b.test = (b.test / b.cycle) * next;
+      b.clock = (b.clock / b.cycle) * next;
+      b.cycle = next;
+    }
     ids.add(b.id);
   }
   for (let p of s.people)
@@ -933,7 +1000,9 @@ $("#stats").onclick = () => {
 function hud() {
   if (sound)
     train.volume =
-      mode === "乘坐" && park.items.find((b) => b.id === riding)?.k === 1
+      mode === "乘坐" &&
+      speed > 0 &&
+      park.items.some((b) => b.id === riding && b.clock && b.k === 1)
         ? 0.55
         : 0;
   let b = current(),
@@ -954,7 +1023,9 @@ function hud() {
     performance.now() < expires
       ? message
       : mode !== "管理"
-        ? mode + " · 拖曳轉頭"
+        ? mode === "乘坐" && !park.items.find((o) => o.id === riding)?.clock
+          ? "已到站 · 可返回管理"
+          : mode + " · 拖曳轉頭"
         : draft
           ? "點地面定位，再按確認"
           : !park.open
@@ -976,7 +1047,7 @@ function hud() {
     $("#status").textContent =
       b.k > 0 && b.k <= 9
         ? (!net.linked(b)
-            ? "道路未通"
+            ? net.missing(b)
             : b.fix
               ? "維修中 " + Math.ceil(b.fix)
               : b.age >= 180
@@ -1181,18 +1252,15 @@ function frame(now) {
     step(park, net);
     acc -= 0.2;
   }
-  rideTime += dt * speed;
+
   for (let b of park.items) {
     let v = views.get(b.id);
     if (!v) continue;
-    let t =
-      mode === "乘坐" && b.id === riding
-        ? rideTime % v.duration
-        : b.clock || b.test
-          ? Math.max(0, b.cycle - (b.clock || b.test) + acc)
-          : 0;
-    v.tick(t);
+    v.tick(ridePhase(b, acc));
   }
+  const places = new Map();
+  for (const b of park.items)
+    if (b.k && b.k <= 9) queueFor(park, b).forEach((p, i) => places.set(p, i));
   let counts = {};
   people.forEach((m) => {
     m.count = 0;
@@ -1206,20 +1274,17 @@ function frame(now) {
     dummy.rotation.set(0, p.yaw || 0, 0);
     dummy.scale.setScalar(1);
     if (p.state === "ride") {
-      let seat = views.get(p.target)?.seats[counts[p.target] || 0];
+      let index = p.seat ?? (counts[p.target] || 0);
+      let seat = views.get(p.target)?.seats[index];
       counts[p.target] = (counts[p.target] || 0) + 1;
-      if (
-        !seat ||
-        (mode === "乘坐" && riding === p.target && counts[p.target] === 1)
-      )
+      if (!seat || (mode === "乘坐" && riding === p.target && index === 0))
         return;
       seat.getWorldPosition(dummy.position);
       seat.getWorldQuaternion(dummy.quaternion);
       dummy.position.y -= 1.13;
       dummy.scale.y = 0.76;
     } else if (p.state === "queue" && b) {
-      let j = counts["q" + p.target] || 0;
-      counts["q" + p.target] = j + 1;
+      let j = places.get(p) ?? 0;
       dummy.position
         .set(
           -0.7 + (Math.floor(j / 5) % 3) * 0.64,

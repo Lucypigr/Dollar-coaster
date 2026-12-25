@@ -91,3 +91,84 @@ test("budget exemption does not bypass terrain or occupied land", () => {
   assert.match(conflict(s, b), /整平/);
   assert.match(conflict(s, make(0, 0, 48)), /重疊/);
 });
+import { board, port, ridePhase } from "../sim.ts";
+test("split exit required and departure follows rotated port", () => {
+  for (let a of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
+    const s = fresh(),
+      ride = make(
+        3,
+        -Math.round(8 * Math.sin(a)),
+        44 - Math.round(8 * Math.cos(a)),
+        a,
+      );
+    ride.id = 2;
+    ride.exitOffset = a === Math.PI * 1.5 ? -4 : 4;
+    s.items.push(ride, make(0, 0, 44));
+    assert.equal(roads(s).missing(ride), "出口未通");
+    assert.equal(board(s, roads(s), ride), "出口未通");
+    assert.equal(ride.clock, 0);
+    const [x, z] = port(ride, true);
+    s.items.push(make(0, x, z));
+    assert.equal(roads(s).missing(ride), "");
+  }
+});
+test("FIFO purchase, camera joins running cycle without restarting or double charge, exit position", () => {
+  let s = fresh(true),
+    n = roads(s),
+    b = s.items.find((o) => o.k === 3);
+  s.people = [1, 9].map((wait) => ({
+    target: b.id,
+    state: "queue",
+    wait,
+    money: 100,
+    lane: 0,
+    hunger: 0,
+    tired: 0,
+    happy: 75,
+    visits: 0,
+  }));
+  assert.equal(board(s, n, b), "");
+  assert.equal(s.people[1].seat, 0);
+  assert.equal(s.income, b.price * 2);
+  step(s, n);
+  let t = ridePhase(b);
+  assert.ok(t > 0);
+  assert.equal(board(s, n, b), "");
+  assert.equal(ridePhase(b), t);
+  assert.equal(s.income, b.price * 2);
+  s.open = false;
+  while (b.clock) step(s, n);
+  assert.deepEqual([s.people[0].x, s.people[0].z], port(b, true));
+  assert.equal(ridePhase(b), 0);
+});
+import { splitSegment, trackShape } from "../sim.ts";
+test("segment authoring keeps station fixed and progress continuous through a stop", () => {
+  let b = make(1, 0, 0);
+  assert.ok(!splitSegment(b, 1));
+  assert.ok(splitSegment(b, 2));
+  b.points[3][1] += 1;
+  assert.equal(b.points.length, 10);
+  let railEdited = rail(b.points);
+  assert.equal(railEdited.error, "");
+  const d = railEdited.curve.getLength();
+  assert.ok(railEdited.at(0.1) * d < 0.03);
+  assert.ok((1 - railEdited.at(railEdited.time - 0.1)) * d < 0.03);
+  assert.ok(railEdited.maxSpeed <= 16);
+  b.points[0][0] += 1;
+  assert.ok(!trackShape(b.points, 0.5));
+  assert.ok(!trackShape(loop, Number.NaN));
+});
+test("all six demo rides finish with the same operational clock when viewed", () => {
+  let s = fresh(true),
+    net = roads(s);
+  s.open = false;
+  for (let b of s.items.filter((b) => b.k > 0 && b.k <= 6)) {
+    assert.equal(board(s, net, b), "");
+    step(s, net);
+    assert.ok(ridePhase(b) > 0);
+    for (let i = 0; i < 220; i++) step(s, net);
+    assert.equal(b.clock, 0);
+    assert.equal(b.age, b.cycle);
+  }
+  assert.equal(s.income, 0);
+});

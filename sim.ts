@@ -26,6 +26,37 @@ export const loop = [
   [-16, 6, 1],
   [-14, 3, 12],
 ];
+export function trackShape(points: unknown, bend: number) {
+  return (
+    Array.isArray(points) &&
+    points.length >= 6 &&
+    points.length <= 20 &&
+    Number.isFinite(bend) &&
+    bend >= 0.25 &&
+    bend <= 0.85 &&
+    points.every(
+      (p, i) =>
+        Array.isArray(p) &&
+        p.length === 3 &&
+        p.every(
+          (v, j) =>
+            Number.isFinite(v) &&
+            Math.abs(v) <= 64 &&
+            (i > 1 || v === loop[i][j]),
+        ),
+    )
+  );
+}
+export function splitSegment(b: Building, i: number) {
+  if (i < 2 || i >= b.points.length || b.points.length >= 20) return false;
+  const p = rail(b.points, b.bend).curve.getPoint((i + 0.5) / b.points.length);
+  b.points.splice(
+    i + 1,
+    0,
+    p.toArray().map((v) => Math.round(v * 10) / 10),
+  );
+  return true;
+}
 export function rail(points: number[][], bend = 0.5) {
   const curve = new CatmullRomCurve3(
     points.map((p) => new Vector3(...p)),
@@ -34,13 +65,19 @@ export function rail(points: number[][], bend = 0.5) {
     bend,
   );
   curve.arcLengthDivisions = 1000;
-  const path = curve.getSpacedPoints(200),
-    length = curve.getLength(),
+  const length = curve.getLength(),
     dt = length / 200;
+  // Start the front axle 10m along the 14m station. Car offsets are in metres.
+  const start = 10 / Math.max(length, 1);
+  const path = Array.from({ length: 201 }, (_, i) =>
+    curve.getPointAt((start + i / 200) % 1),
+  );
+  const limits = [];
   let error = "",
     seconds = [0],
-    v = 5;
+    v = 0;
   if (
+    !trackShape(points, bend) ||
     length < 55 ||
     length > 180 ||
     path[0].distanceTo(path[200]) > 0.01 ||
@@ -58,9 +95,10 @@ export function rail(points: number[][], bend = 0.5) {
       q = path[i + 1],
       a = q.clone().sub(p),
       r = dt / a.angleTo(p.clone().sub(path[(i + 199) % 200]));
-    v = Math.sqrt(Math.max(0, v * v - 19.62 * a.y - 0.6 * dt));
-    // Chain drive uphill and magnetic brakes ahead of curves and station.
-    v = Math.min(i > 180 ? 5 : 16, Math.sqrt(12 * r), Math.max(5, v));
+    const limit = Math.min(16, Math.sqrt(12 * r));
+    limits.push(limit);
+    if (!Number.isFinite(limit) || a.length() < 0.75 * dt)
+      error = "節點過近或軌道折返";
     if (
       (Math.hypot(p.x, p.z) < 6 && p.y < 7) ||
       Math.max(Math.abs(p.x), Math.abs(p.z)) > 19.6 ||
@@ -68,7 +106,8 @@ export function rail(points: number[][], bend = 0.5) {
       p.y > 20
     )
       error = "超出安全淨空";
-    if (Math.abs(a.y) > dt * 0.73 || r < 2 || v < 4.8) error = "坡度或彎速超限";
+    if (Math.abs(a.y) > dt * 0.73 || r < 2 || limit < 4.8)
+      error = "坡度或彎速超限";
     for (let j = 0; j < i; j++)
       if (
         i - j > 8 &&
@@ -76,30 +115,50 @@ export function rail(points: number[][], bend = 0.5) {
         Math.hypot(p.x - path[j].x, p.z - path[j].z) < 2.6
       )
         error = "軌道或支柱相交";
-    seconds.push(seconds[i] + dt / v);
+  }
+  // Plan braking backwards, then integrate gravity, drag and the lift-chain
+  // minimum speed forward. Acceleration and braking are capped at 4 m/s².
+  const speed = [0];
+  limits.push(0);
+  for (let i = 199; i >= 0; i--)
+    limits[i] = Math.min(limits[i], Math.sqrt(limits[i + 1] ** 2 + 8 * dt));
+  for (let i = 0; i < 200; i++) {
+    let gravity = Math.sqrt(
+      Math.max(0, v * v + 19.62 * (path[i].y - path[i + 1].y) - 0.6 * dt),
+    );
+    let next = Math.min(
+      limits[i + 1],
+      Math.sqrt(v * v + 8 * dt),
+      Math.max(5, gravity),
+    );
+    seconds.push(seconds[i] + (2 * dt) / Math.max(0.01, v + next));
+    speed.push(next);
+    v = next;
   }
   return {
     curve,
     error,
     time: seconds[200],
+    maxSpeed: Math.max(...speed),
+    start,
     at(t: number) {
       let k = seconds.findIndex((s) => s > t % seconds[200]);
+      const elapsed = (t % seconds[200]) - seconds[k - 1];
+      const slope = (speed[k] - speed[k - 1]) / (seconds[k] - seconds[k - 1]);
       return (
-        (k -
-          1 +
-          ((t % seconds[200]) - seconds[k - 1]) /
-            (seconds[k] - seconds[k - 1])) /
-        200
+        (k - 1 + ((speed[k - 1] + 0.5 * slope * elapsed) * elapsed) / dt) / 200
       );
     },
   };
 }
 export const key = (x, z) => Math.round(x / 4) + "," + Math.round(z / 4);
-export function port(b) {
+export function port(b, exit = false) {
   let d = (types[b.k][1] + 1) * 2;
-  return [b.x + Math.sin(b.a) * d, b.z + Math.cos(b.a) * d].map(
-    (v) => Math.round(v / 4) * 4,
-  );
+  const shift = exit ? (b.exitOffset ?? 0) : 0;
+  return [
+    b.x + Math.sin(b.a) * d + Math.cos(b.a) * shift,
+    b.z + Math.cos(b.a) * d - Math.sin(b.a) * shift,
+  ].map((v) => Math.round(v / 4) * 4);
 }
 export function make(k, x, z, a = 0) {
   return {
@@ -116,6 +175,7 @@ export function make(k, x, z, a = 0) {
     earned: 0,
     test: 0,
     ready: k !== 1,
+    exitOffset: 0,
     points: structuredClone(loop),
     bend: 0.5,
     cycle: types[k][5] || 0,
@@ -156,6 +216,8 @@ export function fresh(demo = false, free = false) {
     put(4, 12, 4);
     put(5, 36, 0);
     put(6, -36, 0);
+    for (const ride of s.items)
+      if (ride.k >= 1 && ride.k <= 6) ride.exitOffset = 4;
     for (let [k, x, z] of [
       [7, -8, 28],
       [8, 16, 28],
@@ -229,14 +291,63 @@ export function roads(s: Park) {
     return paths;
   }
   let reach = find();
+  function connected(b, exit = false) {
+    const [x, z] = port(b, exit);
+    return reach.has(key(x, z));
+  }
+  function missing(b) {
+    return !connected(b) ? "入口未通" : !connected(b, true) ? "出口未通" : "";
+  }
   return {
     reach,
     find,
+    connected,
+    missing,
     linked(b) {
-      let [x, z] = port(b);
-      return reach.has(key(x, z));
+      return !missing(b);
     },
   };
+}
+export function queueFor(s: Park, b: Building) {
+  return s.people
+    .filter((p) => p.target === b.id && p.state === "queue")
+    .sort((a, b) => b.wait - a.wait);
+}
+// A player can take the front-seat view of a running cycle or initiate a
+// departure. Only simulated customers pay, once, at the actual departure.
+function dispatch(s: Park, b: Building, manual: boolean) {
+  if (b.clock) return;
+  const queue = s.open ? queueFor(s, b) : [];
+  const cap = types[b.k][4];
+  if (!manual && (!queue.length || (queue[0].wait < 4 && queue.length < cap)))
+    return;
+  let occupied = 0;
+  for (const p of queue) {
+    if (p.money < b.price) {
+      p.state = "choose";
+      continue;
+    }
+    p.money -= b.price;
+    s.cash += b.price;
+    s.income += b.price;
+    b.earned += b.price;
+    p.state = "ride";
+    p.seat = occupied++;
+    if (occupied === cap) break;
+  }
+  if (occupied || manual) b.clock = b.cycle;
+}
+export function board(s: Park, net: ReturnType<typeof roads>, b: Building) {
+  if (b.k < 1 || b.k > 6 || !b.ready || b.test || b.age >= 180 || b.fix)
+    return "請先完成試車或維修";
+  if (!b.clock && net.missing(b)) return net.missing(b);
+  dispatch(s, b, true);
+  return "";
+}
+export function ridePhase(b: Building, acc = 0) {
+  return b.clock || b.test
+    ? Math.min(b.cycle, Math.max(0, b.cycle - (b.clock || b.test) + acc))
+    : 0;
 }
 export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
   s.time += dt;
@@ -287,6 +398,10 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
         for (let p of people)
           if (p.target === b.id && p.state === "ride") {
             p.state = "choose";
+            const [ex, ez] = port(b, true);
+            p.x = ex + p.lane * 0.7;
+            p.z = ez;
+            delete p.seat;
             p.last = b.id;
             p.visits++;
             p.happy = Math.min(100, p.happy + 8);
@@ -295,26 +410,7 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
           }
       }
     } else if (b.age < 180 && s.open) {
-      let queue = people.filter(
-        (p) => p.target === b.id && p.state === "queue",
-      );
-      if (
-        queue.length &&
-        (queue[0].wait >= 4 || queue.length >= types[b.k][4])
-      ) {
-        for (let p of queue.slice(0, types[b.k][4])) {
-          if (p.money < b.price) {
-            p.state = "choose";
-            continue;
-          }
-          p.money -= b.price;
-          s.cash += b.price;
-          s.income += b.price;
-          b.earned += b.price;
-          p.state = "ride";
-          b.clock = b.cycle;
-        }
-      }
+      dispatch(s, b, false);
     }
   }
   s.cash -= expense;
