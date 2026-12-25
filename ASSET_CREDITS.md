@@ -139,3 +139,7 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 ### 0.4.32 潮汐飛椅幾何與逐席材質
 
 重用專案原創的 0.4.31 吊架、椅殼與護桿母版。art.ts、finishes.ts 與 compact.ts 定義剛體頂點共用與五種琺瑯材質。tools/tide-review.py 擷取 Chromium 遊戲畫布，無新增外部資產、授權或費用。
+
+### 0.4.33 海岸林帶
+
+沿用原創 timber.ts 林木網格、樹皮與枝葉圖集、grove.ts 種植位置與既有光照。tools/wood-review.py 擷取實際 Three.js 場景。本版調整渲染提交方式，無新增外部素材、授權或費用。

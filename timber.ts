@@ -1,4 +1,3 @@
-import { screenBatch } from "./visibility.ts";
 import * as T from "three";
 import { randomStream } from "./finishes.ts";
 
@@ -404,26 +403,83 @@ export function timberBatch(
   m.receiveShadow = true;
   m.instanceMatrix.setUsage(T.DynamicDrawUsage);
   scene.add(m);
-  const screen = screenBatch(m),
-    last = new T.Vector3(Infinity, Infinity, Infinity);
+  const select = timberSelection(m, poses, tints);
   return (camera: T.Vector3, clip: T.Matrix4, frustum: T.Frustum) => {
-    if (last.equals(camera)) return screen(clip, frustum);
-    last.copy(camera);
+    // Fade in both passes follows the eye even when the instance list is unchanged.
     eye.copy(camera);
-    let n = 0;
+    select(camera, clip, frustum);
+  };
+}
+
+// Fixed, rigid coastal trees only. Wind-deformed editable trees use screenBatch.
+export function timberSelection(
+  mesh: T.InstancedMesh,
+  poses: T.Matrix4[],
+  tints: T.Color[],
+) {
+  const box = mesh.geometry;
+  if (!box.boundingBox) box.computeBoundingBox();
+  const half = box.boundingBox!.getSize(new T.Vector3()).multiplyScalar(0.5);
+  const centers = poses.map((m) =>
+    box.boundingBox!.getCenter(new T.Vector3()).applyMatrix4(m),
+  );
+  const previous = new T.Matrix4().multiplyScalar(0);
+  const order = new Int32Array(poses.length).fill(-1);
+  const visible = new Int32Array(poses.length),
+    hidden = new Int32Array(poses.length);
+  let shown = 0,
+    total = 0;
+  mesh.onBeforeRender = () => {
+    mesh.count = shown;
+  };
+  mesh.onAfterRender = () => {
+    mesh.count = total;
+  };
+  function intersects(i: number, frustum: T.Frustum) {
+    // Project all three transformed half-axes onto each plane normal.
+    const e = poses[i].elements;
+    for (const p of frustum.planes) {
+      const { x, y, z } = p.normal;
+      const reach =
+        half.x * Math.abs(x * e[0] + y * e[1] + z * e[2]) +
+        half.y * Math.abs(x * e[4] + y * e[5] + z * e[6]) +
+        half.z * Math.abs(x * e[8] + y * e[9] + z * e[10]);
+      if (p.distanceToPoint(centers[i]) + reach < -0.002) return false;
+    }
+    return true;
+  }
+  return (eye: T.Vector3, clip: T.Matrix4, frustum: T.Frustum) => {
+    if (clip.equals(previous)) return;
+    previous.copy(clip);
+    shown = 0;
+    let outside = 0;
     if (eye.y < 7)
-      poses.forEach((matrix, i) => {
-        const e = matrix.elements;
-        if ((e[12] - eye.x) ** 2 + (e[14] - eye.z) ** 2 >= 22 ** 2) return;
-        m.setMatrixAt(n, matrix);
-        m.setColorAt(n++, tints[i]);
-      });
-    m.visible = n > 0;
-    m.count = n;
-    if (n) {
-      m.instanceMatrix.needsUpdate = true;
-      m.instanceColor!.needsUpdate = true;
-      screen(clip, frustum);
+      for (let i = 0; i < poses.length; i++) {
+        const e = poses[i].elements;
+        if ((e[12] - eye.x) ** 2 + (e[14] - eye.z) ** 2 >= 22 ** 2) continue;
+        if (intersects(i, frustum)) visible[shown++] = i;
+        else hidden[outside++] = i;
+      }
+    mesh.count = total = shown + outside;
+    mesh.visible = total > 0;
+    // Keep offscreen casters after the color pass prefix. Slots beyond total
+    // still contain valid immutable poses when the camera returns.
+    let start = total,
+      end = -1;
+    for (let dst = 0; dst < total; dst++) {
+      const id = dst < shown ? visible[dst] : hidden[dst - shown];
+      if (order[dst] === id) continue;
+      order[dst] = id;
+      start = Math.min(start, dst);
+      end = dst;
+      mesh.setMatrixAt(dst, poses[id]);
+      mesh.setColorAt(dst, tints[id]);
+    }
+    if (end < start) return;
+    for (const a of [mesh.instanceMatrix, mesh.instanceColor!]) {
+      a.clearUpdateRanges();
+      a.addUpdateRange(start * a.itemSize, (end - start + 1) * a.itemSize);
+      a.needsUpdate = true;
     }
   };
 }

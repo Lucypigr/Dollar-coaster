@@ -2454,3 +2454,68 @@ test("rigid vertex compaction preserves paint, material, hard edges and indexed 
     ],
   );
 });
+
+test("coastal prefix reuses stable slots, preserves offscreen shadows and follows turns", async () => {
+  const { timberSelection } = await import("../timber.ts");
+  const mesh = new T.InstancedMesh(
+    new T.BoxGeometry(1, 9, 1).translate(0, 4, 0),
+    new T.MeshBasicMaterial(),
+    4,
+  );
+  const poses = [
+    [8, -6],
+    [0, -6],
+    [0, 6],
+    [0, -22],
+  ].map(([x, z], i) =>
+    new T.Matrix4()
+      .makeRotationY(0.5 * i)
+      .scale(new T.Vector3(i === 1 ? -1 : 1, 1, 1))
+      .setPosition(x, 0, z),
+  );
+  const update = timberSelection(
+    mesh,
+    poses,
+    poses.map((_, i) => new T.Color(i, 1, 1)),
+  );
+  const camera = new T.PerspectiveCamera(60, 1, 0.1, 100);
+  function pass(x, y, angle, ids, total) {
+    camera.position.set(x, y, 0);
+    camera.rotation.y = angle;
+    camera.updateMatrixWorld();
+    const clip = new T.Matrix4().multiplyMatrices(
+      camera.projectionMatrix,
+      camera.matrixWorldInverse,
+    );
+    update(
+      camera.position,
+      clip,
+      new T.Frustum().setFromProjectionMatrix(clip),
+    );
+    assert.equal(mesh.visible, total > 0);
+    assert.equal(mesh.count, total);
+    if (!total) return;
+    const order = Array.from({ length: total }, (_, i) =>
+      mesh.instanceColor.getX(i),
+    );
+    assert.deepEqual(order.slice().sort(), [0, 1, 2]);
+    order.forEach((id, i) =>
+      assert.deepEqual(
+        mesh.instanceMatrix.array.slice(i * 16, i * 16 + 16),
+        new Float32Array(poses[id].elements),
+      ),
+    );
+    mesh.onBeforeRender();
+    assert.deepEqual(order.slice(0, mesh.count), ids);
+    mesh.onAfterRender();
+    assert.equal(mesh.count, total);
+  }
+  pass(0, 1, 0, [1], 3);
+  const v = mesh.instanceMatrix.version;
+  pass(0.001, 1, 0, [1], 3);
+  assert.equal(mesh.instanceMatrix.version, v);
+  pass(0, 1, Math.PI, [2], 3);
+  assert.equal(mesh.instanceMatrix.version, v + 1);
+  pass(0, 7, 0, [], 0);
+  pass(0, 1, 0, [1], 3);
+});

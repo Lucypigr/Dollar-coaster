@@ -38,7 +38,21 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0432" in sys.argv:
+if "--0433" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0433")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.33　／　海岸林帶散步</p><p>從大門外轉身，看樹幹間的光斑，再沿園界看向山脊。固定鏡位取自 800 × 480 的遊戲畫布，另有觸控操作實拍。手機實機表現待測。</p></header>"""
+    strip("大門外的林蔭","使用搖桿前進，放開後停在林緣。",[("轉身","play/turn"),("靠近","play/near"),("回到管理","play/return")])
+    pair("枝葉與投影","拖曳分隔線核對樹冠、細枝和地表投影。兩版固定同一時間，移除進場遊客。","0.4.32","0.4.33",[(label,'old/'+k+'.png','final/'+k+'.png') for label,k in [('林下','near'),('側面','side'),('轉向','turn'),('林緣','edge'),('高處','above'),('園區','high')]])
+    strip("從林間回到園區","穿過大門前，回望入口廣場。",[("回望","final/back.png"),("廣場","final/park.png"),("全園","final/high.png")])
+    body+="<h2>環視一圈</h2><p>每度取一次樣，共 360 次。以下為沿海近景林木提交數的加總，包含重複出現的樹。投影數量與更新次數取自場景資料，未量測 GPU 用時。</p>"
+    a,b=[json.loads((root/k/'sweep.json').read_text()) for k in ['old','final']]
+    for key,title in [('shown','主畫面樹木'),('triangles','主畫面林木三角形'),('updates','矩陣緩衝區有更新的批次'),('casters','保留投影的樹木')]:
+        body+=f"<label><span>{title}</span><span>{a[key]:,} → {b[key]:,}</span></label>"
+    strip("管理畫面量測","844 × 390，Chromium 軟體渲染，合成百人園區。",[("效能","bench"),("示範園","play/manage")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0432" in sys.argv:
     import json
     root=Path("docs/evidence/v0432")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.32　／　潮汐飛椅・五種琺瑯配色</p><p>12 張座椅共用一份模型。先看護桿收放，再看旋轉時五種椅殼與深藍色金屬包邊。以下取自 800 × 480 遊戲畫布，使用固定鏡頭與模擬時鐘。</p></header>"""

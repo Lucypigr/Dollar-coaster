@@ -1,3 +1,27 @@
+# 0.4.33 · 林帶邊界與投影 · 2026-12-25
+
+art/coast04，基準 96535c2。npm test 72 項通過，0 失敗、0 跳過。新增沿海樹木旋轉、鏡射、22 m 邊界、7 m 眼高、微移、逆向及回到原視角的投影與顏色配對檢查。npm run build 通過，Vite 主 JS 780.56 kB 仍有分包警告。輸出見 docs/evidence/v0433。
+
+以相同依賴分別啟動 96535c2 和候選 Vite。固定日間時鐘，使用 Chromium 156 SwiftShader。首次比較有 1,433 個入口像素變化，截圖 initial.jpg 顯示一位遊客只在其中一版出現。保留 initial-diff.json，改在兩版暫停、閉園並清空測試現場遊客，再比較林帶。獨立的正常觸控測試保留遊客。
+
+```sh
+d=docs/evidence/v0433
+python tools/wood-review.py http://127.0.0.1:5448 "$d/old"
+python tools/wood-review.py http://127.0.0.1:5449 "$d/final"
+python tools/wood-diff.py "$d"
+python tools/timber-play.py "$d/play" http://127.0.0.1:5449
+python tools/offline.py ../Dreamscape-0.4.33.html
+python tools/measure.py ../Dreamscape-0.4.33.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.33-gallery.html --0433
+python tools/pages/package.py ../Dreamscape-0.4.33-pages.zip
+```
+
+10 組 800 × 480 RGB 差異為 0。沿入口外橢圓移動並環視 360 度，每度以遊戲 coast 重新計算一次場景提交資料。主畫面林木 2919 → 2608 樹次，三角形減少 577394，矩陣版本有變化的批次 720 → 61。兩版均保留 8365 樹次投影。這是提交量，實際陰影另有 10 張 WebGL 畫面的 onBeforeShadow 計數。管理高處沒有近景林帶，這項修改無法直接改善管理模式幀率。
+
+844 × 500 觸控模擬從管理進漫遊、轉往林帶、向前走、放開停下並返回成功。844 × 390 合成百人管理存檔，省電、白天、1 倍速，122 至 132 位遊客，15.50 秒平均 1.16 FPS，P95 1000 ms。軟體渲染無法驗收 iPhone。390 × 844 畫廊解碼 65 圖，測試 14 區及滑桿。
+
+Pages 候選包沿用獨立 main 發布目錄，含 site、SHA256SUMS、checks/live.py 和兩個 workflow。驗證改在部署成功後執行，核對發布來源版本及 0.4.33 選單，後續改版同步更新 checks/live.py。兩份 YAML 可解析，9 檔 SHA256 通過，解壓逐檔相同。本機僅替換測試網址及 Chrome 執行路徑，在 /Dollar-coaster/ 開園、點音效、讀選單，無頁面錯誤。live-park.jpg、live-menu.jpg 來自本機，見 local.log。未執行遠端 Actions 或發布。
+
 # 0.4.32 · 飛椅幾何與材質共用 · 2026-12-25
 
 art/coast04，基準 897365e。Node 24.22.3，npm test 71 項通過，無失敗或跳過。新增硬邊、色界、精度、索引區間、重複時間點、獨立護桿更新與座位配色檢查。原本的全週期乘坐矩陣檢查改用新批次的 12 個連續索引，批次上限由 14 收緊至 8。初次型別檢查遇到 TS2339，Three.js 安裝版本有 defines 但 MeshStandardMaterial 宣告未包含，已在飛椅專用材質補型別。npm run build 成功，主 JS 779.70 kB 仍有分包警告。ZIP 與 dist 逐檔核對成功。
