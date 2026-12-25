@@ -1,0 +1,47 @@
+{
+  "day": {
+    "strength": 2,
+    "uv": 33600,
+    "size": 1024,
+    "channel": 1,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "error": 0,
+    "changed": 73045,
+    "bounds": [
+      156,
+      62,
+      710,
+      500
+    ]
+  },
+  "dusk": {
+    "strength": 1.4,
+    "uv": 33600,
+    "size": 1024,
+    "channel": 1,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "error": 0,
+    "changed": 73654,
+    "bounds": [
+      156,
+      62,
+      711,
+      500
+    ]
+  },
+  "night": {
+    "strength": 0.15,
+    "uv": 33600,
+    "size": 1024,
+    "channel": 1,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "error": 0,
+    "changed": 69338,
+    "bounds": [
+      156,
+      62,
+      710,
+      499
+    ]
+  }
+}
