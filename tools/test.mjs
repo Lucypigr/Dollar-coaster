@@ -3348,3 +3348,54 @@ test("approach follows the actual ground triangles after sculpt, load and flatte
   }
   assert.deepEqual(geometry.attributes.position.array, baseline);
 });
+
+import { pavementGeometry } from "../paving.ts";
+test("the eight paving neighbours follow edits in all 256 layouts without creating diagonal paths", () => {
+  const source = new T.BoxGeometry(4, 0.094, 4);
+  const offsets = [
+    [-4, 0],
+    [4, 0],
+    [0, -4],
+    [0, 4],
+    [-4, -4],
+    [4, -4],
+    [-4, 4],
+    [4, 4],
+  ];
+  for (let mask = 0; mask < 256; mask++) {
+    const tiles = [
+      make(0, 0, 0),
+      ...offsets
+        .filter((_, i) => mask & (1 << i))
+        .map(([x, z]) => make(0, x, z)),
+    ];
+    const g = pavementGeometry(source, tiles);
+    for (const [i, t] of tiles.entries()) {
+      const bits = ["neighbours", "diagonals"].flatMap((name) =>
+        Array.from(g.attributes[name].array.slice(i * 4, 4 * i + 4)),
+      );
+      assert.deepEqual(
+        bits,
+        offsets.map(([x, z]) =>
+          Number(tiles.some((o) => o.x === x + t.x && o.z === z + t.z)),
+        ),
+      );
+    }
+    assert.equal(source.attributes.neighbours, undefined);
+    g.dispose();
+  }
+  const s = fresh(false);
+  const diagonal = make(0, 4, 44);
+  s.items.push(diagonal);
+  const read = () =>
+    Array.from(
+      pavementGeometry(source, s.items).attributes.neighbours.array.slice(0, 4),
+    );
+  assert.deepEqual(read(), [0, 0, 0, 1]);
+  assert.equal(roads(s).reach.size, 1);
+  s.items.push(make(0, 0, 44));
+  assert.deepEqual(read(), [0, 0, 1, 1]);
+  assert.equal(roads(s).reach.size, 3);
+  s.items.pop();
+  assert.deepEqual(read(), [0, 0, 0, 1]);
+});

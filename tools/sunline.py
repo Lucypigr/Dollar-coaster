@@ -38,7 +38,24 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0452" in sys.argv:
+if "--0453" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0453")
+    old,new=[json.loads((root/k/'poses.json').read_text()) for k in ('before','after')]
+    assert len(old)==len(new)==11
+    for a,b in zip(old,new):
+        assert all(a[k]==b[k] for k in ['name','cam','time'])
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.53　／　晴灣島・花磚大道</p><p>從拱門向園內走，沿著菱形嵌邊找到第一個十字路口。拖動分界比較兩版路面。</p></header>"""
+    for title,note,items in [
+        ('入口與主街','比較門檻、側邊磚縫和交會處的八角星。',[('園內','entry'),('門檻','joint'),('路緣','edge'),('十字路口','cross')]),
+        ('街廓形狀','載入相同的測試存檔，觀察內彎、轉角、廣場邊界與盡頭。',[('彎道','bend'),('丁字路口','tee'),('廣場','plaza'),('盡頭','end')]),
+        ('三個時段','示範園的俯視日景及黃昏、夜晚近景。',[('白天','wide'),('黃昏','dusk'),('夜晚','night')])]:
+        pair(title,note,'0.4.52','0.4.53',[(t,'before/'+k+'.png','after/'+k+'.png') for t,k in items])
+    strip('道路編輯','從新局鋪出丁字路口，拆除一格後復原，再讀取剛才的存檔。',[('鋪路','road/tee'),('拆除','road/corner'),('復原','road/restored'),('讀檔','road/loaded')])
+    strip('本機部署包','模擬觸控、漫遊與軟體渲染測試。',[('園內','inside'),('入口','first'),('直向','portrait'),('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0452" in sys.argv:
     import json
     root=Path("docs/evidence/v0452")
     old,new=[json.loads((root/k/'poses.json').read_text()) for k in ('before','after')]

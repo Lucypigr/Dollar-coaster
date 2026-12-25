@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { paving, pavementGeometry } from "./paving.ts";
 import { arrival } from "./arrival.ts";
 import { entrance } from "./entrance.ts";
 import { staticCaster, stationaryView } from "./shadow-faces.ts";
@@ -147,6 +148,7 @@ const boundary = entrance(scene);
 const grid = new T.GridHelper(124, 31, 0xefffff, 0xdaead2);
 grid.position.y = 0.14;
 scene.add(grid);
+const pavingMaterial = paving();
 const cache = new Map(),
   batches = [];
 // Each fixture is local to its attraction. Rebuilding the park drops old light positions.
@@ -287,6 +289,7 @@ function rebuild() {
   views.clear();
   for (let m of batches) {
     scene.remove(m);
+    if (m.material === pavingMaterial) m.geometry.dispose();
     m.dispose();
   }
   batches.length = 0;
@@ -305,8 +308,8 @@ function rebuild() {
       for (const src of cache.get(k)) {
         src.updateMatrix();
         const inst = new T.InstancedMesh(
-          src.geometry,
-          src.material,
+          k === 0 ? pavementGeometry(src.geometry, list) : src.geometry,
+          k === 0 ? pavingMaterial : src.material,
           list.length,
         );
         inst.receiveShadow = true;
@@ -950,7 +953,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.52",
+    "夢境樂園 · 0.4.53",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1446,7 +1449,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.52",
+        version: "0.4.53",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

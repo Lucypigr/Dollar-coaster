@@ -1,3 +1,16 @@
+## 0.4.53 花磚大道 · 2026-12-26
+
+基準 0d869dc。兩版 Vite 以 python tools/paving-review.py URL OUT 取得 docs/evidence/v0453 的 before 和 after。844×500，時鐘固定為 9，十一組名稱、時間、相機矩陣、主畫面繪製次數與三角形數量一致。示範園七組包括入口接縫、低角度路緣、直路、十字、俯視與黃昏和夜晚。另由匯入流程載入合成的轉角、丁字、廣場和盡頭。初稿 trial 的路緣側面取樣拉長，最終沿高程延伸紋理。這些鏡頭只用於檢視靜態鋪面。
+
+npm test 101 項通過。新增測試核對全部 256 種鄰接排列及各實例的方向、母版隔離、孤立斜角、增刪連接和入口。npm run build 成功。python tools/measure.py ../Dreamscape-0.4.53.html OUT/bench 量測管理模式。三角形總數相同不代表著色成本相同，仍需 iPhone 實機量測。
+
+python tools/paving-play.py OUT URL 以 844×500 觸控操作新局。在 (0,44) 與兩側鋪路後存檔，拆掉東側再復原，重新載入後讀檔。從遊戲實際送入渲染的道路幾何讀取中心格資料。依西、東、北、南順序，側向連接從 1101 → 1001 → 1101 → 1101。實例數 4 → 3 → 4 → 4，畫面與 park.items 同步。詳見 road.log。
+
+以本機 /Dollar-coaster/ 路徑執行 tools/arrival-play.py，測試開園、音訊、直橫向、進入園區與返回。python tools/sunline.py gallery.html --0453 可重建圖庫。
+本版 JS heap 單次取樣 96766973 bytes，首幀 11430 ms，0.4.52 為 60373684 bytes、8030 ms。兩次取樣未控制 GC 時點與著色器快取，仍需同條件重複取樣及連續增刪道路後的記憶體追蹤。
+
+觸控開園、漫遊、穿過拱門與返回通過。新局鋪路、拆除、復原及讀檔檢查通過。Chromium 156、SwiftShader、844×390 觸控模擬，省電管理模式 121–128 人，15716.1 ms 取樣 18 幀，平均 1.15 FPS，P95 1116.7 ms。未達 30 FPS，iPhone 實機待測。
+
 ## 0.4.52 羅盤步道 · 2026-12-26
 
 基準 9a71e49。兩版 Vite 使用 python tools/arrival-review.py URL OUT 取 844×500 的同時鐘影像。docs/evidence/v0452 的 before、after 各十張，poses.json 中名稱、時刻與相機矩陣逐組一致。升高、下挖使用遊戲檔案匯入流程，讀入示範園的合成副本，land 的 0,15 分別設為 4、-2。舊版升高會蓋住入口，低窪時步道懸空。trial 的側邊 UV 拉長，最終展開側邊並補上十圈深藍釉磚。每組增加 140 個三角形，主畫面繪製次數不變。極端地形會產生陡坡，未改動地形編輯規則。

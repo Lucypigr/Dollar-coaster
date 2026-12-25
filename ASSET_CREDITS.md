@@ -210,3 +210,7 @@ stair.ts 的輪艙腳步曲線與 transfer.ts 的直梯定位為本專案原創�
 ### 0.4.52 · 羅盤步道
 
 專案原創。arrival.ts 保存石材剖面、羅盤與幾何嵌邊的繪製程式，沿用專案 finishes.ts 的 noise 與種子產生器、lantern.ts 的照明。使用瀏覽器 Canvas 及 Three.js。沒有新增外部素材或費用。
+
+### 0.4.53 · 花磚大道
+
+原創鋪面圖案和材質程式，來源為 paving.ts。沿用專案的 Three.js、finishes.ts 雜訊與 lantern.ts 路燈照明。未新增外部素材、付費服務或授權義務。
