@@ -1,3 +1,41 @@
+# 0.4.22 · 園界立體林帶 · 2026-12-25
+
+本機 art/coast04，基準 8596956。原始檔 docs/evidence/v0422。Node 24.22.3，npm ci --offline --ignore-scripts --no-audit、npm test、npm run build 通過。56 項無失敗或跳過。新增固定種子、幾何、接地、UV 邊距及切換權重檢查。主程式仍觸發 Vite 500 kB 警告。ZIP 與 dist 逐檔位元組核對通過。
+
+測試使用 Chromium SwiftShader。重現時先啟動兩個 Vite 開發站，舊版 8596956 在 5423，候選版在 5422。舊版額外 11 組搭配 v0421/final 固定的 15 組，同用 97 棵楓樹的測試園區，暫停並清除遊客。study 的 edge 是同鏡位白天初稿，其餘試作圖是黃昏，不拿來比較白天。相機與繪製統計保留於 trace.json。
+
+```sh
+d=docs/evidence/v0422
+old=http://127.0.0.1:5423
+new=http://127.0.0.1:5422
+python tools/range.py "$d/old" "$old" --orchard --foliage --outline --timber --extra
+python tools/range.py "$d/final" "$new" --orchard --foliage --outline --timber
+python tools/timber-proof.py
+python tools/timber-play.py "$d/play" "$new"
+python tools/offline.py ../Dreamscape-0.4.22.html
+python tools/measure.py ../Dreamscape-0.4.22.html "$d/bench"
+python tools/frame-profile.py "$old" "$d/before.json" --timber
+python tools/frame-profile.py "$new" "$d/after.json" --timber
+python tools/sunline.py ../Dreamscape-0.4.22-gallery.html --0422
+```
+
+- 26 組 844 × 500 PNG 相機、舊樹片張數、遠景三角形、楓樹和草叢繪製統計對應。12 組像素相同，含高空山脊、側坡、管理俯視。立體林帶在南側園界新增 43,292 個主畫面三角形，陰影另新增 46,950 個。較寬範圍試作分別新增 78,918 與 101,216 個。四個方向及入口軸線六張取樣已檢視，過渡有顆粒，枝葉部分角度仍顯片狀，黃昏及夜間偏暗。此輪改善了樹幹與地面接合，仍待美術確認。
+- 844 × 500 觸控模擬從開園進入漫遊，向右滑動 628 px，確認方向反轉，搖桿走近林帶並放開，Z 由 59 至 60.057，放開後停止，返回管理恢復原相機座標。四張截圖和日誌在 play/ 與 play.log。
+
+### 百人林下獨立測試
+
+tools/frame-profile.py --timber 於開發站固定入口外視角 (0,1.74,60)，844 × 390，暖機五幀再取 24 幀。三次依序運行，使用同一初始存檔。數據取自 before.json、wide/after.json、after.json。
+
+|方案|遊客|幀間隔中位數|三角形中位數|平均 FPS|
+|---|---:|---:|---:|---:|
+|0.4.21 遠景樹片|121–128|437.30 ms|69,884|2.26|
+|試作 24–34 m|123–128|1,435.75 ms|152,820|0.70|
+|修訂 14–22 m|121–129|1,046.25 ms|116,514|0.94|
+
+修訂版另將完全被立體樹取代的樹片在頂點階段移出畫面。相比寬範圍試作，幀間隔中位數減少 27.1%，仍是上版樹片的約 2.39 倍。無法由本試驗分離兩項調整的影響。修訂版 JS 準備與繪製提交中位數各為 2.4 和 3.1 ms，主要等待發生於提交後至下一幀回呼前，無法據此確定實機 GPU 成本。此處未通過手機效能驗收。wide/ 留存試作原圖、統計和操作紀錄，不能用於替代修訂版驗收。
+
+修訂版獨立 HTML，省電管理 844 × 390，125 建物、124–131 人，15.0162 秒 21 幀，平均 1.40 FPS，P95 800 ms，最慢 850 ms。圖集 390 × 844 觸控模擬通過 85 圖解碼、17 組切換與滑桿及寬度檢查。尚未重驗全部搭乘、舊檔與實機。未發行。
+
 # 0.4.21 · 園界林下 · 2026-12-25
 
 art/coast04，基準 aa5f221。原始檔於 docs/evidence/v0421。Node 24.22.3，npm ci --offline --ignore-scripts --no-audit、npm test、npm run build。55 項通過，無失敗或跳過。Vite 主程式大於 500 kB 的警告仍在。Web ZIP 與 dist 逐檔比對一致。

@@ -1,3 +1,4 @@
+import { timberBatch, treeFade } from "./timber.ts";
 import { woodlandCard } from "./outline.ts";
 import { ridgeBatch } from "./visibility.ts";
 import { canopyDetails } from "./canopy.ts";
@@ -357,6 +358,7 @@ function ridge(forest, scene, evergreen) {
           "#include <normal_fragment_begin>",
           "#include <normal_fragment_begin>\n normal=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));",
         );
+    treeFade(s, false);
   };
   const geo = woodlandCard(evergreen);
   const uv = new T.InstancedBufferAttribute(
@@ -368,6 +370,8 @@ function ridge(forest, scene, evergreen) {
   const obj = new T.Object3D();
   // Preserve the 0.4.20 instance sequence independently of needle detail.
   const placement = evergreen ? randomStream(3273353857) : rng;
+  const poses: T.Matrix4[] = [],
+    tints: T.Color[] = [];
   forest.forEach((b, i) => {
     const wide =
       (evergreen ? 0.77 : 0.89) * b.size * (0.8 + placement() * 0.41);
@@ -378,6 +382,15 @@ function ridge(forest, scene, evergreen) {
       tint,
       tint * (0.83 + placement() * 0.37),
     );
+    if (b.id < 570) {
+      const w = wide / (evergreen ? 0.77 : 0.89);
+      obj.position.set(b.x, 0, b.z);
+      obj.rotation.set(0, phi, 0);
+      obj.scale.set(w, b.size - 0.32, w);
+      obj.updateMatrix();
+      poses.push(obj.matrix.clone());
+      tints.push(paint);
+    }
     for (let j = 0; j < 2; j++) {
       const v = (b.id + j) % 4;
       uv.setXY(2 * i + j, (v % 2) * 0.5, Math.floor(v / 2) * 0.5);
@@ -390,7 +403,12 @@ function ridge(forest, scene, evergreen) {
     }
   });
   scene.add(m);
-  return ridgeBatch(m);
+  const update = ridgeBatch(m),
+    close = timberBatch(scene, evergreen, poses, tints);
+  return (clip, frustum, eye) => {
+    update(clip, frustum, eye);
+    close(eye, clip, frustum);
+  };
 }
 export function crowns(scene: T.Scene, trees: any[]) {
   const count = 24;

@@ -38,7 +38,25 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0421" in sys.argv:
+if "--0422" in sys.argv:
+    root=Path('docs/evidence/v0422')
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.22 美術候選　／　走向林下</p><p>從示範園按「漫遊」，水平滑動半圈，面向園外林帶。近處的樹幹有根系與分枝，光線能穿過枝葉。遠山保留原來的輪廓。</p></header>"""
+    pair("園界四面與日夜","拖曳滑桿比較 844 × 500 的遊戲原圖。固定相機，使用同一份造景測試存檔。","0.4.21","0.4.22",[(t,("../v0421/final/" if n in ["edge","crest"] else "old/")+n+".png","final/"+n+".png") for t,n in [('南側','edge'),('西側','westGrove'),('北側','northGrove'),('東側','eastGrove'),('黃昏','evening'),('夜間','dark'),('高空','crest')]])
+    strip("從拱門走向林帶","沿入口軸線向外，在 1.74 公尺視高取樣。14 至 22 公尺之間交替顯示樹片與立體樹木。樹叢重疊處仍有顆粒。",[(f"Z = {z}",f"final/trail{i}.png") for i,z in enumerate([42,46,50,54,58,60])])
+    pair("受光與根部","同一位置的兩次立體模型試作。比較葉片下方亮度和樹根伸出草地的範圍。","初稿","修訂",[("南側","study/edge.png","final/edge.png")])
+    pair("從林帶外緣到根部","立體版的兩次調校。前一版在 34 公尺外切回遠景，這次縮至 22 公尺。近處使用相同的立體模型。","34 公尺","22 公尺",[(t,f"wide/{n}.png",f"final/{n}.png") for t,n in [("入口外","trail3"),("走近","trail5"),("轉向前","edge")]])
+    import json,statistics
+    body+='<h2>林下漫遊的繪製成本</h2><p>同一個視角，百人園區。橫條越短表示每幀等待時間越少。每次暖機五幀後再取 24 幀。Chromium 軟體渲染，不能代表 iPhone。</p>'
+    for name,source in [('上版樹片','before'),('立體林帶 34 m','wide/after'),('立體林帶 22 m','after')]:
+        records=json.loads((root/(source+'.json')).read_text())
+        median=statistics.median(r['interval'] for r in records)
+        body+=f'<label><span>{name}</span><span>{median:,.1f} ms</span></label><div style="background:#30484c"><div style="height:9px;background:#e4bf7a;width:{min(median/16,100):.2f}%"></div></div>'
+    strip("觸控漫遊","從示範園進入漫遊，轉身並用搖桿走向園界。",[(t,"play/"+n) for t,n in [('管理','manage'),('轉身','turn'),('走近','near'),('返回','return')]])
+    strip("百人園區","844 × 390，Chromium 軟體渲染。管理俯視會關閉近景模型，量測未涵蓋林下漫遊。",[('上版','../v0421/bench'),('本版','bench')])
+    strip("六項設施　／　0.4.21 歷史畫面","保留前一輪使用觸控搭乘的實拍。",[(name,f"../v0421/rides/seat{k}") for k,name in enumerate(["星環飛車","晨曦之輪","月桂木馬","極光塔","潮汐飛椅","星河海盜船"],1)])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0421" in sys.argv:
     root=Path("docs/evidence/v0421")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.21 美術候選　／　園界的林下視角</p><p>拖曳滑桿比較同一座園區。看左側闊葉樹的分枝、針葉間透出的天光，再轉向檢查樹冠接縫。林帶使用交叉樹片，近看部分角度仍有平面感。</p></header>"""
     pair("從林下到高空","844 × 500 實際遊戲擷取。人物暫停且移出，鏡位固定。","0.4.20","0.4.21",[(t,"../v0420/final/"+n+".png","final/"+n+".png") for t,n in [('園界','edge'),('山脊','crest'),('側坡','slope'),('回望','reverse'),('黃昏','dusk'),('夜間','night')]])

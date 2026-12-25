@@ -1888,3 +1888,22 @@ test("repainted ridge atlas preserves pose, tint, patch and filtered margins", a
     }
   }
 });
+test("coastal timber is deterministic with buried roots, finite geometry and guarded texture coordinates", async () => {
+  const { timberModel, detailWeight } = await import("../timber.ts");
+  for (const fir of [false, true]) {
+    const g = timberModel(fir);
+    const { position: p, uv, normal, color } = g.attributes;
+    assert.deepEqual(p.array, timberModel(fir).attributes.position.array);
+    g.computeBoundingBox();
+    assert.ok(g.boundingBox.min.y < 0 && g.boundingBox.max.y > 0.9);
+    for (const a of [p, normal, color, uv])
+      assert.ok(a.count === p.count && a.array.every(Number.isFinite));
+    for (const n of uv.array)
+      assert.ok(Math.abs(n - 0.5) > 0.004 && n > 0.004 && n < 0.996);
+    assert.ok(g.index.array.every((i) => i < p.count));
+  }
+  assert.equal(detailWeight(14, 1.74), 1);
+  assert.equal(detailWeight(22, 1.74), 0);
+  assert.equal(detailWeight(0, 7), 0);
+  assert.equal(detailWeight(18, 5), 0.25);
+});

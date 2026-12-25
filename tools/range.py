@@ -27,6 +27,7 @@ with sync_playwright() as pw:
    renderer.renderBufferDirect=function(camera,scene,g,m,obj,group){
     if(obj.isInstancedMesh){
      let name=obj.name==='Maple branchlets'?'tips':obj.material.bumpScale===.023?'wood':obj.children.some(c=>c.name==='Maple branchlets')?'core':null;
+     if(obj.name==='Coastal timber'){name='timber';if(camera===cam)audit.stems=(audit.stems||0)+obj.count}
      if(g.attributes.patchOrigin){
       name='ridge'
       audit.cards=(audit.cards||0)+obj.count
@@ -158,6 +159,15 @@ with sync_playwright() as pw:
    ('roof',[-12,6.4,32,-8,2.48,28,0]),
    ('park',[-31,36,70,0,14,-5,0]),
    ('return',front+[1])]
+ if '--timber' in sys.argv:
+  assert '--outline' in sys.argv
+  views += [('northGrove',[0,1.74,-59,0,4,-82,0]),('westGrove',[-59,1.74,0,-84,3,0,0]),('eastGrove',[59,1.74,0,85,4,0,0])]
+  views += [('trail'+str(i),[0,1.74,z,0,3,92,0]) for i,z in enumerate([42,46,50,54,58,60])]
+  views += [('evening',[0,1.74,60,0,3,92,1]),('dark',[0,1.74,60,0,3,92,1])]
+  if '--extra' in sys.argv:views=views[-11:]
+  else:views[-11][1][-1]=1
+  if '--study' in sys.argv:
+   views=[views[1],*views[-11:-8],views[-3]];views[1][1][-1]=0
  for name,n in views:
   if '--wind' in sys.argv or '--gust' in sys.argv:
    p.evaluate('(i)=>debugPark().park.time=9+i*.35',len(frames))

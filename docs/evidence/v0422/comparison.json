@@ -1,0 +1,184 @@
+{
+  "crest": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "edge": {
+    "changed": 358307,
+    "drawn": 23,
+    "calls": 2,
+    "main": 43292,
+    "shadow": 46950
+  },
+  "turn0": {
+    "changed": 358924,
+    "drawn": 23,
+    "calls": 2,
+    "main": 43292,
+    "shadow": 46950
+  },
+  "turn1": {
+    "changed": 357603,
+    "drawn": 24,
+    "calls": 2,
+    "main": 44946,
+    "shadow": 46950
+  },
+  "turn2": {
+    "changed": 354721,
+    "drawn": 24,
+    "calls": 2,
+    "main": 44946,
+    "shadow": 46950
+  },
+  "turn3": {
+    "changed": 349498,
+    "drawn": 23,
+    "calls": 2,
+    "main": 43292,
+    "shadow": 46950
+  },
+  "slope": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "rim": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "overhead": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "lane": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "cross": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "under": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "reverse": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "dusk": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "night": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "northGrove": {
+    "changed": 280670,
+    "drawn": 21,
+    "calls": 2,
+    "main": 38934,
+    "shadow": 40588
+  },
+  "westGrove": {
+    "changed": 200161,
+    "drawn": 15,
+    "calls": 2,
+    "main": 28310,
+    "shadow": 30314
+  },
+  "eastGrove": {
+    "changed": 317819,
+    "drawn": 20,
+    "calls": 2,
+    "main": 37280,
+    "shadow": 39284
+  },
+  "trail0": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "trail1": {
+    "changed": 0,
+    "drawn": 0,
+    "calls": 0,
+    "main": 0,
+    "shadow": 0
+  },
+  "trail2": {
+    "changed": 15346,
+    "drawn": 4,
+    "calls": 2,
+    "main": 7666,
+    "shadow": 7666
+  },
+  "trail3": {
+    "changed": 188793,
+    "drawn": 10,
+    "calls": 2,
+    "main": 18290,
+    "shadow": 18290
+  },
+  "trail4": {
+    "changed": 342181,
+    "drawn": 21,
+    "calls": 2,
+    "main": 39634,
+    "shadow": 43292
+  },
+  "trail5": {
+    "changed": 360616,
+    "drawn": 23,
+    "calls": 2,
+    "main": 43292,
+    "shadow": 46950
+  },
+  "evening": {
+    "changed": 359199,
+    "drawn": 23,
+    "calls": 2,
+    "main": 43292,
+    "shadow": 46950
+  },
+  "dark": {
+    "changed": 358885,
+    "drawn": 23,
+    "calls": 2,
+    "main": 43292,
+    "shadow": 46950
+  }
+}

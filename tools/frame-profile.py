@@ -45,6 +45,11 @@ with sync_playwright() as pw:
          if(park.items.filter(b=>b.k===11).length!==97)throw Error('wrong fixture')
          v.detail=()=>{cam.position.set(14,1.74,38);cam.lookAt(16,2,23);detail(cam.position.distanceTo(v.root.position))}
         }""")
+    elif "--timber" in sys.argv:
+        p.evaluate("""()=>{
+         const {views,cam}=debugPark(),v=views.values().next().value,detail=v.detail
+         v.detail=()=>{cam.position.set(0,1.74,60);cam.lookAt(0,3,92);detail(cam.position.distanceTo(v.root.position))}
+        }""")
     elif "--avenue" in sys.argv:
         p.evaluate("""()=>{
          const {views,cam}=debugPark(),v=views.values().next().value,detail=v.detail
