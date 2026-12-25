@@ -1,3 +1,4 @@
+import { stile } from "./gate.ts";
 import { grip, saddleHeight, seatLens } from "./grip.ts";
 import { loft } from "./loft.ts";
 import { bindLOD, simplify } from "./lod.ts";
@@ -517,6 +518,189 @@ const postSilhouette = new T.LatheGeometry(
   ].map(([x, y]) => new T.Vector2(x, y)),
   5,
 );
+// Sunline station hardware. The grille is a half sun with tapered rays.
+// No ornament projects into the walk beyond the cap and foot profiles.
+function stationRail(g: T.Group, x: number, r: number, paint: number) {
+  const { inner, outer, height, lower, radius, foot, cap } = stile;
+  const front = r - outer,
+    back = r - inner,
+    mid = (front + back) / 2;
+  const brass = 0xc99643,
+    opal = 0xffedc9;
+  for (const z of [back, front]) {
+    const post = mesh(
+      g,
+      new T.LatheGeometry(
+        [
+          [foot, 0],
+          [foot, 0.052],
+          [0.061, 0.078],
+          [0.057, 0.13],
+          [0.039, 0.16],
+          [0.039, 0.66],
+          [0.055, 0.705],
+          [0.055, 0.8],
+        ].map(([a, b]) => new T.Vector2(a, b)),
+        10,
+      ),
+      navy,
+      x,
+      0.24,
+      z,
+    );
+    post.userData.distant = new T.LatheGeometry(
+      [
+        new T.Vector2(foot, 0),
+        new T.Vector2(0.04, 0.15),
+        new T.Vector2(0.04, 0.8),
+      ],
+      6,
+    );
+    for (const y of [0.342, 0.94])
+      drum(g, brass, x, y, z, cap, 0.032, cap, 10).userData.nearOnly = true;
+    drum(g, opal, x, 1.05, z, 0.052, 0.13, 0.052, 10);
+    drum(g, brass, x, 1.13, z, cap, 0.043, 0.047, 10);
+  }
+  bar(g, paint, [x, height, back], [x, height, front], radius);
+  box(g, navy, x, lower, mid, 0.055, 0.059, front - back);
+  const rays = new T.Shape();
+  rays.moveTo(-0.22, 0);
+  rays.absarc(0, 0, 0.22, Math.PI, 0, true);
+  rays.lineTo(-0.22, 0);
+  const disc = mesh(g, new T.ShapeGeometry(rays, 10), paint, x, lower, mid);
+  disc.rotation.y = Math.PI / 2;
+  const reverse = disc.clone();
+  reverse.rotation.y = -Math.PI / 2;
+  g.add(reverse);
+  for (const rad of [0.22, 0.44]) {
+    const arc = new T.CatmullRomCurve3(
+      Array.from(
+        { length: 13 },
+        (_, j) =>
+          new V(
+            x,
+            lower + rad * Math.sin((j * Math.PI) / 12),
+            mid + rad * Math.cos((j * Math.PI) / 12),
+          ),
+      ),
+    );
+    const rim = mesh(g, new T.TubeGeometry(arc, 14, 0.019, 5), brass);
+    rim.userData.nearOnly = true;
+  }
+  for (let j = 1; j < 8; j++) {
+    const a = (j * Math.PI) / 8,
+      dy = Math.sin(a),
+      dz = Math.cos(a);
+    const tip = Math.min((height - lower) / dy, 0.58 / Math.abs(dz));
+    const ray = bar(
+      g,
+      j % 2 ? navy : brass,
+      [x, lower + 0.2 * dy, mid + 0.2 * dz],
+      [x, lower + tip * dy, mid + tip * dz],
+      0.016,
+    );
+    if (j % 2) ray.userData.nearOnly = true;
+  }
+  const hub = drum(g, brass, x, lower + 0.087, mid, 0.071, 0.05, 0.071, 12);
+  hub.rotation.z = Math.PI / 2;
+}
+// Inlaid chevrons use a single silhouette so their mitres meet at any zoom.
+function threshold(
+  g: T.Group,
+  x: number,
+  r: number,
+  exit: boolean,
+  stepped: boolean,
+) {
+  const paint = exit ? blue : mint,
+    sign = exit ? 1 : -1;
+  box(g, navy, x, 0.295, r - 0.96, 1.27, 0.093, 1.9);
+  box(g, paint, x, 0.344, r - 0.96, 1.18, 0.012, 1.84);
+  for (const d of [-1, 1]) {
+    box(g, gold, x + d * 0.557, 0.354, r - 0.96, 0.023, 0.009, 1.78);
+    for (let i = 0; i < 6; i++)
+      box(
+        g,
+        navy,
+        x + d * 0.476,
+        0.354,
+        r - 1.69 + i * 0.292,
+        0.1,
+        0.011,
+        0.027,
+      ).userData.nearOnly = true;
+  }
+  const chevron = new T.Shape();
+  chevron.moveTo(-0.36, -0.17);
+  chevron.lineTo(0, 0.12);
+  chevron.lineTo(0.36, -0.17);
+  chevron.lineTo(0.36, 0.006);
+  chevron.lineTo(0, 0.31);
+  chevron.lineTo(-0.36, 0.006);
+  chevron.closePath();
+  if (stepped) {
+    // Project the colour band onto the actual annular treads. Keep the
+    // luminous arrows clear of the joint and the brass nosing.
+    for (const [outer, y] of [
+      [5.5, 0.47],
+      [5.24, 0.605],
+    ]) {
+      const radius = outer - 0.13;
+      const angle = Math.asin(x / radius);
+      const start = Math.asin((x - 0.51) / radius);
+      const end = Math.asin((x + 0.51) / radius);
+      mesh(
+        g,
+        new T.RingGeometry(
+          outer - 0.245,
+          outer - 0.015,
+          12,
+          1,
+          start - Math.PI / 2,
+          end - start,
+        ),
+        paint,
+        0,
+        y + 0.006,
+        0,
+      ).rotation.x = -Math.PI / 2;
+      const arrow = mesh(
+        g,
+        new T.ShapeGeometry(chevron),
+        cream,
+        x,
+        y + 0.012,
+        radius * Math.cos(angle),
+      );
+      arrow.scale.y = 0.34;
+      arrow.rotation.set(-Math.PI / 2, 0, angle + (exit ? Math.PI : 0));
+    }
+    const tip = mesh(
+      g,
+      new T.ShapeGeometry(chevron),
+      0xffedc9,
+      x,
+      0.36,
+      r - 0.27,
+    );
+    tip.scale.y = 0.76;
+    tip.rotation.set(-Math.PI / 2, 0, exit ? Math.PI : 0);
+    return;
+  }
+  for (let j = -1; j <= 1; j++) {
+    const arrow = mesh(
+      g,
+      new T.ShapeGeometry(chevron),
+      j === 1 ? 0xffedc9 : cream,
+      x,
+      0.36,
+      r - 0.99 + j * 0.5 * sign,
+    );
+    arrow.rotation.x = -Math.PI / 2;
+    if (exit) arrow.rotation.z = Math.PI;
+  }
+}
+
 function railPost(g, x, z) {
   const post = lathe(g, navy, x, 0.2, z, [
     [0.12, 0],
@@ -1007,52 +1191,43 @@ export function model(b: Building) {
       for (const side of [-1, 1]) {
         const x = side * 1.64;
         drum(g, navy, x, 1.77, r - 0.31, 0.085, 3.1);
-        drum(g, gold, x, 2.55, r - 0.31, 0.136, 0.13);
+        // A fluted pier with a shielded opal lens below the fascia.
+        const z = r - 0.31;
+        for (const y of [0.49, 2.19, 2.57])
+          drum(g, 0xc99643, x, y, z, 0.124, 0.075, 0.116, 12);
+        drum(g, 0xffedc9, x, 2.38, z, 0.101, 0.318, 0.101, 12);
+        for (let n = 0; n < 6; n++) {
+          const angle = (n * Math.PI) / 3;
+          drum(
+            g,
+            navy,
+            x + 0.103 * Math.cos(angle),
+            2.38,
+            z + 0.103 * Math.sin(angle),
+            0.012,
+            0.34,
+            0.012,
+            5,
+          ).userData.nearOnly = true;
+        }
+        const cove = lathe(g, navy, x, 0.245, z, [
+          [0.145, 0],
+          [0.145, 0.11],
+          [0.118, 0.18],
+          [0.105, 0.25],
+          [0.093, 0.3],
+        ]);
+        cove.userData.nearOnly = true;
         bar(g, gold, [x, 2.21, r - 0.31], [x * 0.61, 2.89, r - 0.31], 0.046);
       }
       box(g, navy, 0, 3.04, r - 0.29, 3.64, 0.68, 0.25);
       box(g, gold, 0, 3.41, r - 0.29, 3.83, 0.065, 0.49);
       for (const exit of [false, true]) {
         const x = exit ? b.exitOffset || 0.71 : -0.71;
-        const paint = exit ? blue : mint;
-        const dir = exit ? 1 : -1;
-        box(g, paint, x, 0.323, r - 1, 1.22, 0.03, 1.94);
-        box(g, cream, x, 0.35, r - 1, 0.14, 0.022, 1.16);
-        for (const side of [-1, 1])
-          box(
-            g,
-            cream,
-            x + side * 0.17,
-            0.35,
-            r - 1 + dir * 0.39,
-            0.13,
-            0.027,
-            0.57,
-          ).rotation.y = -dir * side * 0.8;
+        threshold(g, x, r, exit, k === 3 && Math.abs(x) < 1);
         if (exit && b.exitOffset) {
-          for (const side of [-1, 1]) {
-            for (const z of [r - 1.84, r - 0.16]) {
-              drum(g, navy, x + side * 0.75, 0.59, z, 0.047, 0.82, 0.047, 8);
-              drum(
-                g,
-                0xa9babb,
-                x + side * 0.75,
-                0.245,
-                z,
-                0.105,
-                0.075,
-                0.105,
-                8,
-              );
-            }
-            bar(
-              g,
-              blue,
-              [x + side * 0.75, 1, r - 1.9],
-              [x + side * 0.75, 1, r],
-              0.06,
-            );
-          }
+          for (const side of [-1, 1])
+            stationRail(g, x + side * stile.split, r, blue);
           if (b.h)
             box(g, cream, x, -b.h / 2, r, 1.6, 0.15, 2).rotation.x = Math.atan(
               b.h / 2,
@@ -1060,21 +1235,8 @@ export function model(b: Building) {
         }
       }
     }
-    for (let i of [-1, 0, 1]) {
-      bar(g, cream, [i * 1.4, 1.07, r - 2], [i * 1.4, 1.07, r], 0.06);
-      for (let j = 0; j < 3; j++)
-        drum(
-          g,
-          i === 1 ? mint : gold,
-          i * 1.4,
-          0.63,
-          r - j,
-          0.068,
-          0.92,
-          0.068,
-          8,
-        );
-    }
+    for (let i of [-1, 0, 1])
+      stationRail(g, i * 2 * stile.shared, r, i === 1 ? blue : mint);
     if (b.h)
       box(g, cream, 0, -b.h / 2, r, 3, 0.15, 2).rotation.x = Math.atan(b.h / 2);
   }
@@ -1352,6 +1514,33 @@ export function model(b: Building) {
       rot = group(g);
     drum(g, coral, 0, h / 2, 0, 1.12, h, 0.75);
     canopy(rot, h, k === 3 ? 5 : 4.3, k === 3 ? coral : mint);
+    if (k === 3) {
+      // The concentric stationary steps stay outside the moving turntable.
+      for (const [radius, h] of [
+        [5.5, 0.47],
+        [5.24, 0.605],
+      ]) {
+        const walk = new T.RingGeometry(radius - 0.26, radius, 72);
+        mesh(g, walk, cream, 0, h, 0).rotation.x = -Math.PI / 2;
+        const face = new T.CylinderGeometry(radius, radius, 0.155, 72, 1, true);
+        mesh(g, face, navy, 0, h - 0.081, 0).userData.distant = face;
+        mesh(
+          g,
+          new T.CylinderGeometry(
+            radius + 0.004,
+            radius + 0.004,
+            0.031,
+            72,
+            1,
+            true,
+          ),
+          0xc99643,
+          0,
+          h - 0.015,
+          0,
+        ).userData.nearOnly = true;
+      }
+    }
     drum(rot, gold, 0, 0.48, 0, k === 3 ? 5 : 2, 0.42);
     drum(rot, cream, 0, 0.71, 0, k === 3 ? 4.8 : 1.85, 0.09);
     for (const y of [0.84, h - 0.95])

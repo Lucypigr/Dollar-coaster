@@ -1,3 +1,7 @@
+# 晴灣島 0.4.8 本機候選
+
+art/coast04 接續 0db5784。先讀 docs/QUALITY.md、docs/ART.md、docs/evidence/v048。以 python tools/sunline.py ../Dreamscape-0.4.8-gallery.html --048 重建互動審圖頁。保留站口扇形欄杆、木馬固定階梯、既有票價、班次與 v1 存檔。新版出站區域頂點測試通過，非整段無穿模保證。下一步檢查投影尺寸和遠景山林、管理視角幀尖峰、上車與座位至匯流點動作，再擴測 iPhone 實機及全園回歸。Q4 尚未達成。公開推送尚未獲放行，正式站維持既有 0.3。
+
 # 晴灣島 0.4.7 本機候選
 
 art/coast04 接續 f4b9977。先讀 docs/QUALITY.md、docs/ART.md 與 docs/evidence/v047。用 python tools/sunline.py ../Dreamscape-0.4.7-gallery.html --047 重建滑桿對照。原模擬路徑與渲染站位分開，保留 v1 存檔、票價和班次。下一輪沿各座位至出口量測肩臂與欄杆、處理門內匯流，檢查第一人稱、長時間遊玩及 iPhone 實機。Q4 未完成。公開推送審查尚未放行，維持現有正式站。

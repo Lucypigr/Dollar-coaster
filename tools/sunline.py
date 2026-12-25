@@ -37,7 +37,17 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--047" in sys.argv:
+if "--048" in sys.argv:
+    root=Path("docs/evidence/v048")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.8 美術候選　／　月桂木馬 · 站口與踏階</p>
+    <p>向左拉看新版。七組畫面均來自遊戲，鏡頭與乘客資料一致。入口及扶手使用 1.74 公尺視點。乘客畫面固定同一班 10 人。</p></header>"""
+    pair("站口與日夜光線","觀察黃銅包邊、扇形欄杆與踏面指引。","0.4.7","0.4.8",[(t,"old/"+n,"final/"+n) for t,n in [("扶手","rail"),("入口","entrance"),("黃昏","dusk"),("夜間","night")]])
+    pair("出口動線","三張取自班次結束前的不同時刻。俯視角有旗幟遮擋，可切換側面查看。","0.4.7","0.4.8",[(t,"old/"+n,"final/"+n) for t,n in [("俯視","high"),("分列","file"),("離場","exit")]])
+    strip("六座設施搭乘","透過示範園點選設施、搭乘及返回管理。截圖用來檢視構圖，無法呈現實機流暢度。",[(label,"seat"+str(i)) for i,label in enumerate(["飛車","摩天輪","木馬","極光塔","飛椅","海盜船"],1)])
+    strip("百人園區","Chromium 軟體渲染。遊客人數與負載不同。",[("0.4.7","../v047/bench"),("0.4.8","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--047" in sys.argv:
     root=Path("docs/evidence/v047")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.7 美術候選　／　月桂木馬出口</p>
     <p>移動滑桿比較同一班 10 名乘客。從出口藍色箭頭看向步道，觀察前排轉彎時後排的間距。兩版在五個時間點的鏡頭與模擬座標一致。左側樹冠遮住部分乘客。</p></header>"""

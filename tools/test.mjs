@@ -1015,3 +1015,58 @@ test("split gate funnels both files inside the 1.5 m rails before spreading", as
       }
     }
 });
+
+test("all wheel cabins follow the same dock path when aligned by time to disembark", async () => {
+  const { transition } = await import("../transfer.ts");
+  const { Object3D } = await import("three");
+  const b = make(2, 0, 0);
+  b.batch = 16;
+  b.exitOffset = -4;
+  for (const progress of [0.62, 0.7, 0.81, 0.9, 0.97, 1]) {
+    let first;
+    for (let i = 0; i < b.batch; i++) {
+      const actor = new Object3D();
+      transition(actor, b, i, { phase: "exit", progress }, 0);
+      first ??= actor.position.clone();
+      assert.ok(first.distanceTo(actor.position) < 1e-6);
+    }
+  }
+});
+
+test("shared and split exits keep rows separated inside the railings, including partial batches", async () => {
+  const { transition } = await import("../transfer.ts");
+  const { types } = await import("../sim.ts");
+  const { Object3D } = await import("three");
+  const { stile } = await import("../gate.ts");
+  for (const k of [1, 3, 4, 5, 6])
+    for (const offset of [-4, 0, 4]) {
+      const b = make(k, 0, 0);
+      b.exitOffset = offset;
+      const r = 2 * types[k][1];
+      for (let n = 1; n <= types[k][4]; n++) {
+        b.batch = n;
+        const seen = new Set();
+        for (let tick = 0; tick <= 70; tick++) {
+          const points = [];
+          for (let i = 0; i < n; i++) {
+            const actor = new Object3D();
+            const progress =
+              1 - (tick * 0.05) / (dwell(b) - Math.min(0.9, i * 0.08));
+            transition(actor, b, i, { phase: "exit", progress }, 0);
+            const { x, z } = actor.position;
+            if (z < r - stile.inner || z > r - stile.outer) continue;
+            seen.add(i);
+            const center = offset || stile.shared;
+            assert.ok(
+              Math.abs(x - center) + 0.33 + stile.cap <
+                (offset ? stile.split : stile.shared),
+            );
+            for (const p of points)
+              assert.ok(Math.hypot(x - p.x, z - p.z) > 0.6);
+            points.push(actor.position);
+          }
+        }
+        assert.equal(seen.size, n);
+      }
+    }
+});

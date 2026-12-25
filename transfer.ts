@@ -1,3 +1,5 @@
+import { dwell } from "./station.ts";
+import { stile } from "./gate.ts";
 import { Object3D, Vector3, MathUtils } from "three";
 import { type Building, types, port } from "./sim.ts";
 
@@ -42,10 +44,11 @@ export function transition(
   // local coordinates, including rotated and left-side station exits.
   const group = entering || b.k === 2 ? 1 : b.batch || 1;
   const side = index % 2 ? 1 : -1;
-  const rank = Math.floor(index / 2);
+  const rank = group === 1 ? 0 : Math.floor(index / 2);
   const rows = Math.ceil(group / 2);
   const wide = group > 6;
-  const lateral = side * (wide && rank % 2 === 0 ? 1.11 : 0.37);
+  const lateral =
+    side * (wide && rank % 2 === 0 && rank !== rows - 1 ? 1.11 : 0.37);
   const depth =
     ((Math.ceil(rows / (wide ? 2 : 1)) - 1) / 2 -
       Math.floor(rank / (wide ? 2 : 1))) *
@@ -67,32 +70,53 @@ export function transition(
   road.applyAxisAngle(up, -b.a);
   const gate = entering
     ? -0.7
-    : (b.exitOffset || 0.7) + (group > 1 ? side * 0.335 : 0);
+    : (b.exitOffset || stile.shared) + (group > 1 ? side * stile.lane : 0);
   // Earlier rows reach the mouth first. Keep two files inside the rails
   // and only turn towards the curb once the shoulders have cleared them.
-  const through = group > 1 ? 0.16 + 0.046 * (rows - rank - 1) : 0.87 * 0.22;
+  // Synchronise each file in physical seconds. Different boarding lags
+  // must not cause the following row to catch up inside the handrails.
+  const duration = dwell(b) - (b.k === 2 ? 0 : Math.min(0.9, index * 0.08));
+  const departing = !entering && duration > 0;
+  const lastDepth = 2 - (Math.ceil(rows / (wide ? 2 : 1)) - 1) * 0.37;
+  const stride = lastDepth + 1.65 + 0.71 * (rows - rank - 1);
+  const velocity = 2.85;
+  const through = departing ? stride / (velocity * duration) : 0.87 * 0.22;
+  const join = departing ? through + 1.02 / (duration * velocity) : through;
+  const floor = 0.36;
   function path(p: Vector3, u: number) {
     if (u < through) {
       const ratio = u / through;
-      p.copy(road).lerp(platform.set(gate, 0.29, r - 1.65), ratio);
+      p.copy(road).lerp(platform.set(gate, floor, r - 1.65), ratio);
+      if (departing) {
+        const z = r - 1.65 + stride * (1 - ratio);
+        const mouth = r + 0.22;
+        if (z <= mouth) p.z = z;
+        else {
+          const span = road.z - mouth,
+            length = stride - 1.87;
+          const a = (z - mouth) / length;
+          // Rational easing retains the walking speed through the opening.
+          p.z = mouth + (span * a) / (a + ((1 - a) * span) / length);
+        }
+      }
       if (!entering) {
         const fan = MathUtils.smoothstep(
           p.z,
-          r + 0.22,
-          Math.max(r + 0.35, road.z),
+          r + 0.32,
+          Math.max(r + 0.45, road.z),
         );
         p.x = MathUtils.lerp(gate, road.x, fan);
         p.y = MathUtils.lerp(
-          0.29,
+          floor,
           road.y,
           MathUtils.smoothstep(p.z, r - 0.15, r + 0.55),
         );
       }
       return p;
     }
-    const f =
-      0.22 + 0.78 * MathUtils.clamp((u - through) / (0.87 - through), 0, 1);
-    const v = (f - 0.22) / 0.78;
+    const v = MathUtils.clamp((u - join) / (0.87 - join), 0, 1);
+    if (u < join)
+      return p.set(gate, floor, r - 1.65 - (u - through) * duration * velocity);
     if (b.k === 2) {
       p.set(
         gate * (1 - v),
@@ -122,15 +146,15 @@ export function transition(
         Math.cos(angle * v) * radius,
       );
     }
-    if (!entering && b.exitOffset && p.z > r - 2.5) {
-      p.x = MathUtils.lerp(
-        p.x,
-        gate,
-        MathUtils.smoothstep(p.z, r - 2.5, r - 1.98) *
-          (1 - MathUtils.smoothstep(v, 0.12, 0.3)),
-      );
+    if (departing) {
+      // Start turning behind the grille and keep a straight approach
+      // for the final metre. Bound side excursions on compact decks.
+      const bend = MathUtils.smoothstep(v, 0, 0.25);
+      p.x = MathUtils.lerp(gate, MathUtils.clamp(p.x, 1 - r, r - 1), bend);
+      const depth = Math.min(p.z, r - 2.68);
+      p.z = MathUtils.lerp(r - 2.67 - Math.min(v, 0.1) * 1.3, depth, bend);
     }
-    p.y = MathUtils.lerp(0.29, p.y, MathUtils.smoothstep(v, 0, 0.16));
+    p.y = MathUtils.lerp(floor, p.y, MathUtils.smoothstep(v, 0, 0.16));
     return p;
   }
   // At the end of the approach both samples used to coincide, snapping
@@ -140,6 +164,22 @@ export function transition(
   path(walk, u);
   const facing = Math.atan2(ahead.x - walk.x, ahead.z - walk.z);
   if (u !== t) path(walk, t);
+  // Follow the stationary steps by radius, including the approach
+  // to a side gate. A short ramp smooths each riser between footfalls.
+  if (b.k === 3 && (!entering || t > 0.19)) {
+    const radius = Math.hypot(walk.x, walk.z);
+    const y =
+      0.36 +
+      0.11 * MathUtils.smoothstep(-radius, -5.59, -5.41) +
+      0.135 * MathUtils.smoothstep(-radius, -5.33, -5.15) +
+      0.16 * MathUtils.smoothstep(-radius, -5.09, -4.91);
+    walk.y = MathUtils.lerp(
+      walk.y,
+      y,
+      MathUtils.smoothstep(r - walk.z, 0.05, 0.52) *
+        (entering ? MathUtils.smoothstep(t, 0.19, 0.32) : 1),
+    );
+  }
   const blend = MathUtils.smoothstep(t, 0.85, 1);
   walk.lerp(seat, blend);
   actor.position.copy(toWorld(walk, b));

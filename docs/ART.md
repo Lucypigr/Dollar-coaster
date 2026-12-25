@@ -93,3 +93,9 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 保留 f4b9977 與 docs/evidence/v047/old。檢查扶手、鞋底、肩寬與轉角。先在欄杆內分兩列，通過後才往兩側展開。不能以隱藏乘客、調減班次容量或改經營時間避免重疊。
 
 以 python tools/egress.py <目錄> <Vite網址> 在相同鏡頭重拍木馬十人班次，核對 trace.json。node tools/egress.mjs 對照步道上的人物中心距離。這些採樣無法取代乘客和設施的連續碰撞檢查。
+
+## 0.4.8 扇形欄杆與木馬踏面
+
+保留 0db5784 和 docs/evidence/v048/old。尺寸由 gate.ts 和 art.ts 的 stationRail、threshold 控制。近景保留日輪弧、雙色射線、燈罩、金屬套環與踏面防滑線。遠景保留導向、立柱、燈與門檻輪廓。木馬階梯不得遮住指引或跟著轉盤轉動。夜間以現有材質的自發光處理燈罩，不在每個端點增加光源。
+
+使用 node tools/gate-check.mjs 及 WALK_PHASE=.31 node tools/gate-check.mjs --partial 檢查滿載與半載。更換欄杆外形時須同步更新取樣邊界並重查端點接觸。以 python tools/portal.py <目錄> <Vite 網址> 重拍七視角，前後 trace.json 應相符。樹冠或旗幟遮擋時另補視角，保留原鏡頭。測試只覆蓋出口段，尚不能取代排隊、上車及整段動作的驗收。
