@@ -8,6 +8,7 @@ import { crowns, coast } from "./grove";
 import { meter } from "./metrics.ts";
 import { stage, span, passenger } from "./station.ts";
 import { transition, queuePosition } from "./transfer.ts";
+import { riderDrop } from "./grip.ts";
 import { createCrowd } from "./crowd.ts";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
@@ -972,7 +973,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.4",
+    "夢境樂園 · 0.4.5",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1393,7 +1394,7 @@ function frame(now) {
         seat.getWorldPosition(dummy.position);
         seat.getWorldQuaternion(dummy.quaternion);
         dummy.rotateY(Math.PI);
-        dummy.translateY(-0.92);
+        dummy.translateY(-riderDrop(b.k));
         const crossing = passenger(b, index, acc);
         if (crossing.phase !== "seated") {
           const movement = transition(dummy, b, index, crossing, p.lane);
@@ -1425,6 +1426,7 @@ function frame(now) {
       low,
       blend,
       b?.k === 3 && p.state === "ride",
+      b?.k >= 1 && b.k <= 6 && p.state === "ride",
     );
   });
   crowd.finish();
@@ -1440,7 +1442,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.4",
+        version: "0.4.5",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

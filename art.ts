@@ -1,3 +1,4 @@
+import { grip, saddleHeight, seatLens } from "./grip.ts";
 import { loft } from "./loft.ts";
 import { bindLOD, simplify } from "./lod.ts";
 import { enamel } from "./sign.ts";
@@ -180,6 +181,19 @@ function galloper(p: T.Group, i: number) {
     [-1.29, -0.399, 0.033, 0.052, 3.26],
     [-1.38, -0.38, 0.006, 0.014, 2.8],
   ]);
+  // A leather-wrapped brass grip passes through the carved mane.
+  const handY = saddleHeight + grip.y;
+  bar(p, gold, [grip.z, handY, -0.35], [grip.z, handY, 0.35], 0.028);
+  for (const d of [-1, 1]) {
+    bar(
+      p,
+      tack,
+      [grip.z, handY, 0.165 * d],
+      [grip.z, handY, 0.336 * d],
+      grip.radius,
+    );
+    ball(p, gold, grip.z, handY, 0.348 * d, 0.052, 0.052, 0.029);
+  }
   // Saddle blanket with piping, raised leather cantle and pommel.
   for (const [y, c, w] of [
     [0.177, cloth, 0.273],
@@ -636,7 +650,7 @@ function seat(g, c, x, y, z) {
       g,
       0xa9babb,
       [x + d * 0.38, y + 0.14, z - 0.27],
-      [x + d * 0.38, y + 0.4, z + 0.34],
+      [x + d * 0.38, y + grip.y, z + grip.z],
       0.037,
     );
   }
@@ -646,9 +660,9 @@ function seat(g, c, x, y, z) {
   bar(
     g,
     gold,
-    [x - 0.42, y + 0.4, z + 0.34],
-    [x + 0.42, y + 0.4, z + 0.34],
-    0.05,
+    [x - 0.42, y + grip.y, z + grip.z],
+    [x + 0.42, y + grip.y, z + grip.z],
+    grip.radius,
   );
 }
 // Sunline streamlined coach. Sections run aft to forward along local +Z.
@@ -1092,7 +1106,7 @@ export function model(b: Building) {
       coach(car);
       for (let x of [-0.46, 0.46]) {
         seat(car, navy, x, 0.77, 0);
-        eye(car, x, 1.84, 0);
+        eye(car, x, 0.77 + seatLens[1], 0);
       }
       batch(car, true);
       // Pull in both overhangs outside the seat pan, keeping the wheelbase and camera unchanged.
@@ -1248,7 +1262,7 @@ export function model(b: Building) {
         shells.push(shell);
         p.remove(body);
       }
-      eye(p, 0, -0.83, 0);
+      eye(p, 0, -1.74 + seatLens[2], 0);
     }
     batch(hub, true);
     tick = (t) => {
@@ -1333,12 +1347,12 @@ export function model(b: Building) {
       frames.push(frame);
       const arm = group(frame, 0, h - 0.83, 3.5);
       arms.push(arm);
-      if (k === 3) eye(arm, 0, 1.39, 0, -Math.PI / 2);
+      if (k === 3) eye(arm, 0, seatLens[3], 0, -Math.PI / 2);
       else {
         const chair = group(arm, 0, -6);
         chair.rotation.y = Math.PI / 2;
         chairs.push(chair);
-        eye(chair, 0, 1.04, 0);
+        eye(chair, 0, seatLens[5], 0);
       }
     }
     copies(
@@ -1437,7 +1451,7 @@ export function model(b: Building) {
       let a = group(pad);
       a.rotation.y = (i * tau) / 6;
       seat(a, navy, 0, 0.47, 2);
-      eye(a, 0, 1.55, 2);
+      eye(a, 0, 0.47 + seatLens[4], 2);
       batch(a, true);
     }
     batch(pad, true);
@@ -1541,7 +1555,7 @@ export function model(b: Building) {
         let o = group(boat, 1.36 * i, -6.7, z);
         o.rotation.y = i > 0 ? -Math.PI / 2 : Math.PI / 2;
         seat(o, coral, 0, 0, 0);
-        eye(o, 0, 1, 0);
+        eye(o, 0, seatLens[6], 0);
         batch(o, true);
       }
     batch(boat, true);

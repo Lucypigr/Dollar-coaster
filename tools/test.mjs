@@ -693,3 +693,144 @@ test("lamps and flowers switch detail independently, preserve matrices, hide emp
     }
   }
 });
+
+test("seated fingers wrap both sides of each lap bar and disappear on release or distant LOD", async () => {
+  const { Scene, Vector3, Matrix4, Object3D } = await import("three");
+  const { createCrowd } = await import("../crowd.ts");
+  const { riderDrop } = await import("../grip.ts");
+  const scene = new Scene(),
+    crowd = createCrowd(scene),
+    actor = new Object3D(),
+    matrix = new Matrix4();
+  for (let k = 1; k <= 6; k++) {
+    const lens = [0, 1.07, 0.91, 1.39, 1.08, 1.04, 1][k];
+    const pose = (blend, far = false, gripping = true) => {
+      actor.position.set(0, lens - riderDrop(k), 0);
+      crowd.reset();
+      crowd.draw(
+        actor,
+        k % 5,
+        blend === 1 ? "ride" : "walk",
+        0,
+        new Vector3(0, 0, far ? 100 : 1),
+        true,
+        blend,
+        k === 3,
+        gripping,
+      );
+      crowd.finish();
+      return scene.children.filter(
+        (m) => m.visible && ["rider-left", "rider-right"].includes(m.name),
+      );
+    };
+    assert.equal(pose(0).length, 0);
+    assert.equal(pose(1, true).length, 0);
+    assert.equal(pose(1, false, false).length, 0);
+    const previous = new Map();
+    for (let f = 1; f <= 40; f++) {
+      const hands = pose(f / 40);
+      assert.equal(hands.length, 2);
+      for (const hand of hands) {
+        hand.getMatrixAt(0, matrix);
+        const center = new Vector3(0, -0.344, 0).applyMatrix4(matrix);
+        if (previous.has(hand))
+          assert.ok(center.distanceTo(previous.get(hand)) < 0.06);
+        previous.set(hand, center);
+        if (f < 40) continue;
+        const d = hand.name === "rider-left" ? -1 : 1;
+        const target = new Vector3(d * 0.258, k === 3 ? 0.68 : 0.4, 0.34);
+        assert.ok(center.distanceTo(target) < 1e-5);
+        const vertices = hand.geometry.attributes.position;
+        const sides = new Set();
+        for (let i = 0; i < vertices.count; i++) {
+          const v = new Vector3()
+            .fromBufferAttribute(vertices, i)
+            .applyMatrix4(matrix)
+            .sub(target);
+          if (
+            Math.abs(v.x) > 0.06 ||
+            Math.abs(Math.hypot(v.y, v.z) - 0.05) > 0.005
+          )
+            continue;
+          if (v.y > 0.04) sides.add("upper");
+          if (v.y < -0.04) sides.add("lower");
+          if (v.z > 0.04) sides.add("front");
+        }
+        assert.equal(sides.size, 3);
+      }
+    }
+  }
+});
+
+test("all five outfits share two grip draws with matching skin, even after seats change", async () => {
+  const { Scene, Object3D, Vector3, Color } = await import("three");
+  const { createCrowd } = await import("../crowd.ts");
+  const scene = new Scene(),
+    crowd = createCrowd(scene);
+  const skin = [0xffc295, 0x985836, 0xea9e6c, 0xd9875a, 0xffceaa];
+  for (const order of [
+    [4, 2, 1, 3, 0],
+    [0, 1, 1],
+    Array.from({ length: 155 }, (_, i) => i % 5),
+  ]) {
+    crowd.reset();
+    for (const i of order)
+      crowd.draw(
+        new Object3D(),
+        i,
+        "ride",
+        0,
+        new Vector3(),
+        false,
+        1,
+        false,
+        true,
+      );
+    crowd.finish();
+    const hands = scene.children.filter(
+      (m) => m.visible && ["rider-left", "rider-right"].includes(m.name),
+    );
+    assert.equal(hands.length, 2);
+    for (const m of hands) {
+      assert.equal(m.count, order.length);
+      assert.ok(m.geometry.attributes.color.array.every((c) => c === 1));
+      for (const [i, outfit] of order.entries()) {
+        const color = new Color();
+        m.getColorAt(i, color);
+        assert.equal(color.getHex(), skin[outfit]);
+      }
+    }
+  }
+});
+
+test("finger caps face away from the curved centreline at both ends", async () => {
+  const { fingerTube } = await import("../crowd.ts");
+  const { Vector3, CatmullRomCurve3, Triangle } = await import("three");
+  const path = new CatmullRomCurve3([
+    new Vector3(0, 0, 0),
+    new Vector3(0.01, 0.02, 0.04),
+    new Vector3(-0.03, 0.04, 0.05),
+  ]);
+  const tube = fingerTube(path, 0.01);
+  const { radialSegments: n, tubularSegments: length } = tube.parameters;
+  let count = 0;
+  for (let i = 0; i < tube.index.count; i += 3) {
+    const indices = [0, 1, 2].map((j) => tube.index.getX(i + j));
+    for (const t of [0, 1]) {
+      if (!indices.every((j) => Math.floor(j / (n + 1)) === length * t))
+        continue;
+      const triangle = new Triangle(
+        ...indices.map((j) =>
+          new Vector3().fromBufferAttribute(tube.attributes.position, j),
+        ),
+      );
+      assert.ok(
+        triangle.getNormal(new Vector3()).dot(path.getTangentAt(t)) *
+          (t * 2 - 1) >
+          0.999,
+      );
+      count++;
+    }
+  }
+  assert.equal(count, 2 * (n - 2));
+});

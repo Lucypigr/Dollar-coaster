@@ -75,3 +75,9 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 母版 art.ts 的 blade、petalForm、leafForm、railPost、coach 和星燈剖面。淺色燈罩應在琺瑯框與黃銅環之內，金屬部件不可整片發光。日間保留乳白玻璃與溫暖石材色差。花葉與莖連接、花冠向上彎曲，避開同高度與整齊重複。高空可省略小於像素的柱腳凹槽，必須保留柱帽輪廓、通道、旗幟及欄杆間距。
 
 從 98c4170 與候選分別啟動獨立開發站。用 python tools/garden.py <輸出目錄> <開發網址> 還原五個視角，對照 docs/evidence/v044。用 python tools/lamp.py <輸出目錄> <開發網址> 驗證夜間移動、拆除和復原。列車改動執行 node tools/clearance.mjs 及 node tools/axles.mjs <前版目錄>，並檢視實際車間距。前版可用 --report 輸出既有投影重疊供比較，候選必須使用預設斷言。
+
+## 0.4.5 乘客與握把
+
+保留 c7965b0 以及 docs/evidence/v045/base 的六個角度。安全桿軸與木馬握把分別以座椅或雕刻本體為基準。調整手臂長度及坐高必須核對左右拇指、前臂與桿面、雙腿和腳底。手掌中心與握把軸對齊不代表所有皮膚表面都無穿模。
+
+驗證使用 npm test、node tools/hold.mjs <c7965b0 工作樹>、python tools/grip.py <輸出目錄> <開發網址>。固定檢查鏡頭只驗姿勢，乘降另以 PARK_URL 指定開發站執行 python tools/boarding.py。手指屬手工建模的握姿，未實作逐指物理碰撞。遠景無獨立手指。不可將此結果套用至新增設施或任意比例的遊客。

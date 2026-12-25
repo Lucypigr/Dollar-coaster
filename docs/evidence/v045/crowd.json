@@ -1,0 +1,58 @@
+[
+  {
+    "version": "0.4.4",
+    "pose": "walk",
+    "distance": 3,
+    "draws": 20,
+    "triangles": 19836
+  },
+  {
+    "version": "0.4.5",
+    "pose": "walk",
+    "distance": 3,
+    "draws": 20,
+    "triangles": 19246
+  },
+  {
+    "version": "0.4.4",
+    "pose": "walk",
+    "distance": 80,
+    "draws": 5,
+    "triangles": 540
+  },
+  {
+    "version": "0.4.5",
+    "pose": "walk",
+    "distance": 80,
+    "draws": 5,
+    "triangles": 540
+  },
+  {
+    "version": "0.4.4",
+    "pose": "ride",
+    "distance": 3,
+    "draws": 20,
+    "triangles": 19836
+  },
+  {
+    "version": "0.4.5",
+    "pose": "ride",
+    "distance": 3,
+    "draws": 22,
+    "triangles": 26086
+  },
+  {
+    "version": "0.4.4",
+    "pose": "ride",
+    "distance": 80,
+    "draws": 5,
+    "triangles": 660
+  },
+  {
+    "version": "0.4.5",
+    "pose": "ride",
+    "distance": 80,
+    "draws": 5,
+    "triangles": 660
+  }
+]

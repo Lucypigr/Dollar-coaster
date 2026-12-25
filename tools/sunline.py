@@ -37,7 +37,18 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--044" in sys.argv:
+if "--045" in sys.argv:
+    root=Path("docs/evidence/v045")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.5 美術候選　／　乘客與握把</p>
+    <p>向左拉看新版。A 與 B 在 Chromium 844 × 500 暫停示範園，放置同一服裝的乘客並固定車廂相對鏡頭。C 則經遊戲存檔選單匯入排隊中的園區，觀察實際乘降。</p></header>"""
+    views=[("星環飛車","coaster"),("月桂木馬","mount"),("晨曦之輪","wheel"),("極光塔","tower"),("潮汐飛椅","swing"),("星河海盜船","boat")]
+    pair("A　六種乘坐姿勢","比較座椅高度、前臂與安全桿的位置。木馬新增跨過鬃毛的皮革握把。","0.4.4","0.4.5",[(t,"base/"+n,"verified/"+n) for t,n in views])
+    pair("B　近看雙手","第一輪已接上手肘與手掌，後續增加左右拇指、不同指長、指尖和臉部表情。","第一輪","本輪候選",[(t,"first/"+n,"verified/"+n) for t,n in views])
+    strip("C　從排隊到離場","手部共用最佳化前的實測。上車期間閉園，保存進度後重讀同一班次。以時間點截圖檢查各階段，不能用來推論手機幀率。",[(t,n) for t,n in [("排隊","waiting"),("上車","boarding"),("運轉","running"),("搭乘","riders"),("離座","leaving"),("離場","exited")]])
+    strip("D　管理視角","單檔版載入相同起始存檔，844 × 390 省電模式，Chromium 軟體渲染。",[("0.4.4","../v044/bench"),("0.4.5","production")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--044" in sys.argv:
     root=Path("docs/evidence/v044")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.4 美術候選　／　海岸花園</p>
     <p>向左拖動分隔線看新版。固定相機、暫停示範園並清空遊客，844 × 500。下方另附玩家版百人量測畫面。</p></header>"""

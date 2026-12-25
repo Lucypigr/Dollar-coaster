@@ -1,0 +1,6 @@
+
+> build
+> tsc --noEmit && vite build --base=./
+
+crowd.ts(203,38): error TS2304: Cannot find name 'reach'.
+crowd.ts(211,10): error TS2304: Cannot find name 'reach'.

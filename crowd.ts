@@ -1,3 +1,12 @@
+import {
+  reach,
+  grip,
+  hipPivot,
+  shoulder,
+  upperAngle,
+  lowerAngle,
+  upperLength,
+} from "./grip.ts";
 import * as T from "three";
 import { solid, batch, box, ball, drum, mesh } from "./art.ts";
 
@@ -23,8 +32,107 @@ function form(scene: T.Scene, g: T.Group, limit = 160) {
   scene.add(m);
   return m;
 }
+const skinTones = [0xffc295, 0x985836, 0xea9e6c, 0xd9875a, 0xffceaa].map(
+  (hex) => new T.Color(hex),
+);
+const cloth = (g: T.Group, c: number, rows: number[][], sides = 16) =>
+  mesh(
+    g,
+    loft(
+      rows.map(([y, r, d, z = 0]) => [0, y, r, d, Math.PI / 2, z]),
+      sides,
+    ),
+    c,
+  );
+
+// TubeGeometry traverses each ring clockwise as seen along its tangent.
+// Round the fingertip by shrinking the final ring, then close both ends.
+export function fingerTube(path: T.CatmullRomCurve3, radius: number) {
+  const sides = 6,
+    steps = 8,
+    last = steps * (sides + 1);
+  const tube = new T.TubeGeometry(path, steps, radius, sides);
+  const index = Array.from(tube.index.array as Uint16Array);
+  const v = new T.Vector3(),
+    end = path.getPointAt(1),
+    position = tube.attributes.position;
+  for (let j = 0; j <= sides; j++) {
+    v.fromBufferAttribute(position, last + j).lerp(end, 0.52);
+    position.setXYZ(last + j, v.x, v.y, v.z);
+  }
+  for (let j = 1; j < sides - 1; j++) {
+    index.push(0, j, j + 1, last, last + j + 1, last + j);
+  }
+  tube.setIndex(index);
+  tube.computeVertexNormals();
+  return tube;
+}
+
+// All forearm surfaces are skin. Keep the tint per passenger, independent
+// of clothing, so only two meshes are needed regardless of outfit count.
+function hands(scene: T.Scene) {
+  const skin = 0xffffff,
+    lower = new T.Group();
+  cloth(
+    lower,
+    skin,
+    [
+      [-0.301, 0.041, 0.034],
+      [-0.269, 0.055, 0.045],
+      [-0.216, 0.045, 0.043],
+      [-0.125, 0.058, 0.056],
+      [-0.058, 0.068, 0.064],
+      [0, 0.064, 0.062],
+      [0.04, 0.027, 0.033],
+    ],
+    12,
+  );
+  // The wrist points down local -Y. The curled fingers wrap around +X.
+  function hand(side: number) {
+    const g = lower.clone();
+    const palm = ball(g, skin, 0, -reach + 0.044, 0.046, 0.062, 0.054, 0.031);
+    palm.rotation.x = -0.54;
+    const curl = (points: T.Vector3[], radius: number) => {
+      const path = new T.CatmullRomCurve3(points);
+      const tube = fingerTube(path, radius);
+      mesh(g, tube, skin);
+    };
+    for (let j = 0; j < 4; j++) {
+      const arc = Array.from({ length: 8 }, (_, i) => {
+        const a = -0.7 + i * [0.411, 0.445, 0.433, 0.375][j],
+          r = grip.radius + 0.013;
+        return new T.Vector3(
+          side * (j - 1.5) * 0.027,
+          -reach - r * Math.sin(a),
+          r * Math.cos(a),
+        );
+      });
+      curl(arc, j === 3 ? 0.013 : 0.0156);
+    }
+    curl(
+      [
+        new T.Vector3(-side * 0.021, -reach + 0.086, 0.014),
+        new T.Vector3(-side * 0.046, -reach + 0.067, 0.002),
+        new T.Vector3(-side * 0.054, -reach + 0.051, -0.042),
+        new T.Vector3(-side * 0.037, -reach + 0.013, -0.066),
+      ],
+      0.019,
+    );
+    return form(scene, g);
+  }
+
+  const left = hand(-1),
+    right = hand(1);
+  left.name = "rider-left";
+  right.name = "rider-right";
+  for (const m of [left, right]) {
+    m.setColorAt(0, skinTones[0]);
+    m.instanceColor!.setUsage(T.DynamicDrawUsage);
+  }
+  return { left, right };
+}
 function outfit(scene: T.Scene, i: number) {
-  const skin = [0xffc295, 0x985836, 0xea9e6c, 0xd9875a, 0xffceaa][i];
+  const skin = skinTones[i].getHex();
   const shirt = shirts[i],
     pants = jeans[i],
     cut = hair[i];
@@ -58,15 +166,6 @@ function outfit(scene: T.Scene, i: number) {
   }
   // Cut the shirt and sleeves as one surface per joint. Sleeve hems
   // terminate on a planar ring rather than intersecting a round cap.
-  const cloth = (g: T.Group, c: number, rows: number[][], sides = 16) =>
-    mesh(
-      g,
-      loft(
-        rows.map(([y, r, d, z = 0]) => [0, y, r, d, Math.PI / 2, z]),
-        sides,
-      ),
-      c,
-    );
   cloth(
     body,
     shirt,
@@ -93,7 +192,20 @@ function outfit(scene: T.Scene, i: number) {
   for (const side of [-1, 1]) {
     ball(body, skin, 0.17 * side, 1.546, 0.01, 0.035, 0.058, 0.036);
     ball(body, 0x32202a, 0.062 * side, 1.551, 0.185, 0.016, 0.025, 0.012);
-    ball(body, cut, 0.06 * side, 1.605, 0.18, 0.036, 0.008, 0.012);
+    mesh(
+      body,
+      new T.SphereGeometry(0.005, 6, 4),
+      0xfff7eb,
+      0.062 * side - 0.004,
+      1.56,
+      0.196,
+    );
+    const brow = new T.QuadraticBezierCurve3(
+      new T.Vector3(0.03 * side, 1.599, 0.19),
+      new T.Vector3(0.064 * side, 1.62, 0.18),
+      new T.Vector3(0.096 * side, 1.598, 0.165),
+    );
+    mesh(body, new T.TubeGeometry(brow, 5, 0.007, 5), cut);
     if (i === 0 || i === 3)
       box(body, 0x664337, 0.131 * side, 1.137, -0.123, 0.052, 0.38, 0.08);
   }
@@ -133,7 +245,12 @@ function outfit(scene: T.Scene, i: number) {
     }
   }
   ball(body, skin, 0, 1.505, 0.194, 0.026, 0.032, 0.023);
-  ball(body, 0xb76049, 0, 1.465, 0.179, 0.041, 0.008, 0.01);
+  const smile = new T.QuadraticBezierCurve3(
+    new T.Vector3(-0.041, 1.474, 0.174),
+    new T.Vector3(0, 1.442, 0.186),
+    new T.Vector3(0.041, 1.474, 0.174),
+  );
+  mesh(body, new T.TubeGeometry(smile, 7, 0.006, 5), 0x713733);
   if (i === 0 || i === 3)
     ball(body, 0x9c5227, 0, 1.075, -0.193, 0.193, 0.235, 0.104);
   if (i === 1 || i === 4) {
@@ -163,6 +280,19 @@ function outfit(scene: T.Scene, i: number) {
     ],
     14,
   );
+  const upper = arm.clone();
+  cloth(
+    upper,
+    skin,
+    [
+      [-0.346, 0.029, 0.032],
+      [-0.318, 0.063, 0.065],
+      [-0.284, 0.069, 0.071],
+      [-0.218, 0.072, 0.073],
+      [-0.15, 0.071, 0.076],
+    ],
+    12,
+  );
   cloth(
     arm,
     skin,
@@ -190,6 +320,8 @@ function outfit(scene: T.Scene, i: number) {
     mounted: form(scene, mounted),
     body: form(scene, body),
     arm: form(scene, arm, 320),
+    upper: form(scene, upper, 320),
+
     thigh: form(scene, thigh, 320),
     shin: form(scene, shin, 320),
   };
@@ -197,7 +329,11 @@ function outfit(scene: T.Scene, i: number) {
 
 export function createCrowd(scene: T.Scene) {
   const outfits = shirts.map((_, i) => outfit(scene, i));
-  const meshes = outfits.flatMap((o) => Object.values(o));
+  for (const o of outfits) {
+    o.upper.name = "rider-upper";
+  }
+  const { left, right } = hands(scene);
+  const meshes = [...outfits.flatMap((o) => Object.values(o)), left, right];
   const joint = new T.Object3D(),
     world = new T.Matrix4(),
     knee = new T.Matrix4(),
@@ -230,6 +366,7 @@ export function createCrowd(scene: T.Scene) {
       low: boolean,
       blend = state === "ride" ? 1 : 0,
       horse = false,
+      hasGrip = false,
     ) {
       const o = outfits[index % 5],
         sitting = blend;
@@ -243,7 +380,7 @@ export function createCrowd(scene: T.Scene) {
       actor.updateMatrix();
       upright.copy(actor.matrix);
       if (sitting)
-        upright.multiply(joint.matrix.makeTranslation(0, -0.78 * blend, 0));
+        upright.multiply(joint.matrix.makeTranslation(0, -hipPivot * blend, 0));
       if (!near) {
         const proxy = blend < 0.5 ? o.far : horse ? o.mounted : o.resting;
         proxy.setMatrixAt(proxy.count++, upright);
@@ -251,14 +388,36 @@ export function createCrowd(scene: T.Scene) {
       }
       o.body.setMatrixAt(o.body.count++, upright);
       for (const d of [-1, 1]) {
-        add(
-          o.arm,
-          upright,
-          0.258 * d,
-          1.264,
-          0,
-          (horse ? -0.56 : -0.94) * blend + d * walk * 0.44,
-        );
+        if (hasGrip && blend > 0) {
+          const swing = d * walk * 0.44;
+          add(
+            o.upper,
+            upright,
+            grip.side * d,
+            shoulder,
+            0,
+            swing + upperAngle * blend,
+          );
+          knee.copy(world);
+          const forearm = d < 0 ? left : right;
+          forearm.setColorAt(forearm.count, skinTones[index % 5]);
+          add(
+            forearm,
+            knee,
+            0,
+            -upperLength,
+            0,
+            -0.22 * (1 - blend) + (lowerAngle - upperAngle) * blend,
+          );
+        } else
+          add(
+            o.arm,
+            upright,
+            0.258 * d,
+            1.264,
+            0,
+            (horse ? -0.56 : -0.94) * blend + d * walk * 0.44,
+          );
         const swing = (horse ? -0.66 : -Math.PI / 2) * blend - d * walk * 0.52;
         add(
           o.thigh,
@@ -284,7 +443,10 @@ export function createCrowd(scene: T.Scene) {
     finish() {
       for (const m of meshes) {
         m.visible = m.count > 0;
-        if (m.visible) m.instanceMatrix.needsUpdate = true;
+        if (m.visible) {
+          m.instanceMatrix.needsUpdate = true;
+          if (m.instanceColor) m.instanceColor.needsUpdate = true;
+        }
       }
     },
   };

@@ -1,0 +1,32 @@
+{
+  "version": "0.4.5",
+  "width": 844,
+  "height": 390,
+  "quality": "省電",
+  "mode": "管理",
+  "speed": 1,
+  "phase": 0,
+  "buildings": 125,
+  "frames": 9,
+  "durationMs": 15516,
+  "fps": 0.58,
+  "p95Ms": 2116.6,
+  "worstMs": 2116.6,
+  "minGuests": 122,
+  "maxGuests": 126,
+  "firstFrameMs": 10750,
+  "calls": 120,
+  "triangles": 262996,
+  "jsHeapBytes": 44831349,
+  "intervalsMs": [
+    2116.6,
+    1699.9,
+    1783.3,
+    1800,
+    1466.5,
+    1433.3,
+    1416.6,
+    1766.6,
+    2033.2
+  ]
+}

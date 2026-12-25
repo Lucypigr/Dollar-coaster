@@ -1,3 +1,7 @@
+# 晴灣島 0.4.5 本機候選
+
+art/coast04 接續 c7965b0。先看 docs/QUALITY.md 及 docs/evidence/v045/verified。用 python tools/sunline.py ../Dreamscape-0.4.5-gallery.html --045 重建審圖頁。grip.ts 保存椅面、手臂與握把關係。不得改變既有鏡頭、票價、班次及 v1 存檔。下一步檢查近景手部成本、上下客過渡及腿腳淨空，擴測六座完整營運與真機。保留 0.3 公開版本，候選仍未獲公開授權。
+
 # 晴灣島 0.4.4 本機候選
 
 art/coast04 接續 98c4170。海岸花園改造、距離分組、列車端部淨空及欄杆遠景已整合。先看 docs/QUALITY.md、docs/ART.md、docs/evidence/v044。以 python tools/sunline.py ../Dreamscape-0.4.4-gallery.html --044 重建互動對照。存檔仍 v1。俯視近遠細節、真機 30 FPS、所有自訂曲線連續淨空、遊客手部、六設施完整回歸與最終審美尚待驗收。優先處理街燈近景負擔與持握接觸，保留目前對照證據。先前公開限制仍適用，0.3 正式站未變。
