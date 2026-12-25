@@ -1,3 +1,4 @@
+import { crossingLeg } from "./mount.ts";
 import { satchel, pocket } from "./satchel.ts";
 import { stairSolver, type Flight } from "./stair.ts";
 import { crowdView } from "./crowd-view.ts";
@@ -681,7 +682,13 @@ export function createCrowd(scene: T.Scene) {
             0,
             -upperLength,
             0,
-            -0.22 * (1 - blend) + (lowerAngle - upperAngle) * blend,
+            -0.22 * (1 - blend) +
+              (lowerAngle - upperAngle) * blend -
+              (horse && d > 0
+                ? 1.06 *
+                  Math.min(1, blend / 0.19) *
+                  (1 - T.MathUtils.smoothstep(blend, 0.62, 0.91))
+                : 0),
           );
         } else
           add(
@@ -692,7 +699,11 @@ export function createCrowd(scene: T.Scene) {
             0,
             (horse ? -0.56 : -0.94) * blend + d * walk * 0.44,
           );
-        const swing = (horse ? -0.66 : -seatedPitch) * blend - d * walk * 0.52;
+        const crossing =
+          horse && blend > 0 && blend < 1 ? crossingLeg(blend, d) : null;
+        const swing =
+          crossing?.pitch ??
+          (horse ? -0.66 : -seatedPitch) * blend - d * walk * 0.52;
         const thigh = part(o.thigh),
           shin = part(legs ? o.calf : o.shin);
         const pose = legs?.[d < 0 ? 0 : 1];
@@ -703,7 +714,7 @@ export function createCrowd(scene: T.Scene) {
           0.773,
           0,
           swing,
-          horse ? 0.62 * d * blend : 0,
+          crossing?.spread ?? (horse ? 0.62 * d * blend : 0),
         );
         knee.copy(world);
         if (pose) blendLast(thigh, world, pose.thigh, stairs!.weight);
@@ -713,8 +724,10 @@ export function createCrowd(scene: T.Scene) {
           0,
           -0.35,
           0,
-          (horse ? 0.74 : seatedPitch) * blend + Math.max(0, -d * walk) * 0.52,
-          horse ? -0.62 * d * blend : 0,
+          crossing?.bend ??
+            (horse ? 0.74 : seatedPitch) * blend +
+              Math.max(0, -d * walk) * 0.52,
+          crossing?.roll ?? (horse ? -0.62 * d * blend : 0),
         );
         if (pose) {
           blendLast(shin, world, pose.calf, stairs!.weight);

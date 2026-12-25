@@ -1,3 +1,32 @@
+# 0.4.36 · 停站與跨鞍 · 2026-12-25
+
+art/coast04 對照 17e4873。Node 24.22.3，npm test 78 項通過，失敗、跳過均為 0。初測發現護欄批次改變、骨盆終點差 3 mm、分流轉向過早，已按分組範圍核對開口、修正高度及直行段。右手提前抬起曾超過每 1/40 混合進度 6 cm 的既有位移限制。改為分段伸手及延後橫移，保留限制。npm run build 通過，主 JS 790.73 kB，仍有 500 kB 提示。Pages 包解壓 9 個網站檔案 SHA256SUMS 全符。
+
+## 重現
+
+OLD 指向 17e4873 工作樹。以同一套依賴分別在 5462 和 5463 啟動 Vite，5464 同為新版。
+
+```sh
+d=docs/evidence/v0436
+for base in "$OLD" .; do
+  node --experimental-strip-types tools/mount-fit.mjs "$base" --all
+  node --experimental-strip-types tools/mount-spacing.mjs "$base"
+done
+python tools/mount.py http://127.0.0.1:5462 "$d/old"
+python tools/mount.py http://127.0.0.1:5463 "$d/final"
+PARK_URL=http://127.0.0.1:5464 RIDES=3 RIDE_DIR="$d/rides" python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.36.html
+python tools/measure.py ../Dreamscape-0.4.36.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.36-gallery.html --0436
+python tools/pages/package.py ../Dreamscape-0.4.36-pages.zip
+```
+
+- fit.json 於 3 m 和 17 m 取十席上下馬各 71 姿態，共 2,840 組。沿側向以三角形第一個交點估算穿入，容差 0.5 mm，另記握桿接觸。鞋部命中次數合計由 1,017 降至 0。此檢查只覆蓋指定方向與網格，不代表完整體積碰撞或鞋底全程貼合。
+- spacing.json 每個五秒時窗取 251 幀，每幀 45 對。水平中心距小於 53 cm 的次數，進場 1170 → 263，出口位移 −4、0、+4 分別為 386 → 248、246 → 122、265 → 125。登乘最後兩秒和離座最初兩秒皆為零。閘口附近仍擁擠。
+- 844 × 500 固定鏡位，10 人五套服裝，32 組時間與相機矩陣相符。進場末段 10 Hz，退場開頭 5 Hz，左右影片以 ffmpeg hstack、H.264、CRF 16 編碼。檢視全部新圖，外腳離開踏台、再落鐙可見。近鏡抬升會裁掉頭部，仍需全身視角核對。試作圖留在 trial。繪製呼叫範圍由 66–81 降至 65–80，三角形範圍由 284143–307791 增至 288551–311751。
+- Chromium 觸控操作 844 × 500 搭乘與返回通過。390 × 844 圖庫 92 張圖、14 區切換與滑桿檢查通過。本機解壓掛載 /Dollar-coaster/，Chromium 156 開園、音訊與選單版本 0.4.36 通過，無頁面錯誤。live-park.jpg 和 live-menu.jpg 為本機驗證。
+- SwiftShader 844 × 390 省電管理，合成園區 125–132 人，15.649 秒僅 22 幀，平均 1.41 FPS，P95 766.7 ms，100 calls、253614 三角形。iPhone 30 FPS、線上部署、全園美術與使用者確認待驗。
+
 # 0.4.35 · 月桂木馬 · 2026-12-25
 
 art/coast04 對照 9ddb34e。Node 24.22.3，npm test 76 項通過，失敗 0、跳過 0。新增髖部、雙腳間距、側向樣本、遠近切換與五組配色驗證。npm run build 通過，主 JS 788.30 kB，Vite 仍提示超過 500 kB。離線版與 ZIP 已建立，Pages 候選包解壓核對 SHA256SUMS 的 9 個檔案。

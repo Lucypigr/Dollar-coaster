@@ -38,7 +38,19 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0435" in sys.argv:
+if "--0436" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0436")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.36　／　月桂木馬・停站升降踏台</p><p>觀察踏台怎麼托住外腳，再看內腳跨鞍與右手握桿。拖曳分隔線比較固定鏡頭下的兩版遊戲畫面。入口仍有乘客靠得太近。</p></header>"""
+    a,b=[json.loads((root/k/'poses.json').read_text()) for k in ['old','final']]
+    assert len(a)==len(b)==32 and all(x['name']==y['name'] and abs(x['time']-y['time'])<1e-6 and all(abs(u-v)<1e-6 for u,v in zip(x['cam'],y['cam'])) for x,y in zip(a,b))
+    pair("踏台與騎姿","兩版各十位乘客，鏡頭固定在轉盤旁。","0.4.35","0.4.36",[(label,'old/'+key,'final/'+key)for label,key in [('靠近','in7'),('抬升','in10'),('跨鞍','in14'),('落座','in19'),('離座','out3'),('踏下','out6')]])
+    strip("登乘最後兩秒","每格相隔 0.1 秒，乘客依席位錯開動作。",[(str(i+1),"final/in"+str(i))for i in range(21)])
+    strip("下馬前兩秒","每格相隔 0.2 秒。這些定時取樣無法反映手機實際幀率。",[(str(i+1),"final/out"+str(i))for i in range(11)])
+    strip("觸控操作","示範園實際搭乘與合成百人園區的管理畫面。",[("上座","rides/board3"),("搭乘","rides/seat3"),("管理","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0435" in sys.argv:
     import json
     root=Path("docs/evidence/v0435")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.35　／　月桂木馬・星紋鞍毯</p><p>朝著木馬轉動的方向看，騎手兩腳踩在黃銅鐙上，馬鬃從耳後沿頸部垂下。拖曳分隔線比較兩版。以下為 844 × 500 遊戲畫面，使用固定鏡頭與乘客。</p></header>"""

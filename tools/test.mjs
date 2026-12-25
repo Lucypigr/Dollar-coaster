@@ -619,10 +619,12 @@ test("aerial posts keep a full-height cap and all rail runs keep their close mes
   const { model } = await import("../art.ts");
   for (let k = 1; k <= 6; k++) {
     const view = model(make(k, 0, 0));
-    if (k === 5) {
+    if (k === 5 || k === 3) {
       // Four independent index ranges now share one draw. Compare every
       // side in local space at both LODs, including the cap and pennant.
-      const rail = view.root.getObjectByName("tide-fences");
+      const rail = view.root.getObjectByName(
+        k === 3 ? "laurel-fences" : "tide-fences",
+      );
       const near = rail.geometry;
       function sides(geo) {
         assert.equal(geo.groups.length, 4);
@@ -640,7 +642,10 @@ test("aerial posts keep a full-height cap and all rail runs keep their close mes
               p.applyAxisAngle(new T.Vector3(0, 1, 0), (-i * Math.PI) / 2),
             );
           }
-          assert(bounds.max.y > 4.3 && bounds.min.x < -9 && bounds.max.x > 9);
+          const span = k === 3 ? 5 : 9;
+          assert(
+            bounds.max.y > 4.3 && bounds.min.x < -span && bounds.max.x > span,
+          );
           return { bounds, count };
         });
         assert.equal(total, geo.index.count);
@@ -2609,5 +2614,72 @@ test("Laurel carving keeps five finite paint variants and switches back from aer
       ).size,
       5,
     );
+  }
+});
+
+test("Laurel lifts use the passenger clock at rest and stow before motion in all ten bays", async () => {
+  const { model } = await import("../art.ts");
+  const { deck, elevation, stopHeight } = await import("../mount.ts");
+  const b = make(3, 0, 0),
+    v = model(b),
+    step = v.root.getObjectByName("mount-step"),
+    skirt = v.root.getObjectByName("mount-skirt"),
+    m = new T.Matrix4();
+  b.batch = 10;
+  assert.equal(step.count, 10);
+  for (let j = 0; j <= 500; j++) {
+    const elapsed = j * 0.01;
+    for (const exit of [false, true]) {
+      b.clock = (exit ? 5 : 29) - elapsed;
+      const time = exit ? 19 : 0;
+      v.tick(time);
+      for (let i = 0; i < 10; i++) {
+        const p = passenger(b, i);
+        const t =
+          p.phase === "enter"
+            ? p.progress
+            : p.phase === "exit"
+              ? 1 - p.progress
+              : 1;
+        step.getMatrixAt(i, m);
+        assert.ok(Math.abs(m.elements[13] - deck - elevation(t)) < 1e-6);
+        assert.ok(Math.abs(v.seats[i].parent.position.y - stopHeight) < 1e-6);
+        skirt.getMatrixAt(i, m);
+        assert.ok(m.elements[5] > 0);
+      }
+      const n = step.instanceMatrix.version;
+      v.tick(time);
+      assert.equal(n, step.instanceMatrix.version);
+    }
+  }
+  b.clock = 12;
+  v.tick(12);
+  for (let i = 0; i < 10; i++) {
+    step.getMatrixAt(i, m);
+    assert.ok(Math.abs(m.elements[13] - deck) < 1e-6);
+  }
+});
+
+test("Laurel boarding keeps the inside boot and lifted hand clear of the mount at every bay", async () => {
+  const { scan } = await import("./mount-fit.mjs");
+  const samples = await scan(".", true);
+  assert.equal(samples.length, 4);
+  for (const { rows } of samples) {
+    for (const key of [
+      "boot0",
+      "boot1",
+      "body",
+      "paired",
+      "rider-left",
+      "rider-right",
+      "rider-upper",
+    ]) {
+      assert.ok(rows[key].frames >= 400);
+      assert.equal(rows[key].hit, 0, JSON.stringify(rows[key]));
+    }
+    assert.equal(rows.boot0.frames, 710);
+    assert.equal(rows.boot1.frames, 710);
+    assert.ok(rows["rider-left"].gripSamples > 0);
+    assert.ok(rows["rider-right"].gripSamples > 0);
   }
 });

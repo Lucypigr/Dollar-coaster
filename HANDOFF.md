@@ -1,3 +1,7 @@
+# 晴灣島 0.4.36 本機候選
+
+art/coast04 接續 17e4873。在示範園開園後觀察月桂木馬十席登乘，點選木馬搭乘。mount.ts、art.ts、transfer.ts、crowd.ts 負責抬升、側移、跨鞍與伸手。保留席位、營業時間、票價與存檔。重現見 docs/QUALITY.md 和 docs/evidence/v0436。下一步從 final/spacing.json 的 worst 時間與座號檢查閘口前後聚集，重測共用出口與左右分流。另需完整人像構圖、遠景成本、全園動態與真機百人驗收。公開推送未放行，遠端 CI、Pages、Notion 未更新。
+
 # 晴灣島 0.4.35 本機候選
 
 art/coast04 接續 9ddb34e。從示範園選月桂木馬搭乘。art.ts、laurel.ts 保存雕刻、馬鐙及星紋鞍毯。tools/saddle-fit.mjs 檢查落座取樣，tools/laurel.py 檢查六設施鏡位與木馬升降，見 docs/QUALITY.md。尚待驗證上馬、下馬、其他服裝完整運動與遮擋。後續優先改善木馬遠景幾何成本、車廂與進站動作。請保留玩家視角、座位和動作時間。新版公開推送未放行，遠端 CI、Pages 與 Notion 未更新，iPhone 百人和全園美術驗收未完成。

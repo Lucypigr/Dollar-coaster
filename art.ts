@@ -1,6 +1,7 @@
 import { painted, strand, blanket, embroidery } from "./laurel.ts";
 import { compactRigid } from "./compact.ts";
-import { dwell } from "./station.ts";
+import { dwell, passenger } from "./station.ts";
+import { stopHeight, deck, elevation, liftRadius } from "./mount.ts";
 import { landing, treadHeight, treadRadius, trestle } from "./dock.ts";
 import { promenade } from "./promenade.ts";
 import { maple, mapleHeight } from "./maple.ts";
@@ -1677,7 +1678,7 @@ export function model(b: Building) {
           if (d === 1) burgee(edge, r, i % 2 ? coral : mint);
         }
         batch(edge, true);
-        if (k === 5) {
+        if (k === 5 || k === 3) {
           // Keep each fence's original static geometry and LOD for
           // inspection, but submit all four sides with one material.
           edge.updateMatrix();
@@ -1696,7 +1697,7 @@ export function model(b: Building) {
           true,
         );
         const rails = new T.Mesh(near, solid);
-        rails.name = "tide-fences";
+        rails.name = k === 3 ? "laurel-fences" : "tide-fences";
         rails.castShadow = rails.receiveShadow = rails.userData.keep = true;
         g.add(rails);
       }
@@ -2150,6 +2151,71 @@ export function model(b: Building) {
       },
       false,
     );
+    const lifts =
+      k === 3 ? frames.map((f) => group(f, 0, deck, liftRadius)) : [];
+    const skirts =
+      k === 3 ? frames.map((f) => group(f, 0, deck - 0.052, liftRadius)) : [];
+    if (k === 3) {
+      copies(
+        "mount-step",
+        lifts,
+        (p) => {
+          box(p, navy, 0, -0.042, 0, 0.77, 0.06, 0.456);
+          box(p, gold, 0, -0.014, 0, 0.772, 0.017, 0.459);
+          box(p, 0x814729, 0, -0.005, 0, 0.737, 0.01, 0.432);
+          for (let i = -3; i <= 3; i++)
+            box(
+              p,
+              0x653422,
+              i * 0.092,
+              0,
+              0,
+              0.009,
+              0.003,
+              0.424,
+            ).userData.nearOnly = true;
+          for (const s of [-1, 1]) {
+            box(p, cream, s * 0.333, 0.001, 0, 0.012, 0.003, 0.419);
+            for (const end of [-1, 1])
+              drum(
+                p,
+                gold,
+                s * 0.355,
+                0.001,
+                end * 0.188,
+                0.009,
+                0.003,
+                0.009,
+                6,
+              ).userData.nearOnly = true;
+          }
+        },
+        true,
+      );
+      copies(
+        "mount-skirt",
+        skirts,
+        (p) => {
+          box(p, navy, 0, 0.5, 0, 0.692, 1, 0.384);
+          for (const s of [-1, 1]) {
+            box(p, 0xc99643, s * 0.322, 0.5, 0.194, 0.017, 1, 0.007);
+            box(p, 0x345165, s * 0.347, 0.5, 0, 0.012, 1, 0.32);
+          }
+          for (let j = 1; j < 9; j++)
+            box(
+              p,
+              0x345165,
+              0,
+              j / 9,
+              0.194,
+              0.612,
+              0.032,
+              0.012,
+            ).userData.nearOnly = true;
+        },
+        true,
+      );
+    }
     const sliders = k === 5 ? chairs.map((c) => group(c)) : [];
     if (k === 5) {
       copies("suspension", arms, tideSuspension, true);
@@ -2196,16 +2262,44 @@ export function model(b: Building) {
       }
       // Rotor time is frozen at the station while the restraint still
       // travels. Upload only its matrices until the ride starts moving.
-      if (!moving && !sliding) return;
+      let lifting = false;
+      for (let i = 0; i < lifts.length; i++) {
+        const state =
+          i < (b.batch || 0) && b.clock ? passenger(b, i, acc) : null;
+        const y =
+          !state || state.phase === "seated"
+            ? 0
+            : elevation(
+                state.phase === "enter" ? state.progress : 1 - state.progress,
+              );
+        if (lifts[i].position.y !== deck + y) lifting = true;
+        lifts[i].position.y = deck + y;
+        skirts[i].scale.y = Math.max(0.001, y);
+      }
+      if (!moving && !sliding && !lifting) return;
       lastTime = t;
       let a = (t * tau) / duration;
       rot.rotation.y = 3 * (a - Math.sin(a));
       arms.forEach((p, i) => {
-        if (k === 3) p.position.y = 1.92 + 0.28 * Math.sin(6 * a + i);
-        else p.rotation.x = -0.44 * (1 - Math.cos(a));
+        if (k === 3) {
+          const ramp = T.MathUtils.smoothstep(
+            Math.min(t, duration - t),
+            0,
+            1.36,
+          );
+          p.position.y =
+            stopHeight +
+            ramp * (1.92 + 0.28 * Math.sin(6 * a + i) - stopHeight);
+        } else p.rotation.x = -0.44 * (1 - Math.cos(a));
       });
       for (const { mesh, anchors, dynamic } of instances) {
-        if ((!dynamic && initialized) || (!moving && anchors !== sliders))
+        if (
+          (!dynamic && initialized) ||
+          (!moving &&
+            anchors !== sliders &&
+            anchors !== lifts &&
+            anchors !== skirts)
+        )
           continue;
         for (let i = 0; i < anchors.length; i++) {
           relative.identity();

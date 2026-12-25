@@ -151,3 +151,7 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 ### 0.4.35 月桂木馬
 
 原創程序雕刻及裝飾。art.ts 保存 galloper 的各部尺寸、五款配色及座位。laurel.ts 產出馬鬃、尾束、雕刻漆面、鞍毯及星章，使用原 Three.js 與 loft.ts。tools/laurel.py 擷取引擎遊戲畫面。升降短片由 FFmpeg 組合固定時間取樣，無音軌，無新增外部素材、付費服務或素材授權。
+
+### 2026-12-25 · 0.4.36
+
+月桂木馬十席升降踏台、裙板、踏面與跨鞍姿態由本專案原創，母版見 art.ts、mount.ts、transfer.ts、crowd.ts。沿用既有材質與木馬，無新增第三方素材、外部模型服務或付費授權。對照短片由 tools/mount.py 的遊戲取樣左右並排編碼，無音軌。

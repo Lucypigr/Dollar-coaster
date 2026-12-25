@@ -1,3 +1,11 @@
+import {
+  approach,
+  astride,
+  deck,
+  elevation,
+  liftRadius,
+  pelvis,
+} from "./mount.ts";
 import { railAngle, stepAt, type Flight } from "./stair.ts";
 import { apronHeight, landing } from "./dock.ts";
 import { dwell } from "./station.ts";
@@ -105,7 +113,9 @@ export function transition(
   const gate = entering
     ? paired
       ? -stile.shared + side * stile.lane
-      : -0.7
+      : b.k === 3
+        ? -stile.shared + side * stile.lane
+        : -0.7
     : (b.exitOffset || stile.shared) +
       (group > 1 ? side * (paired && b.exitOffset ? 0.332 : stile.lane) : 0);
   // Earlier rows reach the mouth first. Keep two files inside the rails
@@ -122,7 +132,9 @@ export function transition(
     ? stride / (velocity * duration)
     : paired
       ? (0.25 + 0.33 * row - (dwell(b) - duration)) / duration
-      : 0.87 * 0.22;
+      : b.k === 3 && duration > 0
+        ? (0.15 + row * 0.29 - index * 0.08) / duration
+        : 0.87 * 0.22;
   const join =
     departing && b.k !== 5 ? through + 1.02 / (duration * velocity) : through;
   const floor = 0.36;
@@ -183,6 +195,31 @@ export function transition(
         );
       }
       return p;
+    }
+    if (b.k === 3) {
+      const q = MathUtils.clamp((u - through) / (0.663 - through), 0, 1);
+      const radius0 = Math.hypot(gate, r - 1.65);
+      const start = radius0 > 4.7 ? 0.17 : 0;
+      const arc = Math.max(0, (q - start) / (1 - start));
+      const angle = gateAngle + turnAngle * arc;
+      const lane =
+        liftRadius +
+        (entering
+          ? Math.min(0.46, 0.55 * Math.abs(turnAngle) - 0.21) *
+            MathUtils.smoothstep(arc, 0, 0.16) *
+            (1 - MathUtils.smoothstep(arc, 0.68, 1))
+          : (0.04 + (0.25 * Math.abs(turnAngle)) / Math.PI) *
+            Math.sin(Math.PI * arc));
+      const radius = MathUtils.lerp(
+        radius0,
+        lane,
+        Math.min(1, q / (start || 0.12)),
+      );
+      return p.set(
+        radius * Math.sin(angle),
+        MathUtils.lerp(floor, deck - 0.03, MathUtils.smoothstep(q, 0, 0.2)),
+        radius * Math.cos(angle),
+      );
     }
     const v = MathUtils.clamp((u - join) / (0.87 - join), 0, 1);
     if (u < join)
@@ -256,7 +293,7 @@ export function transition(
   }
   // At the end of the approach both samples used to coincide, snapping
   // the rider to world-forward just before the final turn into the seat.
-  const u = Math.min(t, 0.858);
+  const u = Math.min(t, b.k === 3 ? 0.647 : 0.858);
   path(ahead, u + 0.012);
   path(walk, u);
   const facing = Math.atan2(ahead.x - walk.x, ahead.z - walk.z);
@@ -297,8 +334,18 @@ export function transition(
         weight,
       };
   }
-  const blend = MathUtils.smoothstep(t, 0.85, 1);
-  if (b.k === 5) {
+  const blend = b.k === 3 ? astride(t) : MathUtils.smoothstep(t, 0.85, 1);
+  if (b.k === 3) {
+    if (t > 0.58) {
+      const align = MathUtils.smoothstep(t, 0.58, 0.663);
+      walk.y = MathUtils.lerp(walk.y, deck - 0.03 + elevation(t), align);
+    }
+    if (t >= 0.8) {
+      const travel = 1 - approach(t);
+      walk.lerp(seat, travel);
+      walk.y = pelvis(t) - 0.78 * (1 - blend);
+    }
+  } else if (b.k === 5) {
     // Centre the hips before the moving restraint reaches the outer grip.
     // Keep the slower turn and seated pitch independent of lateral travel.
     const y = MathUtils.lerp(walk.y, seat.y, blend);
@@ -315,12 +362,21 @@ export function transition(
   actor.rotation.set(0, b.a + facing + (entering ? 0 : Math.PI), 0);
   actor.quaternion.slerp(
     turn,
-    b.k === 5 ? MathUtils.smoothstep(t, 0.75, 0.875) : blend,
+    b.k === 3
+      ? MathUtils.smoothstep(t, 0.54, 0.642)
+      : b.k === 5
+        ? MathUtils.smoothstep(t, 0.75, 0.875)
+        : blend,
   );
   return {
     pose: t <= 0 ? "queue" : t >= 1 ? "ride" : "walk",
     blend,
     stairs,
-    stepScale: b.k === 5 ? 1 - MathUtils.smoothstep(t, 0.735, 0.845) : 1,
+    stepScale:
+      b.k === 3
+        ? 1 - MathUtils.smoothstep(t, 0.596, 0.674)
+        : b.k === 5
+          ? 1 - MathUtils.smoothstep(t, 0.735, 0.845)
+          : 1,
   };
 }
