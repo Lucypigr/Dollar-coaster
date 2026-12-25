@@ -1,3 +1,26 @@
+# 0.4.41 · 座艙與壓桿 · 2026-12-25
+
+art/coast04 對照 af9f753。npm test 84 項通過，失敗與跳過各 0。新增海盜船實際座椅批次的射線測試，近遠近切換後核對左右手位、握套材質、端蓋與雙座間隙。npm run build 成功，JS 808.01 kB，仍有 500 kB 警告。Pages 候選包 9 個網站檔案 SHA256SUMS 全符。Chromium 156 在本機 /Dollar-coaster/ 以 844×390 觸控開園、啟用音訊與確認選單 0.4.41 通過，無頁面錯誤。
+
+## 重現
+
+舊版沿用 docs/evidence/v0440/final，候選在 5512 啟動 Vite。固定鏡位由測試工具控制乘客與運轉進度，實際觸控搭乘另外取證。
+
+```sh
+d=docs/evidence/v0441
+node tools/budget.mjs
+python tools/ride-views.py http://127.0.0.1:5512 "$d/final"
+python tools/ride-views.py http://127.0.0.1:5512 "$d/empty" --empty
+PARK_URL=http://127.0.0.1:5512 RIDES=1,2,4,6 RIDE_DIR="$d/rides" python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.41.html
+python tools/measure.py ../Dreamscape-0.4.41.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.41-gallery.html --0441
+```
+
+15 組同鏡位同時刻 PNG。飛車、摩天輪、極光塔、海盜船近景分別有 90564、64718、77082、99131 個像素改變。木馬、飛椅近景背景設施分別影響 36、239 個像素，兩者乘坐鏡頭仍逐像素一致。另有 8 個空座視角。六種設施合計近景三角形從 441210 增至 485210，每個新版座位多 1000 個。初版增加 1120 個，隱藏端面移除後省 120 個。六種設施遠景合計從 143560 降至 141664，模型繪製批次合計仍為 66。以上是所有模型的幾何統計，實際畫面另受剔除、鏡位及陰影影響。
+
+四種設施的 844×500 觸控搭乘、鏡頭移動及返回管理通過。Chromium 156、SwiftShader、844×390 觸控模擬，省電管理模式 125–131 人，15482.6 ms 取樣 23 幀，平均 1.49 FPS，P95 783.3 ms。未達 30 FPS，iPhone 實機待測。
+
 # 0.4.40 · 六種設施的頂點資料 · 2026-12-25
 
 art/coast04 對照 e5fc61b。Node 24.22.3，npm test 83 項通過，失敗與跳過各 0。新增測試驗證獨立車廂姿態、預覽與正本隔離、近遠切換及每份幾何只釋放一次。npm run build 完成，主 JS 806.45 kB，仍有 500 kB 提示。Pages 候選包 9 個網站檔案 SHA256SUMS 全符。Chromium 156 在本機 /Dollar-coaster/ 觸控開園、啟用音訊與確認選單 0.4.40 通過，未見頁面錯誤。live-park.jpg、live-menu.jpg 來自本機。

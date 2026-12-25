@@ -2809,3 +2809,27 @@ test("coaster shares body buffers within one train and releases both levels once
   releaseModel(train.root);
   assert.deepEqual(disposed,[1,1]);
 });
+
+test("ship restraint stays centred on both hand targets and inside a paired seat", async () => {
+  const { model } = await import("../art.ts");
+  const { grip } = await import("../grip.ts");
+  const ship = model(make(6,0,0));
+  const bank = ship.root.getObjectByName("ship-seats");
+  const ray = new T.Raycaster();
+  for (const distance of [3,80,3]) {
+    ship.detail(distance);
+    const geo = bank.geometry;
+    geo.computeBoundingBox();
+    assert.ok(geo.boundingBox.min.x > -0.46 && geo.boundingBox.max.x < 0.46);
+    const sample = new T.Mesh(geo,new T.MeshBasicMaterial());
+    for (const d of [-1,1]) {
+      ray.set(new T.Vector3(d*grip.side,grip.y,1), new T.Vector3(0,0,-1));
+      const hit = ray.intersectObject(sample)[0];
+      assert.ok(Math.abs(hit.point.z - grip.z - grip.radius)<0.011);
+      const paint = new T.Color().fromBufferAttribute(geo.attributes.color,hit.face.a);
+      assert.equal(paint.getHex(),distance===3 ? 0x245667 : 0xffb232);
+      ray.set(new T.Vector3(d,grip.y,grip.z),new T.Vector3(-d,0,0));
+      if(distance===3) assert.ok(Math.abs(ray.intersectObject(sample)[0].point.x*d-0.455)<1e-5);
+    }
+  }
+});

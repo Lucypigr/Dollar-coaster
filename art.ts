@@ -1352,25 +1352,150 @@ function seat(g, c, x, y, z, tide = false) {
     .rotateY(-Math.PI / 2);
   mesh(g, geo, c, x, y, z).userData.shell = tide;
   if (tide) return tideTrim(g);
-  for (let d of [-1, 1]) {
+  const closeStart = g.children.length;
+  // Coachwork profiles are drawn in (forward, up) metres, mirrored by
+  // translating the extrusion rather than reversing the winding.
+  function flank(side, offset, width, color, outline, bevel = 0) {
+    const path = new T.Shape(outline.map(([u, v]) => new T.Vector2(u, v)));
+    const panel = new T.ExtrudeGeometry(path, {
+      depth: width,
+      bevelEnabled: bevel > 0,
+      bevelThickness: bevel,
+      bevelSize: bevel,
+      bevelSegments: 1,
+    }).rotateY(-Math.PI / 2);
+    mesh(g, panel, color, x + side * offset + width / 2, y, z);
+  }
+  function axle(a, b, radius, color, up = grip.y, forward = grip.z) {
+    const tube = new T.CylinderGeometry(
+      radius,
+      radius,
+      Math.abs(b - a),
+      12,
+      1,
+      a * b < 0,
+    );
+    // Only the outward face is exposed on nested caps. The bar ends
+    // inside its sockets. Keep both faces of collars visible.
+    if (Math.abs(a) >= 0.443) {
+      const indices = Array.from(tube.index!.array);
+      indices.splice(tube.groups[b > 0 ? 1 : 2].start, tube.groups[1].count);
+      tube.setIndex(indices);
+    }
+    mesh(g, tube, color, x + (a + b) / 2, y + up, z + forward).rotation.z =
+      Math.PI / 2;
+  }
+  axle(-0.397, 0.397, grip.radius, gold);
+  for (const d of [-1, 1]) {
+    flank(
+      d,
+      0.399,
+      0.065,
+      navy,
+      [
+        [-0.425, 0.43],
+        [-0.34, 0.402],
+        [-0.23, 0.33],
+        [-0.09, 0.289],
+        [0.12, 0.26],
+        [0.22, 0.234],
+        [0.26, 0.185],
+        [0.248, 0.106],
+        [0.18, 0.038],
+        [-0.32, 0.006],
+        [-0.407, 0.065],
+      ],
+      0.009,
+    );
+    flank(d, 0.444, 0.009, mint, [
+      [-0.39, 0.378],
+      [-0.22, 0.287],
+      [-0.076, 0.247],
+      [0.128, 0.219],
+      [0.2, 0.192],
+      [0.219, 0.15],
+      [0.175, 0.094],
+      [-0.24, 0.079],
+      [-0.37, 0.122],
+    ]);
+    flank(d, 0.45, 0.005, cream, [
+      [-0.35, 0.272],
+      [-0.16, 0.197],
+      [0.16, 0.153],
+      [-0.18, 0.16],
+      [-0.35, 0.201],
+    ]);
+    flank(
+      d,
+      0.399,
+      0.066,
+      0x245667,
+      [
+        [-0.246, 0.334],
+        [-0.1, 0.306],
+        [0.068, 0.294],
+        [0.102, 0.278],
+        [0.096, 0.258],
+        [-0.1, 0.282],
+        [-0.24, 0.32],
+      ],
+      0.007,
+    );
+    // Brushed yoke connects the pivot shaft to the capped restraint.
+    flank(
+      d,
+      0.399,
+      0.044,
+      0xa9babb,
+      [
+        [0.085, 0.169],
+        [0.281, 0.423],
+        [0.359, 0.372],
+        [0.177, 0.107],
+      ],
+      0.006,
+    );
+    axle(d * 0.351, d * 0.452, 0.07, gold, 0.15, 0.142);
+    axle(d * 0.452, d * 0.456, 0.041, navy, 0.15, 0.142);
+    axle(d * 0.456, d * 0.458, 0.019, 0xa9babb, 0.15, 0.142);
+    axle(d * 0.351, d * 0.443, 0.067, navy);
+    axle(d * 0.443, d * 0.451, 0.046, gold);
+    axle(d * 0.451, d * 0.455, 0.027, 0xa9babb);
+    axle(d * 0.178, d * 0.345, grip.radius + 0.002, 0x245667);
+    axle(d * 0.169, d * 0.18, 0.056, 0xa9babb);
+  }
+  for (const part of g.children.slice(closeStart))
+    part.userData.nearOnly = true;
+  // Match the sweep of the side panel at management distance. Use a
+  // plain buffer copy to bypass the full-width chair shell simplifier.
+  const farStart = g.children.length;
+  for (const d of [-1, 1]) {
+    flank(d, 0.4, 0.088, navy, [
+      [-0.42, 0.43],
+      [-0.18, 0.31],
+      [0.22, 0.245],
+      [0.26, 0.11],
+      [0.18, 0.04],
+      [-0.41, 0.02],
+    ]);
+    const part = g.children.at(-1);
+    part.userData.distant = new T.BufferGeometry().copy(part.geometry);
     bar(
       g,
       0xa9babb,
-      [x + d * 0.38, y + 0.14, z - 0.27],
-      [x + d * 0.38, y + grip.y, z + grip.z],
-      0.037,
+      [x + d * 0.4, y + 0.15, z + 0.142],
+      [x + d * 0.4, y + grip.y, z + grip.z],
+      0.045,
     );
   }
-
-  for (let i of [-1, 1])
-    box(g, navy, x + i * 0.41, y + 0.2, z, 0.09, 0.35, 0.82);
   bar(
     g,
     gold,
-    [x - 0.42, y + grip.y, z + grip.z],
-    [x + 0.42, y + grip.y, z + grip.z],
+    [x - 0.44, y + grip.y, z + grip.z],
+    [x + 0.44, y + grip.y, z + grip.z],
     grip.radius,
   );
+  for (const part of g.children.slice(farStart)) part.userData.farOnly = true;
 }
 // Sunline streamlined coach. Sections run aft to forward along local +Z.
 // The underside clears both articulated wheel carriers, seats stay at y=.77.

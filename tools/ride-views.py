@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     }""")
     p.goto(sys.argv[1],wait_until='networkidle')
     p.wait_for_function('debugPark().stone.lightMap.image?.width===1024')
-    rows=p.evaluate("""async(orbit)=>{
+    rows=p.evaluate("""async([orbit,empty])=>{
       const {cam,renderer,park,views}=debugPark(),{clock}=await import('/finishes.ts')
       for(let i=0;i<3;i++)document.querySelector('#speed').click()
       const offset=0;park.open=false;park.time=9-offset
@@ -43,6 +43,12 @@ with sync_playwright() as pw:
       const near=samples.filter(([name])=>['side','coaster','wheel','tower','swing','boat'].includes(name))
       samples.splice(0,samples.length,...near,...near.map(([n,...v])=>['ride-'+n,...v]),
         ...['day','dusk','night'].map(n=>[n,1,[0,0,0],[0,0,0]]))
+      if(empty){
+        samples.length=0
+        for(const [name,k] of near.filter(([,k])=>[1,2,4,6].includes(k))){
+          samples.push([name,k,k===2?[.65,.96,.91]:[1.22,.89,1.22],[0,.38,0]],['rear-'+name,k,k===4?[-1.04,.85,-.49]:k===2?[-.72,1.03,-.84]:[-1.23,.75,-1.12],[0,.4,0]])
+        }
+      }
       const restore=[]
       if(orbit){
         samples.length=0
@@ -65,7 +71,7 @@ with sync_playwright() as pw:
         const [name,k,eye,aim]=samples[0],ride=rides.find(o=>o.k===k),v=views.get(ride.id)
         if(name==='dusk'||name==='night')document.querySelector('#sun').click()
         park.people.length=0
-        if(name!=='bare'&&name!=='reverse')park.people.push({state:'ride',seat:0,target:ride.id,outfit:0,happy:80,lane:0})
+        if(!empty&&name!=='bare'&&name!=='reverse')park.people.push({state:'ride',seat:0,target:ride.id,outfit:0,happy:80,lane:0})
         if(orbit)for(let j=1;j<10;j++)park.people.push({state:'ride',seat:j,target:ride.id,outfit:j%5,happy:80,lane:0})
         const seat=v.seats[0]
         const at=([x,y,z])=>seat.localToWorld(cam.position.clone().set(...(k===3?[z,y-seatLens[k],-x]:[-x,y-seatLens[k],-z])))
@@ -93,7 +99,7 @@ with sync_playwright() as pw:
           if(!samples.length){this.render=draw;first.detail=detail;restore.forEach(f=>f());resolve(rows)}
         }
       })
-    }""","--orbit" in sys.argv)
+    }""",["--orbit" in sys.argv,"--empty" in sys.argv])
     for r in rows:(out/(r['name'] +'.png')).write_bytes(base64.b64decode(r.pop('jpg')))
     (out/'poses.json').write_text(json.dumps(rows)+'\n')
     assert not errors,errors

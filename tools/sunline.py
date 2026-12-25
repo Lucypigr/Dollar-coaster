@@ -38,7 +38,36 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0440" in sys.argv:
+if "--0441" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0441")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.41　／　晴灣島・座艙細節</p><p>拖曳分隔線比較扶手輪廓、側板與握桿。木馬和飛椅保留原設計，供對照。</p></header>"""
+    rides=[('飛車','coaster'),('摩天輪','wheel'),('木馬','side'),('自由落體','tower'),('飛椅','swing'),('海盜船','boat')]
+    a,b=[json.loads((root/k/'poses.json').read_text()) for k in ['old','final']]
+    assert len(a)==len(b)==15
+    for x,y in zip(a,b):
+        assert all(x[k]==y[k] for k in ['name','cam','time'])
+        name=x['name']+'.png'
+        if x['name'] in ('tower','boat','coaster','wheel'):
+            assert (root/'old'/name).read_bytes() != (root/'final'/name).read_bytes()
+        if x['name'] in ('side','swing'):
+            # Adjacent attractions are visible in the distance.
+            from PIL import Image,ImageChops
+            delta=ImageChops.difference(*(Image.open(root/k/name).convert('RGB') for k in ('old','final')))
+            assert sum(any(c) for c in delta.get_flattened_data())<300
+        if x['name'] in ('ride-side','ride-swing','ride-tower','ride-coaster'):
+            assert (root/'old'/name).read_bytes()==(root/'final'/name).read_bytes()
+    def geometry_pair(title,note,items):
+        pair(title,note,"0.4.40","0.4.41",[(label,'old/'+key+'.png','final/'+key+'.png') for label,key in items])
+    geometry_pair("乘客與座艙","觀察把手、座椅邊緣、金屬高光與木馬雕花。",rides)
+    strip("空座檢視","前側與側後方的實際畫面。",[(label+view,'empty/'+prefix+key+'.png') for label,key in rides if key not in ('side','swing') for view,prefix in [('前',''),('後','rear-')]])
+    geometry_pair("座位視角","在同一運轉進度，從第一席朝前看。",[(label,'ride-'+key) for label,key in rides])
+    geometry_pair("全園遠景","下方為全園俯視，同一鏡位切換三種光線。",[('白天','day'),('黃昏','dusk'),('夜間','night')])
+    strip("遊戲內觸控搭乘","從示範園點選各設施後按搭乘。這些影格保留了遊戲操作介面。",[(label,'rides/seat'+str(i+1)) for i,(label,_) in enumerate(rides) if i+1 in (1,2,4,6)])
+    strip("本機管理畫面","Pages 候選包以本機子目錄測試。效能量測使用 Chromium 軟體渲染。",[("開園","live-park"),("選單","live-menu"),("效能量測","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0440" in sys.argv:
     import json
     root=Path("docs/evidence/v0440")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.40　／　晴灣島・六種設施模型比對</p><p>先選一種設施，再拖曳分隔線查看模型細節。15 組固定鏡位的原始 PNG 均相同。六種設施合計，近景頂點與索引資料減少 13.3%，遠景減少 8.8%。</p></header>"""
