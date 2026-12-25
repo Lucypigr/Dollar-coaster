@@ -6,3 +6,5 @@
 
 已接入 6 種設施、遊客、建造、試車、財務、維修、鏡頭及版本 1 存檔。詳見 docs/SPEC.md、ASSET_CREDITS.md。不可重編存檔 ID 或用示範園取代空地流程。
 下一步依品質紀錄擴測。尚欠實機、複雜軌道的連續碰撞驗證、上下客過渡、近景細節及效能驗收。未找到同名 Notion 專案頁，不將開發紀錄寫入共用技術庫。
+
+桌面完整操作及手機尺寸數據見 docs/QUALITY.md。已補測合法擴建及讀檔。工作區本地 work，預定遠端 dreamscape/park-v01。公開推送待使用者明示同意，禁止繞過自動審核。WebKit 下載被環境拒絕。離線封裝執行 python tools/offline.py ../Dreamscape.html。
