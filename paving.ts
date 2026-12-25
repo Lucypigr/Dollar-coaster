@@ -42,8 +42,12 @@ export function roadLayer(scene: T.Scene, source: T.BufferGeometry) {
   const material = paving();
   let batch: T.InstancedMesh | undefined;
   const transform = new T.Matrix4();
-  return (items: Building[]) => {
-    const roads = items.filter((b) => b.k === 0);
+  return (items: Building[], draft?: Building) => {
+    // Preview a move in place of its old tile, without touching simulation data.
+    const roads = items.filter(
+      (b) => b.k === 0 && (!draft?.id || b.id !== draft.id),
+    );
+    if (draft) roads.push(draft);
     if (!batch || roads.length > batch.instanceMatrix.count) {
       const capacity = T.MathUtils.ceilPowerOfTwo(Math.max(4, roads.length));
       if (batch) {

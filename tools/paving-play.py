@@ -42,7 +42,31 @@ with sync_playwright() as pw:
   print(name,attrs,flush=True)
   assert attrs=={'count':1+sum(expected),'links':expected}
   snap(name)
- road(0,44);road(-4,44);road(4,44)
+ road(0,44);road(-4,44)
+ tap('步道');point(4,44)
+ def closeup(name):
+  # Inspect the junction with the same camera on every run.
+  p.evaluate('''()=>new Promise(resolve=>{
+   const {renderer,cam}=debugPark(), original=renderer.render
+   renderer.render=function(s,c){
+    if(c!==cam)return original.apply(this,arguments)
+    cam.position.set(0,12,52);cam.lookAt(0,0,44);cam.updateMatrixWorld()
+    const result=original.apply(this,arguments)
+    resolve(true);return result
+   }
+   window.restoreView=()=>{renderer.render=original}
+  })''')
+  snap(name)
+  p.evaluate('()=>restoreView()')
+  p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))')
+ closeup('draft')
+ if '--baseline' in sys.argv:
+  tap('確認');tap('取消');closeup('built');b.close();sys.exit(0)
+ verify('pending',[1,1,0,1])
+ assert p.evaluate('debugPark().park.items.length===3')
+ point(0,44);verify('blocked',[1,0,0,1])
+ point(4,44);tap('取消');verify('cancelled',[1,0,0,1])
+ road(4,44);closeup('built')
  verify('tee',[1,1,0,1])
  p.locator('#menu').tap();tap('存檔');tap('關閉')
  point(4,44);tap('拆除')

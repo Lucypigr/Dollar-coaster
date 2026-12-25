@@ -38,7 +38,15 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0454" in sys.argv:
+if "--0455" in sys.argv:
+    root=Path("docs/evidence/v0455")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.55　／　晴灣島・步道施工預覽</p><p>看畫面中央的轉角。加上右側步道時，原本的轉角在確認前就會改成丁字路口，並展開羅盤花磚。近景使用固定測試鏡位。</p></header>"""
+    pair('同一個路口','拖動分界線，檢查中央圖案和兩側嵌邊。','0.4.54','0.4.55',[('施工預覽','before/draft','road/draft'),('確認完工','before/built','road/built')])
+    strip('施工操作','一般管理視角，重疊位置使用紅框提示。',[('預覽','road/pending'),('重疊','road/blocked'),('取消','road/cancelled'),('完工','road/tee'),('拆除','road/corner'),('復原','road/restored'),('讀檔','road/loaded')])
+    strip('本機部署包','實際漫遊與百人園區測量。',[('園內','inside'),('入口','first'),('直向','portrait'),('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0454" in sys.argv:
     import json
     root=Path("docs/evidence/v0454")
     report=json.loads((root/"comparison.json").read_text())

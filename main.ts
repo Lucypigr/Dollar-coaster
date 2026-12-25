@@ -260,7 +260,9 @@ function light() {
 }
 const treeBatches = screenLists();
 let canopyMesh: T.InstancedMesh | null = null;
+let previewingRoad = false;
 function rebuildPaths() {
+  previewingRoad = false;
   edges(park.items);
   grass.invalidate();
   net = roads(park);
@@ -376,7 +378,17 @@ function preview() {
     releaseModel(ghost);
     ghost = null;
   }
-  if (!draft) return;
+  // Only render the proposed topology. Keep paths and visitor routing live.
+  if (draft?.k === 0 && !invalid()) {
+    refreshRoads(park.items, draft);
+    previewingRoad = true;
+    return;
+  }
+  if (previewingRoad) {
+    refreshRoads(park.items);
+    previewingRoad = false;
+  }
+  if (!draft || draft.k === 0) return;
   ghost = model(draft).root;
   scene.add(ghost);
   if (draft.k === 11) {
@@ -962,7 +974,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.54",
+    "夢境樂園 · 0.4.55",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1458,7 +1470,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.54",
+        version: "0.4.55",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

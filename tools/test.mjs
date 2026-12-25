@@ -3444,3 +3444,27 @@ test("road layer reuses buffers through edits, releases replaced capacity and re
   assert.equal(shrunk.geometry.attributes.diagonals.getW(0), 0);
   assert.equal(shrunk.geometry.attributes.diagonals.getZ(1), 1);
 });
+
+test("paving draft updates bordering tiles without changing the park or leaving a moved tile", () => {
+  const refresh = roadLayer(new T.Scene(), new T.BoxGeometry(4, 0.094, 4));
+  const items = [make(0, 0, 48), make(0, 0, 44), make(0, -4, 44)];
+  items.forEach((b, i) => (b.id = i + 1));
+  const saved = structuredClone(items);
+  const layer = refresh(items);
+  const links = () =>
+    Array.from(layer.geometry.attributes.neighbours.array.slice(4, 8));
+  assert.deepEqual(links(), [1, 0, 0, 1]);
+  const draft = make(0, 4, 44);
+  refresh(items, draft);
+  assert.equal(layer.count, 4);
+  assert.deepEqual(links(), [1, 1, 0, 1]);
+  const shown = layer.instanceMatrix.array.slice();
+  refresh([...items, draft]);
+  assert.deepEqual(layer.instanceMatrix.array, shown);
+  refresh(items, { ...items[2], x: 4 });
+  assert.equal(layer.count, 3);
+  assert.deepEqual(links(), [0, 1, 0, 1]);
+  refresh(items);
+  assert.deepEqual(links(), [1, 0, 0, 1]);
+  assert.deepEqual(items, saved);
+});
