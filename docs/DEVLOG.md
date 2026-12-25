@@ -99,3 +99,7 @@ Lucypigr/Dollar-coaster · art/coast04 · 基準 280f2a6。meadow.ts 調整葉�
 ## 2026-12-25 · 晴灣島 0.4.12 本機美術候選
 
 Lucypigr/Dollar-coaster · art/coast04 · 基準 6f1189d。maple.ts、art.ts、main.ts 重製楓樹根頸、樹皮、分枝及落葉，改為依距離選用兩級模型。高度設定保留樹冠偏移且根部固定。43 項測試與建置通過，完成八組相機對照、觸控建造移動、拆除復原及讀檔。SwiftShader 125–129 位遊客，15.02 秒 19 幀，平均 1.27 FPS，P95 1350 ms，最慢 1350 ms。證據見 docs/evidence/v0412。待驗仰視樹冠、近景負載、iPhone、完整回歸與主觀美術確認。未推送、啟動遠端 CI 或部署，沿用 0.3 公開版。額外費用 NT$0。
+
+## 2026-12-25 · 晴灣島 0.4.13 本機美術候選
+
+Lucypigr/Dollar-coaster · art/coast04 · 基準 de091b7。canopy.ts、grove.ts、maple.ts 和 main.ts 接入楓樹立體葉枝、葉脈透光、風動與同步陰影。每棵樹 18 個近景枝端，11 m 外停止繪製細枝。45 項測試、建置及觸控楓樹建造存讀通過。八組固定相機及五張風動取樣，入口大道比上版多 8,208 個三角形，管理全景不變。SwiftShader 管理場景 125–132 位遊客，15.27 秒 21 幀，平均 1.38 FPS，P95 783.3 ms，最慢 816.6 ms。詳見 docs/evidence/v0413。內層仰視仍可見部分貼圖，iPhone、全園回歸及最終美術仍待確認。公開版 0.3 維持原狀，未推送或啟動遠端 CI，額外費用 NT$0。

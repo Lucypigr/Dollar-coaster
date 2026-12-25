@@ -1,3 +1,5 @@
+import { canopyDetails } from "./canopy.ts";
+import { mapleFork, mapleHeight } from "./maple.ts";
 import * as T from "three";
 import { randomStream } from "./finishes.ts";
 import { relief, woodland, crags, cutaway, cullRange } from "./range.ts";
@@ -28,7 +30,7 @@ function spray() {
           order - 1,
         );
     } else {
-      for (let i = 0; i < 23; i++) {
+      for (let i = 0; i < 14; i++) {
         const a = rng() * Math.PI * 2,
           rad = Math.sqrt(rng()) * 32;
         const X = u + Math.sin(a) * rad,
@@ -40,14 +42,29 @@ function spray() {
         c.fillStyle = "hsl(76,26%," + t + "%)";
         c.beginPath();
         c.moveTo(0, 0);
-        c.quadraticCurveTo(-11, -10, 0, -23);
-        c.quadraticCurveTo(10, -10, 0, 0);
+        for (const [x, y] of [
+          [-7, -3],
+          [-4, -6],
+          [-10, -10],
+          [-4, -10],
+          [-5, -15],
+          [-2, -13],
+          [0, -19],
+          [3, -12],
+          [6, -15],
+          [4, -9],
+          [10, -10],
+          [4, -5],
+          [7, -3],
+        ])
+          c.lineTo(x, y);
+        c.closePath();
         c.fill();
         c.restore();
       }
     }
   }
-  twig(192, 375, -0.03, 86, 4);
+  twig(192, 383, -0.03, 65, 4);
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   const mat = new T.MeshStandardMaterial({
@@ -277,10 +294,15 @@ export function crowns(scene: T.Scene, trees: any[]) {
   const count = 24;
   if (!trees.length) return null;
   const geo = new T.PlaneGeometry(1, 1, 2, 2);
-  geo.translate(0, 0.47, 0);
+  geo.translate(0, 0.5, 0);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++)
-    pos.setZ(i, -0.64 * pos.getY(i) ** 2 - 0.46 * pos.getX(i) ** 2);
+    pos.setZ(
+      i,
+      -0.36 * pos.getY(i) ** 2 -
+        0.76 * pos.getX(i) ** 2 +
+        0.32 * pos.getX(i) * pos.getY(i),
+    );
   geo.computeVertexNormals();
   const normal = geo.attributes.normal;
   for (let i = 0; i < pos.count; i++) {
@@ -288,6 +310,9 @@ export function crowns(scene: T.Scene, trees: any[]) {
     normal.setXYZ(i, v.x, v.y, v.z);
   }
   const mesh = new T.InstancedMesh(geo, leaves, trees.length * count);
+  const fine = canopyDetails(trees);
+  mesh.add(fine);
+  mesh.userData.update = fine.userData.update;
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   const dummy = new T.Object3D();
@@ -297,17 +322,24 @@ export function crowns(scene: T.Scene, trees: any[]) {
     const height = 0.76 + rng() * 0.45,
       asym = rng() * Math.PI * 2;
     for (let j = 0; j < count; j++) {
-      const a = j * 2.4 + b.a + asym,
-        t = j / count,
-        spread = (0.55 + rng() * 0.92) * (1 - t);
-      dummy.position.set(
-        b.x + Math.sin(a) * spread,
-        b.h + (2.09 + t * 2.4 * height),
-        b.z + Math.cos(a) * spread,
+      const fork = mapleFork(j % 9);
+      const anchor = j < 9 ? fork.tip : j < 18 ? fork.side : fork.elbow;
+      const t = (anchor.y - 2) / 2.61;
+      dummy.position.copy(anchor);
+      dummy.position.y *= mapleHeight(b.h);
+      dummy.position.applyAxisAngle(new T.Vector3(0, 1, 0), b.a);
+      dummy.position.x += b.x;
+      dummy.position.z += b.z;
+      const a =
+        Math.atan2(anchor.x, anchor.z) + b.a + Math.sin(asym + j) * 0.82;
+      dummy.rotation.set(
+        0.39 + 0.43 * (1 - t) + rng() * 0.44,
+        a,
+        rng() * 1.21 - 0.6,
+        "YXZ",
       );
-      dummy.rotation.set(0.78 * (1 - t) + 0.07 + rng() * 0.34, a, 0, "YXZ");
-      const sz = 2.35 + rng() * 1.72;
-      dummy.scale.set(sz * 1.03, sz * height, sz * 0.46);
+      const sz = 2.26 + rng() * 1.35;
+      dummy.scale.set(sz * 0.95, sz * height * (0.91 - 0.21 * t), sz * 0.61);
       dummy.updateMatrix();
       mesh.setMatrixAt(i * count + j, dummy.matrix);
       const color = new T.Color().setHSL(

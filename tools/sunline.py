@@ -37,7 +37,37 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0412" in sys.argv:
+if "--0413" in sys.argv:
+    root=Path("docs/evidence/v0413")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.13 美術候選　／　樹影之下</p>
+    <p>沿步道走到楓樹下，向左拉看新版。前兩組為相同位置的遊戲實拍，視線高度為 1.74 公尺。請留意分枝與葉柄銜接、葉背透光和遠景樹形。</p></header>"""
+    pair("從路旁仰看","示範園 (8,36) 的楓樹，依序比較葉尖、枝幹和輪廓。","0.4.12","0.4.13",[(t,"old/"+n,"final/"+n) for t,n in [("逆光","rim"),("枝下","under"),("步道","walk"),("樹形","full")]])
+    pair("園區中的樹冠","日落與夜間同機位，另有入口大道和管理視角。","0.4.12","0.4.13",[(t,"old/"+n,"final/"+n) for t,n in [("黃昏","dusk"),("夜間","night"),("入口大道","avenue"),("管理","park")]])
+    strip("風吹葉動","每次推進 0.35 秒的定點取樣。可逐張對照葉面和天空之間的縫隙。",[(f"{i*.35:.2f} s",f"gust/gust{i}") for i in range(5)])
+    body+="""<button id="gustReplay" type="button">播放五張取樣</button>
+    <script>
+    const replay=document.querySelector('#gustReplay'),frames=replay.previousElementSibling.querySelectorAll('button');
+    let timer;
+    const stopReplay=()=>{clearInterval(timer);timer=null;replay.textContent='播放五張取樣'};
+    replay.onclick=()=>{
+      if(timer){stopReplay();return}
+      let index=0;
+      frames[index].click();
+      replay.textContent='暫停取樣';
+      timer=setInterval(()=>{
+        frames[++index].click();
+        if(index===frames.length-1)stopReplay();
+      },350);
+    };
+    for(const frame of frames)frame.addEventListener('click',e=>{if(e.isTrusted)stopReplay()});
+    document.addEventListener('visibilitychange',stopReplay);
+    </script>"""
+    strip("調整過程","從第一輪葉背過暗、第二輪水平分層到候選樹形。",[("第一輪","trial/full"),("第二輪","layers/full"),("候選","final/full")])
+    strip("觸控建造","從新局建造並轉向，移動、拆除、復原後重讀存檔。",[("種植","placed"),("移動","moved"),("拆除","removed"),("復原","restored"),("讀檔","loaded")])
+    strip("百人園區","Chromium 軟體渲染，尚待 iPhone 實測。",[("0.4.12","../v0412/bench"),("0.4.13","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0412" in sys.argv:
     root=Path("docs/evidence/v0412")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.12 美術候選　／　晴灣楓徑</p>
     <p>拖動滑桿看同一棵楓樹的變化。低機位用於檢查根部，步行視線高度為 1.74 公尺。下方另有建造操作及早期版本的光照紀錄。</p></header>"""

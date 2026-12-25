@@ -310,8 +310,12 @@ function rebuild() {
   grass.invalidate();
   if (canopyMesh) {
     scene.remove(canopyMesh);
-    canopyMesh.geometry.dispose();
-    canopyMesh.dispose();
+    canopyMesh.traverse((m: any) => {
+      if (m.isInstancedMesh) {
+        m.geometry.dispose();
+        m.dispose();
+      }
+    });
   }
   canopyMesh = crowns(
     scene,
@@ -968,7 +972,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.12",
+    "夢境樂園 · 0.4.13",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1430,6 +1434,9 @@ function frame(now) {
   }
   clock.value = park.time + acc;
   grass.draw(cam, park.items);
+  canopyMesh?.userData.update(cam.position);
+  if (ghost && draft?.k === 11)
+    ghost.children.forEach((m) => m.userData.update?.(cam.position));
   renderer.render(scene, cam);
   if (!firstFrameMs) firstFrameMs = Math.round(performance.now());
   if (bench.active) {
@@ -1437,7 +1444,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.12",
+        version: "0.4.13",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

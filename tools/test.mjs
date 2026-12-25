@@ -1319,3 +1319,79 @@ test("maple root collars keep continuous UV seams and height controls preserve g
     }
   }
 });
+
+test("maple foliage grows from all eighteen terminal branches after rotation, elevation and culling", async () => {
+  const { canopyDetails } = await import("../canopy.ts");
+  const { mapleFork, mapleHeight } = await import("../maple.ts");
+  const b = make(11, 12, 28, Math.PI / 2);
+  b.h = 0.75;
+  b.id = 32;
+  const f = canopyDetails([b]);
+  const update = f.userData.update;
+  const eye = new T.Vector3(b.x, 1.74, b.z);
+  update(eye);
+  assert.equal(f.count, 18);
+  const matrix = new T.Matrix4();
+  for (let i = 0; i < 9; i++) {
+    const { tip, side } = mapleFork(i);
+    for (const [j, v] of [tip, side].entries()) {
+      v.y *= mapleHeight(b.h);
+      v.applyAxisAngle(new T.Vector3(0, 1, 0), b.a).add(
+        new T.Vector3(b.x, 0, b.z),
+      );
+      f.getMatrixAt(2 * i + j, matrix);
+      assert.ok(
+        v.distanceTo(new T.Vector3().setFromMatrixPosition(matrix)) < 1e-5,
+      );
+    }
+  }
+  const arr = f.instanceMatrix.array.slice(),
+    rev = f.instanceMatrix.version;
+  update(eye);
+  assert.equal(f.instanceMatrix.version, rev);
+  update(eye.clone().addScalar(45));
+  assert.ok(!f.visible && f.count === 0);
+  update(eye);
+  assert.deepEqual(f.instanceMatrix.array, arr);
+  assert.ok(f.customDepthMaterial);
+});
+test("folded leaves stay attached to wind-deformed twigs and only the tips are free to flutter", async () => {
+  const { branchlets } = await import("../canopy.ts");
+  const g = branchlets(),
+    a = g.attributes;
+  for (let i = 0; i < a.position.count; i++)
+    assert.ok(
+      Math.abs(new T.Vector3().fromBufferAttribute(a.normal, i).length() - 1) <
+        1e-5,
+    );
+  for (let i = 0; i < 6; i++) {
+    const base = i * 162;
+    for (let j = 0; j < 10; j++) {
+      const t = (j + 0.65) / 10,
+        index = base + (t < 0.5 ? 0 : 6),
+        origin = base + 12 + j * 15 + 1;
+      const s = t < 0.5 ? t * 2 : t * 2 - 1;
+      const root = (i) =>
+        [0, 1, 2]
+          .reduce(
+            (sum, k) =>
+              sum.add(new T.Vector3().fromBufferAttribute(a.position, i + k)),
+            new T.Vector3(),
+          )
+          .divideScalar(3);
+      assert.ok(
+        root(index)
+          .lerp(root(index + 3), s)
+          .distanceTo(new T.Vector3().fromBufferAttribute(a.position, origin)) <
+          1e-6,
+      );
+      const weight = T.MathUtils.lerp(
+        a.flex.getX(index),
+        a.flex.getX(index + 3),
+        s,
+      );
+      assert.ok(Math.abs(a.flex.getX(origin) - weight) < 1e-6);
+      assert.ok(a.flex.getX(origin + 7) > weight);
+    }
+  }
+});

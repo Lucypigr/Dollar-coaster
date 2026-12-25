@@ -39,6 +39,11 @@ with sync_playwright() as pw:
     p.locator("#menu").tap()
     p.locator("#file").set_input_files({"name":"crowd.json","mimeType":"application/json","buffer":fixture})
     p.wait_for_function('debugPark().park.people.length>=100')
+    if "--avenue" in sys.argv:
+        p.evaluate("""()=>{
+         const {views,cam}=debugPark(),v=views.values().next().value,detail=v.detail
+         v.detail=()=>{cam.position.set(0,1.74,44);cam.lookAt(0,3,30);detail(cam.position.distanceTo(v.root.position))}
+        }""")
     p.evaluate("profile()")
     p.wait_for_function("results.length===24")
     rows=p.evaluate("results")

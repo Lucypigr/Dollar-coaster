@@ -62,6 +62,31 @@ function barkMaterial() {
   return bark;
 }
 
+const trunk = (y: number) =>
+  new T.Vector3(
+    0.066 * Math.sin(2.12 * y) * Math.min(y, 1),
+    y,
+    0.045 * Math.sin(3.7 * y),
+  );
+export function mapleFork(i: number) {
+  const a = 2.4 * i + 0.16,
+    base = 1.36 + 0.246 * i;
+  // Keep terminal limbs below the shared leader even in the close mesh.
+  const riseScale = Math.min(1, (4.55 - base) / 1.64);
+  const point = (rise: number, r: number, turn: number) =>
+    trunk(base).add(
+      new T.Vector3(
+        Math.sin(a + turn) * r * span,
+        rise * riseScale,
+        Math.cos(a + turn) * r * span,
+      ),
+    );
+  const w = 0.133 - 0.009 * i,
+    span = 1.28 - 0.084 * i;
+  const elbow = point(0.74, 0.58, 0.05),
+    tip = point(1.64, 1, 0.25);
+  return { base, w, point, elbow, tip, side: point(1.52, 1.05, -0.45) };
+}
 // A continuous fluted root collar narrows into the trunk. The same axes
 // define the forks at both distances, avoiding detached branches at a swap.
 export function mapleWood(far = false) {
@@ -93,12 +118,6 @@ export function mapleWood(far = false) {
       }
     }
   }
-  const trunk = (y: number) =>
-    new T.Vector3(
-      0.066 * Math.sin(2.12 * y) * Math.min(y, 1),
-      y,
-      0.045 * Math.sin(3.7 * y),
-    );
   const rings = far
     ? [-0.06, 0.23, 1.47, 2.52, 4.61]
     : [
@@ -168,31 +187,16 @@ export function mapleWood(far = false) {
     });
   }
   for (let i = 0; i < (far ? 6 : 9); i++) {
-    const a = 2.4 * i + 0.16,
-      base = 1.36 + 0.246 * i;
-    // Keep terminal limbs below the shared leader even in the close mesh.
-    const riseScale = Math.min(1, (4.55 - base) / 1.64);
-    const point = (rise: number, r: number, turn: number) =>
-      trunk(base).add(
-        new T.Vector3(
-          Math.sin(a + turn) * r,
-          rise * riseScale,
-          Math.cos(a + turn) * r,
-        ),
-      );
-    const w = 0.133 - 0.009 * i,
-      span = 1.28 - 0.084 * i;
-    const elbow = point(0.74, span * 0.58, 0.05),
-      tip = point(1.64, span, 0.25);
+    const { base, w, point, elbow, tip, side } = mapleFork(i);
     if (far)
       shoot([trunk(base), elbow, tip], [w, 0.63 * w, 0.006], 4, i * 0.12);
     else {
       shoot(
         [
           trunk(base),
-          point(0.31, span * 0.31, -0.04),
+          point(0.31, 0.31, -0.04),
           elbow,
-          point(1.24, span * 0.83, 0.14),
+          point(1.24, 0.83, 0.14),
           tip,
         ],
         [w * 1.17, w, 0.7 * w, 0.39 * w, 0.004],
@@ -200,11 +204,7 @@ export function mapleWood(far = false) {
         i * 0.12,
       );
       shoot(
-        [
-          elbow,
-          point(1.06, span * 0.77, -0.21),
-          point(1.52, span * 1.05, -0.45),
-        ],
+        [elbow, point(1.06, 0.77, -0.21), side],
         [0.56 * w, 0.33 * w, 0.003],
         5,
         i * 0.24,

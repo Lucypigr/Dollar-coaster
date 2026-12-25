@@ -34,10 +34,12 @@ with sync_playwright() as pw:
      renderer.render=render
      const trees=park.items.filter(b=>b.k===11)
      const wood=scene.children.filter(m=>m.isInstancedMesh&&m.visible&&m.material.bumpMap&&m.material.bumpScale===.023)
-     resolve([trees.map(b=>[b.x,b.z,b.h,b.id]),wood.map(m=>[m.count,...[12,13,14,5].map(i=>m.instanceMatrix.array[i])])])
+     const crowns=scene.children.filter(m=>m.children.some(c=>c.name==='Maple branchlets'))
+     resolve([crowns.map(m=>[m.count,m.children[0].count]),trees.map(b=>[b.x,b.z,b.h,b.id]),wood.map(m=>[m.count,...[12,13,14,5].map(i=>m.instanceMatrix.array[i])])])
    }
   })""")
-  trees,wood=state
+  crowns,trees,wood=state
+  assert crowns==([] if x is None else [[24,0]]),state
   print(name,trees,wood,flush=True)
   if x is None:
    assert trees==[] and wood==[]

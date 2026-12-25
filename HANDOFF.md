@@ -1,3 +1,7 @@
+# 晴灣島 0.4.13 本機候選
+
+art/coast04 接續 de091b7。閱讀 docs/QUALITY.md、docs/ART.md 和 docs/evidence/v0413。執行 python tools/sunline.py ../Dreamscape-0.4.13-gallery.html --0413 產出對照。保留以 mapleFork 共用枝端、葉柄風動接點、同步深度材質、v1 存檔與升高操作。下一步追蹤入口大道與樹下視線的透明像素成本、內層紙片感及密集種植負載，保留全園回歸、乘降與 iPhone 待驗項目。Q4 尚未完成，未獲新版公開推送放行。
+
 # 晴灣島 0.4.12 本機候選
 
 art/coast04 接續 6f1189d。閱讀 docs/QUALITY.md、docs/ART.md、docs/evidence/v0412。以 python tools/sunline.py ../Dreamscape-0.4.12-gallery.html --0412 重建對照。下一步檢查 grove.ts 的近景葉叢仰視平面感、與枝端的連接及風動，保留 0.4.12 木質部的根部接地、穩定 ID、預覽與旋轉操作。待量測近景多樹負載、iPhone 及全園回歸。Q4 尚未通過，公開推送未獲放行。
