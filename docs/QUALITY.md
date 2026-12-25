@@ -1,3 +1,19 @@
+## 0.4.51 入口圍牆與燈柱 · 2026-12-26
+
+基準 13e18ce。兩版分別啟動 Vite，以新版工具 python tools/entrance-review.py URL OUT 取得 docs/evidence/v0451 的 before、after。試作 trial 中星紋過密、遠景燈座缺失，修正後重拍。844×500、固定時鐘，核對八組 poses.json 的 time、cam、name 和渲染圖。門內外、柱側、正面、沿牆、遠景及黃昏與夜間皆有取樣。屬於靜態鏡位，未對移動時的細微跳動作出驗收結論。
+
+主畫面三角形數量與原版相比，入口 268130 → 268830，柱側 262585 → 261837，反面 83435 → 88745，沿牆 193670 → 201812，遠景 237604 → 237504。各鏡位增加一到兩次繪製。近遠單跨各 1436 與 354 個三角形，索引與頂點屬性共 89931 與 26304 bytes，不含實例矩陣和驅動配置。
+
+npm test 99/99。新增案例用 38 組定位矩陣確認鏡頭來回後無重複或遺失，以兩種細節等級的模型射線檢查拱門兩側、燈座高度和中間開口。npm run build 成功。部署包在本機 /Dollar-coaster/ 測試「開園 → 音訊 → 漫遊 → 返回管理 → 選單」。python tools/sunline.py gallery.html --0451 可建立比較圖庫。python tools/measure.py ../Dreamscape-0.4.51.html OUT/bench 測量活動人群。
+
+上版 122–127 人時 1.18 FPS，兩次取樣都很短，不能歸因於單一材質或模型。390×844 Chromium 觸控模擬通過圖庫 65 張圖片解碼、13 組切換與分界拖曳。
+
+延伸程序 python tools/entrance-review.py URL OUT --travel 固定高度 1.74 m 從園內沿 Z 軸拍攝，與圍牆距離從 23 m 縮至 15 m 再返回。初次腳本傳錯 add_init_script 的引數而中止，修正後重跑。travel.mp4 以每秒 5 張播放，每張相差 1 m，僅用於細節切換，不能代表即時效能。
+
+初次往返影片 early-travel.mp4 中遠景柱身失去深色飾板。遠景補回飾板、金線、柱腳與頂部金屬帶，改版前的 282 個三角形增加到每跨 354 個。重看 travel.mp4 全 17 張，柱身飾板持續可見。細欄與放射線數量在切換時仍會改變。另執行 node --experimental-strip-types tools/pier-check.mjs，實際網格 32 個深度斷言通過，數據見 pier.json。這些截圖與影片未驗證 iPhone 的抗鋸齒、閃爍或熱降頻。
+
+觸控開園、漫遊與返回通過。Chromium 156、SwiftShader、844×390 觸控模擬，省電管理模式 122–126 人，15932.7 ms 取樣 17 幀，平均 1.07 FPS，P95 1116.6 ms。未達 30 FPS，iPhone 實機待測。
+
 ## 0.4.50 固定網格渲染 · 2026-12-26
 
 基準 5210bb6。以 Vite 啟動兩版，證據在 docs/evidence/v0450。Chromium 156、SwiftShader、844×390、日間管理模式。

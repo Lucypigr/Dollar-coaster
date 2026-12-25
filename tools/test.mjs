@@ -3259,3 +3259,45 @@ test("stationary perspective selection preserves picking, sun indices and camera
   m.material.side = T.DoubleSide;
   draw(source);
 });
+
+import { entrance } from "../entrance.ts";
+test("promenade bays meet the limestone arch on both sides and keep a clear opening at each LOD", () => {
+  const scene = new T.Scene(),
+    { near, far, refresh } = entrance(scene);
+  const original = near.instanceMatrix.array.slice();
+  for (const x of [0, 40, -40, 0]) {
+    refresh(new T.Vector3(x, 1.74, 58));
+    assert.equal(near.count + far.count, 38);
+    const keys = new Set();
+    for (const part of [near, far]) {
+      for (let i = 0; i < part.count; i++) {
+        const m = new T.Matrix4();
+        part.getMatrixAt(i, m);
+        const j = Array.from({ length: 38 }, (_, j) => j).find((j) =>
+          m.elements.every((v, k) => v === original[16 * j + k]),
+        );
+        assert.notEqual(j, undefined);
+        keys.add(j);
+      }
+    }
+    assert.equal(keys.size, 38);
+  }
+  for (const y of [1.74, 70]) {
+    refresh(new T.Vector3(0, y, 58));
+    const sample = (x, h) =>
+      new T.Raycaster(
+        new T.Vector3(x, h, 52),
+        new T.Vector3(0, 0, -1),
+        0,
+        2,
+      ).intersectObjects([near, far].filter((m) => m.visible)).length;
+    for (const side of [-1, 1]) {
+      for (const x of [0, 1.7, 2.6, 3.25])
+        assert.equal(sample(x * side, 0.65), 0);
+      for (const x of [3.32, 4, 6.39, 6.41, 59, 62.16])
+        assert.ok(sample(x * side, 0.65));
+      for (const h of [1.86, 1.905, 1.96, 2.015, 2.18, 2.39])
+        assert.ok(sample(6.39 * side, h), h);
+    }
+  }
+});

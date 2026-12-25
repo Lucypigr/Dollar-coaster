@@ -1,0 +1,258 @@
+[
+  {
+    "mesh": "Promenade close",
+    "side": -1,
+    "face": -1,
+    "offset": 0.066,
+    "h": 1.18,
+    "depth": 0.23600000143051147
+  },
+  {
+    "mesh": "Promenade close",
+    "side": -1,
+    "face": -1,
+    "offset": 0,
+    "h": 1.18,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade close",
+    "side": -1,
+    "face": -1,
+    "offset": 0.14,
+    "h": 1.723,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade close",
+    "side": -1,
+    "face": -1,
+    "offset": 0.16,
+    "h": 0.14,
+    "depth": 0.27300000190734863
+  },
+  {
+    "mesh": "Promenade close",
+    "side": -1,
+    "face": 1,
+    "offset": 0.066,
+    "h": 1.18,
+    "depth": 0.23600000143051147
+  },
+  {
+    "mesh": "Promenade close",
+    "side": -1,
+    "face": 1,
+    "offset": 0,
+    "h": 1.18,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade close",
+    "side": -1,
+    "face": 1,
+    "offset": 0.14,
+    "h": 1.723,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade close",
+    "side": -1,
+    "face": 1,
+    "offset": 0.16,
+    "h": 0.14,
+    "depth": 0.27300000190734863
+  },
+  {
+    "mesh": "Promenade close",
+    "side": 1,
+    "face": -1,
+    "offset": 0.066,
+    "h": 1.18,
+    "depth": 0.23600000143051147
+  },
+  {
+    "mesh": "Promenade close",
+    "side": 1,
+    "face": -1,
+    "offset": 0,
+    "h": 1.18,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade close",
+    "side": 1,
+    "face": -1,
+    "offset": 0.14,
+    "h": 1.723,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade close",
+    "side": 1,
+    "face": -1,
+    "offset": 0.16,
+    "h": 0.14,
+    "depth": 0.27300000190734863
+  },
+  {
+    "mesh": "Promenade close",
+    "side": 1,
+    "face": 1,
+    "offset": 0.066,
+    "h": 1.18,
+    "depth": 0.23600000143051147
+  },
+  {
+    "mesh": "Promenade close",
+    "side": 1,
+    "face": 1,
+    "offset": 0,
+    "h": 1.18,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade close",
+    "side": 1,
+    "face": 1,
+    "offset": 0.14,
+    "h": 1.723,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade close",
+    "side": 1,
+    "face": 1,
+    "offset": 0.16,
+    "h": 0.14,
+    "depth": 0.27300000190734863
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": -1,
+    "face": -1,
+    "offset": 0.066,
+    "h": 1.18,
+    "depth": 0.23600000143051147
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": -1,
+    "face": -1,
+    "offset": 0,
+    "h": 1.18,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": -1,
+    "face": -1,
+    "offset": 0.14,
+    "h": 1.723,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": -1,
+    "face": -1,
+    "offset": 0.16,
+    "h": 0.14,
+    "depth": 0.27300000190734863
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": -1,
+    "face": 1,
+    "offset": 0.066,
+    "h": 1.18,
+    "depth": 0.23600000143051147
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": -1,
+    "face": 1,
+    "offset": 0,
+    "h": 1.18,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": -1,
+    "face": 1,
+    "offset": 0.14,
+    "h": 1.723,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": -1,
+    "face": 1,
+    "offset": 0.16,
+    "h": 0.14,
+    "depth": 0.27300000190734863
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": 1,
+    "face": -1,
+    "offset": 0.066,
+    "h": 1.18,
+    "depth": 0.23600000143051147
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": 1,
+    "face": -1,
+    "offset": 0,
+    "h": 1.18,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": 1,
+    "face": -1,
+    "offset": 0.14,
+    "h": 1.723,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": 1,
+    "face": -1,
+    "offset": 0.16,
+    "h": 0.14,
+    "depth": 0.27300000190734863
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": 1,
+    "face": 1,
+    "offset": 0.066,
+    "h": 1.18,
+    "depth": 0.23600000143051147
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": 1,
+    "face": 1,
+    "offset": 0,
+    "h": 1.18,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": 1,
+    "face": 1,
+    "offset": 0.14,
+    "h": 1.723,
+    "depth": 0.24799999594688416
+  },
+  {
+    "mesh": "Promenade distant",
+    "side": 1,
+    "face": 1,
+    "offset": 0.16,
+    "h": 0.14,
+    "depth": 0.27300000190734863
+  }
+]

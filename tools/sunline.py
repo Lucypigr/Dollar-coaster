@@ -38,7 +38,23 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0449" in sys.argv:
+if "--0451" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0451")
+    old,new=[json.loads((root/k/'poses.json').read_text()) for k in ('before','after')]
+    assert len(old)==len(new)==8
+    for a,b in zip(old,new):
+        assert all(a[k]==b[k] for k in ['name','cam','time'])
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.51　／　晴灣島・星紋門廊</p><p>拖動分界，比較石柱旁的接縫、釉面磚與黃銅扇形欄杆。左側為 0.4.50，右側為 0.4.51。</p></header>"""
+    for title,note,items in [
+        ('入口近景','從石拱門走向兩側，查看柱腳、扶手和扇形花飾。',[('柱燈','post'),('園內','reverse'),('側視','along'),('遠景','wide')]),
+        ('三個時段','柱燈在黃昏亮起。夜間近景可查看燈罩和燈座的銜接。',[('入口','entry'),('黃昏','dusk'),('夜間','night'),('柱頭','brass')])]:
+        pair(title,note,'0.4.50','0.4.51',[(t,'before/'+k+'.png','after/'+k+'.png') for t,k in items])
+    body+=f'<h2>往返圍牆</h2><p>由園內距牆 23 公尺前進到 15 公尺再返回。固定時鐘，每公尺取樣一張，以每秒 5 張播放。觀察柱身深色飾板與扇形欄杆。這段影片僅供比較模型細節。</p><video controls muted playsinline loop style="width:100%" src="{data(root/"travel.mp4","video/mp4")}"></video>'
+    strip('本機部署包','觸控開園、漫遊、返回管理及軟體渲染量測。',[('漫遊','first'),('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0449" in sys.argv:
     root=Path("docs/evidence/v0449")
     assert (root/'before/poses.json').read_bytes()==(root/'after/poses.json').read_bytes()
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.49　／　極光塔・上下客</p><p>觀察鞋底踏上五階木梯、穿過月台，再走到座位的過程。左側為舊版 0.4.48，右側為新版 0.4.49。</p></header>"""

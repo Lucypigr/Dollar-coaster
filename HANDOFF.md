@@ -1,3 +1,9 @@
+# 晴灣島 0.4.51 本機候選
+
+art/coast04 接續 13e18ce。示範園點「漫遊」正對石拱門，沿圍牆觀察星紋釉面磚、扇面和燈座。entrance.ts 建立 38 個模組，main.ts 更新遠近分組與視錐。無遊戲數值、通道或存檔變更。99 項測試通過，證據見 docs/evidence/v0451。尚未推送、執行遠端 CI 或更新正式站。Notion 待同步。
+
+沿牆視角主畫面增加 8142 個三角形。後續檢查入口步道與草地交界、極光塔滿載遠端乘客速度、百人實機效能與全園品質。保留原石拱門烘焙流程，勿把柱燈局部直射光計入烘焙。
+
 # 晴灣島 0.4.50 本機候選
 
 art/coast04 接續 5210bb6。管理鏡頭停止移動後，shadow-faces.ts 的 stationaryView 會過濾大型固定網格背面。原始色彩、投影和透視索引分開。測量工具為 tools/draw-cost.py、tools/stationary-view.py，五對同幀 PNG 與取樣見 docs/evidence/v0450。98 項測試通過，細節見 docs/QUALITY.md。尚未推送、執行遠端 CI 或更新正式站。Notion 待同步。

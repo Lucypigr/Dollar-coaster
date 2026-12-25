@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { entrance } from "./entrance.ts";
 import { staticCaster, stationaryView } from "./shadow-faces.ts";
 import { sunCache } from "./sun-cache.ts";
 import { street } from "./lantern.ts";
@@ -37,16 +38,7 @@ import {
   trackShape,
   Building,
 } from "./sim.ts";
-import {
-  auroraLights,
-  mesh,
-  model,
-  box,
-  ball,
-  batch,
-  group,
-  solid,
-} from "./art.ts";
+import { auroraLights, model, box, ball, batch, group, solid } from "./art.ts";
 const $ = (id) => document.querySelector<HTMLElement>(id)!,
   canvas = document.querySelector("canvas"),
   panel = $("aside"),
@@ -157,42 +149,10 @@ const gl = renderer.getContext();
 const updateRidge = coast(scene, gl.getParameter(gl.SAMPLES) > 1);
 understory(scene);
 horizon(scene);
-for (let x of [-1, 1]) {
-  box(scenery, 0x185563, x * 33, 0.55, 51, 58, 1.1, 0.32);
-  for (let i = 5; i < 62; i += 3) {
-    box(scenery, 0xf1c588, x * i, 1, 51, 0.32, 2, 0.32);
-    box(scenery, 0x174658, x * i, 1.87, 51, 0.435, 0.186, 0.435);
-    box(scenery, 0xc99643, x * i, 2.03, 51, 0.375, 0.132, 0.375);
-    const finial = mesh(
-      scenery,
-      new T.OctahedronGeometry(0.25),
-      0xc99643,
-      x * i,
-      2.27,
-      51,
-    );
-    finial.scale.y = 1.38;
-  }
-}
+const boundary = entrance(scene);
 box(scenery, 0xffd6a2, 0, 0.035, 55, 4, 0.07, 10);
-for (const side of [-1, 1]) {
+for (const side of [-1, 1])
   box(scenery, 0xffb232, side * 2, 0.06, 55, 0.095, 0.12, 10);
-  for (let j = 0; j < 14; j++) {
-    const x = side * (4 + j * 4);
-    box(scenery, 0x174658, x + side * 2, 1.56, 51, 4, 0.085, 0.12);
-    for (let k = 0; k < 9; k++)
-      box(
-        scenery,
-        0x174658,
-        x + (side * (k + 0.5) * 4) / 9,
-        1.36,
-        51,
-        0.034,
-        0.54,
-        0.04,
-      );
-  }
-}
 batch(scenery);
 const grid = new T.GridHelper(124, 31, 0xefffff, 0xdaead2);
 grid.position.y = 0.14;
@@ -311,6 +271,8 @@ function rebuild() {
   edges(park.items);
   grass.invalidate();
   treeBatches.clear();
+  treeBatches.add(boundary.near);
+  treeBatches.add(boundary.far);
   if (canopyMesh) {
     scene.remove(canopyMesh);
     canopyMesh.traverse((m: any) => {
@@ -998,7 +960,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.50",
+    "夢境樂園 · 0.4.51",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1480,6 +1442,7 @@ function frame(now) {
   clock.value = park.time + acc;
   grass.draw(cam, park.items);
   canopyMesh?.userData.update(cam.position);
+  boundary.refresh(cam.position);
   treeBatches.update(cam);
   updateRidge(cam);
   if (ghost && draft?.k === 11)
@@ -1493,7 +1456,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.50",
+        version: "0.4.51",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",
