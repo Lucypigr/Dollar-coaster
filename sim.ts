@@ -1,3 +1,13 @@
+import {
+  validNodes,
+  freeTrack,
+  profile,
+  survey,
+  obstructs,
+  quote,
+  review,
+  type Pier,
+} from "./flight.ts";
 import { span, runningTime, passenger, rotations } from "./station.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
 export const types = [
@@ -30,22 +40,23 @@ export const loop = [
 export function trackShape(points: unknown, bend: number) {
   return (
     Array.isArray(points) &&
-    points.length >= 6 &&
-    points.length <= 20 &&
-    Number.isFinite(bend) &&
-    bend >= 0.25 &&
-    bend <= 0.85 &&
-    points.every(
-      (p, i) =>
-        Array.isArray(p) &&
-        p.length === 3 &&
-        p.every(
-          (v, j) =>
-            Number.isFinite(v) &&
-            Math.abs(v) <= 64 &&
-            (i > 1 || v === loop[i][j]),
-        ),
-    )
+    (validNodes(points) ||
+      (points.length >= 6 &&
+        points.length <= 20 &&
+        Number.isFinite(bend) &&
+        bend >= 0.25 &&
+        bend <= 0.85 &&
+        points.every(
+          (p, i) =>
+            Array.isArray(p) &&
+            p.length === 3 &&
+            p.every(
+              (v, j) =>
+                Number.isFinite(v) &&
+                Math.abs(v) <= 64 &&
+                (i > 1 || v === loop[i][j]),
+            ),
+        )))
   );
 }
 export function splitSegment(b: Building, i: number) {
@@ -59,6 +70,7 @@ export function splitSegment(b: Building, i: number) {
   return true;
 }
 export function rail(points: number[][], bend = 0.5) {
+  if (points[0]?.length === 6) return profile(points);
   const curve = new CatmullRomCurve3(
     points.map((p) => new Vector3(...p)),
     true,
@@ -179,6 +191,9 @@ export function make(k, x, z, a = 0) {
     test: 0,
     ready: k !== 1,
     exitOffset: 0,
+    piers: undefined as Pier[],
+    reactions: 0,
+    sentiment: 0,
     points: structuredClone(loop),
     bend: 0.5,
     cycle: types[k][5] || 0,
@@ -244,6 +259,15 @@ export function fresh(demo = false, free = false) {
 }
 export type Park = ReturnType<typeof fresh>;
 export function conflict(s: Park, b: Building) {
+  if (freeTrack(b)) {
+    if (!validNodes(b.points)) return "請閉合軌道並檢查節點";
+    const f = profile(b.points);
+    if (f.error) return f.error;
+    const layout = survey(s, b, types);
+    if (layout.error) return layout.error;
+    if (!b.id && !s.free && s.cash < quote(b)) return "預算不足";
+    return "";
+  }
   let r = types[b.k][1] * 2;
   if (
     Math.abs(b.x) + r > 62 ||
@@ -255,8 +279,10 @@ export function conflict(s: Park, b: Building) {
     s.items.some(
       (o) =>
         o.id !== b.id &&
-        Math.max(Math.abs(b.x - o.x), Math.abs(b.z - o.z)) <
-          r + 2 * types[o.k][1] - 0.01,
+        (freeTrack(o)
+          ? obstructs(o, b, r)
+          : Math.max(Math.abs(b.x - o.x), Math.abs(b.z - o.z)) <
+            r + 2 * types[o.k][1] - 0.01),
     )
   )
     return "位置重疊";
@@ -417,7 +443,12 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
           delete p.seat;
           p.last = b.id;
           p.visits++;
-          p.happy = Math.min(100, p.happy + 8);
+          const opinion = freeTrack(b) ? review(b, p) : 0;
+          if (freeTrack(b)) {
+            b.reactions = (b.reactions || 0) + 1;
+            b.sentiment = (b.sentiment || 0) + opinion;
+          }
+          p.happy = Math.max(0, Math.min(100, p.happy + 8 + opinion));
           if (b.k === 7) p.hunger = 0;
           if (b.k >= 8) p.tired = 0;
         }
@@ -463,7 +494,10 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
               ? p.hunger - 35
               : o.k >= 8
                 ? p.tired - 30
-                : 36 + o.price * 0.1 + (p.fav === o.k ? 20 : 0)) -
+                : 36 +
+                  (freeTrack(o) ? review(o, p) : 0) +
+                  o.price * 0.1 +
+                  (p.fav === o.k ? 20 : 0)) -
             o.price -
             ((n * o.cycle) / types[o.k][4]) * 0.55 -
             Math.hypot(o.x - p.x, o.z - p.z) * 0.16 +

@@ -3533,3 +3533,4 @@ test("only an opted-in distant management view increases power-saver pixel densi
     assert.ok(pixelRatio(true,true,dpr,540000)**2*540000<600001);
   }
 });
+import "./flight-test.mjs";

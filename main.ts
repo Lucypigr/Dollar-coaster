@@ -1,4 +1,17 @@
 /// <reference types="vite/client" />
+import { Sketch } from "./sketch.ts";
+import {
+  design,
+  drives,
+  freeTrack,
+  names,
+  obstructs,
+  profile,
+  quote,
+  station,
+  survey,
+  validNodes,
+} from "./flight.ts";
 import { pixelRatio, wideView } from "./resolution.ts";
 import { roadLayer } from "./paving.ts";
 import { arrival } from "./arrival.ts";
@@ -234,7 +247,7 @@ function highlights() {
     if (b.k === 6)
       for (let i = 0; i < 20; i++)
         for (let x of [-1, 1]) add(x * (6 - i * 0.3), i * 0.55, 3.3, ice);
-    if (b.k <= 6)
+    if (b.k <= 6 && !freeTrack(b))
       for (const d of [-1, 1]) {
         const opening = d * b.exitOffset > 0 ? 5.38 : 2.1;
         for (let j = opening; j < r; j += 2.16) add(d * j, 1.22, r - 0.45);
@@ -392,6 +405,11 @@ function preview() {
     previewingRoad = false;
   }
   if (!draft || draft.k === 0) return;
+  if (sketch) return;
+  if (freeTrack(draft)) {
+    if (invalid()) return;
+    draft.piers = survey(park, draft, types).piers;
+  }
   ghost = model(draft).root;
   scene.add(ghost);
   if (draft.k === 11) {
@@ -416,6 +434,20 @@ function preview() {
   }
 }
 function invalid() {
+  if (sketch && !sketch.closed) return "尚未閉合 · 添加節點再接回月台";
+  if (draft && freeTrack(draft)) {
+    const issue = conflict(park, draft);
+    if (issue) return issue;
+    if (
+      !park.free &&
+      quote(
+        draft,
+        park.items.find((o) => o.id === draft.id),
+      ) > park.cash
+    )
+      return "預算不足";
+    return "";
+  }
   return (
     draft &&
     (conflict(park, draft) ||
@@ -424,7 +456,7 @@ function invalid() {
 }
 function mark() {
   const b = draft || current();
-  marker.visible = !!b && mode === "管理";
+  marker.visible = !!b && mode === "管理" && !freeTrack(b);
   grid.visible = !!draft || !!terrain;
   if (!marker.visible) return;
   let r = types[b.k][1] * 2;
@@ -455,6 +487,8 @@ function snapshot() {
   if (history.length > 18) history.shift();
 }
 function reset() {
+  sketch?.layer.remove();
+  sketch = null;
   draft = null;
   terrain = 0;
   editing = false;
@@ -526,6 +560,8 @@ function dock() {
     }),
     button("漫遊", () => enter(0)),
     button("↶ 復原", () => {
+      if (park.items.some((o) => o.k === 1 && (o.clock || o.test)))
+        return say("運行中，請等待回站再復原");
       if (history.length) {
         park = JSON.parse(history.pop());
         update();
@@ -553,7 +589,315 @@ function start(k, b = null) {
     : make(k, Math.round(focus.x / 4) * 4, Math.round(focus.z / 4) * 4);
   buildPanel();
 }
+let sketch: Sketch = null,
+  seatChoice = 0,
+  stableView = true;
+function report(b: Building) {
+  const f = profile(b.points);
+  row(
+    "全長 " +
+      f.length.toFixed(1) +
+      "m · 高差 " +
+      f.range.toFixed(1) +
+      "m · " +
+      f.time.toFixed(1) +
+      "秒",
+  );
+  row(
+    "最高 " +
+      Math.round(f.maxSpeed * 3.6) +
+      " / 平均 " +
+      Math.round((f.length / f.time) * 3.6) +
+      " km/h · 約 " +
+      f.peak.toFixed(2) +
+      " G",
+  );
+  row(
+    "刺激 " +
+      f.thrill +
+      "　舒適 " +
+      f.comfort +
+      "　暈眩 " +
+      f.nausea +
+      "　吸引 " +
+      f.appeal,
+  );
+  const alerts = new Map<string, number>();
+  for (const s of f.samples)
+    if (s.warning && !alerts.has(s.warning))
+      alerts.set(s.warning, s.segment + 1);
+  for (const [msg, i] of alerts) row("第 " + i + " 段 · " + msg);
+}
+function fitTrack() {
+  const e = sketch,
+    box = new T.Box3();
+  for (const [x, y, z] of e.nodes) box.expandByPoint(new T.Vector3(x, y, z));
+  const mid = box.getCenter(new T.Vector3()),
+    size = box.getSize(new T.Vector3());
+  const vertical = innerWidth <= 560;
+  pitch = 1.19;
+  yaw = e.b.a;
+  dist = T.MathUtils.clamp(
+    Math.max(
+      72,
+      (size.z + 0.45 * size.y + 8) *
+        (vertical ? 2.25 : innerHeight < 500 ? 1.94 : 1.66),
+      (((size.x + 9) * innerHeight) / innerWidth) * 1.25,
+    ),
+    72,
+    180,
+  );
+  focus.copy(
+    e.world([
+      mid.x + (vertical ? 0 : dist * 0.14),
+      mid.y,
+      mid.z + (vertical ? dist * 0.165 : 0),
+    ]),
+  );
+  camera(0);
+  cam.updateMatrixWorld();
+}
+function studio(b: Building) {
+  if (!sketch) {
+    sketch = new Sketch(b, cam, canvas);
+    fitTrack();
+  }
+  const e = sketch,
+    n = e.nodes,
+    old = park.items.find((o) => o.id === b.id);
+  const scroll = panel.scrollTop;
+  expires = 0;
+  preview();
+  marker.visible = false;
+  grid.visible = true;
+  const msg = invalid(),
+    f = e.closed ? profile(n) : null;
+  e.bad = f ? (f.bad >= 0 ? f.bad : msg ? survey(park, b, types).bad : -1) : -1;
+  const price = park.free ? 0 : quote(b, old);
+  show(
+    "星環工坊 · " + (old ? "修改" : "建造") + " $" + price,
+    msg ||
+      (net.linked(b) ? "可試車" : "缺步道，仍可試車") +
+        " · 餘額 $" +
+        (park.free ? "∞" : Math.floor(park.cash - price)),
+  );
+  const act = (label: string, fn: () => void) =>
+    button(label, () => {
+      fn();
+      if (sketch) studio(b);
+    });
+  row(
+    button("取消", reset),
+    act("↶", () => e.undo()),
+    act("↷", () => e.undo(true)),
+    button("確認", commit, "primary"),
+  );
+  row(
+    ...names.map((name, i) =>
+      act(name, () => {
+        e.load(design(i));
+        fitTrack();
+      }),
+    ),
+  );
+  row(
+    act("從車站畫", () =>
+      e.change(() => {
+        b.points = structuredClone(station);
+        e.closed = false;
+        e.index = 1;
+      }),
+    ),
+    act(e.closed ? "延伸末端" : "閉合回站", () => {
+      if (!e.closed && n.length < 6)
+        return say("至少再加 " + (6 - n.length) + " 點");
+      e.change(() => {
+        e.closed = !e.closed;
+        e.index = n.length - 1;
+      });
+    }),
+  );
+  row(
+    act("看全線", fitTrack),
+    act("移車站", () => {
+      if (!e.closed) return say("請先閉合");
+      e.layer.remove();
+      sketch = null;
+      buildPanel();
+      panel.scrollTop = 0;
+      return false;
+    }),
+  );
+  row(
+    e.closed
+      ? "拖曳圓點 · 橙色負荷高，藍色慢速"
+      : "點空地接續，最後點「回」或閉合",
+  );
+  if (msg && e.bad >= 0)
+    row(
+      act("定位問題段", () => {
+        e.index = Math.max(2, f.samples[e.bad].segment);
+        focus.copy(e.world(f.samples[e.bad].p.toArray()));
+        dist = 50;
+      }),
+    );
+  const p = e.selected,
+    i = e.index;
+  if (i >= 2) {
+    row(
+      act(
+        e.vertical ? "拖曳高度" : "拖曳平面",
+        () => (e.vertical = !e.vertical),
+      ),
+      act("刪除 " + (i + 1), () => {
+        if (n.length <= (e.closed ? 6 : 2))
+          return say("請保留月台與最低節點數");
+        e.change(() => {
+          n.splice(i, 1);
+          e.index = Math.min(n.length - 1, Math.max(2, e.index - 1));
+        });
+      }),
+      act("插入", () => {
+        if (n.length >= 80) return say("已到 80 點");
+        if (!e.closed && i === n.length - 1) return e.extend(0, 0);
+        const a = f
+          ? f.curve.getPoint((i + 0.5) / n.length).toArray()
+          : p.slice(0, 3).map((v, k) => (v + n[i + 1][k]) / 2);
+        e.change(() => {
+          n.splice(i + 1, 0, [...a, ...p.slice(3)]);
+          e.index++;
+        });
+      }),
+    );
+    row(
+      act("‹", () => (e.index = i > 2 ? i - 1 : n.length - 1)),
+      "第 " + (i + 1) + " 段",
+      act("›", () => (e.index = i < n.length - 1 ? i + 1 : 2)),
+    );
+    row(
+      act("動力 · " + drives[p[4]], () =>
+        e.change(() => (p[4] = (p[4] + 1) % 4)),
+      ),
+      act(e.advanced ? "基本" : "進階", () => (e.advanced = !e.advanced)),
+    );
+    const prev = n[i - 1],
+      angle = Math.atan2(
+        p[1] - prev[1],
+        Math.hypot(p[0] - prev[0], p[2] - prev[2]),
+      );
+    row(
+      "入坡 " +
+        Math.round((angle * 180) / Math.PI) +
+        "° · 方位 " +
+        Math.round(
+          (Math.atan2(p[0] - prev[0], prev[2] - p[2]) * 180) / Math.PI,
+        ) +
+        "°",
+    );
+    function slider(
+      label: string,
+      j: number,
+      min: number,
+      max: number,
+      step: number,
+    ) {
+      const r = document.createElement("input"),
+        v = document.createElement("span");
+      r.type = "range";
+      r.min = String(min);
+      r.max = String(max);
+      r.step = String(step);
+      const dx = p[0] - prev[0],
+        dz = p[2] - prev[2],
+        run = Math.hypot(dx, dz);
+      const initial =
+        j === 6
+          ? (Math.atan2(dx, dz) * 180) / Math.PI
+          : j === 7
+            ? (angle * 180) / Math.PI
+            : p[j];
+      r.value = String(initial);
+      r.ariaLabel = label;
+      const original = e.snapshot();
+      v.textContent = label + " " + Number(initial.toFixed(2));
+      r.oninput = () => {
+        v.textContent = label + " " + r.value;
+      };
+      r.onchange = () => {
+        const a = (Number(r.value) * Math.PI) / 180;
+        if (j === 6) {
+          p[0] = prev[0] + run * Math.sin(a);
+          p[2] = prev[2] + run * Math.cos(a);
+        } else if (j === 7)
+          p[1] = T.MathUtils.clamp(prev[1] + run * Math.tan(a), 1.5, 42);
+        else p[j] = Number(r.value);
+        e.record(original);
+        studio(b);
+      };
+      row(v, r);
+    }
+    slider("高度", 1, 1.5, 42, 0.25);
+    if (e.advanced) {
+      slider("方向°", 6, -180, 180, 1);
+      slider("入坡°", 7, -48, 48, 1);
+      slider("東西", 0, -100, 100, 0.25);
+      slider("南北", 2, -100, 100, 0.25);
+      slider("側傾°", 3, -55, 55, 1);
+      slider("曲線", 5, 0.15, 0.85, 0.025);
+    }
+  }
+  row(
+    ...["直線", "上坡", "下坡"].map((label, j) =>
+      act(label, () => e.extend(0, [0, 4, -4][j])),
+    ),
+  );
+  row(
+    act("左彎", () => e.extend(-40, 0)),
+    act("側傾彎", () => e.extend(-45, 1, -24)),
+    act("右彎", () => e.extend(40, 0)),
+  );
+  if (f && !f.error) report(b);
+  const key = "dreamscape.flight.1";
+  try {
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    if (!Array.isArray(list)) throw Error();
+    if (f && !f.error)
+      row(
+        button("保存藍圖", () => {
+          const title = prompt("藍圖名稱")?.trim().slice(0, 28);
+          if (!title) return;
+          try {
+            localStorage.setItem(
+              key,
+              JSON.stringify([
+                { title, n },
+                ...list.filter((a) => a.title !== title),
+              ]),
+            );
+            studio(b);
+            say("藍圖已存到此裝置");
+          } catch {
+            say("儲存失敗，請檢查裝置空間");
+          }
+        }),
+      );
+    for (const a of list)
+      if (validNodes(a.n) && typeof a.title === "string")
+        row(
+          act("套用 · " + a.title, () => {
+            e.load(a.n);
+            fitTrack();
+          }),
+        );
+  } catch {
+    row("此裝置無法讀取藍圖");
+  }
+  panel.scrollTop = scroll;
+  e.draw();
+}
+
 function buildPanel() {
+  if (sketch) return studio(draft);
   preview();
   mark();
   const b = draft;
@@ -565,6 +909,17 @@ function buildPanel() {
         : "位置可用"),
   );
   row(button("取消", reset), button("確認", commit, "primary"));
+  if (b.k === 1)
+    row(
+      button(
+        "自由軌道工坊",
+        () => {
+          panel.scrollTop = 0;
+          studio(b);
+        },
+        "primary",
+      ),
+    );
   if (b.k)
     row(
       button("轉向 ↻", () => {
@@ -596,6 +951,18 @@ function buildPanel() {
       ),
     );
   if (b.k === 1) {
+    if (freeTrack(b)) {
+      row(
+        "修改費 $" +
+          (park.free
+            ? 0
+            : quote(
+                b,
+                park.items.find((o) => o.id === b.id),
+              )),
+      );
+      return;
+    }
     row(
       button(editing ? "收合軌道" : "編輯軌道", () => {
         editing = !editing;
@@ -669,22 +1036,31 @@ function buildPanel() {
   }
 }
 function commit() {
-  if (draft.id && park.items.find((o) => o.id === draft.id)?.clock)
+  if (
+    draft.id &&
+    park.items.some((o) => o.id === draft.id && (o.clock || o.test || o.fix))
+  )
     return say("請等待本輪結束");
   if (invalid()) return say(invalid());
   const b = draft;
+  const oldRide = park.items.find((o) => o.id === b.id);
+  if (freeTrack(b)) b.piers = survey(park, b, types).piers;
   snapshot();
+  if (freeTrack(b) && !park.free) pay(quote(b, oldRide));
   if (b.id) {
     let old = park.items.find((o) => o.id === b.id);
     b.age = old.age;
     b.earned = old.earned;
   }
   if (!b.id) {
-    pay(types[b.k][2]);
+    if (!freeTrack(b)) pay(types[b.k][2]);
     b.id = park.next++;
     park.items.push(b);
   } else park.items[park.items.findIndex((o) => o.id === b.id)] = b;
   if (b.k === 1) {
+    b.reactions = b.sentiment = 0;
+    b.batch = 0;
+    b.test = 0;
     b.ready = false;
     b.cycle = rail(b.points, b.bend).time;
   }
@@ -709,19 +1085,37 @@ function inspect(b) {
       "票價 / 售價",
       button("＋", () => b.price++),
     );
-    if (b.k === 1 && !b.ready)
-      row(
-        button(
-          "開始試車",
-          () => {
-            if (!b.test) {
-              b.test = b.cycle;
-              speed = 1;
+    if (b.k === 1) {
+      const trial = (ride: boolean) => {
+        if (b.clock || b.fix || b.age >= 180)
+          return say("請等待本輪結束或完成維修");
+        if (!b.test) {
+          b.ready = false;
+          b.test = b.cycle;
+          speed = 1;
+          for (const p of park.people)
+            if (p.target === b.id && p.state !== "ride") {
+              p.state = "choose";
+              p.target = 0;
             }
-          },
-          "primary",
-        ),
+        }
+        if (ride) enter(b.id);
+      };
+      row(
+        button("開始試車", () => trial(false)),
+        button("親乘試車", () => trial(true), "primary"),
       );
+      row(
+        button(["前排", "中排", "後排"][seatChoice], () => {
+          seatChoice = (seatChoice + 1) % 3;
+          inspect(b);
+        }),
+        button(stableView ? "舒適視角" : "原始視角", () => {
+          stableView = !stableView;
+          inspect(b);
+        }),
+      );
+    }
     if (b.k <= 6)
       row(
         button(
@@ -736,8 +1130,18 @@ function inspect(b) {
       );
     row(
       button("派工維修 $60", () => {
-        if (b.clock) return say("請等待本輪結束");
+        if (b.clock || b.test) return say("請等待本輪結束");
         if (!b.fix && pay(60)) b.fix = 8;
+      }),
+    );
+  }
+  if (freeTrack(b)) {
+    report(b);
+    row(
+      button("查看分段診斷", () => {
+        if (b.clock || b.test || b.fix) return say("請先等候回站");
+        start(b.k, b);
+        studio(draft);
       }),
     );
   }
@@ -801,6 +1205,32 @@ function validate(s) {
     )
   )
     throw Error();
+  for (const b of s.items)
+    if (freeTrack(b)) {
+      if (
+        !validNodes(b.points) ||
+        !Number.isFinite(b.bend) ||
+        (b.test && b.clock) ||
+        typeof b.ready !== "boolean" ||
+        (b.test && b.ready) ||
+        !Number.isFinite(b.a) ||
+        !Number.isFinite(b.h) ||
+        !Number.isFinite(b.x) ||
+        !Number.isFinite(b.z)
+      )
+        throw Error();
+      b.piers = [];
+      b.reactions ??= 0;
+      b.sentiment ??= 0;
+      if (
+        !Number.isSafeInteger(b.reactions) ||
+        b.reactions < 0 ||
+        !Number.isFinite(b.sentiment)
+      )
+        throw Error();
+    }
+  for (const b of s.items)
+    if (freeTrack(b)) b.piers = survey(s, b, types).piers;
   let ids = new Set();
   for (let b of s.items) {
     if (b.exitOffset === undefined) b.exitOffset = 0;
@@ -977,7 +1407,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.58",
+    "夢境樂園 · 0.5.0-rc1",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -1036,11 +1466,13 @@ function menu() {
       menu();
     }),
     ...(low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
-      ? [button(clearDistance ? "遠景 · 清晰" : "遠景 · 標準", () => {
-          clearDistance = !clearDistance;
-          resize();
-          menu();
-        })]
+      ? [
+          button(clearDistance ? "遠景 · 清晰" : "遠景 · 標準", () => {
+            clearDistance = !clearDistance;
+            resize();
+            menu();
+          }),
+        ]
       : []),
     button("靈敏 " + sense, () => {
       sense = sense === 1.5 ? 0.5 : sense + 0.5;
@@ -1110,14 +1542,35 @@ function hud() {
     : performance.now() < expires
       ? message
       : mode !== "管理"
-        ? mode === "乘坐" && !park.items.find((o) => o.id === riding)?.clock
+        ? mode === "乘坐" &&
+          !park.items.some((o) => o.id === riding && (o.clock || o.test))
           ? "已到站 · 可返回管理"
           : mode + " · 拖曳轉頭"
         : draft
-          ? "點地面定位，再按確認"
+          ? sketch
+            ? "工坊 · 拖曳節點或雙指轉動視角"
+            : "點地面定位，再按確認"
           : !park.open
             ? "從大門步道接到設施入口，點「已閉園」開園"
             : "晴灣島　·　" + q + " 人排隊　·　點選設施查看";
+  if (mode === "乘坐" && !bench.active) {
+    const vehicle = park.items.find((o) => o.id === riding);
+    if (vehicle && freeTrack(vehicle) && (vehicle.test || vehicle.clock)) {
+      const f = profile(vehicle.points),
+        t = ridePhase(vehicle, acc);
+      const sample =
+        f.samples[Math.floor(f.at(t) * f.samples.length) % f.samples.length];
+      $("#hint").textContent =
+        (vehicle.test ? "試車" : "乘坐") +
+        " · " +
+        Math.round(sample.speed * 3.6) +
+        " km/h · " +
+        sample.g.toFixed(2) +
+        " G · 第 " +
+        (sample.segment + 1) +
+        " 段";
+    }
+  }
   if ($("#finance"))
     $("#finance").textContent =
       "收入 $" +
@@ -1130,6 +1583,7 @@ function hud() {
       park.staff +
       " 人，每人每秒 $0.36　待修 " +
       park.items.filter((o) => o.age >= 180).length;
+
   if (b && $("#status"))
     $("#status").textContent =
       b.k > 0 && b.k <= 9
@@ -1160,6 +1614,12 @@ function hud() {
             .length +
           "　收入 $" +
           b.earned +
+          (freeTrack(b) && b.reactions
+            ? " · " +
+              b.reactions +
+              "人滿意加成 " +
+              (b.sentiment / b.reactions).toFixed(1)
+            : "") +
           "　耗損 " +
           Math.floor(b.age / 1.8) +
           "%"
@@ -1175,8 +1635,10 @@ function tap(x, z) {
     z = Math.round(z / 4) * 4;
     if (
       Math.max(Math.abs(x), Math.abs(z)) > 60 ||
-      park.items.some(
-        (b) => Math.hypot(b.x - x, b.z - z) < types[b.k][1] * 2.84 + 6,
+      park.items.some((b) =>
+        freeTrack(b)
+          ? obstructs(b, { ...b, x, z, k: 1 }, 6)
+          : Math.hypot(b.x - x, b.z - z) < types[b.k][1] * 2.84 + 6,
       )
     )
       return say("太靠近建物或邊界");
@@ -1210,6 +1672,10 @@ canvas.addEventListener("touchend", (e) => e.preventDefault(), {
 canvas.onpointerdown = (e) => {
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, m: 0 });
+  if (sketch) {
+    if (pointers.size === 1) sketch.down(e);
+    else sketch.release(true);
+  }
   if (pointers.size > 1) for (let p of pointers.values()) p.m = 99;
 };
 canvas.onpointermove = (e) => {
@@ -1218,6 +1684,10 @@ canvas.onpointermove = (e) => {
   let dx = e.clientX - p.x,
     dy = e.clientY - p.y;
   p.m += Math.hypot(dx, dy);
+  if (sketch?.drag?.id === e.pointerId) {
+    if (p.m > 5) sketch.move(e.clientX, e.clientY);
+    return;
+  }
   if (mode !== "管理") {
     look -= dx * 0.005 * sense;
     tilt = T.MathUtils.clamp(tilt - dy * 0.005 * sense, -1.25, 1.25);
@@ -1244,10 +1714,23 @@ canvas.onpointermove = (e) => {
   p.x = e.clientX;
   p.y = e.clientY;
 };
-canvas.onpointercancel = (e) => pointers.delete(e.pointerId);
+canvas.onpointercancel = (e) => {
+  pointers.delete(e.pointerId);
+  sketch?.release(true);
+};
 canvas.onpointerup = (e) => {
   let p = pointers.get(e.pointerId);
   pointers.delete(e.pointerId);
+  if (sketch && p) {
+    if (sketch.drag) {
+      sketch.release();
+      studio(draft);
+    } else if (p.m <= 8) {
+      sketch.tap(e.clientX, e.clientY);
+      studio(draft);
+    }
+    return;
+  }
   if (mode !== "管理" || !p || p.m > 8 || e.button !== 0) return;
   ray.setFromCamera(
     new T.Vector2((2 * p.x) / innerWidth - 1, 1 - (2 * p.y) / innerHeight),
@@ -1286,12 +1769,18 @@ onblur = () => {
   keys.clear();
   stick.set(0, 0);
   pointers.clear();
+  sketch?.release(true);
 };
 function resize() {
   cam.aspect = innerWidth / innerHeight;
   cam.updateProjectionMatrix();
   wide = wideView(low && clearDistance, mode === "管理", dist, wide);
-  const ratio = pixelRatio(low, wide, devicePixelRatio, innerWidth * innerHeight);
+  const ratio = pixelRatio(
+    low,
+    wide,
+    devicePixelRatio,
+    innerWidth * innerHeight,
+  );
   if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.shadowMap.enabled = true;
@@ -1327,8 +1816,10 @@ function camera(dt) {
       !park.items.some(
         (b) =>
           b.k &&
-          Math.max(Math.abs(b.x - v.x), Math.abs(b.z - v.z)) <
-            (b.k >= 9 ? 1 : types[b.k][1] * 2 + 0.18),
+          (freeTrack(b)
+            ? obstructs(b, { ...b, x: v.x, z: v.z, k: 0 }, 0.18)
+            : Math.max(Math.abs(b.x - v.x), Math.abs(b.z - v.z)) <
+              (b.k >= 9 ? 1 : types[b.k][1] * 2 + 0.18)),
       )
     )
       pos.copy(v);
@@ -1336,9 +1827,15 @@ function camera(dt) {
     cam.position.copy(pos);
     cam.rotation.set(tilt, look, 0, "YXZ");
   } else {
-    let seat = views.get(riding).seats[0];
+    const coaster = park.items.find((o) => o.id === riding)?.k === 1;
+    let seat = views.get(riding).seats[coaster ? [0, 4, 6][seatChoice] : 0];
     seat.getWorldPosition(cam.position);
     seat.getWorldQuaternion(cam.quaternion);
+    if (coaster && stableView) {
+      const e = new T.Euler().setFromQuaternion(cam.quaternion, "YXZ");
+      e.z *= 0.28;
+      cam.quaternion.setFromEuler(e);
+    }
     cam.rotateY(look);
     cam.rotateX(tilt);
   }
@@ -1373,7 +1870,8 @@ function frame(now) {
     queueFor(park, b).forEach((p, i) => places.set(p, i + reserved));
   }
   let counts = {};
-  if (wideView(low && clearDistance, mode === "管理", dist, wide) !== wide) resize();
+  if (wideView(low && clearDistance, mode === "管理", dist, wide) !== wide)
+    resize();
   camera(dt);
   for (const view of views.values())
     view.detail(cam.position.distanceTo(view.root.position));
@@ -1420,7 +1918,12 @@ function frame(now) {
           .add(new T.Vector3(b.x, b.h, b.z));
         dummy.rotation.y = b.a + (b.k === 7 ? Math.PI : 0);
       } else {
-        if (!seat || (mode === "乘坐" && riding === p.target && index === 0))
+        if (
+          !seat ||
+          (mode === "乘坐" &&
+            riding === p.target &&
+            seatNumber === (b.k === 1 ? [0, 4, 6][seatChoice] : 0))
+        )
           return;
         seat.getWorldPosition(dummy.position);
         seat.getWorldQuaternion(dummy.quaternion);
@@ -1480,16 +1983,21 @@ function frame(now) {
   cam.updateMatrixWorld();
   for (const view of views.values()) view.prepareCabins?.(cam);
   renderer.render(scene, cam);
+  sketch?.draw();
   if (!firstFrameMs) firstFrameMs = Math.round(performance.now());
   if (bench.active) {
     const status = bench.sample(
       now,
       park.people.length,
       {
-        version: "0.4.58",
+        version: "0.5.0-rc1",
         width: canvas.width,
         height: canvas.height,
-        quality: low ? (wide && renderer.getPixelRatio() > 1 ? "省電 · 清晰遠景" : "省電") : "高",
+        quality: low
+          ? wide && renderer.getPixelRatio() > 1
+            ? "省電 · 清晰遠景"
+            : "省電"
+          : "高",
         mode,
         speed,
         phase,

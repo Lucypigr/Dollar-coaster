@@ -383,3 +383,7 @@ Blender 4.3.2 隔離重製的石拱門、間接光貼圖與 HDR 三檔雜湊完�
 承接使用者於 iPhone 認可的 0.4.56。保留 0.4.54 與歷次成果。僅調整 main.ts 和 resolution.ts 的遠景取樣與選單，維持預設畫質、玩法及存檔。AGENTS.md 強制保護模型、共用材質、固定拱門間接光烘焙與視覺規格，新增設施須達到或高於基準。詳見 art/stable 的 docs/ART_BASELINE.md、docs/QUALITY.md 和 docs/evidence/v0458。
 
 Node 24 執行 npm test（105/105）、npm run build、node tools/budget.mjs 和 sha256sum -c docs/ART_0456.sha256（51/51）通過。[工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51827338706)與 [Pages 發布 af08299](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51827587197) 成功。[正式站驗證 75cc2cf](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51827667381) 通過九檔雜湊、開園、音訊操作與版本檢查。清晰模式可能增加耗電，未做新版本實機測速。本次目標至此結束，未啟動後續里程碑。
+
+## 2026-12-26 · 0.5.0-rc1 自由飛車候選
+
+從 0.4.58 接續星環飛車，四組起始設計，支援手繪閉合、局部曲線與側傾、動力與煞車、立體淨空、預算、撤銷重做、藍圖與試車。試乘顯示速度、近似 G 值與路段，營業反映偏好與回饋。沿用舊母版，維持另五種設施及 v1 讀取。查閱 Notion 第 11 章的自製工具和碰撞項目，採用直接預覽、復原、空間分格與簡化包絡，沿用 Three.js，無新增費用。111 項測試與建置通過，詳見 docs/QUALITY.md。候選待真機驗收，未部署。

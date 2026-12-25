@@ -1,3 +1,4 @@
+import { freeTrack } from "./flight.ts";
 import { steps, stepZ, stepLevel, front as towerFront } from "./aurora.ts";
 import { painted, strand, blanket, embroidery } from "./laurel.ts";
 import { compactRigid } from "./compact.ts";
@@ -2484,132 +2485,146 @@ export function model(b: Building) {
     seats.push(e);
   };
   if (k > 0 && k < 10) {
-    box(g, navy, 0, -b.h / 2 + 0.06, 0, 2 * r - 0.25, b.h + 0.24, 2 * r - 0.25);
-    box(
-      g,
-      k === 1 ? 0x68a853 : 0xe5b58d,
-      0,
-      0.19,
-      0,
-      2 * r - 0.4,
-      0.1,
-      2 * r - 0.4,
-    );
-    if (k <= 6) {
-      if (k === 1) {
-        drum(g, cream, 0, 0.27, 0, 12, 0.2, 12, 64);
-        drum(g, 0x15a7b0, 0, 0.38, 0, 11.7, 0.1, 11.7, 64);
-        for (let i = 0; i < 14; i++) {
-          let a = (i * tau) / 14;
-          drum(
-            g,
-            0x6dab5a,
-            Math.sin(a) * 7,
-            0.56,
-            Math.cos(a) * 7,
-            1,
-            0.25,
-            0.94,
-            9,
-          );
-          ball(
-            g,
-            i % 2 ? plum : cream,
-            Math.sin(a) * 7,
-            0.84,
-            Math.cos(a) * 7,
-            0.57,
-            0.48,
-            0.57,
-          );
-        }
-        for (let i = 0; i < 5; i++)
-          drum(
-            g,
-            i % 2 ? gold : cream,
-            0,
-            0.76 + i * 0.72,
-            0,
-            3 - i * 0.54,
-            0.7,
-            0.83,
-          );
-        for (let i = 0; i < 12; i++) {
-          let a = (i * tau) / 12;
-          let water = new T.QuadraticBezierCurve3(
-            new V(0, 3.7, 0),
-            new V(3 * Math.sin(a), 6, 3 * Math.cos(a)),
-            new V(5 * Math.sin(a), 0.5, 5 * Math.cos(a)),
-          );
-          mesh(g, new T.TubeGeometry(water, 16, 0.09, 5), 0xc6ffff);
-        }
-      } else {
-        drum(g, cream, 0, 0.25, 0, r * 0.95, 0.04, r * 0.95, 64);
-        drum(
-          g,
-          k === 6 ? 0x319799 : 0xca7951,
-          0,
-          0.28,
-          0,
-          r * 0.86,
-          0.035,
-          r * 0.86,
-          64,
-        );
-        for (let f of k === 4 ? [] : k === 5 ? [0.82] : [0.82, 0.77, 0.44])
-          ring(g, gold, r * f, 0.31, 0.05).rotation.x = Math.PI / 2;
-      }
-      const fences: T.Mesh[] = [];
-      for (let i = 0; i < 4; i++) {
-        let edge = group(g);
-        edge.rotation.y = (i * Math.PI) / 2;
-        for (let d of [-1, 1]) {
-          const opening = i === 0 && d * b.exitOffset > 0 ? 5.38 : 2.1;
-          let length = r - opening;
-          let mid = d * (opening + length / 2 - 0.13);
-          box(edge, 0x814729, mid, 0.32, r - 0.45, length, 0.29, 0.26);
-          for (let y of [0.53, 1.075])
-            box(
-              edge,
-              y < 1 ? navy : gold,
-              mid,
-              y,
-              r - 0.45,
-              length,
-              0.065,
-              0.085,
+    if (freeTrack(b)) {
+      box(g, navy, 0, -b.h / 2 + 0.06, 18, 17.9, b.h + 0.24, 7.9);
+      box(g, 0xe5b58d, 0, 0.19, 18, 17.7, 0.1, 7.7);
+    } else {
+      box(
+        g,
+        navy,
+        0,
+        -b.h / 2 + 0.06,
+        0,
+        2 * r - 0.25,
+        b.h + 0.24,
+        2 * r - 0.25,
+      );
+      box(
+        g,
+        k === 1 ? 0x68a853 : 0xe5b58d,
+        0,
+        0.19,
+        0,
+        2 * r - 0.4,
+        0.1,
+        2 * r - 0.4,
+      );
+      if (k <= 6) {
+        if (k === 1) {
+          drum(g, cream, 0, 0.27, 0, 12, 0.2, 12, 64);
+          drum(g, 0x15a7b0, 0, 0.38, 0, 11.7, 0.1, 11.7, 64);
+          for (let i = 0; i < 14; i++) {
+            let a = (i * tau) / 14;
+            drum(
+              g,
+              0x6dab5a,
+              Math.sin(a) * 7,
+              0.56,
+              Math.cos(a) * 7,
+              1,
+              0.25,
+              0.94,
+              9,
             );
-          for (let j = 0; j < length; j += 0.36) {
-            const x = d * (opening + j);
-            box(edge, navy, x, 0.79, r - 0.45, 0.035, 0.6, 0.035);
+            ball(
+              g,
+              i % 2 ? plum : cream,
+              Math.sin(a) * 7,
+              0.84,
+              Math.cos(a) * 7,
+              0.57,
+              0.48,
+              0.57,
+            );
           }
-          for (let j = 0; j < length; j += 2.16)
-            railPost(edge, d * (opening + j), r - 0.45);
-          if (d === 1) burgee(edge, r, i % 2 ? coral : mint);
+          for (let i = 0; i < 5; i++)
+            drum(
+              g,
+              i % 2 ? gold : cream,
+              0,
+              0.76 + i * 0.72,
+              0,
+              3 - i * 0.54,
+              0.7,
+              0.83,
+            );
+          for (let i = 0; i < 12; i++) {
+            let a = (i * tau) / 12;
+            let water = new T.QuadraticBezierCurve3(
+              new V(0, 3.7, 0),
+              new V(3 * Math.sin(a), 6, 3 * Math.cos(a)),
+              new V(5 * Math.sin(a), 0.5, 5 * Math.cos(a)),
+            );
+            mesh(g, new T.TubeGeometry(water, 16, 0.09, 5), 0xc6ffff);
+          }
+        } else {
+          drum(g, cream, 0, 0.25, 0, r * 0.95, 0.04, r * 0.95, 64);
+          drum(
+            g,
+            k === 6 ? 0x319799 : 0xca7951,
+            0,
+            0.28,
+            0,
+            r * 0.86,
+            0.035,
+            r * 0.86,
+            64,
+          );
+          for (let f of k === 4 ? [] : k === 5 ? [0.82] : [0.82, 0.77, 0.44])
+            ring(g, gold, r * f, 0.31, 0.05).rotation.x = Math.PI / 2;
         }
-        batch(edge, true);
-        if (k === 5 || k === 3) {
-          // Keep each fence's original static geometry and LOD for
-          // inspection, but submit all four sides with one material.
-          edge.updateMatrix();
-          const fence = edge.children[0] as T.Mesh;
-          fence.geometry.applyMatrix4(edge.matrix);
-          fence.geometry.userData.detail.applyMatrix4(edge.matrix);
-          fences.push(fence);
-          g.remove(edge);
+        const fences: T.Mesh[] = [];
+        for (let i = 0; i < 4; i++) {
+          let edge = group(g);
+          edge.rotation.y = (i * Math.PI) / 2;
+          for (let d of [-1, 1]) {
+            const opening = i === 0 && d * b.exitOffset > 0 ? 5.38 : 2.1;
+            let length = r - opening;
+            let mid = d * (opening + length / 2 - 0.13);
+            box(edge, 0x814729, mid, 0.32, r - 0.45, length, 0.29, 0.26);
+            for (let y of [0.53, 1.075])
+              box(
+                edge,
+                y < 1 ? navy : gold,
+                mid,
+                y,
+                r - 0.45,
+                length,
+                0.065,
+                0.085,
+              );
+            for (let j = 0; j < length; j += 0.36) {
+              const x = d * (opening + j);
+              box(edge, navy, x, 0.79, r - 0.45, 0.035, 0.6, 0.035);
+            }
+            for (let j = 0; j < length; j += 2.16)
+              railPost(edge, d * (opening + j), r - 0.45);
+            if (d === 1) burgee(edge, r, i % 2 ? coral : mint);
+          }
+          batch(edge, true);
+          if (k === 5 || k === 3) {
+            // Keep each fence's original static geometry and LOD for
+            // inspection, but submit all four sides with one material.
+            edge.updateMatrix();
+            const fence = edge.children[0] as T.Mesh;
+            fence.geometry.applyMatrix4(edge.matrix);
+            fence.geometry.userData.detail.applyMatrix4(edge.matrix);
+            fences.push(fence);
+            g.remove(edge);
+          }
         }
-      }
-      if (fences.length) {
-        const runs = fences.map((m) => m.geometry);
-        const near = mergeGeometries(runs, true);
-        near.userData.detail = mergeGeometries(
-          runs.map((m) => m.userData.detail),
-          true,
-        );
-        const rails = new T.Mesh(near, solid);
-        rails.name = k === 3 ? "laurel-fences" : "tide-fences";
-        rails.castShadow = rails.receiveShadow = rails.userData.keep = true;
-        g.add(rails);
+        if (fences.length) {
+          const runs = fences.map((m) => m.geometry);
+          const near = mergeGeometries(runs, true);
+          near.userData.detail = mergeGeometries(
+            runs.map((m) => m.userData.detail),
+            true,
+          );
+          const rails = new T.Mesh(near, solid);
+          rails.name = k === 3 ? "laurel-fences" : "tide-fences";
+          rails.castShadow = rails.receiveShadow = rails.userData.keep = true;
+          g.add(rails);
+        }
       }
     }
     if (k <= 6) {
@@ -2682,22 +2697,27 @@ export function model(b: Building) {
   if (k === 1) {
     const track = rail(b.points, b.bend);
     duration = track.time;
+    const custom = "roll" in track,
+      count = custom ? Math.ceil(track.length * 2.45) : 260,
+      ties = custom ? Math.ceil(track.length / 1.05) : 100;
     const pose = (u) => {
       let p = track.curve.getPointAt(u),
         d = track.curve.getTangentAt(u),
         side = new V(d.z, 0, -d.x).normalize();
-      return { p, d, side };
+      const bank = custom ? track.roll(u) : 0;
+      if (bank) side.applyAxisAngle(d, bank);
+      return { p, d, side, bank };
     };
     for (let side of [-1, 1]) {
-      let pts = Array.from({ length: 180 }, (_, i) => {
-        let q = pose(i / 180);
+      let pts = Array.from({ length: custom ? count : 180 }, (_, i) => {
+        let q = pose(i / (custom ? count : 180));
         return q.p.addScaledVector(q.side, 0.65 * side);
       });
       mesh(
         g,
         new T.TubeGeometry(
           new T.CatmullRomCurve3(pts, true),
-          260,
+          count,
           0.125,
           8,
           true,
@@ -2707,25 +2727,68 @@ export function model(b: Building) {
     }
     mesh(
       g,
-      new T.TubeGeometry(track.curve, 260, 0.21, 8, true),
+      new T.TubeGeometry(track.curve, count, 0.21, 8, true),
       navy,
       0,
       -0.34,
     );
-    for (let i = 0; i < 100; i++) {
-      let { p, d } = pose(i / 100);
-      box(g, cream, p.x, p.y - 0.14, p.z, 1.7, 0.18, 0.22).lookAt(
+    for (let i = 0; i < ties; i++) {
+      let { p, d, bank } = pose(i / ties);
+      const tie = box(g, cream, p.x, p.y - 0.14, p.z, 1.7, 0.18, 0.22);
+      tie.lookAt(
         p
           .clone()
           .add(d)
           .add(new V(0, -0.14, 0)),
       );
-      if (i % 5 === 0) {
-        drum(g, mint, p.x, p.y / 2, p.z, 0.19, p.y - 0.25, 0.15, 10);
-        drum(g, cream, p.x, 0.39, p.z, 0.45, 0.5);
+      if (bank) tie.rotateZ(bank);
+      if (custom) {
+        const j = Math.floor(
+          track.curve.getUtoTmapping(i / ties, 0) * b.points.length,
+        );
+        const drive = b.points[j][4];
+        if (drive) {
+          const strip = box(
+            g,
+            drive === 1 ? gold : drive === 2 ? mint : navy,
+            p.x,
+            p.y - 0.04,
+            p.z,
+            0.24,
+            0.11,
+            0.74,
+          );
+          strip.lookAt(
+            p
+              .clone()
+              .add(d)
+              .add(new V(0, -0.04, 0)),
+          );
+          strip.rotateZ(bank);
+        }
+      }
+    }
+    const piers = custom
+      ? (b.piers ?? [])
+      : Array.from({ length: 20 }, (_, i) => ({ u: i / 20, base: 0 }));
+    for (const { u, base } of piers) {
+      const { p, d, side } = pose(u);
+      {
+        drum(
+          g,
+          mint,
+          p.x,
+          (p.y + base) / 2,
+          p.z,
+          0.19,
+          p.y - base - 0.25,
+          0.15,
+          10,
+        );
+        drum(g, cream, p.x, base + 0.39, p.z, 0.45, 0.5);
         drum(g, 0xa9babb, p.x, p.y - 0.52, p.z, 0.245, 0.26);
-        drum(g, navy, p.x, 0.66, p.z, 0.34, 0.07, 0.34, 12);
-        const side = new V(d.z, 0, -d.x).normalize();
+        drum(g, navy, p.x, base + 0.66, p.z, 0.34, 0.07, 0.34, 12);
+
         for (const sign of [-1, 1]) {
           const shoulder = p.clone().addScaledVector(side, 0.64 * sign);
           bar(
@@ -2765,14 +2828,14 @@ export function model(b: Building) {
       tick = (t) => {
         prev(t);
         const u = (track.at(t) + 1 - (j * 2.48) / length + track.start) % 1;
-        const { p, d } = pose(u);
+        const { p, d, bank } = pose(u);
         for (let i = 0; i < 2; i++) {
           const bogie = pose((u + 1 + (i ? 0.68 : -0.68) / length) % 1);
           frame.position.copy(bogie.p);
           frame.rotation.set(
             -Math.asin(bogie.d.y),
             Math.atan2(bogie.d.x, bogie.d.z),
-            0,
+            bogie.bank,
             "YXZ",
           );
           frame.updateMatrix();
@@ -2784,7 +2847,7 @@ export function model(b: Building) {
         }
         car.position.copy(p);
         car.quaternion.setFromUnitVectors(new V(0, 0, 1), d);
-        car.rotation.set(-Math.asin(d.y), Math.atan2(d.x, d.z), 0, "YXZ");
+        car.rotation.set(-Math.asin(d.y), Math.atan2(d.x, d.z), bank, "YXZ");
       };
     }
   }
