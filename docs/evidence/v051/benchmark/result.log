@@ -1,0 +1,2 @@
+normal {'guests': 139, 'ms': 785.6000000014901, 'submit': 6.399999998509884, 'calls': 97, 'triangles': 219972}
+incident {'guests': 139, 'ms': 862.5, 'submit': 5.0999999940395355, 'calls': 98, 'triangles': 220116}

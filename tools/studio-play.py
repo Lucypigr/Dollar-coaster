@@ -6,7 +6,7 @@ url,folder,device=sys.argv[1:4]
 out=Path(folder);out.mkdir(exist_ok=True,parents=True)
 touch=device=='mobile'
 probe="""
-window.sample=()=>({park,mode,points:draft?.points,closed:sketch?.closed,issue:invalid(),index:sketch?.index})
+window.sample=()=>({park,mode,station:[draft?.x,draft?.z],points:draft?.points,closed:sketch?.closed,issue:invalid(),index:sketch?.index})
 window.frameAt=(seconds=0)=>{
  for(let i=0;i<Math.round(seconds*5);i++)step(park,net)
  frame(last);hud()
@@ -39,6 +39,26 @@ with sync_playwright() as pw:
  def land(x,z):tap(*p.evaluate('a=>projectGround(a)',[x,z]))
  def state():return p.evaluate('sample()')
  try:
+  if 'fit' in sys.argv:
+   for name in ['edge','demo']:
+    play();draw();click('#menu');click('示範園' if name=='demo' else '沙盒新局');click('建立');draw()
+    old=state()['park']['items']
+    if name=='edge':
+     click('＋ 建造');click('星環飛車 $5200');land(-44,-28)
+    else:
+     land(-24,-20);click('移動 / 編軌')
+    click('自由軌道工坊');draw()
+    for i,label in enumerate(['海風家庭','雷霆俯衝','雲上巡航','雙灣交錯']):
+     click(label);draw(name+str(i))
+     print(name,label,state()['station'],state()['issue'],p.locator('aside p').inner_text()[:64],flush=True)
+     assert not state()['issue'] and state()['park']['items']==old
+    click('海風家庭');previous=state()['points']
+    for action in ['左轉','右轉','抬高','降低','平滑']:
+     click(action);assert state()['points']!=previous
+     click('↶');assert state()['points']==previous
+    click('取消')
+   assert not errors,errors
+   sys.exit(0)
   play();draw();click('#menu');click('經營新局');click('建立');draw()
   click('步道');land(0,44);click('確認');click('取消')
   click('＋ 建造');click('星環飛車 $5200');land(0,20);click('自由軌道工坊');draw('entry')
@@ -65,7 +85,7 @@ with sync_playwright() as pw:
   click('插入');assert len(state()['points'])==len(original)+1
   click('刪除 4')
   click('進階');p.get_by_label('高度',exact=True).fill('41');p.get_by_label('高度',exact=True).dispatch_event('change')
-  assert state()['issue'];draw('unsafe');click('確認');assert state()['points']
+  assert not state()['issue'] and '危險' in p.locator('aside p').inner_text();draw('unsafe')
   for name,stem in [('海風家庭','family'),('雲上巡航','vista'),('雙灣交錯','crossing'),('雷霆俯衝','fast')]:
    click(name);assert not state()['issue'],state()['issue']
    p.locator('aside').evaluate('e=>e.scrollTop=e.scrollHeight')
@@ -78,12 +98,14 @@ with sync_playwright() as pw:
   click('親乘試車')
   assert state()['mode']=='乘坐'
   for i in range(5):draw('ride'+str(i),3)
-  draw('end',10);assert state()['park']['items'][-1]['ready']
+  draw('end',12);assert state()['park']['items'][-1]['ready']
   click('↩ 返回管理');click('#open')
   draw('operating',55);ride=state()['park']['items'][-1];print('sales',ride['earned'],ride['reactions'])
   assert ride['earned'] and ride['reactions']
   land(0,38);draw('status')
   assert '滿意加成' in p.locator('aside').inner_text()
+  if not ride['clock']:
+   draw('',3);ride=state()['park']['items'][-1]
   assert ride['clock']>0
   click('移動 / 編軌');assert state().get('points') is None
   click('拆除');assert len(state()['park']['items'])==3

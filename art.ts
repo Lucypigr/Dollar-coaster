@@ -1,3 +1,4 @@
+import { upset } from "./incident.ts";
 import { freeTrack } from "./flight.ts";
 import { steps, stepZ, stepLevel, front as towerFront } from "./aurora.ts";
 import { painted, strand, blanket, embroidery } from "./laurel.ts";
@@ -2825,10 +2826,29 @@ export function model(b: Building) {
       for (const x of [-0.46, 0.46]) eye(car, x, 0.77 + seatLens[1], 0);
       car.add(body.clone());
       let prev = tick;
-      tick = (t) => {
-        prev(t);
+      const delta = new T.Matrix4(),
+        inverse = new T.Matrix4();
+      tick = (t, acc = 0) => {
+        prev(t, acc);
         const u = (track.at(t) + 1 - (j * 2.48) / length + track.start) % 1;
         const { p, d, bank } = pose(u);
+        car.position.copy(p);
+        car.quaternion.setFromUnitVectors(new V(0, 0, 1), d);
+        car.rotation.set(-Math.asin(d.y), Math.atan2(d.x, d.z), bank, "YXZ");
+
+        if (b.incident) {
+          const motion = upset(b.incident, j, p.y, acc);
+          car.updateMatrix();
+          inverse.copy(car.matrix).invert();
+          car.translateX(motion.x);
+          car.translateZ(motion.z);
+          car.position.y += motion.y;
+          car.rotateZ(motion.roll);
+          car.rotateX(motion.pitch);
+          car.rotateY(motion.yaw);
+          car.updateMatrix();
+          delta.multiplyMatrices(car.matrix, inverse);
+        }
         for (let i = 0; i < 2; i++) {
           const bogie = pose((u + 1 + (i ? 0.68 : -0.68) / length) % 1);
           frame.position.copy(bogie.p);
@@ -2839,15 +2859,13 @@ export function model(b: Building) {
             "YXZ",
           );
           frame.updateMatrix();
+          if (b.incident) frame.matrix.premultiply(delta);
           axle.setMatrixAt(2 * j + i, frame.matrix);
         }
         if (j === 3) {
           axle.instanceMatrix.needsUpdate = true;
           axle.computeBoundingSphere();
         }
-        car.position.copy(p);
-        car.quaternion.setFromUnitVectors(new V(0, 0, 1), d);
-        car.rotation.set(-Math.asin(d.y), Math.atan2(d.x, d.z), bank, "YXZ");
       };
     }
   }

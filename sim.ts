@@ -7,6 +7,8 @@ import {
   quote,
   review,
   type Pier,
+  worse,
+  type Hazard,
 } from "./flight.ts";
 import { span, runningTime, passenger, rotations } from "./station.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
@@ -191,6 +193,12 @@ export function make(k, x, z, a = 0) {
     test: 0,
     ready: k !== 1,
     exitOffset: 0,
+    hazard: null as Hazard | null,
+    incident: null as Incident | null,
+    lastIncident: null as Incident | null,
+    tested: false,
+    accepted: false,
+    pending: false,
     piers: undefined as Pier[],
     reactions: 0,
     sentiment: 0,
@@ -203,6 +211,7 @@ export type Building = ReturnType<typeof make>;
 export function fresh(demo = false, free = false) {
   const s = {
     version: 1,
+    reputation: 100,
     free,
     cash: 10000,
     income: 0,
@@ -258,7 +267,7 @@ export function fresh(demo = false, free = false) {
   return s;
 }
 export type Park = ReturnType<typeof fresh>;
-export function conflict(s: Park, b: Building) {
+export function conflict(s: Park, b: Building, loading = false) {
   if (freeTrack(b)) {
     if (!validNodes(b.points)) return "請閉合軌道並檢查節點";
     const f = profile(b.points);
@@ -280,7 +289,7 @@ export function conflict(s: Park, b: Building) {
       (o) =>
         o.id !== b.id &&
         (freeTrack(o)
-          ? obstructs(o, b, r)
+          ? !loading && obstructs(o, b, r)
           : Math.max(Math.abs(b.x - o.x), Math.abs(b.z - o.z)) <
             r + 2 * types[o.k][1] - 0.01),
     )
@@ -344,8 +353,121 @@ export function queueFor(s: Park, b: Building) {
 }
 // A player can take the front-seat view of a running cycle or initiate a
 // departure. Only simulated customers pay, once, at the actual departure.
+export type Incident = {
+  kind: Hazard["kind"];
+  time: number;
+  elapsed: number;
+  trial: boolean;
+  injured: number;
+  loss: number;
+  segment: number;
+  speed: number;
+};
+export function configure(s: Park, b: Building) {
+  const layout = survey(s, b, types);
+  b.piers = layout.piers;
+  b.hazard = worse(profile(b.points).risk, layout.risk);
+}
+export function needsConsent(b: Building) {
+  return (b.hazard?.severity ?? 0) >= 30;
+}
+export function permission(b: Building) {
+  return !needsConsent(b) || !!(b.tested && b.accepted);
+}
+export function approveRisk(b: Building) {
+  if (
+    !b.tested ||
+    !needsConsent(b) ||
+    b.clock ||
+    b.test ||
+    b.fix ||
+    b.age >= 180 ||
+    b.incident
+  )
+    return false;
+  b.accepted = b.ready = true;
+  return true;
+}
+export function startTrial(b: Building) {
+  if (b.clock || b.test || b.fix || b.age >= 180 || b.incident) return false;
+  b.ready = b.accepted = b.tested = false;
+  b.test = b.cycle;
+  return true;
+}
+export function occurrence(b: Building) {
+  const h = b.hazard;
+  if (!h || h.severity < 30) return 0;
+  return h.kind === "失速" || h.kind === "撞擊"
+    ? 1
+    : Math.min(0.9, h.severity / 125);
+}
+function emergency(s: Park, b: Building, dt: number) {
+  const h = b.hazard;
+  if (!h || (!b.test && !b.clock)) return false;
+  if (!b.incident) {
+    const f = profile(b.points),
+      t = f.seconds[h.index];
+    if (!occurrence(b) || (!b.test && !b.pending) || ridePhase(b, dt) < t)
+      return false;
+    const trial = !!b.test,
+      impact = h.kind === "脫軌" || h.kind === "撞擊";
+    const ev: Incident = (b.incident = {
+      kind: h.kind,
+      time: t,
+      elapsed: 0,
+      trial,
+      injured: 0,
+      loss: 0,
+      segment: f.samples[h.index].segment + 1,
+      speed: f.samples[h.index].speed,
+    });
+    b.ready = b.accepted = b.pending = false;
+    for (const p of s.people)
+      if (p.target === b.id) {
+        if (p.state === "ride") {
+          p.injured =
+            impact && (p.seat === 0 || Math.random() < h.severity / 200);
+          if (p.injured) ev.injured++;
+          p.happy = Math.max(0, p.happy - (p.injured ? 65 : 30));
+          p.tired = 160;
+        } else {
+          p.target = 0;
+          p.state = "choose";
+        }
+      }
+    if (!trial) {
+      ev.loss = 80 + b.batch * (b.price + 30) + ev.injured * 180;
+      s.cash -= ev.loss;
+      s.cost += ev.loss;
+      s.reputation = Math.max(
+        10,
+        (s.reputation ?? 100) - (impact ? 18 : 6) - ev.injured * 2,
+      );
+      b.age = 180;
+    }
+  }
+  const ev = b.incident;
+  ev.elapsed += dt;
+  if (ev.elapsed >= (ev.trial ? 4 : 9)) {
+    const [x, z] = port(b, true);
+    for (const p of s.people)
+      if (p.target === b.id && p.state === "ride") {
+        p.state = "choose";
+        p.last = b.id;
+        p.x = x + p.lane * 0.7;
+        p.z = z;
+        delete p.seat;
+      }
+    b.lastIncident = ev;
+    b.incident = null;
+    b.tested = ev.trial;
+    b.batch = b.test = b.clock = 0;
+  }
+  return true;
+}
+
 function dispatch(s: Park, b: Building, manual: boolean) {
-  if (b.clock) return;
+  if (b.clock || !permission(b)) return;
   const queue = s.open ? queueFor(s, b) : [];
   const cap = types[b.k][4];
   if (!manual && (!queue.length || (queue[0].wait < 4 && queue.length < cap)))
@@ -368,16 +490,26 @@ function dispatch(s: Park, b: Building, manual: boolean) {
     if (b.k === 5) b.paired = true;
     b.batch = b.k <= 6 ? occupied : 0;
     b.clock = span(b);
+    if (b.hazard) b.pending = Math.random() < occurrence(b);
   }
 }
 export function board(s: Park, net: ReturnType<typeof roads>, b: Building) {
-  if (b.k < 1 || b.k > 6 || !b.ready || b.test || b.age >= 180 || b.fix)
+  if (
+    !permission(b) ||
+    b.k < 1 ||
+    b.k > 6 ||
+    !b.ready ||
+    b.test ||
+    b.age >= 180 ||
+    b.fix
+  )
     return "請先完成試車或維修";
   if (!b.clock && net.missing(b)) return net.missing(b);
   dispatch(s, b, true);
   return "";
 }
 export function ridePhase(b: Building, acc = 0) {
+  if (b.incident) return b.incident.time;
   if (b.clock) return runningTime(b, acc);
   return b.test ? Math.min(b.cycle, Math.max(0, b.cycle - b.test + acc)) : 0;
 }
@@ -388,7 +520,7 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
   if (
     s.open &&
     people.length < 155 &&
-    Math.random() < dt * 1.6 &&
+    Math.random() < dt * 1.6 * ((s.reputation ?? 100) / 100) &&
     shops.some((b) => net.linked(b) && b.ready)
   ) {
     people.push({
@@ -411,6 +543,7 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
   let workers = s.staff,
     expense = s.staff * 0.36 * dt;
   for (let b of shops) {
+    if (b.k === 1 && emergency(s, b, dt)) continue;
     if (b.fix && workers > 0) {
       workers--;
       b.fix = Math.max(0, b.fix - dt);
@@ -419,7 +552,10 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
     }
     if (b.test) {
       b.test = Math.max(0, b.test - dt);
-      if (!b.test) b.ready = true;
+      if (!b.test) {
+        b.tested = true;
+        b.ready = permission(b);
+      }
       continue;
     }
     if ((!net.linked(b) && !b.clock) || !b.ready) continue;
@@ -443,6 +579,8 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
           delete p.seat;
           p.last = b.id;
           p.visits++;
+          if (s.reputation < 100)
+            s.reputation = Math.min(100, s.reputation + 0.2);
           const opinion = freeTrack(b) ? review(b, p) : 0;
           if (freeTrack(b)) {
             b.reactions = (b.reactions || 0) + 1;
@@ -453,7 +591,11 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
           if (b.k >= 8) p.tired = 0;
         }
       }
-      if (!b.clock) b.batch = 0;
+      if (!b.clock) {
+        b.batch = 0;
+        b.pending = false;
+        if (!permission(b)) b.ready = false;
+      }
     } else if (b.age < 180 && s.open) {
       dispatch(s, b, false);
     }
@@ -468,7 +610,7 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
     let b = shops.find((b) => b.id === p.target);
     if (
       p.target &&
-      (!b || !net.linked(b) || !s.open || b.age >= 180 || b.fix)
+      (!b || !b.ready || !net.linked(b) || !s.open || b.age >= 180 || b.fix)
     ) {
       p.state = "choose";
       p.target = 0;

@@ -13,6 +13,7 @@ export class Sketch {
   drag: null | { id: number; start: number[]; y: number; original: string } =
     null;
   bad = -1;
+  note = "";
   b: Building;
   cam: T.Camera;
   constructor(b: Building, cam: T.Camera, canvas: HTMLCanvasElement) {
@@ -210,6 +211,11 @@ export class Sketch {
       if (this.closed) line(pts.at(-1), pts[0], "#ffd878", 5);
     } else {
       const f = profile(this.nodes),
+        danger = new Set(
+          f.dangers
+            .filter((h) => h.severity >= 30)
+            .map((h) => f.samples[h.index].segment),
+        ),
         path = f.samples.map((s) => this.screen(s.p.toArray()));
       for (const width of [8, 4])
         path.forEach((p, i) => {
@@ -219,7 +225,8 @@ export class Sketch {
             path[(i + 1) % path.length],
             width === 8
               ? "#143747"
-              : this.bad >= 0 && s.segment === f.samples[this.bad]?.segment
+              : danger.has(s.segment) ||
+                  (this.bad >= 0 && s.segment === f.samples[this.bad]?.segment)
                 ? "#ff413a"
                 : s.warning.startsWith("慢")
                   ? "#7acaff"

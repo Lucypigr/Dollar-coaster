@@ -52,7 +52,7 @@ export function design(n: number) {
       [18, 23, -25],
       [6, 24, -36],
       [-9, 13, -32],
-      [-14, 4, -13],
+      [-19, 6, -13],
       [-23, 8, 0],
       [-18, 4, 11],
     ],
@@ -105,7 +105,7 @@ export function design(n: number) {
         : i === layouts[n].length - 1
           ? 3
           : n === 1 && i === 3
-            ? 2
+            ? 3
             : n === 2
               ? 3
               : 0,
@@ -121,14 +121,20 @@ class Route extends Curve<V> {
     this.pts = nodes.map(([x, y, z]) => new V(x, y, z));
     const a = this.pts;
     this.arcLengthDivisions = a.length * 100;
-    this.tangents = a.map((p, i) =>
-      i < 2
-        ? new V(14, 0, 0)
-        : a[(i + 1) % a.length]
-            .clone()
-            .sub(a[i - 1])
-            .multiplyScalar(nodes[i][5]),
-    );
+    // Unit chord directions avoid letting a long neighbour reverse a short span.
+    this.tangents = a.map((p, i) => {
+      if (i < 2) return new V(1, 0, 0);
+      const left = p.clone().sub(a[i - 1]),
+        right = a[(i + 1) % a.length].clone().sub(p);
+      const dl = left.length(),
+        dr = right.length();
+      return left
+        .normalize()
+        .multiplyScalar(dr)
+        .addScaledVector(right.normalize(), dl)
+        .normalize()
+        .multiplyScalar(nodes[i][5] * 2);
+    });
   }
   getPoint(t: number, out = new V()) {
     const n = this.pts.length,
@@ -136,14 +142,51 @@ class Route extends Curve<V> {
       i = Math.floor(w) % n,
       j = (i + 1) % n,
       f = w - Math.floor(w),
-      s = f * f * (3 - 2 * f);
+      s = f * f * (3 - 2 * f),
+      chord = this.pts[i].distanceTo(this.pts[j]);
     return out
       .copy(this.pts[i])
       .multiplyScalar(1 - s)
       .addScaledVector(this.pts[j], s)
-      .addScaledVector(this.tangents[i], f * (1 - f) ** 2)
-      .addScaledVector(this.tangents[j], f * f * (f - 1));
+      .addScaledVector(this.tangents[i], chord * f * (1 - f) ** 2)
+      .addScaledVector(this.tangents[j], chord * f * f * (f - 1));
   }
+}
+export type Hazard = {
+  kind: "失速" | "急停" | "撞擊" | "脫軌";
+  index: number;
+  severity: number;
+  message: string;
+};
+export function radius(a: V, b: V, c: V) {
+  const u = b.clone().sub(a),
+    v = c.clone().sub(b),
+    area = u.clone().cross(v).length();
+  if (Math.min(u.length(), v.length()) < 1e-6) return NaN;
+  return area < 1e-10
+    ? Infinity
+    : (u.length() * v.length() * a.distanceTo(c)) / (2 * area);
+}
+export function worse(a: Hazard | null, b: Hazard | null) {
+  if (!a) return b;
+  if (!b) return a;
+  if (a.kind === "失速" && a.index <= b.index) return a;
+  if (b.kind === "失速" && b.index <= a.index) return b;
+  return a.severity >= b.severity ? a : b;
+}
+export function rating(h: Hazard | null) {
+  const score = 100 - (h?.severity ?? 0);
+  return {
+    score,
+    label:
+      score < 35
+        ? "極度危險"
+        : score < 70
+          ? "危險"
+          : score < 95
+            ? "注意"
+            : "安全",
+  };
 }
 const clamp = (x: number, m = 100) => Math.max(0, Math.min(m, x));
 export function flight(nodes: number[][]) {
@@ -181,6 +224,13 @@ export function flight(nodes: number[][]) {
       warning: "",
     };
   });
+  const dangers: Hazard[] = [];
+  const flag = (
+    index: number,
+    kind: Hazard["kind"],
+    severity: number,
+    message: string,
+  ) => dangers.push({ index, kind, severity, message });
   let error = "",
     bad = -1;
   function fail(i: number, msg: string) {
@@ -194,13 +244,27 @@ export function flight(nodes: number[][]) {
   const tangents = samples.map(({ p }, i) =>
     samples[(i + 1) % n].p.clone().sub(p),
   );
-  const limits = samples.map(({ p, drive }, i) => {
+  const diagnostics = samples.map(({ p }, i) => {
     const d = tangents[i],
-      angle = d.angleTo(tangents[(i + n - 1) % n]),
-      r = ds / Math.max(angle, 1e-6);
-    if (d.length() < ds * 0.86 || r < 1.95)
-      fail(i, "轉向過急，拉開節點或加大曲率半徑");
-    if (Math.abs(d.y) > ds * 0.78 || p.y > 43) fail(i, "坡度過大，延長坡道");
+      before = samples[(i + n - 1) % n].p,
+      after = samples[(i + 1) % n].p;
+    const r = radius(before, p, after),
+      gap = d.length(),
+      grade = Math.abs(d.y) / Math.max(1e-8, gap);
+    if (!Number.isFinite(gap) || gap < 1e-5 || Number.isNaN(r))
+      fail(i, "軌道重疊或折回原點，請分開節點");
+    return { r, gap, grade, ds };
+  });
+  for (let j = 0; j < nodes.length; j++)
+    if (curve.pts[j].distanceTo(curve.pts[(j + 1) % nodes.length]) < 0.12)
+      fail(
+        Math.max(
+          0,
+          samples.findIndex((s) => s.segment === (j + 1) % nodes.length),
+        ),
+        "兩點幾乎重疊，請移開或刪除一點",
+      );
+  const limits = samples.map(({ p, drive }, i) => {
     if (
       Math.abs(p.x) < 8 &&
       p.z > 13 &&
@@ -208,8 +272,9 @@ export function flight(nodes: number[][]) {
       p.y < 8 &&
       Math.min(i, n - i) * ds > 12
     )
-      fail(i, "撞到車站，繞開月台");
-    return Math.min(drive === 3 ? 6 : drive === 1 ? 7 : 26, Math.sqrt(17 * r));
+      flag(i, "撞擊", 90, "可能撞上月台，請繞開車站");
+    // Only marked brake/chain sections and the station impose a target speed.
+    return drive === 3 ? 6 : drive === 1 ? 7 : Infinity;
   });
   // Non-adjacent swept volumes in neighbouring 4m cells.
   const cells = new Map<string, number[]>();
@@ -225,7 +290,7 @@ export function flight(nodes: number[][]) {
             Math.abs(p.y - q.y) < 4.2 &&
             Math.hypot(p.x - q.x, p.z - q.z) < 3.3
           )
-            fail(i, "軌道交錯，增加高差至 4.2m 以上");
+            flag(i, "撞擊", 92, "軌道交錯，請把上層拉高或改道");
         }
     const key = x + "," + z;
     if (!cells.has(key)) cells.set(key, []);
@@ -253,7 +318,8 @@ export function flight(nodes: number[][]) {
       Math.sqrt(v * v + (s.drive === 2 ? 12 : 8) * ds),
       Math.sqrt(Math.max(0, energy, motor ? (s.drive === 1 ? 36 : 324) : 0)),
     );
-    if (i < n - 1 && next < 0.35) fail(i, "失速，於上坡前加提升鏈或推進");
+    if (i < n - 1 && next < 0.35)
+      flag(i, "失速", 80, "可能失速卡在坡道，請在上坡前加提升鏈");
     speed.push(next);
     seconds.push(seconds[i] + (2 * ds) / Math.max(0.35, v + next));
     const a = d
@@ -273,7 +339,27 @@ export function flight(nodes: number[][]) {
     prev = s.g;
     if (d.y < -0.13 * ds) drops += -d.y * v;
     if (s.p.y > 9 && v < 10) scenic += ds;
-    if (s.g > 2.8 || lat > 1.9) fail(i, "加速度超限，彎前煞車或放寬彎道");
+    const { r, grade, gap } = diagnostics[i];
+    const load = Math.max(s.g / 2.8, lat / 1.9);
+    if (gap < ds * 0.86) flag(i, "急停", 72, "軌道突然折返，請拉開節點並平滑");
+    if (r < 1.95)
+      flag(
+        i,
+        "脫軌",
+        Math.round(clamp(40 + v * 3 + 12 * (1.95 - r), 96)),
+        "轉彎太急，可能脫軌，請拉寬彎道",
+      );
+    if (grade > 0.78 || s.p.y > 43)
+      flag(i, "急停", 55, "坡太陡，可能急停，請拉長坡道");
+    if (load > 1)
+      flag(
+        i,
+        load > 1.17 ? "脫軌" : "急停",
+        Math.round(clamp(42 + (load - 1) * 95, 98)),
+        "速度太快，乘客可能受傷，請在彎前煞車",
+      );
+    else if (load > 0.82) flag(i, "急停", 18, "這段較顛簸，可提前煞車");
+
     s.warning =
       lat > 0.8
         ? "側力大，調整側傾"
@@ -299,7 +385,12 @@ export function flight(nodes: number[][]) {
         nausea * 0.12,
     ),
   );
+  const risk = dangers.reduce<Hazard | null>(worse, null);
   return {
+    risk,
+    diagnostics,
+    seconds,
+    dangers,
     curve,
     length,
     start,
@@ -409,7 +500,12 @@ export function survey(
   const run = profile(b.points),
     piers: Pier[] = [],
     others = s.items.filter((o) => o.id !== b.id);
+  let risk: Hazard | null = null;
+  const strike = (i: number, message: string) => {
+    risk = worse(risk, { index: i, kind: "撞擊", severity: 94, message });
+  };
   const fail = (i: number, msg: string) => ({
+    risk,
     error: "第 " + (run.samples[i].segment + 1) + " 段 · " + msg,
     bad: i,
     piers,
@@ -463,8 +559,8 @@ export function survey(
       (Math.abs(x) < 6 && z > 48)
     )
       return fail(i, "拉回園內並避開大門");
-    if (y - height < 1.35) return fail(i, "軌道太低，抬高或整地");
-    let post = true;
+    if (y - height < 1.35) strike(i, "軌道太低，請抬高或整地");
+    let post = y - height >= 1.35;
     for (const o of fixed) {
       const gap =
         Math.max(Math.abs(x - o.x), Math.abs(z - o.z)) - types[o.k][1] * 2;
@@ -473,22 +569,22 @@ export function survey(
         gap < 1.7 &&
         y < o.h + [4.8, 45, 27, 10, 45, 18, 23, 8, 7, 4, 4, 15, 7, 3][o.k]
       )
-        return fail(i, "避開" + types[o.k][0] + "或提高淨空");
+        strike(i, "避開" + types[o.k][0] + "或提高淨空");
     }
     for (const t of tracks) {
       if (platform(t.o, x, z, 1.7)) {
-        if (y < 8) return fail(i, "避開其他月台");
+        if (y < 8) strike(i, "避開其他月台");
         post = false;
       }
       for (const p of t.pts)
         if (Math.hypot(p.x - x, p.z - z) < 3.4) {
-          if (Math.abs(p.y - y) < 4.2) return fail(i, "與其他列車過近");
+          if (Math.abs(p.y - y) < 4.2) strike(i, "與其他列車過近");
           if (p.y < y) post = false;
         }
       if (
         t.posts.some((q) => q.y > y - 1 && Math.hypot(q.x - x, q.z - z) < 2.2)
       )
-        return fail(i, "避開其他支柱");
+        strike(i, "避開其他支柱");
     }
     if (
       post &&
@@ -507,13 +603,13 @@ export function survey(
       piers.push({ u: run.samples[i].u, base: height - b.h });
       if (first < 0) first = i;
       if (last >= 0 && (i - last) * ds > 15)
-        return fail(i, "支柱跨度過長，移開下方障礙");
+        strike(i, "支柱跨度過長，移開下方障礙");
       last = i;
     }
   }
   if (last < 0 || (pts.length - last + first) * ds > 15)
-    return fail(0, "月台附近缺少支柱空間");
-  return { error: "", bad: -1, piers };
+    strike(0, "月台附近缺少支柱空間");
+  return { error: "", bad: -1, piers, risk };
 }
 export function obstructs(o: Building, b: Building, r: number) {
   if (platform(o, b.x, b.z, r - 0.01)) return true;
@@ -530,4 +626,61 @@ export function obstructs(o: Building, b: Building, r: number) {
     }) ||
     (o.piers || []).some((p) => near(world(o, f.curve.getPointAt(p.u)), 0.65))
   );
+}
+
+// Fit in station coordinates. Never transform the platform, park or other attractions.
+export function fitting(
+  s: Park,
+  b: Building,
+  types: Parameters<typeof survey>[2],
+  style: number,
+) {
+  const source = design(style);
+  let fallback: number[][] | null = null;
+  for (const scale of [1, 0.88, 0.76, 0.65, 0.56, 0.48, 0.4, 0.33]) {
+    const points = source.map(([x, y, z, bank, drive, t], i) =>
+      i < 2
+        ? [...source[i]]
+        : [
+            Math.sign(x) *
+              (Math.min(7, Math.abs(x)) +
+                Math.max(0, Math.abs(x) - 7) * Math.sqrt(scale)),
+            2 + (y - 2) * scale,
+            16 + (z - 16) * scale,
+            bank,
+            drive,
+            t,
+          ],
+    );
+    const f = profile(points);
+    if (f.error) continue;
+    const layout = survey(s, { ...b, points }, types);
+    if (layout.error) continue;
+    fallback ??= points;
+    if (!layout.risk && (f.risk?.severity ?? 0) < 30)
+      return { points, note: scale === 1 ? "" : "已依空地縮短路線" };
+  }
+  if (style !== 0) {
+    const compact = fitting(s, b, types, 0);
+    if (!compact.note.includes("無法") && !compact.note.includes("風險"))
+      return { points: compact.points, note: "此處改用小型家庭路線" };
+  }
+  return {
+    points: fallback ?? source,
+    note: fallback ? "場地狹窄，請查看風險" : "無法適配，請另選車站位置",
+  };
+}
+export function smoothTrack(nodes: number[][]) {
+  return nodes.map((p, i) => {
+    if (i < 2) return [...p];
+    const a = nodes[i - 1],
+      c = nodes[(i + 1) % nodes.length];
+    const k = 0.22;
+    return [
+      ...p.slice(0, 3).map((x, j) => x * (1 - 2 * k) + k * (a[j] + c[j])),
+      p[3] * 0.8,
+      p[4],
+      0.5,
+    ];
+  });
 }

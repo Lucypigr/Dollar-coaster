@@ -1,0 +1,82 @@
+[
+  {
+    "mode": "live",
+    "view": [
+      -0.32,
+      0.61,
+      104,
+      0
+    ],
+    "ms": 750.6999999955297,
+    "submit": 8.299999997019768,
+    "event": null,
+    "guests": 139,
+    "triangles": 219972,
+    "calls": 97,
+    "error": 0
+  },
+  {
+    "mode": "live",
+    "view": [
+      -0.32,
+      0.61,
+      104,
+      0
+    ],
+    "ms": 785.6000000014901,
+    "submit": 6.700000002980232,
+    "event": null,
+    "guests": 139,
+    "triangles": 219972,
+    "calls": 97,
+    "error": 0
+  },
+  {
+    "mode": "live",
+    "view": [
+      -0.32,
+      0.61,
+      104,
+      0
+    ],
+    "ms": 827.8999999985099,
+    "submit": 4.199999995529652,
+    "event": null,
+    "guests": 139,
+    "triangles": 219972,
+    "calls": 97,
+    "error": 0
+  },
+  {
+    "mode": "live",
+    "view": [
+      -0.32,
+      0.61,
+      104,
+      0
+    ],
+    "ms": 825.2000000029802,
+    "submit": 5.4000000059604645,
+    "event": null,
+    "guests": 139,
+    "triangles": 219972,
+    "calls": 97,
+    "error": 0
+  },
+  {
+    "mode": "live",
+    "view": [
+      -0.32,
+      0.61,
+      104,
+      0
+    ],
+    "ms": 770.8999999985099,
+    "submit": 6.399999998509884,
+    "event": null,
+    "guests": 139,
+    "triangles": 219972,
+    "calls": 97,
+    "error": 0
+  }
+]

@@ -90,7 +90,8 @@ test("distinct styles change preference and comfort, no automatic hill rescue", 
   for (const ride of rides) {
     const old = profile(ride.points);
     for (const p of ride.points.slice(2)) p[4] = 0;
-    assert.match(profile(ride.points).error, /失速/);
+    assert.equal(profile(ride.points).risk.kind, "失速");
+    assert.equal(profile(ride.points).error, "");
     assert.notEqual(old, profile(ride.points));
   }
 });
@@ -193,10 +194,11 @@ test("test laps do not sell; disconnect blocks dispatch, paid riders finish once
     );
   }
 });
-test("the same figure eight is passable at separated levels but rejected when flattened", () => {
+test("the same figure eight has a collision warning and can be built when flattened", () => {
   const { s, b } = fixture(3);
   assert.ok(profile(b.points).length > 215);
   assert.equal(conflict(s, b), "");
   for (const p of b.points.slice(2)) p[1] = 3;
-  assert.match(conflict(s, b), /軌道交錯/);
+  assert.equal(conflict(s, b), "");
+  assert.match(profile(b.points).risk.message, /軌道交錯/);
 });

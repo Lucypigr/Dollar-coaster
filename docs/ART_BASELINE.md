@@ -46,3 +46,7 @@ mkdir "$out/public"
 ## 0.5.0-rc1 星環工坊的候選差異
 
 art.ts 為 ART_0456.sha256 唯一預期差異，保留 47b0745 作為原始程式回復點。新格式使用月台基座取代原 44m 廣場，避免廣場穿過道路或其他設施。保留 Sunline 站房、座艙、輪架、琺瑯、柱帽與斜撐。切線及側傾帶動雙軌、列車與輪組，支柱依地形落腳。新動力條使用既有黃銅、薄荷綠與深藍材質。未調整固定拱門 GI、動態陰影、HDR、省電或清晰遠景。docs/evidence/v050 的 base 與 rc 四鏡位舊園區 PNG 一致。custom 展示新軌道的遠近與晝夜，frames.jpg 與 shipped.jpg 為搭乘抽幀。未取代原 iPhone 驗收基準，待實機與主觀驗收。
+
+## 0.5.1 · 2026-12-26
+
+沿用 iPhone 驗收基線，原 51 項清單保持不動。50 項相符。art.ts 延續 0.5.0-rc1 工坊，增加事故期間同步車體與輪組的局部變換。incident.ts 只在事件中驅動滑移、俯仰與最多 72 個共用火花，保留原模型、曝光、動態陰影、固定 GI 與省電設定。沒有重新烘焙。以 120 人固定場景逐檔 cmp，docs/evidence/v051/park 內 park、dusk、night、close 四張 new.png 均與 v050/rc 位元相同。另看 incident-mobile 的連續影像、cab 與疏散，以及 studio-mobile 和 studio-desktop 搭乘序列。這次未在硬體 GPU 或 iPhone 驗證。上一版工程回復點 03895da，Pages 成品 55b6f3f。回復前保留新版存檔，避免舊版忽略事故狀態。

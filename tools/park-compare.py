@@ -17,18 +17,18 @@ window.editProbe=(source)=>{
  // screenBatch also owns onBeforeRender for trees. Never disable that
  // visibility pass when toggling the fixedShadow furniture path.
  const hooks=batches.filter(m=>m.onBeforeShadow!==T.Object3D.prototype.onBeforeShadow&&m.onBeforeRender!==T.Object3D.prototype.onBeforeRender).map(m=>[m,m.onBeforeRender]);
- if(park.people.length!==120)throw Error("fixture not loaded"); return (window.drawBatch=(mode,view,shot)=>{
+ if(park.people.length!==JSON.parse(source).people.length)throw Error("fixture not loaded"); return (window.drawBatch=(mode,view,shot)=>{
    for(const [m,fn] of hooks)m.onBeforeRender=mode==='old'?T.Object3D.prototype.onBeforeRender:fn;
    const [yaw0,pitch0,dist0,phase0]=view;
    yaw=yaw0;pitch=pitch0;dist=dist0;phase=phase0;light();
    const t=performance.now();
    // Advance camera and LOD only during warm-up, then replay the identical scene.
-   if(mode==='warm')frame(1000);
+   if(mode==='warm'||mode==='live')frame(1000);
    else renderer.render(scene,cam);
    const submit=performance.now()-t;
    gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel);
    const ms=performance.now()-t,info=renderer.info.render;
-   return {mode,view,ms,submit,guests:park.people.length,triangles:info.triangles,calls:info.calls,error:gl.getError(),
+   return {mode,view,ms,submit,event:park.items.find(o=>o.incident)?.incident.kind??null,guests:park.people.length,triangles:info.triangles,calls:info.calls,error:gl.getError(),
     png:shot?renderer.domElement.toDataURL().split(',')[1]:null}
  }),hooks.length
 };
@@ -51,6 +51,22 @@ with sync_playwright() as pw:
  page.goto(url,wait_until="networkidle")
  page.wait_for_function("window.editProbe && debugPark().stone.lightMap.image?.width===1024")
 
+ if "incident" in sys.argv:
+  pair=json.loads(subprocess.check_output(["node","tools/risk-park.mjs"],input=fixture.encode()))
+  for name,source in zip(["normal","incident"],pair):
+   assert page.evaluate('s=>editProbe(s)',json.dumps(source))>0
+   rows=[]
+   for i in range(8):
+    row=page.evaluate("shot=>drawBatch('live',[-.32,.61,104,0],shot)",i==7)
+    assert row['guests']>=100 and not row['error'] and not errors,errors
+    assert row["event"]==("急停" if name=="incident" else None)
+    png=row.pop("png")
+    if png:(out/(name+".png")).write_bytes(base64.b64decode(png))
+    if i>=3:rows.append(row)
+   (out/(name+".json")).write_text(json.dumps(rows,indent=2)+"\n")
+   print(name, {k:statistics.median(r[k] for r in rows) for k in ["guests","ms","submit","calls","triangles"]})
+  b.close()
+  sys.exit(0)
  assert page.evaluate('s=>editProbe(s)',fixture)>0
  rows=[]
  for name,view in [('park',[-.32,.61,104,0]),('dusk',[.45,.48,65,1]),('night',[-.32,.61,104,2]),('close',[1,.42,17,0])]:

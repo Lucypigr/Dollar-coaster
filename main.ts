@@ -1,4 +1,13 @@
 /// <reference types="vite/client" />
+import { alarmFX } from "./incident.ts";
+import {
+  configure,
+  approveRisk,
+  startTrial,
+  needsConsent,
+  permission,
+} from "./sim.ts";
+import { worse, rating, fitting, smoothTrack } from "./flight.ts";
 import { Sketch } from "./sketch.ts";
 import {
   design,
@@ -384,6 +393,7 @@ function rebuild() {
   highlights();
 }
 const crowd = createCrowd(scene);
+const effects = alarmFX(scene);
 const localUp = new T.Vector3(0, 1, 0);
 let marker = new T.Box3Helper(new T.Box3(), 0xffdd44);
 scene.add(marker);
@@ -486,7 +496,9 @@ function snapshot() {
   history.push(JSON.stringify(park));
   if (history.length > 18) history.shift();
 }
+let following = 0;
 function reset() {
+  following = 0;
   sketch?.layer.remove();
   sketch = null;
   draft = null;
@@ -659,7 +671,13 @@ function fitTrack() {
 }
 function studio(b: Building) {
   if (!sketch) {
+    const initial = !b.id && !freeTrack(b);
     sketch = new Sketch(b, cam, canvas);
+    if (initial) {
+      const option = fitting(park, b, types, 0);
+      b.points = option.points;
+      sketch.note = option.note;
+    }
     fitTrack();
   }
   const e = sketch,
@@ -672,15 +690,47 @@ function studio(b: Building) {
   grid.visible = true;
   const msg = invalid(),
     f = e.closed ? profile(n) : null;
-  e.bad = f ? (f.bad >= 0 ? f.bad : msg ? survey(park, b, types).bad : -1) : -1;
+  const layout = f && !f.error ? survey(park, b, types) : null;
+  const danger = f ? worse(f.risk, layout?.risk) : null;
+  const grade = rating(danger);
+  e.bad = f
+    ? f.bad >= 0
+      ? f.bad
+      : layout?.error
+        ? layout.bad
+        : (danger?.index ?? -1)
+    : -1;
+  const hint = danger
+    ? "第 " + (f.samples[danger.index].segment + 1) + " 段 · " + danger.message
+    : "";
+  const badge = f
+    ? grade.label +
+      " " +
+      grade.score +
+      " · 刺激 " +
+      f.thrill +
+      " · 舒適 " +
+      f.comfort
+    : "";
+
   const price = park.free ? 0 : quote(b, old);
   show(
     "星環工坊 · " + (old ? "修改" : "建造") + " $" + price,
-    msg ||
-      (net.linked(b) ? "可試車" : "缺步道，仍可試車") +
-        " · 餘額 $" +
-        (park.free ? "∞" : Math.floor(park.cash - price)),
+    [
+      e.note,
+      msg || badge,
+      !msg && hint,
+      !msg &&
+        (net.linked(b) ? "可試車" : "缺步道，仍可試車") +
+          " · 餘額 $" +
+          (park.free ? "∞" : Math.floor(park.cash - price)),
+    ]
+      .filter(Boolean)
+      .join("<br>"),
   );
+  if (danger && !msg)
+    panel.querySelector("p").className =
+      danger.severity >= 30 ? "danger" : "caution";
   const act = (label: string, fn: () => void) =>
     button(label, () => {
       fn();
@@ -695,7 +745,9 @@ function studio(b: Building) {
   row(
     ...names.map((name, i) =>
       act(name, () => {
-        e.load(design(i));
+        const option = fitting(park, b, types, i);
+        e.load(option.points);
+        e.note = option.note;
         fitTrack();
       }),
     ),
@@ -719,6 +771,13 @@ function studio(b: Building) {
   );
   row(
     act("看全線", fitTrack),
+    act("平滑", () => {
+      if (n.length > 3)
+        e.change(() => {
+          b.points = smoothTrack(n);
+          e.note = "已平滑，可按 ↶ 還原";
+        });
+    }),
     act("移車站", () => {
       if (!e.closed) return say("請先閉合");
       e.layer.remove();
@@ -733,7 +792,7 @@ function studio(b: Building) {
       ? "拖曳圓點 · 橙色負荷高，藍色慢速"
       : "點空地接續，最後點「回」或閉合",
   );
-  if (msg && e.bad >= 0)
+  if (e.bad >= 0)
     row(
       act("定位問題段", () => {
         e.index = Math.max(2, f.samples[e.bad].segment);
@@ -837,6 +896,23 @@ function studio(b: Building) {
       row(v, r);
     }
     slider("高度", 1, 1.5, 42, 0.25);
+    row(
+      ...["左轉", "右轉"].map((label, j) =>
+        act(label, () =>
+          e.change(() => {
+            const v = new T.Vector3(
+              p[0] - prev[0],
+              0,
+              p[2] - prev[2],
+            ).applyAxisAngle(localUp, j ? -0.175 : 0.175);
+            p[0] = prev[0] + v.x;
+            p[2] = prev[2] + v.z;
+          }),
+        ),
+      ),
+      act("抬高", () => e.change(() => (p[1] = Math.min(42, p[1] + 1)))),
+      act("降低", () => e.change(() => (p[1] = Math.max(1.5, p[1] - 1)))),
+    );
     if (e.advanced) {
       slider("方向°", 6, -180, 180, 1);
       slider("入坡°", 7, -48, 48, 1);
@@ -1044,7 +1120,11 @@ function commit() {
   if (invalid()) return say(invalid());
   const b = draft;
   const oldRide = park.items.find((o) => o.id === b.id);
-  if (freeTrack(b)) b.piers = survey(park, b, types).piers;
+  if (freeTrack(b)) {
+    configure(park, b);
+    b.tested = b.accepted = b.pending = false;
+    b.lastIncident = null;
+  }
   snapshot();
   if (freeTrack(b) && !park.free) pay(quote(b, oldRide));
   if (b.id) {
@@ -1079,6 +1159,66 @@ function inspect(b) {
   selected = b.id;
   mark();
   show(types[b.k][0], '<span id="status"></span>');
+  if (freeTrack(b)) {
+    const h = b.hazard,
+      g = rating(h);
+    row(
+      g.label +
+        " · 安全度 " +
+        g.score +
+        "　刺激 " +
+        profile(b.points).thrill +
+        "　舒適 " +
+        profile(b.points).comfort,
+    );
+    if (h)
+      row(
+        "第 " +
+          (profile(b.points).samples[h.index].segment + 1) +
+          " 段 · " +
+          h.message,
+      );
+    row(Object.assign(document.createElement("span"), { id: "eventReport" }));
+    if (needsConsent(b))
+      row(
+        button("風險營運", () => {
+          if (!b.tested || b.test || b.fix || b.clock || b.age >= 180)
+            return say("請先完成空車測試與必要維修");
+          if (b.accepted) return say("已承擔此設計風險");
+          show(
+            "確認冒險載客？",
+            h.message +
+              "。可能發生" +
+              h.kind +
+              "、乘客受傷、賠償、停運與聲望損失。",
+          );
+          row(
+            button("暫不開放", () => inspect(b)),
+            button(
+              "承擔風險並開放",
+              () => {
+                approveRisk(b);
+                inspect(b);
+              },
+              "primary",
+            ),
+          );
+        }),
+      );
+    row(
+      button("觀察列車", () => {
+        following = b.id;
+        dist = 13;
+        pitch = 0.42;
+        panel.hidden = true;
+        say("跟拍中 · 拖曳可離開");
+      }),
+      button("車上視角", () => {
+        if (b.clock || b.test) enter(b.id);
+        else say("請在試車或運行時查看");
+      }),
+    );
+  }
   if (b.k && b.k <= 9) {
     row(
       button("−", () => (b.price = Math.max(0, b.price - 1))),
@@ -1090,8 +1230,7 @@ function inspect(b) {
         if (b.clock || b.fix || b.age >= 180)
           return say("請等待本輪結束或完成維修");
         if (!b.test) {
-          b.ready = false;
-          b.test = b.cycle;
+          if (!startTrial(b)) return;
           speed = 1;
           for (const p of park.people)
             if (p.target === b.id && p.state !== "ride") {
@@ -1205,7 +1344,14 @@ function validate(s) {
     )
   )
     throw Error();
-  for (const b of s.items)
+  s.reputation ??= 100;
+  if (!Number.isFinite(s.reputation) || s.reputation < 0 || s.reputation > 100)
+    throw Error();
+  for (const b of s.items) {
+    if (!freeTrack(b)) {
+      if (b.incident || b.hazard || b.pending) throw Error();
+      continue;
+    }
     if (freeTrack(b)) {
       if (
         !validNodes(b.points) ||
@@ -1229,8 +1375,37 @@ function validate(s) {
       )
         throw Error();
     }
+  }
   for (const b of s.items)
-    if (freeTrack(b)) b.piers = survey(s, b, types).piers;
+    if (freeTrack(b)) {
+      configure(s, b);
+      for (const key of ["accepted", "tested", "pending"]) {
+        b[key] ??= false;
+        if (typeof b[key] !== "boolean") throw Error();
+      }
+      if (b.incident) {
+        const e = b.incident;
+        if (
+          !b.hazard ||
+          e.kind !== b.hazard.kind ||
+          !Number.isFinite(e.elapsed) ||
+          e.elapsed < 0 ||
+          e.elapsed > 9 ||
+          e.trial !== !!b.test ||
+          (!e.trial && !b.clock) ||
+          !Number.isFinite(e.loss) ||
+          !Number.isFinite(e.injured) ||
+          b.ready ||
+          b.fix
+        )
+          throw Error();
+        const f = profile(b.points);
+        e.time = f.seconds[b.hazard.index];
+        e.speed = f.samples[b.hazard.index].speed;
+      }
+      if (b.pending && (!b.clock || !b.hazard)) throw Error();
+      if (!permission(b) && !b.clock) b.ready = false;
+    }
   let ids = new Set();
   for (let b of s.items) {
     if (b.exitOffset === undefined) b.exitOffset = 0;
@@ -1260,7 +1435,7 @@ function validate(s) {
         b.earned,
         b.fix,
       ].every(Number.isFinite) ||
-      conflict(s, b) ||
+      conflict(s, b, true) ||
       (b.k === 1 &&
         (!trackShape(b.points, b.bend) || rail(b.points, b.bend).error))
     )
@@ -1407,7 +1582,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.5.0-rc1",
+    "夢境樂園 · 0.5.1",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -1571,6 +1746,35 @@ function hud() {
         " 段";
     }
   }
+  const event = park.items.find(
+    (o) => o.incident && (mode !== "乘坐" || o.id === riding),
+  )?.incident;
+  if (event)
+    $("#hint").textContent =
+      (event.trial ? "空車試驗" : "停運疏散") +
+      " · 第 " +
+      event.segment +
+      " 段 " +
+      event.kind +
+      " · 受傷 " +
+      event.injured +
+      " 人";
+  if (b && $("#eventReport")) {
+    const ev = b.incident || b.lastIncident;
+    $("#eventReport").textContent =
+      (ev
+        ? (ev.trial ? "試車" : "事故") +
+          " · " +
+          ev.kind +
+          "　受傷 " +
+          ev.injured +
+          " 人　賠償 $" +
+          ev.loss +
+          "　"
+        : "") +
+      "聲望 " +
+      Math.round(park.reputation ?? 100);
+  }
   if ($("#finance"))
     $("#finance").textContent =
       "收入 $" +
@@ -1596,7 +1800,9 @@ function hud() {
                 : b.test
                   ? "試車 " + Math.ceil(b.test)
                   : !b.ready
-                    ? "待試車"
+                    ? b.tested && needsConsent(b)
+                      ? "待確認風險"
+                      : "待試車"
                     : b.clock
                       ? stage(b) + " · " + Math.ceil(b.clock) + " 秒"
                       : park.open
@@ -1706,6 +1912,7 @@ canvas.onpointermove = (e) => {
     yaw -= dx * 0.007 * sense;
     pitch = T.MathUtils.clamp(pitch + dy * 0.006, 0.15, 1.52);
   } else {
+    following = 0;
     let f = dist / innerHeight;
     focus.x -= f * (dx * Math.cos(yaw) + dy * Math.sin(yaw));
     focus.z -= f * (-dx * Math.sin(yaw) + dy * Math.cos(yaw));
@@ -1793,6 +2000,8 @@ function resize() {
 }
 onresize = resize;
 function camera(dt) {
+  if (following && mode === "管理")
+    views.get(following)?.seats[0].getWorldPosition(focus);
   if (mode === "管理") {
     cam.position
       .setFromSphericalCoords(dist, Math.PI / 2 - pitch, yaw)
@@ -1854,10 +2063,13 @@ function frame(now) {
     acc -= 0.2;
   }
 
+  effects.begin();
   for (let b of park.items) {
     let v = views.get(b.id);
     if (!v) continue;
-    v.tick(ridePhase(b, acc), acc);
+    const live = ridePhase(b, acc);
+    v.tick(live, acc);
+    if (b.incident) effects.show(b, v.seats[0], acc, sound);
   }
   const places = new Map();
   for (const b of park.items) {
@@ -1930,7 +2142,39 @@ function frame(now) {
         dummy.rotateY(Math.PI);
         dummy.translateY(-riderDrop(b.k));
         const crossing = passenger(b, index, acc);
-        if (crossing.phase !== "seated") {
+        if (b.incident) {
+          const t = b.incident.elapsed + acc,
+            u = T.MathUtils.smoothstep(t - index * 0.14, 2, 7);
+          const lean = p.injured ? 0.65 : 0.24 * Math.sin(t * 14 + index);
+          dummy.rotateX(lean * (1 - u));
+          dummy.rotateZ(
+            (index % 2 ? 1 : -1) * 0.18 * Math.sin(8 * t) * (1 - u),
+          );
+          if (u > 0) {
+            const [x, z] = port(b, true);
+            // Lower survivors beside their car, then guide them to the platform exit.
+            const side = index % 2 ? 1 : -1;
+            const foot = new T.Vector3(1.8 * side, 0, 0.35)
+              .applyQuaternion(dummy.quaternion)
+              .add(dummy.position);
+            foot.y = soilLevel(lawn, foot.x, foot.z) + 0.1;
+            dummy.position.lerp(foot, T.MathUtils.smoothstep(u, 0, 0.45));
+            dummy.position.lerp(
+              new T.Vector3(x + p.lane, 0.11, z + index * 0.44),
+              T.MathUtils.smoothstep(u, 0.45, 1),
+            );
+            if (u > 0.45)
+              dummy.position.y =
+                soilLevel(lawn, dummy.position.x, dummy.position.z) + 0.1;
+            dummy.quaternion.slerp(
+              new T.Quaternion().setFromAxisAngle(localUp, b.a),
+              u,
+            );
+            blend = 1 - u;
+            pose = "walk";
+            stepScale = p.injured ? 0.36 : 1;
+          }
+        } else if (crossing.phase !== "seated") {
           const movement = transition(dummy, b, index, crossing, p.lane);
           if (crossing.phase === "exit")
             spacing.leave(p, dummy.position, park.time + acc);
@@ -1990,7 +2234,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.5.0-rc1",
+        version: "0.5.1",
         width: canvas.width,
         height: canvas.height,
         quality: low
@@ -2029,6 +2273,7 @@ $("#audio").onclick = async () => {
   sound = !sound;
   try {
     if (sound) {
+      effects.enable();
       train.volume = 0;
       await Promise.all([ambient.play(), train.play()]);
     } else {
