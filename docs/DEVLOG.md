@@ -15,3 +15,7 @@
 Lucypigr/Dollar-coaster，本機 work，前版 976565d。六種設施加入分批上下車、月台動作及營運階段，摩天輪逐艙載客並共用吊艙和玻璃模型。新增「☰ → 本機效能」與逐幀 JSON 匯出。主要程式為 station.ts、transfer.ts、sim.ts、art.ts、crowd.ts、metrics.ts 與 main.ts。
 
 建置及 14 項測試通過，三組模擬最高各 155 人。六種搭乘鏡頭可運轉，木馬 10 人途中閉園重讀後收入維持 70。Chromium 軟體渲染 126–146 人平均 3.48 FPS、P95 550 毫秒，未達目標。iPhone Safari、近景美術及複雜軌道碰撞仍待驗收。詳見 docs/QUALITY.md。公開推送待明示授權，無遠端 commit、PR、CI 或正式部署。Notion 專案頁未定位。
+
+## 2026-12-25 · GitHub Pages 首次部署
+
+Lucypigr/Dollar-coaster main 的 [ee83dd9](https://github.com/Lucypigr/Dollar-coaster/commit/ee83dd971fe6d3d42a0f366d58a081c6255079aa) 包含網站成品和發布流程。[Actions 51739995452](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51739995452) 已核對 9 個檔案。首次建立 Pages 時 GitHub 回報 Resource not accessible by integration，未上傳或部署。本機 Chromium 844×390 觸控模擬已驗證 /Dollar-coaster/ 子路徑、開園、音效資源與 0.3 選單。正式站尚待核對。管理員選擇 Settings → Pages → Source → GitHub Actions 後，重跑該工作，再以 revision.txt 核對提交。

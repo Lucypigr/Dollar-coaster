@@ -19,3 +19,7 @@
 已補乘降與逐艙對位，付費批次上下車各增加 4 至 6 秒。保留舊檔無 batch 的計時語意。勿將試車、空車與付費乘客重複計費。詳見 docs/QUALITY.md。保留前版產物。
 執行 npm test、npm run build，再開啟 127.0.0.1:5173 開發伺服器，依序執行 python tools/boarding.py 及 python tools/rides.py。使用 python tools/offline.py ../Dreamscape-0.3.html 封裝，再以 python tools/measure.py ../Dreamscape-0.3.html 驗證。
 待取得公開候選分支授權及實機。用 Safari 進入百人示範園，選「☰ → 本機效能 → 開始量測」，前景執行 15 秒再開面板匯出。保留裝置型號、系統版本及 JSON。接著定位瓶頸，補驗完整建造流程、近景乘降、軌道與正式美術。尚未同步遠端及 Notion。
+
+## 2026-12-25 · GitHub Pages 首次部署
+
+Lucypigr/Dollar-coaster main 的 [ee83dd9](https://github.com/Lucypigr/Dollar-coaster/commit/ee83dd971fe6d3d42a0f366d58a081c6255079aa) 包含網站成品和發布流程。[Actions 51739995452](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51739995452) 已核對 9 個檔案。首次建立 Pages 時 GitHub 回報 Resource not accessible by integration，未上傳或部署。本機 Chromium 844×390 觸控模擬已驗證 /Dollar-coaster/ 子路徑、開園、音效資源與 0.3 選單。正式站尚待核對。管理員選擇 Settings → Pages → Source → GitHub Actions 後，重跑該工作，再以 revision.txt 核對提交。
