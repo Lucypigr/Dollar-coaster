@@ -38,7 +38,34 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0443" in sys.argv:
+if "--0444" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0444")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.44　／　晨曦之輪・登乘平台</p><p>向左拖動看新版，向右看舊版。從階梯前方、扶手旁和第一席觀察平台。</p></header>"""
+    for left,right,count in [('old','final',15),('before','after',6),('control','after',6),('reference','roof-new',7)]:
+        a,b=[json.loads((root/k/'poses.json').read_text()) for k in (left,right)]
+        assert len(a)==len(b)==count
+        for x,y in zip(a,b):
+            assert all(x[k]==y[k] for k in ('name','cam','time'))
+            name=x['name']+'.png'
+            if left in ('control','reference'):
+                assert (root/left/name).read_bytes()==(root/right/name).read_bytes()
+                assert x['triangles']>y['triangles']
+                if x['name']=='ride-wheel':
+                    savings=f"第一席升空畫面從 {x['triangles']:,} 降到 {y['triangles']:,} 個三角形，繪製次數從 {x['calls']} 降到 {y['calls']}。"
+            if left=='before':
+                assert (root/left/name).read_bytes()!=(root/right/name).read_bytes()
+    def platform_pair(title,note,choices):
+        pair(title,note,'0.4.43','0.4.44',[(label,'before/'+key+'.png','after/'+key+'.png') for label,key in choices])
+    platform_pair('登乘平台','木板、黃銅收邊、止滑條和扇形欄杆。',[('正面','stairs'),('側面','sidewalk'),('扶手','rail'),('第一席','ride-dock')])
+    platform_pair('不同時段','兩側柱燈沿用園區照明。',[('白天','sidewalk'),('黃昏','dusk'),('夜間','night')])
+    strip('踏階檢視','使用遊戲乘客模型和上車時序，分別取樣四個高度。',[(str(i+1)+' 階','steps/step'+str(i)+'.png') for i in range(4)])
+    strip('實際搭乘','由示範園點選晨曦之輪後搭乘。',[('登車','rides/board2'),('升空','rides/seat2')])
+    strip('吊艙剔除驗證','同版本開關鏡頭外吊艙剔除，13 組固定畫面相同。'+savings,[('升空','roof-new/ride-wheel.png'),('頂篷','roof-new/pivot.png'),('夜間','roof-new/night.png')])
+    strip('本機驗證','Chromium 軟體渲染。',[('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0443" in sys.argv:
     import json
     root=Path("docs/evidence/v0443")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.43　／　晨曦之輪・八瓣頂篷</p><p>拖動滑桿比較吊艙外殼、轉軸與立柱接合。向左看完整新版，向右看舊版。</p></header>"""

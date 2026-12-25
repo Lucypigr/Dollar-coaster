@@ -180,3 +180,6 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 
 ### 0.4.43 · 晨曦之輪頂篷
 原創母版在 art.ts 的 gondolaRoof。截面、拼接角度、頂篷內外配色與軸座尺寸均隨原始碼保存。沿用 Three.js r180 與 finishes.ts 的琺瑯、黃銅、乳白玻璃及既有授權聲明。無新增第三方素材、依賴或費用。npm run build 可重建。
+
+### 0.4.44 · 晨曦之輪登乘平台
+平台母版為 art.ts 的 wheelLanding。木面板、銅邊、止滑條、放射狀扇形欄杆與柱燈由本專案原創，沿用 finishes.ts 的木紋、金屬及乳白玻璃和 Three.js r180，無新增第三方資產或費用。可用 npm run build 重建。

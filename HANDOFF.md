@@ -1,3 +1,9 @@
+# 晴灣島 0.4.44 本機候選
+
+art/coast04 接續 64be326。示範園開園後選晨曦之輪並搭乘。在主畫面轉向時，art.ts 的 cabinVisibility 僅提交可能可見的不透明吊艙。main.ts 先更新相機矩陣。保留全輪陰影、座位、玻璃順序及登乘時序。wheelLanding 木面平台和扇形扶手需與 transfer.ts 四階高度同步。重現方式與效能見 docs/QUALITY.md 及 docs/evidence/v0444。89 項測試通過。剔除對照 13 組同鏡位 PNG 相同。
+
+後續優先檢查摩天輪上、下階的腳掌貼地與踏步節奏，維持左右分流，並實測管理視角的遊客及樹冠負載。全園俯視時所有吊艙均可見，單艙剔除無法改善這個視角。iPhone 實測、百人 30 FPS、完整動態與使用者主觀確認待辦。新版美術未放行公開推送，Actions、正式 Pages、Notion 未更新。
+
 # 晴灣島 0.4.43 本機候選
 
 art/coast04 接續 1a1f128。art.ts 的 gondolaRoof 接入晨曦之輪五色 16 艙，保留原有座位鏡頭。示範園開園後選晨曦之輪並搭乘，向上看內襯和篷緣。乳白玻璃使用原有日夜自發光。測試與效能見 docs/QUALITY.md 及 docs/evidence/v0443。87 項測試通過。日夜與近遠景核對使用 tools/ride-views.py --canopy，保留原有立柱位置及內環接合。

@@ -18,7 +18,7 @@ with sync_playwright() as pw:
     }""")
     p.goto(sys.argv[1],wait_until='networkidle')
     p.wait_for_function('debugPark().stone.lightMap.image?.width===1024')
-    rows=p.evaluate("""async([orbit,empty,canopy])=>{
+    rows=p.evaluate("""async([orbit,empty,canopy,platform,unculled,steps])=>{
       const {cam,renderer,park,views}=debugPark(),{clock}=await import('/finishes.ts')
       for(let i=0;i<3;i++)document.querySelector('#speed').click()
       const offset=0;park.open=false;park.time=9-offset
@@ -59,6 +59,22 @@ with sync_playwright() as pw:
           ['dusk',2,[2.85,1.45,3.65],[0,.65,0]],
           ['night',2,[2.85,1.45,3.65],[0,.65,0]])
       }
+      if(platform){
+        samples.splice(0,samples.length,
+          ['stairs',2,[0,1.33,7.8],[0,.23,2.1]],
+          ['sidewalk',2,[4.6,1.62,6.1],[0,.21,2.36]],
+          ['rail',2,[1.21,1.34,3.84],[2.26,.44,2.34]],
+          ['ride-dock',2,[0,0,0],[0,0,0]],
+          ['dusk',2,[4.6,1.62,6.1],[0,.21,2.36]],
+          ['night',2,[0,1.33,7.8],[0,.23,2.1]])
+      }
+      if(steps){
+        samples.splice(0,samples.length,...[.576,.616,.656,.696].map((t,i)=>['step'+i,2,[1.68,.84,4.36],[0,.03,3.27],t]))
+      }
+      if(unculled) for(const v of views.values()) if(v.prepareCabins){
+        v.prepareCabins=undefined
+        v.root.traverse(m=>{if(m.isInstancedMesh) m.onBeforeRender=()=>{}})
+      }
       const restore=[]
       if(orbit){
         samples.length=0
@@ -74,7 +90,11 @@ with sync_playwright() as pw:
           r.batch=orbit&&r.k===3?10:1
           const fraction=orbit?.32+(16-samples.length)/96:.38
           r.clock=r.cycle*(1-fraction)+[0,4,5,5,4,6,5][r.k]+offset
-          tick(r.cycle*fraction,offset)
+          if(steps&&r.k===2){
+            r.clock=r.cycle+10-5*samples[0][4]
+            park.time=9+5*samples[0][4]
+          }
+          tick((platform||steps)&&r.k===2?0:r.cycle*fraction,offset)
         }
       }
       first.detail=()=>{
@@ -95,7 +115,7 @@ with sync_playwright() as pw:
           park.people.length=0
           seat.getWorldPosition(cam.position);seat.getWorldQuaternion(cam.quaternion)
         }
-        if(!canopy&&['day','dusk','night'].includes(name)){
+        if(!platform&&!canopy&&['day','dusk','night'].includes(name)){
           cam.position.set(18,62,82);cam.lookAt(0,0,5)
         }
         detail(cam.position.distanceTo(first.root.position))
@@ -109,7 +129,7 @@ with sync_playwright() as pw:
           if(!samples.length){this.render=draw;first.detail=detail;restore.forEach(f=>f());resolve(rows)}
         }
       })
-    }""",["--orbit" in sys.argv,"--empty" in sys.argv,"--canopy" in sys.argv])
+    }""",["--orbit" in sys.argv,"--empty" in sys.argv,"--canopy" in sys.argv,"--platform" in sys.argv,"--unculled" in sys.argv,"--steps" in sys.argv])
     for r in rows:(out/(r['name'] +'.png')).write_bytes(base64.b64decode(r.pop('jpg')))
     (out/'poses.json').write_text(json.dumps(rows)+'\n')
     assert not errors,errors

@@ -2926,3 +2926,76 @@ test("wheel ceiling encloses the lens and conceals four post ends at both LODs",
     }
   }
 });
+
+test("wheel passengers follow the four treads and clear both handrails for every gate", async () => {
+  const {transition}=await import("../transfer.ts");
+  for(const offset of [-4,0,4]) for(const phase of ["enter","exit"]) {
+    const b=make(2,0,0);
+    b.batch=16;
+    b.exitOffset=offset;
+    const seen=new Set();
+    const actor=new T.Object3D();
+    for(let j=0;j<=1000;j++){
+      actor.position.set(0,1.43,0.84);
+      actor.quaternion.identity();
+      transition(actor,b,0,{phase,progress:j/1000},0);
+      const {x,y,z}=actor.position;
+      const gap=Math.hypot(2.39-Math.abs(x),z-Math.max(2.14,Math.min(z,4.46)));
+      assert.ok(gap>0.58);
+      for(let i=0;i<4;i++) if(Math.abs(z-(3.5+i*.38))<.055) {
+        seen.add(i);
+        assert.ok(Math.abs(y-(.68-.09*i))<.01,JSON.stringify({offset,phase,i,y,z}));
+      }
+    }
+    assert.equal(seen.size,4);
+  }
+});
+
+test("wheel culling retains all shadow casters and restores every cabin after a camera turn", async () => {
+  const {model}=await import("../art.ts");
+  const b=make(2,16,-8);
+  b.a=Math.PI/2;
+  b.h=1.5;
+  const ride=model(b),camera=new T.PerspectiveCamera(54,1.7,.05,150);
+  const shadow=new T.OrthographicCamera();
+  const shells=[];
+  ride.root.traverse(m=>{if(m.isInstancedMesh && m.count<16) shells.push(m)});
+  assert.equal(shells.length,5);
+  const matrix=new T.Matrix4();
+  function positions(mesh) {
+    return Array.from({length:mesh.count},(_,i)=>{
+      mesh.getMatrixAt(i,matrix);
+      return matrix.elements.join(",");
+    }).sort();
+  }
+  for(const phase of [0,.27,.71]) {
+    ride.tick(phase*ride.duration,0);
+    const full=shells.map(positions);
+    const eye=ride.seats[0];
+    eye.getWorldPosition(camera.position);
+    eye.getWorldQuaternion(camera.quaternion);
+    for(const mode of ["seat","away","wide"]){
+      if(mode==="away") camera.position.y+=70;
+      if(mode==="wide"){
+        camera.position.set(16,14,55);
+        camera.lookAt(16,14,-8);
+      }
+      camera.updateMatrixWorld();
+      ride.prepareCabins(camera);
+      let visible=0;
+      for(const [i,m] of shells.entries()){
+        assert.deepEqual(positions(m),full[i]);
+        m.onBeforeRender(null,null,camera);
+        visible+=m.count;
+        if(mode==="seat" && i===0) assert.ok(positions(m).includes(eye.parent.matrix.elements.map(Math.fround).join(",")));
+        m.onAfterRender();
+        assert.equal(m.count,full[i].length);
+        m.onBeforeRender(null,null,shadow);
+        assert.equal(m.count,full[i].length);
+        m.onAfterRender();
+      }
+      if(mode==="seat")assert.ok(visible>=1&&visible<16);
+      else assert.equal(visible,mode==="wide"?16:0);
+    }
+  }
+});

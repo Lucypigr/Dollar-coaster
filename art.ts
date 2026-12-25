@@ -1947,6 +1947,144 @@ function gondolaRoof(p: T.Group, paint: number) {
   drum(p, 0xa9babb, 0, 0, 0.246, 0.066, 0.028, 0.066, 8).rotation.x =
     Math.PI / 2;
 }
+// Keep the deck outside the swept hull. At its lowest point the floor
+// extends to z=1.56 and its chamfer reaches z=1.623 at deck height.
+function wheelLanding(g: T.Group) {
+  box(g, navy, 0, 0.367, 2.49, 5, 0.506, 1.62);
+  const detail = (m: T.Mesh) => {
+    m.userData.nearOnly = true;
+  };
+  box(g, 0x9b6036, 0, 0.649, 2.49, 5, 0.06, 1.62).userData.farOnly = true;
+  for (let j = 0; j < 9; j++) {
+    detail(
+      box(
+        g,
+        [0x874332, 0x9b6036, 0xb45b30, 0x9b6036][j % 4],
+        0,
+        0.65,
+        1.77 + j * 0.18,
+        4.966,
+        0.06,
+        0.175,
+      ),
+    );
+  }
+  for (const z of [1.72, 3.26])
+    detail(box(g, gold, 0, 0.682, z, 4.97, 0.009, 0.031));
+  for (let j = 0; j < 4; j++) {
+    const h = 0.68 - 0.09 * j,
+      z = 3.5 + 0.38 * j;
+    box(g, cream, 0, (h + 0.26) / 2, z, 5, h - 0.26, j === 0 ? 0.4 : 0.38);
+    detail(box(g, navy, 0, h + 0.003, z + 0.123, 4.72, 0.008, 0.048));
+    detail(box(g, 0xc99643, 0, h - 0.018, z + 0.19, 4.98, 0.033, 0.012));
+  }
+  for (const d of [-1, 1]) {
+    const x = d * 2.39;
+    const joints = [
+      [2.14, 0.68],
+      [3.42, 0.68],
+      [4.46, 0.41],
+    ];
+    for (const [z, h] of joints) {
+      drum(g, navy, x, h + 0.426, z, 0.062, 0.86, 0.046, 10);
+      detail(drum(g, 0xc99643, x, h + 0.073, z, 0.096, 0.18, 0.075, 10));
+      detail(drum(g, gold, x, h + 0.855, z, 0.081, 0.058, 0.081, 10));
+      if (z !== 3.42) {
+        drum(g, 0xffedc9, x, h + 0.973, z, 0.072, 0.18, 0.089, 10);
+        detail(drum(g, navy, x, h + 1.09, z, 0.112, 0.064, 0.045, 10));
+        detail(drum(g, gold, x, h + 1.13, z, 0.039, 0.027, 0.019, 8));
+      }
+    }
+    for (let i = 0; i < 2; i++) {
+      const [a, h] = joints[i],
+        [b, k] = joints[i + 1];
+      const point = (u: number, v: number) => [
+        x,
+        h + (k - h) * u + v,
+        a + (b - a) * u,
+      ];
+      for (const [v, r, color] of [
+        [0.853, 0.05, 0x653c31],
+        [0.754, 0.024, gold],
+        [0.165, 0.033, navy],
+      ])
+        bar(g, color, point(0, v), point(1, v), r);
+      // A sunrise fan follows the pitch of the upper and lower handrails.
+      const arc = (t: number) =>
+        point(0.5 + 0.34 * Math.cos(t), 0.165 + 0.41 * Math.sin(t));
+      for (let j = 0; j < 12; j++)
+        detail(
+          bar(
+            g,
+            mint,
+            arc((j * Math.PI) / 12),
+            arc(((j + 1) * Math.PI) / 12),
+            0.022,
+          ),
+        );
+      for (let j = 1; j < 8; j++)
+        detail(
+          bar(
+            g,
+            j === 4 ? gold : navy,
+            point(0.5, 0.165),
+            arc((j * Math.PI) / 8),
+            0.015,
+          ),
+        );
+      for (const u of [0.12, 0.88])
+        bar(g, navy, point(u, 0.165), point(u, 0.754), 0.021);
+      const [cx, cy, cz] = point(0.5, 0.165);
+      const boss = drum(g, gold, cx, cy, cz, 0.081, 0.075, 0.081, 12);
+      boss.rotation.z = Math.PI / 2;
+      detail(boss);
+    }
+  }
+}
+// Partition the existing opaque instance matrices before the renderer
+// uploads them. Shadows see all cabins. Only the matching colour pass
+// draws the visible prefix. Never reorder the transparent glazing.
+function cabinVisibility(
+  hub: T.Group,
+  pods: T.Group[],
+  shells: T.InstancedMesh[],
+) {
+  const clip = new T.Matrix4(),
+    frustum = new T.Frustum(),
+    bound = new T.Sphere();
+  const visible = new Uint8Array(shells.length);
+  let active: T.Camera | undefined;
+  shells.forEach((shell, i) => {
+    const count = shell.count;
+    shell.onBeforeRender = (_renderer, _scene, cam) => {
+      shell.count = cam === active ? visible[i] : count;
+    };
+    shell.onAfterRender = () => {
+      shell.count = count;
+    };
+  });
+  return (camera: T.Camera) => {
+    active = camera;
+    hub.updateWorldMatrix(true, false);
+    clip
+      .multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
+      .multiply(hub.matrixWorld);
+    frustum.setFromProjectionMatrix(clip);
+    for (const [i, shell] of shells.entries()) {
+      let front = 0,
+        back = shell.count;
+      for (let j = i; j < pods.length; j += shells.length) {
+        const m = pods[j].matrix;
+        bound.center.set(0, -1.1, 0).applyMatrix4(m);
+        bound.radius = 1.68;
+        const slot = frustum.intersectsSphere(bound) ? front++ : --back;
+        shell.setMatrixAt(slot, m);
+      }
+      visible[i] = front;
+      shell.instanceMatrix.needsUpdate = true;
+    }
+  };
+}
 export function model(b: Building) {
   let root = new T.Group(),
     g = group(root, 0, b.h),
@@ -1955,6 +2093,7 @@ export function model(b: Building) {
     c = palette[(k + 2) % 5];
   root.position.set(b.x, 0, b.z);
   root.rotation.y = b.a;
+  let prepareCabins: ((camera: T.Camera) => void) | undefined;
   let seats: T.Group[] = [],
     tick = (t: number, acc = 0) => {},
     duration = b.cycle;
@@ -2319,9 +2458,7 @@ export function model(b: Building) {
           [0.48, 0.91],
         ]);
 
-    box(g, navy, 0, 0.39, 2.25, 5, 0.58, 2.1);
-    for (let j = 0; j < 4; j++)
-      box(g, cream, 0, 0.6 - 0.09 * j, 3.5 + j * 0.38, 5, 0.16, 0.42);
+    wheelLanding(g);
     // The transforms retain seat anchors for the ride camera. Render the
     // repeated opaque cabins by paint colour and share one window mesh.
     const pods: T.Group[] = [];
@@ -2407,6 +2544,7 @@ export function model(b: Building) {
       eye(p, 0, -1.74 + seatLens[2], 0);
     }
     batch(hub, true);
+    prepareCabins = cabinVisibility(hub, pods, shells);
     tick = (t) => {
       const a = (t * tau) / duration;
       // Slow each cabin as it passes the boarding platform.
@@ -3074,5 +3212,5 @@ export function model(b: Building) {
     });
   }
   tick(0);
-  return { root, tick, seats, duration, detail: bindLOD(root) };
+  return { root, tick, seats, duration, detail: bindLOD(root), prepareCabins };
 }

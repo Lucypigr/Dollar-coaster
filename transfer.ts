@@ -304,7 +304,7 @@ export function transition(
     if (b.k === 2) {
       p.set(
         gate * (1 - v),
-        0.32 + 0.35 * MathUtils.smoothstep(v, 0.52, 0.8),
+        0.32,
         r - 1.65 + (1.8 - r + 1.65) * v,
       );
     } else if (b.k === 1 || b.k === 6) {
@@ -339,6 +339,13 @@ export function transition(
       p.z = MathUtils.lerp(r - 2.67 - Math.min(v, 0.1) * 1.3, depth, bend);
     }
     p.y = MathUtils.lerp(floor, p.y, MathUtils.smoothstep(v, 0, 0.16));
+    if (b.k === 2) {
+      // Follow the physical nosings on both the shared and split exit paths.
+      for (let j = 0; j < 4; j++) {
+        const edge = 4.83 - 0.38 * j;
+        p.y += 0.09 * MathUtils.smoothstep(edge - p.z, -0.105, 0.105);
+      }
+    }
     return p;
   }
   // At the end of the approach both samples used to coincide, snapping

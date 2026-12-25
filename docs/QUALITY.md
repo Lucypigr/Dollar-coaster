@@ -1,3 +1,33 @@
+# 0.4.44 · 晨曦之輪登乘平台與鏡頭外吊艙 · 2026-12-25
+
+art/coast04 對照 64be326。npm test 89 項通過，失敗與跳過各 0。新增三種出口、雙向踏面和扶手間距測試，以及三段運轉位置的乘坐、背向和遠距鏡頭切換。舊版最低階定位 y=0.3388，踏面 y=0.41，原案例失敗。調整後四階中央取樣偏差小於 1 cm。路徑中心至扶手中心線最短約 0.653 m。四張上階圖使用固定運轉時刻，檢驗角色整體高度。前後腳跨階仍沿用原步態，未逐腳求解落腳點。
+
+npm run build 成功，JS 813.64 kB，仍有 500 kB 提示。Pages 候選包 9 個網站檔案通過 SHA256SUMS。
+
+## 重現
+
+old、roof-old 分別沿用 docs/evidence/v0443/final、after。先用 64be326 的 Vite 服務 5540 取得 before，候選版用 5541。測試工具在指定鏡位鎖定遊戲時間及乘客。平台及吊艙固定畫面使用已坐定乘客，與後續僅變更上下階高度的修正無關。修正後另拍四階和實際觸控搭乘。
+
+```sh
+d=docs/evidence/v0444
+node tools/budget.mjs
+python tools/ride-views.py http://127.0.0.1:5540 "$d/before" --platform
+python tools/ride-views.py http://127.0.0.1:5541 "$d/after" --platform
+python tools/ride-views.py http://127.0.0.1:5541 "$d/control" --platform --unculled
+python tools/ride-views.py http://127.0.0.1:5541 "$d/roof-new" --canopy
+python tools/ride-views.py http://127.0.0.1:5541 "$d/reference" --canopy --unculled
+python tools/ride-views.py http://127.0.0.1:5541 "$d/final"
+python tools/ride-views.py http://127.0.0.1:5541 "$d/steps" --steps
+PARK_URL=http://127.0.0.1:5541 RIDES=2 RIDE_DIR="$d/rides" python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.44.html
+python tools/measure.py ../Dreamscape-0.4.44.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.44-gallery.html --0444
+```
+
+同版開關剔除的 13 組影像 PNG 位元組完全相同。以 renderer.info.render 的主畫面統計，第一席升空時從 304766 降到 221966 個三角形，繪製次數 52 降至 48。碼頭第一席從 387868 降到 305068，57 降至 53。其他視角及全輪陰影仍有成本。相較 0.4.43，平台本身讓整座摩天輪近景增加 4660 個三角形，遠景增加 312 個，模型批次仍為 13。俯視日間從 234452 到 234764，主鏡頭可見全輪，無剔除效益。
+
+晨曦之輪的 844×500 觸控搭乘、鏡頭移動及返回管理通過。Chromium 156、SwiftShader、844×390 觸控模擬，省電管理模式 122–126 人，15216 ms 取樣 17 幀，平均 1.12 FPS，P95 1383.4 ms。未達 30 FPS，iPhone 實機待測。
+
 # 0.4.43 · 晨曦之輪頂篷 · 2026-12-25
 
 art/coast04 對照 1a1f128。npm test 87 項通過，失敗與跳過各 0。對五組烤漆實例依序切換近遠近，從內外兩側在 24 個方向與五種半徑檢查篷面，另查四支立柱上方與內環、中心乳白玻璃。npm run build 成功，JS 811.56 kB，仍有 500 kB 提示。Pages 候選包 9 個網站檔案通過 SHA256SUMS。

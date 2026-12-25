@@ -984,7 +984,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.43",
+    "夢境樂園 · 0.4.44",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1470,6 +1470,8 @@ function frame(now) {
   updateRidge(cam);
   if (ghost && draft?.k === 11)
     ghost.children.forEach((m) => m.userData.update?.(cam.position));
+  cam.updateMatrixWorld();
+  for (const view of views.values()) view.prepareCabins?.(cam);
   renderer.render(scene, cam);
   if (!firstFrameMs) firstFrameMs = Math.round(performance.now());
   if (bench.active) {
@@ -1477,7 +1479,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.43",
+        version: "0.4.44",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",
