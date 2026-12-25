@@ -1,3 +1,40 @@
+# 0.4.34 · 帆布包與乘坐接觸 · 2026-12-25
+
+art/coast04，對照 ac6cd06，證據 docs/evidence/v0434。Node 24.22.3，npm test 74 項通過，無失敗或跳過。子程序同步執行第一次遇到 EPERM，改由測試直接匯入同一量測函式。npm run build 成功，主 JS 784.16 kB，保留 Vite 超過 500 kB 警告。離線版及網站 ZIP 已建立。Pages 包解壓核對 9 檔 SHA256。
+
+## 重現
+
+OLD 為 ac6cd06 工作樹，共用相同鎖檔依賴。在本機 5452 和 5453 各啟動一版 Vite。
+
+```sh
+d=docs/evidence/v0434
+node --experimental-strip-types tools/pack-clearance.mjs "$OLD"
+node --experimental-strip-types tools/pack-clearance.mjs .
+node --experimental-strip-types tools/guest-bands.mjs "$OLD"
+node --experimental-strip-types tools/yoke.mjs . 3
+node --experimental-strip-types tools/yoke.mjs . 17
+python tools/satchel.py http://127.0.0.1:5452 "$d/old"
+python tools/satchel.py http://127.0.0.1:5453 "$d/final"
+python tools/satchel.py http://127.0.0.1:5453 "$d/walk" --walk
+PARK_URL=http://127.0.0.1:5453 RIDES=5 RIDE_DIR="$d/rides" python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.34.html
+python tools/measure.py ../Dreamscape-0.4.34.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.34-gallery.html --0434
+python tools/pages/package.py ../Dreamscape-0.4.34-pages.zip
+```
+
+## 影像與間距
+
+首拍以固定秒數取樣抓到進站中途，改用設施週期和實際插值對齊落座。trial 的扣帶末端穿出翻蓋，已縮短並重新收邊，胸袋移向衣襟。舊版與最終版均用 844 × 500，11 組相機、時間與繪製批次相同，含日暮夜與落座。另檢視同一位遊客原地轉身與擺臂 12 幀，使用真實姿態更新及受控時間，不代表完整尋路。觸控模擬經開園、搭乘飛椅、鏡頭移動和返回管理。390 × 844 畫廊測試 82 張圖片、15 區與比較滑桿。
+
+在飛椅座標沿 −Z 射線量測背部頂點到共用椅殼的前後間距。每個配色近景由 65 點中的 2 點穿入、最小 −1.65 mm，改為 532 點未見穿入、最小 16.71 mm。中景 29 點至 50 點，最小 9.46 至 24.62 mm。網格改變造成點數不同，未涵蓋面內全部位置。yoke 近中景各記錄 6631 個站台範圍樣本，依原工具過濾遠離吊桿的前段姿勢，未偵測到吊桿與小腿座面干涉。尚未驗收所有車廂與木馬。
+
+## 成本與限制
+
+初版依顏色選布料造成 37 m 代理材質不同，改用近景衣料標記。guest-bands 對照五人步行與乘坐，骨架變換、批次和 37 m 資料一致。3 m 步行三角形 32402 → 35930，乘坐 39242 → 42770。17 m 各多 900。844 × 390 Chromium 軟體渲染管理模式，合成 122–128 人、125 建物，省電、白天、1 倍速，15.666 秒平均 1.15 FPS，P95 1283.3 ms。沒有真機證據，不據此推論手機效能。
+
+本機 /Dollar-coaster/ 經 Chromium 156 開園、點音效、讀取選單顯示 0.4.34。live-park.jpg 和 live-menu.jpg 來源均為本機，見 local.log。正式站、Actions 與 Notion 未更新。
+
 # 0.4.33 · 林帶邊界與投影 · 2026-12-25
 
 art/coast04，基準 96535c2。npm test 72 項通過，0 失敗、0 跳過。新增沿海樹木旋轉、鏡射、22 m 邊界、7 m 眼高、微移、逆向及回到原視角的投影與顏色配對檢查。npm run build 通過，Vite 主 JS 780.56 kB 仍有分包警告。輸出見 docs/evidence/v0433。

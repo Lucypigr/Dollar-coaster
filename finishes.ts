@@ -93,7 +93,12 @@ const timber = new Set([
   0x944c24, 0xb45b30, 0x874332, 0x9b6036, 0xd19862, 0xc8824a, 0xc58652,
   0xdc9d61, 0x653422, 0xca7951, 0x814729,
 ]);
+// Matte woven garments use the upper roughness band, with local coordinates
+// kept in the garment frame so the weave moves with each instance.
+const textiles = new Set([0xc36636, 0x245667, 0xe6994c, 0x358394]);
 export function finish(hex: number) {
+  if (textiles.has(hex)) return [0, 0.97, 0];
+  if (hex === 0x653c31) return [0, 0.51, 0];
   if (hex === 0xffedc9) return [0, 0.23, 0]; // Opal glass
   if (hex === 0x68a853) return [0, 0.91, 1];
   if (hex === 0xe5b58d || hex === 0xffd6a2) return [0, 0.88, 2];
@@ -171,6 +176,14 @@ attribute vec3 chairFinish;
  diffuseColor.rgb=mix(vec3(.41,.254,.16),vec3(.89,.74,.54),tile)*(.83+.12*pores.g+.22*pores.b);
  diffuseColor.rgb*=1.-joint*.39;
  normal=normalize(normal+mat3(viewMatrix)*vec3((.5-f.x)*step(edge.x,edge.y),0.,(.5-f.y)*step(edge.y,edge.x))*joint*.45);
+ }else if(coat.y>.95){
+   vec2 cloth=vec2(localPos.x+.53*localPos.z,localPos.y);
+   float twill=dot(cloth,vec2(1.,.64))*260.;
+   float weight=1.-smoothstep(.18,.5,fwidth(twill));
+   float weave=weight*sin(twill*6.283185);
+   float dye=texture2D(field,cloth*.95).g-.5;
+   diffuseColor.rgb*=1.+dye*.21+weave*.055;
+   roughnessFactor=.89+.05*weave;
  }else if(coat.z>.5){
  vec2 board=vec2(localPos.x,localPos.y+localPos.z);
  vec3 grain=texture2D(field,board*vec2(.16,1.4)).rgb;

@@ -1,3 +1,4 @@
+import { satchel, pocket } from "./satchel.ts";
 import { stairSolver, type Flight } from "./stair.ts";
 import { crowdView } from "./crowd-view.ts";
 import { bill, face, coiffure, knot, capCrown } from "./portrait.ts";
@@ -239,7 +240,7 @@ function outfit(scene: T.Scene, i: number) {
       [1.359, 0.103, 0.094],
     ],
     20,
-  );
+  ).userData.woven = true;
   drum(body, skin, 0, 1.37, 0, 0.092, 0.16, 0.092, 10);
   mesh(body, face(), skin).userData.distant = face(true);
   mesh(body, coiffure(i), cut).userData.distant = coiffure(i, true);
@@ -261,8 +262,6 @@ function outfit(scene: T.Scene, i: number) {
       new T.Vector3(0.096 * side, 1.598, 0.165),
     );
     mesh(body, new T.TubeGeometry(brow, 5, 0.007, 5), cut);
-    if (i === 0 || i === 3)
-      box(body, 0x664337, 0.131 * side, 1.137, -0.123, 0.052, 0.38, 0.08);
   }
   // Knit collar, contrast hem and stitched pocket distinguish guest silhouettes.
   const lining = shirts[(i + 2) % 5];
@@ -281,10 +280,7 @@ function outfit(scene: T.Scene, i: number) {
     20,
   );
   if (i % 2 === 0) {
-    box(body, lining, 0.087, 1.16, 0.155, 0.096, 0.106, 0.017).rotation.y =
-      0.22;
-    box(body, 0xf9edd0, 0.087, 1.208, 0.165, 0.096, 0.014, 0.013).rotation.y =
-      0.22;
+    pocket(body, lining);
   } else {
     for (const h of [0.98, 1.056, 1.132]) {
       const w = 0.24 + (h - 1) * 0.069;
@@ -306,8 +302,7 @@ function outfit(scene: T.Scene, i: number) {
     new T.Vector3(0.041, 1.474, 0.187),
   );
   mesh(body, new T.TubeGeometry(smile, 7, 0.006, 5), 0x713733);
-  if (i === 0 || i === 3)
-    ball(body, 0x9c5227, 0, 1.075, -0.193, 0.193, 0.235, 0.104);
+  if (i === 0 || i === 3) satchel(body, i === 3);
   if (i === 1 || i === 4) {
     mesh(body, capCrown(), shirts[(i + 1) % 5]).userData.distant =
       capCrown(true);
@@ -368,7 +363,7 @@ function outfit(scene: T.Scene, i: number) {
       [0.068, 0.013, 0.014],
     ],
     14,
-  );
+  ).userData.woven = true;
   cloth(
     arm,
     lining,

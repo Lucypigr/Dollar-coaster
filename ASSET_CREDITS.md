@@ -143,3 +143,7 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 ### 0.4.33 海岸林帶
 
 沿用原創 timber.ts 林木網格、樹皮與枝葉圖集、grove.ts 種植位置與既有光照。tools/wood-review.py 擷取實際 Three.js 場景。本版調整渲染提交方式，無新增外部素材、授權或費用。
+
+### 0.4.34 晴灣島海上日落
+
+專案原創。satchel.ts 保存帆布包橫截面、弧形胸袋、雙帶、扣件及落日繡章的程序母版。crowd.ts、art.ts、finishes.ts 沿用 Three.js 0.180.0 及既有自製週期雜訊，提供局部織紋、皮革與黃銅表面。遊戲畫面由 tools/satchel.py 擷取。無新增外部資產、授權或費用。

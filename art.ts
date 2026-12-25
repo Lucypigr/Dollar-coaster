@@ -115,7 +115,10 @@ function combine(parts: any[], far: boolean) {
     const n = a.attributes.position.count;
     const tint = a.getAttribute("tint");
     a.deleteAttribute("tint");
-    const values = finish(m.material.color.getHex());
+    const values =
+      m.userData.woven && !far
+        ? [0, 0.97, 0]
+        : finish(m.material.color.getHex());
     const params = new Uint8Array(n * 3),
       colors = new Float32Array(n * 3);
     for (let i = 0; i < n * 3; i += 3) {

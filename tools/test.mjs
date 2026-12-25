@@ -2519,3 +2519,49 @@ test("coastal prefix reuses stable slots, preserves offscreen shadows and follow
   pass(0, 7, 0, [], 0);
   pass(0, 1, 0, [1], 3);
 });
+
+test("both canvas packs clear the shared chair shell in close and street batches", async () => {
+  const { measure } = await import("./pack-clearance.mjs");
+  const rows = await measure(".");
+  assert.deepEqual(
+    rows.map((r) => [r.distance, r.outfit]),
+    [
+      [3, 0],
+      [3, 3],
+      [17, 0],
+      [17, 3],
+    ],
+  );
+  for (const row of rows) {
+    assert.ok(row.samples >= 40);
+    assert.ok(row.minDepthMm > 12);
+    assert.equal(row.penetration, 0);
+  }
+});
+test("both shoulder straps span the chest and wrap over the shirt in each detailed mesh", async () => {
+  const { satchel } = await import("../satchel.ts");
+  for (const teal of [false, true]) {
+    const body = new T.Group();
+    satchel(body, teal);
+    const straps = body.children.filter(
+      (m) => m.geometry instanceof T.TubeGeometry && m.userData.distant,
+    );
+    assert.equal(straps.length, 2);
+    for (const [i, m] of straps.entries()) {
+      for (const g of [m.geometry, m.userData.distant]) {
+        const p = g.attributes.position;
+        const side = i === 0 ? -1 : 1;
+        let chest = false,
+          top = false;
+        for (let j = 0; j < p.count; j++) {
+          assert.ok(p.getX(j) * side > 0.09);
+          if (p.getY(j) > 1.36) top = true;
+          if (p.getZ(j) > 0.12 && p.getY(j) > 1.1 && p.getY(j) < 1.3)
+            chest = true;
+        }
+        assert.ok(chest && top);
+        assert.ok(p.getZ(0) < -0.12 && p.getZ(p.count - 1) < -0.12);
+      }
+    }
+  }
+});

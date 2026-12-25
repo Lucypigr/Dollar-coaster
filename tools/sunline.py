@@ -38,7 +38,22 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0433" in sys.argv:
+if "--0434" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0434")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.34　／　晴灣島的帆布背包</p><p>兩款配色共用海上日落徽章。拉動分隔線，從衣服正面看肩帶怎麼越過鎖骨，再切到側面看包底與椅背的距離。近景以 844 × 500 固定遊戲鏡頭擷取。</p></header>"""
+    a,b=[json.loads((root/k/'poses.json').read_text()) for k in ['old','final']]
+    assert len(a)==len(b)==11 and all(all(x[f]==y[f] for f in ['cam','time','name','calls']) for x,y in zip(a,b))
+    def garments(title,note,items):
+        pair(title,note,"0.4.33","0.4.34",[(label,"old/"+key,"final/"+key) for label,key in items])
+    garments("從後方看包蓋","深藍配紅衫，焦糖配綠衫。近看皮革包底、圓角翻蓋和黃銅扣。",[("海藍","back"),("焦糖","angle"),("側面","profile"),("步道","day")])
+    garments("從胸前看肩帶","比較口袋弧度、織紋和衣袖收邊。",[("紅衫","front"),("綠衫","teal"),("黃衫","pocket"),("黃昏","dusk"),("夜間","night")])
+    garments("潮汐飛椅","依照椅殼網格從正面向後量測，舊包最近的取樣點穿入約 1.65 mm，新包最近點留有 16.71 mm。只涵蓋坐穩時的取樣點。",[("側面","seated"),("前方","shoulder")])
+    strip("步態與轉身","同一位遊客在原地跑完一個步態週期，鏡頭固定。依序切換 12 個取樣，檢查擺臂和背帶。",[(str(i+1),"walk/step"+str(i)) for i in range(12)])
+    strip("觸控操作","從示範園登上飛椅。百人場景使用合成存檔和 Chromium 軟體渲染。",[("上座","rides/board5"),("運轉","rides/seat5"),("管理","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0433" in sys.argv:
     import json
     root=Path("docs/evidence/v0433")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.33　／　海岸林帶散步</p><p>從大門外轉身，看樹幹間的光斑，再沿園界看向山脊。固定鏡位取自 800 × 480 的遊戲畫布，另有觸控操作實拍。手機實機表現待測。</p></header>"""
