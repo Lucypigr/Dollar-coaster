@@ -1147,7 +1147,7 @@ test("angular range culling retains every frustum-intersecting triangle across t
 
 import * as T from "three";
 import { flatGrid, sculpt, soilLevel } from "../ground.ts";
-import { scatter } from "../meadow.ts";
+import { scatter, blades, pasture } from "../meadow.ts";
 
 test("terrain brush matches dense surface, seam normals and pick heights", () => {
   const g = flatGrid(),
@@ -1226,4 +1226,56 @@ test("meadow regrows deterministically and respects paved and ride footprints", 
     );
   }
   assert.deepEqual(scatter(g, [], 0, 0), s);
+});
+
+test("grass crowns taper and stay planted on edited slopes", () => {
+  const g = flatGrid();
+  sculpt(g, { "0,0": 3 });
+  const blade = blades().attributes.position;
+  for (let i = 0; i < blade.count; i += 7) {
+    const at = (j) => new T.Vector3().fromBufferAttribute(blade, i + j);
+    assert.ok(at(0).distanceTo(at(1)) < 0.5 * at(2).distanceTo(at(3)));
+    assert.ok(at(0).y < 0 && at(1).y < 0 && at(6).y > 0);
+  }
+  let sampled = 0;
+  for (const t of scatter(g, [], 0, 0)) {
+    if (Math.hypot(t.slopeX, t.slopeZ) < 0.25) continue;
+    sampled++;
+    const c = Math.cos(t.angle) * t.size,
+      s = Math.sin(t.angle) * t.size;
+    for (let i = 0; i < blade.count; i += 7) {
+      const x = c * blade.getX(i) + s * blade.getZ(i),
+        z = c * blade.getZ(i) - s * blade.getX(i);
+      const root = t.y + x * t.slopeX + z * t.slopeZ + blade.getY(i) * t.size;
+      assert.ok(root <= soilLevel(g, t.x + x, t.z + z) + 0.001);
+    }
+  }
+  assert.ok(sampled > 100);
+});
+
+test("wind can run without re-uploading stationary grass, while edit and movement refresh it", () => {
+  const g = flatGrid();
+  sculpt(g, {});
+  const scene = new T.Scene(),
+    grass = pasture(scene, g),
+    mesh = scene.children[0];
+  const cam = new T.PerspectiveCamera(60, 1.6, 0.01, 100);
+  cam.position.set(0, 1.74, 3);
+  cam.lookAt(0, 0, 0);
+  grass.draw(cam, []);
+  const v = mesh.instanceMatrix.version,
+    n = mesh.count;
+  assert.ok(n > 0);
+  grass.draw(cam, []);
+  assert.equal(mesh.instanceMatrix.version, v);
+  assert.equal(mesh.instanceMatrix.updateRanges[0].count, n * 16);
+  grass.invalidate();
+  grass.draw(cam, [make(0, 0, 0)]);
+  assert.ok(mesh.count < n);
+  cam.position.x += 2;
+  grass.draw(cam, [make(0, 0, 0)]);
+  assert.equal(mesh.instanceMatrix.version, v + 2);
+  cam.position.y = 25;
+  grass.draw(cam, []);
+  assert.equal(mesh.visible, false);
 });

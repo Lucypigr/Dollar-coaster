@@ -67,10 +67,12 @@ with sync_playwright() as pw:
    ('night',[13,1.74,43,8,1,25,1])]
  if '--wind' in sys.argv:
   views=[('wind'+str(i),[12,.42,42,13,.06,40,0]) for i in range(5)]
+ if '--stride' in sys.argv:
+  views=[('step'+str(i),[12+i*.42,1.74,42-i*.36,14+i*.42,.06,39-i*.36,0]) for i in range(7)]
  for name,n in views:
   if '--wind' in sys.argv:
    p.evaluate('(i)=>debugPark().park.time=9+i*.35',len(frames))
-  if len(sys.argv)>3 and '--meadow' not in sys.argv and '--wind' not in sys.argv and name not in sys.argv[3:]: continue
+  if len(sys.argv)>3 and '--meadow' not in sys.argv and '--wind' not in sys.argv and '--stride' not in sys.argv and name not in sys.argv[3:]: continue
   p.evaluate("n=>shot(n)",n)
   # Read pixels in the same animation frame, before the WebGL buffer clears.
   img=p.evaluate("snap()")

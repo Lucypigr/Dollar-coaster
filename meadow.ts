@@ -49,7 +49,7 @@ export function sward() {
   return map;
 }
 
-function blades() {
+export function blades() {
   const pos: number[] = [],
     colour: number[] = [],
     indices: number[] = [];
@@ -57,27 +57,51 @@ function blades() {
     const phi = j * 2.39996,
       dx = Math.cos(phi),
       dz = Math.sin(phi);
-    const r = 0.011 * j,
-      h = 0.173 - 0.008 * j,
-      tip = 0.052 + j * 0.009,
-      w = j % 3 === 2 ? 0.018 : 0.011;
-    function pair(radius: number, y: number, width: number, tint: number[]) {
+    // The sheaths converge at a crown. Narrow leaves stand taller,
+    // while broad outer blades arch past the highest point.
+    const broad = j % 3 === 2,
+      r = 0.002 * j,
+      h = 0.183 - 0.01 * j,
+      reach = 0.044 + 0.016 * j,
+      w = broad ? 0.012 : 0.0065,
+      twist = 0.016 * Math.sin(j * 5.3);
+    const k = pos.length / 3;
+    function pair(
+      radius: number,
+      y: number,
+      width: number,
+      bend: number,
+      tint: number[],
+    ) {
       for (const d of [-1, 1]) {
-        pos.push(dx * radius - dz * d * width, y, dz * radius + dx * d * width);
-        colour.push(...tint);
+        const u = d * width + twist * bend;
+        pos.push(
+          dx * radius - dz * u,
+          y + d * width * 0.32,
+          dz * radius + dx * u,
+        );
+        const light = d < 0 ? 0.84 : 1.12;
+        colour.push(...tint.map((c) => c * light));
       }
     }
-    const k = pos.length / 3;
-    pair(r, -0.021, w, [0.062, 0.141, 0.024]);
+    pair(r, -0.013, w * 0.32, 0, [0.041, 0.102, 0.022]);
+    pair(r + reach * 0.16, h * 0.59, w, 0.12, [0.117, 0.255, 0.041]);
     pair(
-      r + tip * 0.28,
-      h * 0.71,
-      w * (j % 3 === 2 ? 1.27 : 0.73),
-      [0.176, 0.328, 0.054],
+      r + reach * 0.54,
+      h * 0.95,
+      w * (broad ? 0.78 : 0.49),
+      0.58,
+      [0.248, 0.412, 0.069],
     );
-    pos.push(dx * (r + tip), h, dz * (r + tip));
-    colour.push(0.38, 0.53, 0.103);
-    indices.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4);
+    pos.push(
+      dx * (r + reach) - dz * twist,
+      h * (1.08 - j * 0.043),
+      dz * (r + reach) + dx * twist,
+    );
+    colour.push(0.42, 0.57, 0.142);
+    for (const l of [k, k + 2])
+      indices.push(l, l + 1, l + 2, l + 1, l + 3, l + 2);
+    indices.push(k + 4, k + 5, k + 6);
   }
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
@@ -94,6 +118,8 @@ type Sprig = {
   size: number;
   angle: number;
   tint: number;
+  slopeX: number;
+  slopeZ: number;
 };
 function seed(x: number, z: number) {
   const m = Math.imul(x, 0x1f1f1f1f) ^ Math.imul(z, 0x7f4a7c15);
@@ -136,10 +162,15 @@ export function scatter(
       )
         continue;
       if (Math.abs(z - 51) < 0.48 || (Math.abs(x) < 2.6 && z > 48)) continue;
+      const y = soilLevel(grid, x, z);
       candidates.push({
+        slopeX:
+          (soilLevel(grid, x + 0.12, z) - soilLevel(grid, x - 0.12, z)) / 0.24,
+        slopeZ:
+          (soilLevel(grid, x, z + 0.12) - soilLevel(grid, x, z - 0.12)) / 0.24,
         x,
         z,
-        y: soilLevel(grid, x, z),
+        y,
         size: (0.36 + 0.76 * seed(a, b - 714)) * (0.44 + patch * 0.77),
         angle: seed(b - 89, a) * Math.PI * 2,
         tint: seed(a - 12, b + 51),
@@ -168,8 +199,10 @@ export function pasture(scene: T.Scene, grid: T.PlaneGeometry) {
     float rosette=smoothstep(.63,.96,fract(sin(dot(root,vec2(14.7,35.1)))*523.74));
     transformed.y*=1.-.55*rosette;
     transformed.xz*=1.+.22*rosette;
-    transformed.x+=t*t*.78*breeze;
-    transformed.y-=smoothstep(6.,9.,distance(cameraPosition,instanceMatrix[3].xyz))*.25;`,
+    // Project the prevailing wind into each tuft's rotated frame.
+    vec2 wind=normalize(vec2(dot(instanceMatrix[0].xz,vec2(1.,.34)),dot(instanceMatrix[2].xz,vec2(1.,.34))));
+    transformed.xz+=wind*t*t*.89*breeze;
+    transformed*=1.-smoothstep(6.,9.,distance(cameraPosition,instanceMatrix[3].xyz));`,
         )
         .replace(
           "#include <beginnormal_vertex>",
@@ -194,7 +227,10 @@ export function pasture(scene: T.Scene, grid: T.PlaneGeometry) {
   let cx = Infinity,
     cz = Infinity,
     tufts: Sprig[] = [];
+  const previous = new T.Matrix4();
+  let valid = false;
   function invalidate() {
+    valid = false;
     cx = Infinity;
   }
   function draw(camera: T.Camera, items: Building[]) {
@@ -207,12 +243,14 @@ export function pasture(scene: T.Scene, grid: T.PlaneGeometry) {
       tufts = scatter(grid, items, cx, cz);
     }
     camera.updateMatrixWorld();
-    frustum.setFromProjectionMatrix(
-      projection.multiplyMatrices(
-        camera.projectionMatrix,
-        camera.matrixWorldInverse,
-      ),
+    projection.multiplyMatrices(
+      camera.projectionMatrix,
+      camera.matrixWorldInverse,
     );
+    if (valid && projection.equals(previous)) return;
+    previous.copy(projection);
+    valid = true;
+    frustum.setFromProjectionMatrix(projection);
     mesh.count = 0;
     for (const t of tufts) {
       sphere.center.set(t.x, t.y, t.z);
@@ -225,6 +263,10 @@ export function pasture(scene: T.Scene, grid: T.PlaneGeometry) {
       point.rotation.y = t.angle;
       point.scale.setScalar(t.size);
       point.updateMatrix();
+      // Shear only the horizontal axes, keeping the blades upright.
+      const m = point.matrix.elements;
+      m[1] = m[0] * t.slopeX + m[2] * t.slopeZ;
+      m[9] = m[8] * t.slopeX + m[10] * t.slopeZ;
       mesh.setMatrixAt(mesh.count, point.matrix);
       mesh.setColorAt(
         mesh.count++,
@@ -235,8 +277,12 @@ export function pasture(scene: T.Scene, grid: T.PlaneGeometry) {
         ),
       );
     }
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    if (!mesh.count) return;
+    for (const attr of [mesh.instanceMatrix, mesh.instanceColor!]) {
+      attr.clearUpdateRanges();
+      attr.addUpdateRange(0, mesh.count * attr.itemSize);
+      attr.needsUpdate = true;
+    }
   }
   return { draw, invalidate };
 }

@@ -1,0 +1,57 @@
+
+> test
+> node --experimental-strip-types tools/test.mjs
+
+{"seed":913,"peak":155,"repairs":11,"income":8463}
+{"seed":3742,"peak":155,"repairs":12,"income":8476}
+{"seed":55816,"peak":155,"repairs":12,"income":8687}
+✔ station clearance and unsafe modifications (24.510394ms)
+✔ road removal and funds (1.21602ms)
+✔ crowds, purchases, maintenance and closing (599.741373ms)
+✔ disconnect during operation clears riders, blocks subsequent sales (4.268324ms)
+✔ coaster runs continuously at the station after edit (19.764858ms)
+✔ budget exemption does not bypass terrain or occupied land (0.477819ms)
+✔ split exit required and departure follows rotated port (0.702978ms)
+✔ FIFO purchase, camera joins running cycle without restarting or double charge, exit position (24.287215ms)
+✔ segment authoring keeps station fixed and progress continuous through a stop (6.582477ms)
+✔ all six demo rides finish with the same operational clock when viewed (46.246475ms)
+✔ each gondola reaches platform at boarding and exit, including last passenger (0.479242ms)
+✔ close, disconnect, serialize and resume paid batches at each transfer phase (320.054423ms)
+✔ P95 uses real frames, slow samples are not clipped or dropped (0.91698ms)
+✔ three reproducible 10-minute parks preserve accounting, seat uniqueness and close after repeated repairs (1908.624757ms)
+✔ all six LOD swaps retain every camera anchor, near mesh and physical finish (1111.130412ms)
+✔ a service sign cannot displace the instanced kiosk structure (93.420879ms)
+✔ Cycles entrance contains independent secondary UVs and an actual 1024 square lightmap (3.269251ms)
+✔ lofted sections have outward normals, closed ends and a lighter distant silhouette (1.566949ms)
+✔ passenger hip stays anchored, legs straddle a mount and seated LOD clears the floor (110.135587ms)
+✔ Laurel gallopers clear the platform through the cycle and support poles remain behind the seat (142.799178ms)
+✔ Laurel and Tide overhead beams reach from the hub to each moving support (170.806373ms)
+✔ instanced supports, swinging cables and cars follow every seat across a complete cycle (176.910005ms)
+✔ coaster tread geometry follows both rails over the loop, including the station seam (232.181099ms)
+✔ aerial posts keep a full-height cap and all rail runs keep their close mesh (413.287434ms)
+✔ lamps and flowers switch detail independently, preserve matrices, hide empty batches and avoid threshold flicker (42.49464ms)
+✔ seated fingers wrap both sides of each lap bar and disappear on release or distant LOD (61.323049ms)
+✔ all five outfits share two grip draws with matching skin, even after seats change (50.009119ms)
+✔ finger caps face away from the curved centreline at both ends (1.098713ms)
+✔ boarding retains the approach tangent when walking stops and a rider turns to sit (822.811294ms)
+✔ street distance reduces triangles while preserving arm, knee and sole transforms between bands (76.668965ms)
+✔ eye highlights retain their physical radius at street distance (0.419862ms)
+✔ full groups exit on the connected tile at four rotations and three port offsets (6.474374ms)
+✔ street spacing crosses a tile seam, stays fixed during pause and leaves simulation untouched (6.433163ms)
+✔ split gate funnels both files inside the 1.5 m rails before spreading (54.48171ms)
+✔ all wheel cabins follow the same dock path when aligned by time to disembark (1.027807ms)
+✔ shared and split exits keep rows separated inside the railings, including partial batches (264.564009ms)
+✔ mountain rings are deterministic, welded across north and entirely outside the playable square (66.159258ms)
+✔ angular range culling retains every frustum-intersecting triangle across the seam (46.037331ms)
+✔ terrain brush matches dense surface, seam normals and pick heights (124.117361ms)
+✔ meadow regrows deterministically and respects paved and ride footprints (50.703695ms)
+✔ grass crowns taper and stay planted on edited slopes (20.160253ms)
+✔ wind can run without re-uploading stationary grass, while edit and movement refresh it (36.745647ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 42
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7183.051738

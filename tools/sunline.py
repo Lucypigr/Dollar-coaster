@@ -37,7 +37,18 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0410" in sys.argv:
+if "--0411" in sys.argv:
+    root=Path("docs/evidence/v0411")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.11 美術候選　／　近景風動</p>
+    <p>向左滑看新版。比較草葉根部、外葉弧度與行走時的遠近過渡。前兩組是相同時間及鏡頭的逐格取樣。</p></header>"""
+    pair("風中的草葉","0.42 m 低機位。每張推進 0.35 秒，留意葉根與葉尖。","0.4.10","0.4.11",[(f"{i*.35:.2f} s",f"../v0410/wind/wind{i}",f"wind/wind{i}") for i in range(5)])
+    pair("步行視線","1.74 m 高度，沿草坪前進至路燈旁。","0.4.10","0.4.11",[(f"位置 {i+1}",f"old/step{i}",f"stride/step{i}") for i in range(7)])
+    pair("路側與園景","固定遊戲時鐘與示範園鏡頭。","0.4.10","0.4.11",[(t,"../v0410/final/"+n,"meadow/"+n) for t,n in [("樹影","verge"),("日間","low"),("黃昏","dusk"),("夜間","night"),("全景","park")]])
+    strip("遊戲操作","觸控模擬，從管理畫面透過搖桿入園，再返回管理選擇摩天輪。",[("管理","manage"),("漫遊","avenue"),("登艙","dock"),("高處","summit")])
+    strip("百人園區","Chromium 軟體渲染。",[("0.4.10","../v0410/bench"),("0.4.11","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0410" in sys.argv:
     root=Path("docs/evidence/v0410")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.10 美術候選　／　晴灣草地</p>
     <p>向左拉看新版。比較近景的草葉、陰影交界及遠景的草色。前兩組為固定鏡頭，整地組從經營新局開始操作。</p></header>"""

@@ -60,3 +60,6 @@ loft.ts、art.ts 的 galloper 和 floret、crowd.ts 的服裝截面與乘坐姿�
 
 ## 0.4.10 · 晴灣草地
 本專案原創。meadow.ts 生成 512 × 512 可重複葉紋與九葉草叢，finishes.ts 將葉紋與土壤覆蓋度混合，main.ts 在園內地表使用。製作母版即上述原始碼，執行時由 Canvas 2D 與 Three.js r180 生成。無外部貼圖或新增授權，額外費用 NT$0。
+
+## 0.4.11 · 風動葉片
+本專案原創。meadow.ts 的 blades、scatter 及 pasture 為葉片母版、地形依附及頂點動畫原始碼。沿用原有草坪葉紋及 Three.js，無外部素材、付費服務或新增授權。
