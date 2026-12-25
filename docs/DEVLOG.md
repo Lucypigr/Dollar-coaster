@@ -389,3 +389,13 @@ Node 24 執行 npm test（105/105）、npm run build、node tools/budget.mjs 和
 從 0.4.58 接續星環飛車，四組起始設計，支援手繪閉合、局部曲線與側傾、動力與煞車、立體淨空、預算、撤銷重做、藍圖與試車。試乘顯示速度、近似 G 值與路段，營業反映偏好與回饋。沿用舊母版，維持另五種設施及 v1 讀取。查閱 Notion 第 11 章的自製工具和碰撞項目，採用直接預覽、復原、空間分格與簡化包絡，沿用 Three.js，無新增費用。111 項測試與建置通過，詳見 docs/QUALITY.md。候選待真機驗收，未部署。
 
 2026-12-26 · fe23555 補驗舊版 120 人合成存檔的正常匯入、重載及損壞資料保護。證據見 docs/evidence/v050/legacy。遊戲及發布狀態不變。
+
+## 2026-12-26 · 0.5.0-rc1 已發布供實機試玩
+
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) 使用工程 fe23555（補驗 7bd5a9f）對應的九檔原包。[部署 55b6f3f](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51837754823) 通過。保留 rc1 版本標記供辨識，尚未取得這版 iPhone 實測結果。上一版站點在 1ad6354。
+
+使用者已授權本次及後續進度，完成回歸後直接走既有免費 GitHub Pages 流程。工程在 art/stable，main 僅存成品及發布資料。先核對來源和候選檔，推送 site 與 SHA256SUMS，等部署成功再推送 checks/live.py 的版本更新或觸發驗證流程，核對線上 revision.txt、九檔雜湊與玩家入口。後續如有暫停或限制，依最新指示辦理。
+
+舊 v1 可讀，新格式不能回讀至 0.4.58。舊玩家可在選單先匯出 JSON。試玩可選沙盒新局，從「＋ 建造 → 星環飛車 → 自由軌道工坊」選擇雙灣交錯，確認後點「親乘試車」。實機待確認拖曳、乘坐舒適度及百人效能。
+
+[正式站驗證 e9f7735](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51837828346) 通過。Chrome 159 軟體渲染，HTTP 200，revision.txt 為 55b6f3f，九檔 SHA-256 相符。觸控開園、音訊、選單版本、沙盒建造雙灣交錯、親乘試車起始顯示第 1 段 0 km/h、1.00 G，無頁面錯誤。完整運行與回站另見工程 docs/evidence/v050。

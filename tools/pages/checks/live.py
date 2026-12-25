@@ -21,7 +21,28 @@ with sync_playwright() as pw:
         page.locator("aside").wait_for()
         menu = page.locator("aside").inner_text()
         print("營業中", menu.splitlines()[0])
-        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.4.58"
+        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.5.0-rc1"
+        page.screenshot(path="live-version.jpg")
+        def tap(label):
+            page.get_by_text(label, exact=True).tap()
+
+        tap("沙盒新局")
+        tap("建立")
+        page.wait_for_function("document.querySelector('#stats').textContent.includes('∞')")
+        tap("＋ 建造")
+        tap("星環飛車 $5200")
+        page.touchscreen.tap(400, 158)
+        tap("自由軌道工坊")
+        tap("雙灣交錯")
+        assert "可試車" in page.locator("aside p").inner_text()
+        page.screenshot(path="live-studio.jpg")
+        tap("確認")
+        tap("親乘試車")
+        page.wait_for_function("document.querySelector('#hint').textContent.includes('km/h')")
+        print("雙灣交錯", page.locator("#hint").inner_text())
+        page.screenshot(path="live-trial.jpg")
+        tap("↩ 返回管理")
+        page.locator("#menu").tap()
         assert not errors, errors
     finally:
         print("Page errors", errors)
