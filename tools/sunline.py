@@ -38,7 +38,18 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0453" in sys.argv:
+if "--0454" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0454")
+    report=json.loads((root/"comparison.json").read_text())
+    assert all(report["v54"][k+"PngIdentical"] for k in ("load","add"))
+    body=body.split('<p>0.4 美術')[0]+f"""<p>0.4.54　／　晴灣島・道路編輯</p><p>固定 120 名遊客，交替鋪設和拆除同一格共 30 次。編輯程式處理時間的中位數從 {report['v53']['editMs']} 毫秒降至 {report['v54']['editMs']} 毫秒。這項數據不包括繪製時間，無法推算手機幀率。</p></header>"""
+    pair('新舊版本','載入與第一次鋪路的兩組 PNG 完全相同。拖動分界可檢查遊客、設施與陰影。','0.4.53','0.4.54',[(t,'v53/'+k+'.png','v54/'+k+'.png') for t,k in [('載入','load'),('新增一格','add')]])
+    strip('道路編輯','新局鋪成丁字，拆除東側一格後復原，再重新載入。',[('鋪路','road/tee'),('拆除','road/corner'),('復原','road/restored'),('讀檔','road/loaded')])
+    strip('本機部署包','觸控與漫遊操作，另測活動人群。',[('園內','inside'),('入口','first'),('直向','portrait'),('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0453" in sys.argv:
     import json
     root=Path("docs/evidence/v0453")
     old,new=[json.loads((root/k/'poses.json').read_text()) for k in ('before','after')]

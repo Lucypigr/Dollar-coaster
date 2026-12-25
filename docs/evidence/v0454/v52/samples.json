@@ -1,0 +1,584 @@
+[
+ {
+  "op": "load",
+  "edit": 1018.6000000014901,
+  "guests": 120,
+  "history": 0,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 25,
+  "calls": 106,
+  "triangles": 255502,
+  "error": 0,
+  "before": [
+   11762340,
+   59770897
+  ],
+  "after": [
+   11245744,
+   41425534
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 877.8999999985099,
+  "guests": 120,
+  "history": 1,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   12081360,
+   88075172
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 884.2000000029802,
+  "guests": 120,
+  "history": 2,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   32910836,
+   74315169
+  ],
+  "after": [
+   11973192,
+   42234551
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 1168.3999999985099,
+  "guests": 120,
+  "history": 3,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   43099344,
+   93502207
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 1037.6000000014901,
+  "guests": 120,
+  "history": 4,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   12765004,
+   80145055
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 756.2000000029802,
+  "guests": 120,
+  "history": 5,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   12931124,
+   76278003
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 800.3000000044703,
+  "guests": 120,
+  "history": 6,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   16989140,
+   65217305
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 712.4000000059605,
+  "guests": 120,
+  "history": 7,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   24610444,
+   110198947
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 869.2999999970198,
+  "guests": 120,
+  "history": 8,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   23024072,
+   70048151
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 751.8000000044703,
+  "guests": 120,
+  "history": 9,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   27795180,
+   99649928
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 1007.8000000044703,
+  "guests": 120,
+  "history": 10,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   49839920,
+   76174563
+  ],
+  "after": [
+   13357384,
+   42234551
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 856.7000000029802,
+  "guests": 120,
+  "history": 11,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   33751104,
+   97349326
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 825.7000000029802,
+  "guests": 120,
+  "history": 12,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   23523364,
+   72848792
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 797.2999999970198,
+  "guests": 120,
+  "history": 13,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   29671728,
+   102921165
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 763.6000000014901,
+  "guests": 120,
+  "history": 14,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   14226852,
+   147850873
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 831.6000000014901,
+  "guests": 120,
+  "history": 15,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   54638956,
+   87409721
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 1079.7000000029802,
+  "guests": 120,
+  "history": 16,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   14820676,
+   87378489
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 1100.7000000029802,
+  "guests": 120,
+  "history": 17,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   22586656,
+   69849979
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 842.8000000044703,
+  "guests": 120,
+  "history": 18,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   25506024,
+   111055863
+  ],
+  "after": [
+   14302896,
+   42234551
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 962.3999999985099,
+  "guests": 120,
+  "history": 18,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   43718692,
+   93495602
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 1096.6000000014901,
+  "guests": 120,
+  "history": 18,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   43479008,
+   80630100
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 1057.7000000029802,
+  "guests": 120,
+  "history": 18,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   48934732,
+   115031134
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 803.6999999955297,
+  "guests": 120,
+  "history": 18,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   56048760,
+   87409096
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 931.3999999985099,
+  "guests": 120,
+  "history": 18,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   54982140,
+   87384393
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 781.6999999955297,
+  "guests": 120,
+  "history": 18,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   52423336,
+   86160556
+  ],
+  "after": [
+   14365140,
+   42234551
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 1481.6000000014901,
+  "guests": 120,
+  "history": 18,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   43514752,
+   93561711
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 1125.5,
+  "guests": 120,
+  "history": 18,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   25521436,
+   73525854
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 1087.5,
+  "guests": 120,
+  "history": 18,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   64212116,
+   118464410
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 1068.3999999985099,
+  "guests": 120,
+  "history": 18,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   56013588,
+   87409096
+  ]
+ },
+ {
+  "op": "add",
+  "edit": 905.6000000014901,
+  "guests": 120,
+  "history": 18,
+  "tiles": 83,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252213,
+  "error": 0,
+  "before": [
+   45537384,
+   75279809
+  ]
+ },
+ {
+  "op": "remove",
+  "edit": 997,
+  "guests": 120,
+  "history": 18,
+  "tiles": 82,
+  "kept": 0,
+  "geometries": 110,
+  "textures": 27,
+  "programs": 29,
+  "calls": 105,
+  "triangles": 252201,
+  "error": 0,
+  "before": [
+   55770752,
+   110018892
+  ],
+  "after": [
+   14412904,
+   42234551
+  ]
+ }
+]

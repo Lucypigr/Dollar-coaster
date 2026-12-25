@@ -5,22 +5,73 @@ import { litByStreet } from "./lantern.ts";
 
 // Supply the renderer with the same four-metre neighbourhood used by roads().
 // Diagonals only shape the corner trim. They never create a walkable link.
-export function pavementGeometry(source: T.BufferGeometry, roads: Building[]) {
-  const geometry = source.clone();
+function writeLinks(geometry: T.BufferGeometry, roads: Building[]) {
   const cells = new Set(roads.map((b) => key(b.x, b.z)));
   // Connect the non-editable approach to the tile beneath the arch.
   cells.add(key(0, 52));
-  const side = new Uint8Array(roads.length * 4),
-    corner = new Uint8Array(roads.length * 4);
+  const side = geometry.getAttribute("neighbours"),
+    corner = geometry.getAttribute("diagonals");
   roads.forEach(({ x, z }, i) => {
     const road = (dx: number, dz: number) =>
       Number(cells.has(key(x + dx, z + dz)));
-    side.set([road(-4, 0), road(4, 0), road(0, -4), road(0, 4)], i * 4);
-    corner.set([road(-4, -4), road(4, -4), road(-4, 4), road(4, 4)], i * 4);
+    side.setXYZW(i, road(-4, 0), road(4, 0), road(0, -4), road(0, 4));
+    corner.setXYZW(i, road(-4, -4), road(4, -4), road(-4, 4), road(4, 4));
   });
-  geometry.setAttribute("neighbours", new T.InstancedBufferAttribute(side, 4));
-  geometry.setAttribute("diagonals", new T.InstancedBufferAttribute(corner, 4));
+  side.needsUpdate = corner.needsUpdate = true;
+}
+
+export function pavementGeometry(
+  source: T.BufferGeometry,
+  roads: Building[],
+  capacity = roads.length,
+) {
+  const geometry = source.clone();
+  for (const name of ["neighbours", "diagonals"])
+    geometry.setAttribute(
+      name,
+      new T.InstancedBufferAttribute(new Uint8Array(capacity * 4), 4).setUsage(
+        T.DynamicDrawUsage,
+      ),
+    );
+  writeLinks(geometry, roads);
   return geometry;
+}
+
+// Keep only one active road batch. Never shrink on demolition or undo.
+export function roadLayer(scene: T.Scene, source: T.BufferGeometry) {
+  const material = paving();
+  let batch: T.InstancedMesh | undefined;
+  const transform = new T.Matrix4();
+  return (items: Building[]) => {
+    const roads = items.filter((b) => b.k === 0);
+    if (!batch || roads.length > batch.instanceMatrix.count) {
+      const capacity = T.MathUtils.ceilPowerOfTwo(Math.max(4, roads.length));
+      if (batch) {
+        scene.remove(batch);
+        batch.geometry.dispose();
+        batch.dispose();
+      }
+      batch = new T.InstancedMesh(
+        pavementGeometry(source, roads, capacity),
+        material,
+        capacity,
+      );
+      batch.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      batch.receiveShadow = true;
+      scene.add(batch);
+    } else writeLinks(batch.geometry, roads);
+    batch.count = roads.length;
+    for (let i = 0; i < roads.length; i++) {
+      const b = roads[i];
+      batch.setMatrixAt(
+        i,
+        transform.makeRotationY(b.a).setPosition(b.x, b.h, b.z),
+      );
+    }
+    batch.instanceMatrix.needsUpdate = true;
+    batch.computeBoundingSphere();
+    return batch;
+  };
 }
 
 // Opaque stone, glazed borders and brass inlays share the road draw.

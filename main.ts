@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { paving, pavementGeometry } from "./paving.ts";
+import { roadLayer } from "./paving.ts";
 import { arrival } from "./arrival.ts";
 import { entrance } from "./entrance.ts";
 import { staticCaster, stationaryView } from "./shadow-faces.ts";
@@ -148,7 +148,8 @@ const boundary = entrance(scene);
 const grid = new T.GridHelper(124, 31, 0xefffff, 0xdaead2);
 grid.position.y = 0.14;
 scene.add(grid);
-const pavingMaterial = paving();
+const roadSource = model(make(0, 0, 0)).root.children[0].children[0] as T.Mesh;
+const refreshRoads = roadLayer(scene, roadSource.geometry);
 const cache = new Map(),
   batches = [];
 // Each fixture is local to its attraction. Rebuilding the park drops old light positions.
@@ -259,9 +260,14 @@ function light() {
 }
 const treeBatches = screenLists();
 let canopyMesh: T.InstancedMesh | null = null;
-function rebuild() {
+function rebuildPaths() {
   edges(park.items);
   grass.invalidate();
+  net = roads(park);
+  refreshRoads(park.items);
+}
+function rebuild() {
+  rebuildPaths();
   treeBatches.clear();
   treeBatches.add(boundary.near);
   treeBatches.add(boundary.far);
@@ -289,15 +295,13 @@ function rebuild() {
   views.clear();
   for (let m of batches) {
     scene.remove(m);
-    if (m.material === pavingMaterial) m.geometry.dispose();
     m.dispose();
   }
   batches.length = 0;
-  net = roads(park);
-  for (let k = 0; k < types.length; k++) {
+  for (let k = 1; k < types.length; k++) {
     let list = park.items.filter((b) => b.k === k);
     if (!list.length) continue;
-    if (k === 0 || k >= 7) {
+    if (k >= 7) {
       if (!cache.has(k))
         cache.set(
           k,
@@ -308,12 +312,12 @@ function rebuild() {
       for (const src of cache.get(k)) {
         src.updateMatrix();
         const inst = new T.InstancedMesh(
-          k === 0 ? pavementGeometry(src.geometry, list) : src.geometry,
-          k === 0 ? pavingMaterial : src.material,
+          src.geometry,
+          src.material,
           list.length,
         );
         inst.receiveShadow = true;
-        inst.castShadow = k !== 0 && !src.material.transparent;
+        inst.castShadow = !src.material.transparent;
         scene.add(inst);
         if (k !== 11) fixedShadow(inst);
         batches.push(inst);
@@ -445,9 +449,14 @@ function reset() {
   mark();
   dock();
 }
-function update() {
-  rebuild();
-  landscape();
+function update(roadOnly = false) {
+  // Undo and save imports replace the building objects captured by ride tick
+  // closures. Only direct road edits can keep those object identities.
+  if (roadOnly) rebuildPaths();
+  else {
+    rebuild();
+    landscape();
+  }
   reset();
 }
 function button(label, fn, cls = "") {
@@ -665,7 +674,7 @@ function commit() {
     b.cycle = rail(b.points, b.bend).time;
   }
   reroute();
-  update();
+  update(b.k === 0);
   if (b.k === 0) {
     start(0);
     say("已鋪設，點下一格或取消");
@@ -728,7 +737,7 @@ function inspect(b) {
         snapshot();
         park.items = park.items.filter((o) => o !== b);
         reroute();
-        update();
+        update(b.k === 0);
       }),
     );
   row(button("關閉", reset));
@@ -953,7 +962,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.53",
+    "夢境樂園 · 0.4.54",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1449,7 +1458,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.53",
+        version: "0.4.54",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

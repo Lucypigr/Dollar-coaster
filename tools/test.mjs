@@ -3399,3 +3399,48 @@ test("the eight paving neighbours follow edits in all 256 layouts without creati
   s.items.pop();
   assert.deepEqual(read(), [0, 0, 0, 1]);
 });
+
+import { roadLayer } from "../paving.ts";
+test("road layer reuses buffers through edits, releases replaced capacity and refreshes bounds", () => {
+  const scene = new T.Scene(),
+    source = new T.BoxGeometry(4, 0.094, 4);
+  const refresh = roadLayer(scene, source);
+  const tiles = [
+    make(0, 0, 48),
+    make(0, 0, 44),
+    make(0, 4, 44),
+    make(0, 8, 44),
+  ];
+  const initial = refresh(tiles),
+    attr = initial.geometry.attributes.neighbours;
+  let oldGeometry = 0,
+    oldInstance = 0;
+  initial.geometry.addEventListener("dispose", () => oldGeometry++);
+  initial.addEventListener("dispose", () => oldInstance++);
+  const v = attr.version;
+  const initialMatrix = initial.instanceMatrix;
+  const updated = refresh([tiles[0], tiles[1], make(9, 4, 44)]);
+  assert.equal(updated, initial);
+  assert.equal(updated.count, 2);
+  assert.equal(updated.instanceMatrix, initialMatrix);
+  assert.equal(updated.geometry.attributes.neighbours, attr);
+  assert.ok(attr.version > v);
+  assert.deepEqual([...attr.array.slice(0, 8)], [0, 0, 1, 1, 0, 0, 0, 1]);
+  assert.equal(oldGeometry + oldInstance, 0);
+  const grown = refresh([...tiles, make(0, 60, 60)]);
+  assert.notEqual(grown, initial);
+  assert.deepEqual(
+    [oldGeometry, oldInstance, scene.children.length],
+    [1, 1, 1],
+  );
+  assert.ok(grown.boundingSphere.containsPoint(new T.Vector3(60, 0, 60)));
+  const shrunk = refresh(tiles.slice().reverse());
+  assert.equal(shrunk, grown);
+  assert.ok(!shrunk.boundingSphere.containsPoint(new T.Vector3(60, 0, 60)));
+  const m = new T.Matrix4();
+  shrunk.getMatrixAt(0, m);
+  assert.deepEqual(m.elements.slice(12, 15), [8, 0, 44]);
+  assert.equal(source.attributes.neighbours, undefined);
+  assert.equal(shrunk.geometry.attributes.diagonals.getW(0), 0);
+  assert.equal(shrunk.geometry.attributes.diagonals.getZ(1), 1);
+});
