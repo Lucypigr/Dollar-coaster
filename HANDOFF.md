@@ -1,3 +1,7 @@
+# 晴灣島 0.4.37 本機候選
+
+art/coast04 接續 f429a68。在示範園開園後觀察月桂木馬進場，點木馬可搭乘。boarding.ts、transfer.ts 改為雙列並保留原座號與時鐘，母版與重現指令見 docs/QUALITY.md。下一步從 docs/evidence/v0437/final/spacing.json 的退場 worst 時間與座號追蹤共用及分流出口，測試不同乘客數、護欄與移動速度。仍須改善腳步與快跑節奏，完成全園美術、手機 30 FPS 和使用者驗收。公開推送未放行，遠端 CI、Pages、Notion 未更新。
+
 # 晴灣島 0.4.36 本機候選
 
 art/coast04 接續 17e4873。在示範園開園後觀察月桂木馬十席登乘，點選木馬搭乘。mount.ts、art.ts、transfer.ts、crowd.ts 負責抬升、側移、跨鞍與伸手。保留席位、營業時間、票價與存檔。重現見 docs/QUALITY.md 和 docs/evidence/v0436。下一步從 final/spacing.json 的 worst 時間與座號檢查閘口前後聚集，重測共用出口與左右分流。另需完整人像構圖、遠景成本、全園動態與真機百人驗收。公開推送未放行，遠端 CI、Pages、Notion 未更新。

@@ -2683,3 +2683,24 @@ test("Laurel boarding keeps the inside boot and lifted hand clear of the mount a
     assert.ok(rows["rider-right"].gripSamples > 0);
   }
 });
+
+test("Laurel keeps two clear entry files regardless of the departure gate", async () => {
+  const { spacing } = await import("./mount-spacing.mjs");
+  const result = (await spacing(".", true)).filter(s => s.phase === "enter");
+  assert.deepEqual(result.map(s => s.offset), [-4, 0, 4]);
+  for (const gate of result) {
+    for (const row of gate.rows) {
+      assert.ok(row.min >= 0.53, JSON.stringify({gate:gate.offset, row}));
+    }
+  }
+});
+
+test("Laurel cubic paths clear posts and avoid a sprint spike between keys", async () => {
+  const { motion } = await import("./gate-motion.mjs");
+  const metrics = await motion(".");
+  assert.ok(metrics.rail > 0.39);
+  assert.ok(metrics.min >= 0.53);
+  assert.ok(metrics.at168 >= 0.53);
+  // Do not exceed the fastest approach of the 0.4.36 station.
+  assert.ok(metrics.peak <= 5.69);
+});

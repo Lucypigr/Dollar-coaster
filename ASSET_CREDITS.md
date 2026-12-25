@@ -155,3 +155,7 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 ### 2026-12-25 · 0.4.36
 
 月桂木馬十席升降踏台、裙板、踏面與跨鞍姿態由本專案原創，母版見 art.ts、mount.ts、transfer.ts、crowd.ts。沿用既有材質與木馬，無新增第三方素材、外部模型服務或付費授權。對照短片由 tools/mount.py 的遊戲取樣左右並排編碼，無音軌。
+
+### 2026-12-25 · 0.4.37
+
+木馬十席進場動畫資料為專案自製。tools/gate-motion.mjs 從 f429a68 產出 tools/boarding-trace.txt。tools/gate-bake.py 在本機以 NumPy 2.3.5、SciPy 1.17.0 求解，匯出 boarding.ts。兩者僅為離線工具，網站未包含 Python 相依套件。遊戲比較影片沿用專案內模型與材質，無音軌，無新增外部素材或費用。

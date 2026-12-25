@@ -38,7 +38,19 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0436" in sys.argv:
+if "--0437" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0437")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.37　／　月桂木馬・雙列進場</p><p>從閘口側面看後排乘客如何繞過前排。重點是第 1.68 秒，第四、五位乘客的水平中心距從 2 mm 增至 59.4 cm。拖曳分隔線查看相同時間與鏡位的遊戲畫面。</p></header>"""
+    a,b=[json.loads((root/k/'poses.json').read_text()) for k in ['old','final']]
+    assert len(a)==len(b)==32 and all(x['name']==y['name'] and abs(x['time']-y['time'])<1e-6 and x['cam']==y['cam'] for x,y in zip(a,b))
+    pair("入場路線","十位乘客，五種服裝。欄杆與支柱會遮住部分動作。","0.4.36","0.4.37",[(f"{i*.12:.2f} 秒",'old/gate'+str(i),'final/gate'+str(i))for i in (14,5,7,9,12,16,20)])
+    strip("閘口側視","每格相隔 0.12 秒。部分乘客仍走得很快，出口另待改善。",[(str(i+1),"final/gate"+str(i))for i in range(21)])
+    strip("全身跨鞍","每格相隔 0.2 秒，檢查頭部、踏台與鞍座之間的相對位置。",[(str(i+1),"final/body"+str(i))for i in range(11)])
+    strip("實際搭乘與管理","示範園觸控操作及合成百人園區。",[("上座","rides/board3"),("搭乘","rides/seat3"),("管理","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0436" in sys.argv:
     import json
     root=Path("docs/evidence/v0436")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.36　／　月桂木馬・停站升降踏台</p><p>觀察踏台怎麼托住外腳，再看內腳跨鞍與右手握桿。拖曳分隔線比較固定鏡頭下的兩版遊戲畫面。入口仍有乘客靠得太近。</p></header>"""

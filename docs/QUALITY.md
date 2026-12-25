@@ -1,3 +1,36 @@
+# 0.4.37 · 月桂木馬入口 · 2026-12-25
+
+art/coast04 對照 f429a68。Node 24.22.3，npm test 通過 80 項，失敗、跳過均 0。新增三門進場間距與 200 Hz 補間檢查。初次由測試啟動子程序遇到 spawnSync EPERM，改成在測試內直接呼叫相同量測。npm run build 成功，JS 794.33 kB，Vite 仍提示超過 500 kB。Pages 候選包核對 9 個網站檔案 SHA256SUMS。Chromium 156 本機子路徑觸控開園、音訊、版本及頁面錯誤檢查通過。live-park.jpg 和 live-menu.jpg 均屬本機。
+
+## 重現
+
+OLD 為 f429a68 工作樹。工具在新版執行，舊版、新版 Vite 分別在 5471、5472 啟動。5473 為相同新版。NumPy 2.3.5、SciPy 1.17.0 單執行緒重算，結果與提交的動畫資料逐位元相符。
+
+```sh
+d=docs/evidence/v0437
+node tools/gate-motion.mjs "$OLD" --trace > /tmp/entrance.txt
+cmp /tmp/entrance.txt tools/boarding-trace.txt
+OPENBLAS_NUM_THREADS=1 python tools/gate-bake.py tools/boarding-trace.txt >/tmp/entrance.ts
+cmp /tmp/entrance.ts boarding.ts
+for base in "$OLD" .; do
+  node tools/gate-motion.mjs "$base"
+  node tools/mount-spacing.mjs "$base" --all
+done
+python tools/gate-film.py http://127.0.0.1:5471 "$d/old"
+python tools/gate-film.py http://127.0.0.1:5472 "$d/final"
+PARK_URL=http://127.0.0.1:5473 RIDES=3 RIDE_DIR="$d/rides" python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.37.html
+python tools/measure.py ../Dreamscape-0.4.37.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.37-gallery.html --0437
+python tools/pages/package.py ../Dreamscape-0.4.37-pages.zip
+```
+
+- spacing.json 在出口位移 −4、0、+4，各取 251 幀、每幀 45 對，進場中心距小於 53 cm 的次數從 355、263、355 全降到零。退場仍為 248、122、125。所有樣本均為十人指定隊列，未涵蓋下一輪候車人群。
+- motion.json 每秒 200 次，共用閘口最小水平中心距由 2.1 mm 增至 54.1 cm。第 1.68 秒座號 3、4 間距增至 59.4 cm。在欄杆直段範圍內乘客中心至欄杆軸線至少 39.3 cm。尚未逐頂點檢查肩膀、手臂或背包。第一輪插值速度峰值 6.07 m/s，重新求解後由舊版 5.69 降至 5.40 m/s。部分動作仍偏快，需檢查腳步同步。
+- 844 × 500 固定時間與鏡位的遊戲取樣，進場 21 張相隔 120 ms，全身 11 張相隔 200 ms。原俯視被頂篷遮擋，重拍兩版側面。逐格檢視新版，近柱仍有局部遮擋。影片以 FFmpeg hstack 左舊右新合成，H.264、CRF 16，無音軌，取樣速率不能代表實機幀率。
+- 844 × 500 觸控上座與返回管理通過，390 × 844 畫廊 94 張圖、14 區切換及滑桿通過。省電管理模式 100 calls、253506 三角形。
+Chromium SwiftShader 844 × 390，省電管理，合成 125–131 人，15.199 秒 23 幀，1.51 FPS、P95 766.6 ms。無法推論 iPhone 效能。
+
 # 0.4.36 · 停站與跨鞍 · 2026-12-25
 
 art/coast04 對照 17e4873。Node 24.22.3，npm test 78 項通過，失敗、跳過均為 0。初測發現護欄批次改變、骨盆終點差 3 mm、分流轉向過早，已按分組範圍核對開口、修正高度及直行段。右手提前抬起曾超過每 1/40 混合進度 6 cm 的既有位移限制。改為分段伸手及延後橫移，保留限制。npm run build 通過，主 JS 790.73 kB，仍有 500 kB 提示。Pages 包解壓 9 個網站檔案 SHA256SUMS 全符。

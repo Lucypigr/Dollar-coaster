@@ -2,7 +2,7 @@ import * as T from "three";
 import { resolve } from "node:path";
 import { riderDrop } from "../grip.ts";
 import { passenger } from "../station.ts";
-export async function spacing(root) {
+export async function spacing(root, allGates = false) {
   const { make } = await import(resolve(root, "sim.ts")),
     { model } = await import(resolve(root, "art.ts")),
     { transition } = await import(resolve(root, "transfer.ts"));
@@ -12,7 +12,7 @@ export async function spacing(root) {
   b.batch = 10;
   const result = [];
   for (const phase of ["enter", "exit"])
-    for (const offset of phase === "enter" ? [0] : [-4, 0, 4]) {
+    for (const offset of phase === "enter" && !allGates ? [0] : [-4, 0, 4]) {
       b.exitOffset = offset;
       const rows = Array.from({ length: 5 }, () => ({ near: 0, min: 99 }));
       const enter = phase === "enter";
@@ -48,4 +48,10 @@ export async function spacing(root) {
   return result;
 }
 if (import.meta.main)
-  console.log(JSON.stringify(await spacing(process.argv[2]), null, 2));
+  console.log(
+    JSON.stringify(
+      await spacing(process.argv[2], process.argv.includes("--all")),
+      null,
+      2,
+    ),
+  );

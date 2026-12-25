@@ -1,3 +1,4 @@
+import { boarding } from "./boarding.ts";
 import {
   approach,
   astride,
@@ -41,9 +42,9 @@ export function queuePosition(p: Vector3, b: Building, j: number) {
       b,
     );
   }
-  const side = b.exitOffset ? ((j % 4) - 1.5) * 0.65 : -0.98 + (j % 2) * 0.56;
-  const z =
-    types[b.k][1] * 2 - 1.38 + Math.floor(j / (b.exitOffset ? 4 : 2)) * 0.63;
+  const split = b.exitOffset && b.k !== 3;
+  const side = split ? ((j % 4) - 1.5) * 0.65 : -0.98 + (j % 2) * 0.56;
+  const z = types[b.k][1] * 2 - 1.38 + Math.floor(j / (split ? 4 : 2)) * 0.63;
   return toWorld(p.set(side, z > types[b.k][1] * 2 ? 0.11 - b.h : 0.26, z), b);
 }
 const seat = new Vector3(),
@@ -166,6 +167,33 @@ export function transition(
     : turnAngle;
   const apron = 4.34;
   function path(p: Vector3, u: number) {
+    // Both exit configurations keep the same two entrance lanes. Sample the
+    // baked approach in station time, then blend back into the live saddle arc.
+    const curve = entering && b.k === 3 ? boarding[index] : undefined;
+    const frame = curve
+      ? Math.max(Math.ceil(index * 0.8), (5 - (1 - u) * duration) * 10)
+      : 0;
+    if (curve && frame < 29) {
+      const j = Math.max(0, Math.floor(frame));
+      const f = frame - j;
+      const sample = (axis: number) => {
+        const k = 2 * j + axis;
+        const a = curve[j ? k - 2 : k],
+          b = curve[k],
+          c = curve[k + 2],
+          d = curve[k + 4];
+        const m = (c - a) / 2,
+          n = (d - b) / 2;
+        return (
+          (b +
+            f *
+              (m + f * (3 * (c - b) - 2 * m - n + f * (2 * (b - c) + m + n)))) /
+          1000
+        );
+      };
+      const y = MathUtils.lerp(road.y, floor, Math.min(u / through, 1));
+      return p.set(sample(0), y, sample(1));
+    }
     if (u < through) {
       const ratio = u / through;
       p.copy(road).lerp(platform.set(gate, floor, r - 1.65), ratio);
@@ -296,11 +324,14 @@ export function transition(
   const u = Math.min(t, b.k === 3 ? 0.647 : 0.858);
   path(ahead, u + 0.012);
   path(walk, u);
-  const facing = Math.atan2(ahead.x - walk.x, ahead.z - walk.z);
+  const facing =
+    ahead.x === walk.x && ahead.z === walk.z && entering && b.k === 3
+      ? Math.PI
+      : Math.atan2(ahead.x - walk.x, ahead.z - walk.z);
   if (u !== t) path(walk, t);
   // Follow the stationary steps by radius, including the approach
   // to a side gate. A short ramp smooths each riser between footfalls.
-  if (b.k === 3 && (!entering || t > 0.19)) {
+  if (b.k === 3) {
     const radius = Math.hypot(walk.x, walk.z);
     const y =
       0.36 +
@@ -311,7 +342,7 @@ export function transition(
       walk.y,
       y,
       MathUtils.smoothstep(r - walk.z, 0.05, 0.52) *
-        (entering ? MathUtils.smoothstep(t, 0.19, 0.32) : 1),
+        (entering ? MathUtils.smoothstep(t, 0, 0.08) : 1),
     );
   }
   // The approach and return use the same landing, even at split exits.
