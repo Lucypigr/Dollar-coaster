@@ -1,3 +1,15 @@
+## 2026-12-26 · 夢境樂園 0.5.1 已發布
+
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 art/stable b5accff](https://github.com/Lucypigr/Dollar-coaster/commit/b5accff) · [證據與操作](https://github.com/Lucypigr/Dollar-coaster/tree/b5accff/docs/evidence/v051) · [脫軌短片](https://github.com/Lucypigr/Dollar-coaster/blob/b5accff/docs/evidence/v051/incident-mobile/incident.mp4)
+
+[工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51842728314) 116/116 與建置通過。[main 部署 39f7351](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51842852720) 及 [正式站核對 1781899](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51842935932) 成功。HTTP 200、revision.txt、九檔雜湊正確。Chrome 159 觸控模擬開園、音訊按鈕、沙盒工坊、雙灣交錯與試車起始儀表均正常，無頁面錯誤。後續文件提交不變更成品。
+
+# 2026-12-26 · 0.5.1 風險營運
+
+從 03895da 接續，維持免費 Three.js 與既有美術基線。沙盒或經營新局進入「＋ 建造 → 星環飛車 → 自由軌道工坊」。雷霆俯衝第六節點由煞車改為滑行可重現危險提示。確認、空車試驗、風險營運、承擔風險並開放。經營模式須接步道並營業。事故後等疏散完成、派工、改軌再試車。詳見 docs/SPEC.md 及 docs/evidence/v051。
+
+本機 npm test 116/116，npm run build、桌面與手機觸控、正式 ZIP、0.4.58 舊檔及拒絕損壞月台通過。舊檔載入會重算工坊風險，需重新確認未獲同意的危險設計。保留原始 JSON。裝置端待查 iPhone 的實際觸控、搭乘舒適度與百人事件效能。不要重啟全園精修或追求軟體渲染 30 FPS。後續進度已授權完整回歸後由既有 Actions 發布。
+
 # 2026-12-26 · 0.5.0-rc1 已發布供實機試玩
 
 [正式入口](https://lucypigr.github.io/Dollar-coaster/) 使用工程 fe23555（補驗 7bd5a9f）對應的九檔原包。[部署 55b6f3f](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51837754823) 通過。保留 rc1 版本標記供辨識，尚未取得這版 iPhone 實測結果。上一版站點在 1ad6354。
