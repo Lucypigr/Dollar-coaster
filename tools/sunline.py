@@ -38,7 +38,22 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0431" in sys.argv:
+if "--0432" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0432")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.32　／　潮汐飛椅・五種琺瑯配色</p><p>12 張座椅共用一份模型。先看護桿收放，再看旋轉時五種椅殼與深藍色金屬包邊。以下取自 800 × 480 遊戲畫布，使用固定鏡頭與模擬時鐘。</p></header>"""
+    strip("站台細節","從椅背後方的固定座一路看到轉軸。",[("後方","final/rear.png"),("吊架","final/collar.png"),("握把","final/front.png")])
+    strip("滑動護桿","依序切換，看護桿從中央滑到乘客前方。",[("開啟","final/open.png"),("滑動","final/sliding.png"),("閉合","final/closed.png"),("回站","final/release.png")])
+    strip("運轉與遠景","比較地面、俯視與遠距離的輪廓。",[("運轉","final/side.png"),("俯視","final/top.png"),("遠景","final/far.png")])
+    diffs=json.loads((root/'pixels.json').read_text())
+    body+="<h2>同鏡位比較</h2><p>逐張比對 0.4.31 和 0.4.32 的 RGB，10 張合計有 "+str(sum(r['changed'] for r in diffs))+" 個像素不同。以下只計飛椅模型，實際幀率仍受全園場景與裝置影響。</p>"
+    for key,title in [('calls','模型批次'),('bytes','近景網格位元組'),('points','近景頂點數，依實例數加總')]:
+        x,y=[sum(g[key] for g in json.loads((root/(name+'.json')).read_text())['costs'][0]['groups'].values()) for name in ['before','after']]
+        body+=f'<label><span>{title}</span><span>{x:,} → {y:,}</span></label><div style="height:9px;background:#35585c"><div style="height:100%;width:{100*y/x:.2f}%;background:#ffda93"></div></div>'
+    strip("實際操作","觸控模擬下從示範園搭乘飛椅。百人管理畫面使用合成存檔。",[("上座","rides/board5"),("搭乘","rides/seat5"),("管理","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0431" in sys.argv:
     root=Path("docs/evidence/v0431")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.31　／　潮汐飛椅的吊架與滑動護桿</p><p>選擇入座第 12 幀，拖動滑桿看外側空間。再看離座第 4 幀，觀察護桿朝中央收回。畫面來自同位置的第一席側面。</p></header>"""
     for title,key in [('入座','enter'),('離座','exit')]:

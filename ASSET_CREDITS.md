@@ -135,3 +135,7 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 ### 0.4.31 潮汐飛椅後置吊架、滑動護桿及座椅包邊
 
 本專案原創 Three.js 模型與轉乘路徑，沿用遊戲內金屬、琺瑯和配色。art.ts 保留模型與動畫母版，transfer.ts 及 crowd.ts 控制步幅和轉身。Chromium 遊戲畫布擷取，FFmpeg 無聲編碼。無外部新增素材、費用或署名要求。
+
+### 0.4.32 潮汐飛椅幾何與逐席材質
+
+重用專案原創的 0.4.31 吊架、椅殼與護桿母版。art.ts、finishes.ts 與 compact.ts 定義剛體頂點共用與五種琺瑯材質。tools/tide-review.py 擷取 Chromium 遊戲畫布，無新增外部資產、授權或費用。

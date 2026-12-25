@@ -1,3 +1,4 @@
+import { compactRigid } from "./compact.ts";
 import { dwell } from "./station.ts";
 import { landing, treadHeight, treadRadius, trestle } from "./dock.ts";
 import { promenade } from "./promenade.ts";
@@ -40,6 +41,28 @@ const materials = new Map(),
   unit = new T.BoxGeometry(),
   sphere = new T.SphereGeometry(1, 10, 7);
 export const solid = surfaces();
+const tidePaint = surfaces() as T.MeshStandardMaterial & {
+  defines: Record<string, string | number>;
+};
+tidePaint.defines = { ...tidePaint.defines, TIDE_PAINT: 1 };
+function chairPaint(geo: T.BufferGeometry, count: number) {
+  compactRigid(geo);
+  const paint = new Float32Array(3 * count),
+    coat = new Uint8Array(3 * count);
+  for (let i = 0; i < count; i++) {
+    const hex = palette[i % palette.length];
+    new T.Color(hex).toArray(paint, 3 * i);
+    coat.set(
+      finish(hex).map((v) => Math.round(v * 255)),
+      3 * i,
+    );
+  }
+  geo.setAttribute("chairColor", new T.InstancedBufferAttribute(paint, 3));
+  geo.setAttribute(
+    "chairFinish",
+    new T.InstancedBufferAttribute(coat, 3, true),
+  );
+}
 export function mesh(g, geo, c, x = 0, y = 0, z = 0) {
   if (!materials.has(c))
     materials.set(c, new T.MeshStandardMaterial({ color: c, roughness: 0.6 }));
@@ -76,6 +99,7 @@ function ring(g, c, r, y, w = 0.09, z = 0) {
 }
 function combine(parts: any[], far: boolean) {
   const meshes = [];
+  const mask = parts.some((m) => m.userData.shell);
   for (const m of parts) {
     if (far ? m.userData.nearOnly : m.userData.farOnly) continue;
     const original = far
@@ -106,6 +130,14 @@ function combine(parts: any[], far: boolean) {
     }
     a.setAttribute("finish", new T.BufferAttribute(params, 3, true));
     a.setAttribute("color", new T.BufferAttribute(colors, 3));
+    if (mask)
+      a.setAttribute(
+        "shell",
+        new T.BufferAttribute(
+          new Uint8Array(n).fill(m.userData.shell ? 1 : 0),
+          1,
+        ),
+      );
     meshes.push(a);
   }
   return mergeGeometries(meshes);
@@ -1107,7 +1139,7 @@ function seat(g, c, x, y, z, tide = false) {
   })
     .translate(0, 0, -0.35)
     .rotateY(-Math.PI / 2);
-  mesh(g, geo, c, x, y, z);
+  mesh(g, geo, c, x, y, z).userData.shell = tide;
   if (tide) return tideTrim(g);
   for (let d of [-1, 1]) {
     bar(
@@ -1875,6 +1907,7 @@ export function model(b: Building) {
       }
       rot.add(inst);
       instances.push({ mesh: inst, anchors, dynamic });
+      return inst;
     }
     const frames: T.Group[] = [],
       chairs: T.Group[] = [];
@@ -1912,24 +1945,31 @@ export function model(b: Building) {
       copies("suspension", arms, tideSuspension, true);
       copies("tide-bar", sliders, tideBar, true);
     }
-    for (let i = 0; i < palette.length; i++) {
-      const anchors = (k === 3 ? arms : chairs).filter(
-        (_, index) => index % palette.length === i,
-      );
-      copies(
-        "carriage-" + i,
-        anchors,
-        (p) => {
-          if (k === 3) galloper(p, i);
-          else seat(p, palette[i], 0, 0, 0, true);
-        },
+    if (k === 5) {
+      // Only the shell uses the individual chair colour. Keep its trim,
+      // handrail socket and piping on the original vertex finishes.
+      const bank = copies(
+        "tide-chairs",
+        chairs,
+        (p) => seat(p, coral, 0, 0, 0, true),
         true,
       );
-    }
+      bank.material = tidePaint;
+      chairPaint(bank.geometry, chairs.length);
+      chairPaint(bank.geometry.userData.detail, chairs.length);
+    } else
+      for (let i = 0; i < palette.length; i++) {
+        const anchors = arms.filter((_, index) => index % palette.length === i);
+        copies("carriage-" + i, anchors, (p) => galloper(p, i), true);
+      }
     const relative = new T.Matrix4();
     let initialized = false;
+    let lastTime = NaN,
+      lastSlide = NaN;
     batch(rot, true);
     tick = (t, acc = 0) => {
+      const moving = t !== lastTime;
+      let sliding = false;
       if (k === 5) {
         const stop = dwell(b),
           remaining = b.clock - acc;
@@ -1939,8 +1979,15 @@ export function model(b: Building) {
           : b.clock || b.test || t > 0
             ? 0
             : 1;
-        for (const carrier of sliders) carrier.position.x = 0.82 * slide;
+        sliding = lastSlide !== slide;
+        lastSlide = slide;
+        if (sliding)
+          for (const carrier of sliders) carrier.position.x = 0.82 * slide;
       }
+      // Rotor time is frozen at the station while the restraint still
+      // travels. Upload only its matrices until the ride starts moving.
+      if (!moving && !sliding) return;
+      lastTime = t;
       let a = (t * tau) / duration;
       rot.rotation.y = 3 * (a - Math.sin(a));
       arms.forEach((p, i) => {
@@ -1948,7 +1995,8 @@ export function model(b: Building) {
         else p.rotation.x = -0.44 * (1 - Math.cos(a));
       });
       for (const { mesh, anchors, dynamic } of instances) {
-        if (!dynamic && initialized) continue;
+        if ((!dynamic && initialized) || (!moving && anchors !== sliders))
+          continue;
         for (let i = 0; i < anchors.length; i++) {
           relative.identity();
           for (
@@ -2314,6 +2362,13 @@ export function model(b: Building) {
     }
   }
   batch(g, true);
+  if (k === 5)
+    g.traverse((node: any) => {
+      if (!node.isMesh || node.material !== solid) return;
+      compactRigid(node.geometry);
+      if (node.geometry.userData.detail)
+        compactRigid(node.geometry.userData.detail);
+    });
   tick(0);
   return { root, tick, seats, duration, detail: bindLOD(root) };
 }

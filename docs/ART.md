@@ -223,3 +223,7 @@ spacing.ts 將漫遊者視為步道上的行人，沿遊客行進方向的橫截
 ## 0.4.31 潮汐飛椅吊架
 
 保留 art.ts 的 tideSuspension、tideBar、tideTrim 與 swingStay 尺寸，護桿滑動以站台實際剩餘時間和渲染插值驅動。使用 tools/yoke.mjs 及 tools/flight-film.py --close 比較人物、吊架、椅墊和握把。固定圍欄保留四個網格索引區間，逐面驗證遠近景端點、旗色與開口。基準在 docs/evidence/v0431，未經最終美術認可。改版時需擴查背包對椅背的接觸、手指與滑桿閉合時序、走路轉身接地及遠景成本。
+
+## 0.4.32 飛椅共用網格
+
+保留 0.4.31 完整幾何、陰影與材質，包含軸承遮住的管件端面。移除端面的試驗在 800 × 480 仍出現像素變動，未採用。compact.ts 僅合併各欄完全一致的剛體頂點，保留硬邊、色界和獨立椅殼遮罩。禁止把椅殼顏色乘上整張椅子的裝飾。調整逐席材質後，跑 tools/chair-diff.mjs 對照 897365e，並用 tools/tide-review.py 及 tools/tide-diff.py 比對近景、遠景、護桿開合和旋轉。docs/evidence/v0432 為候選基準，未獲最終美術確認。

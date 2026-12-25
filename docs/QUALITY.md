@@ -1,3 +1,47 @@
+# 0.4.32 · 飛椅幾何與材質共用 · 2026-12-25
+
+art/coast04，基準 897365e。Node 24.22.3，npm test 71 項通過，無失敗或跳過。新增硬邊、色界、精度、索引區間、重複時間點、獨立護桿更新與座位配色檢查。原本的全週期乘坐矩陣檢查改用新批次的 12 個連續索引，批次上限由 14 收緊至 8。初次型別檢查遇到 TS2339，Three.js 安裝版本有 defines 但 MeshStandardMaterial 宣告未包含，已在飛椅專用材質補型別。npm run build 成功，主 JS 779.70 kB 仍有分包警告。ZIP 與 dist 逐檔核對成功。
+
+## 重現
+
+將 897365e 解到 OLD，使用相同鎖檔依賴。兩版本分別用 Vite 綁定本機 5444 和 5447。輸出存於 docs/evidence/v0432。
+
+```sh
+node tools/tide-cost.mjs "$OLD"
+node tools/tide-cost.mjs "$PWD"
+node tools/chair-diff.mjs "$OLD"
+node tools/fence-diff.mjs "$OLD"
+node tools/hold.mjs "$OLD"
+node tools/yoke.mjs "$PWD" 3
+node tools/yoke.mjs "$PWD" 18
+python tools/tide-review.py http://127.0.0.1:5444 /tmp/review/old
+python tools/tide-review.py http://127.0.0.1:5447 /tmp/review/final
+python tools/tide-diff.py /tmp/review
+RIDES=5 PARK_URL=http://127.0.0.1:5447 RIDE_DIR=/tmp/rides python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.32.html
+python tools/measure.py ../Dreamscape-0.4.32.html /tmp/bench432
+python tools/sunline.py ../Dreamscape-0.4.32-gallery.html --0432
+```
+
+## 成本
+
+共用出口、12 席。頂點按各網格頂點數乘實例數加總，網格資料量按實際屬性與索引 TypedArray 長度計算，含新增逐席顏色及材質欄位，不含矩陣、紋理、JS 物件與驅動配置。批次是模型網格數。
+
+|距離|批次|三角形|頂點|網格資料量 bytes|
+|---|---:|---:|---:|---:|
+|3 m|12 → 8|67422 → 67422|82104 → 66402|1998569 → 1654486|
+|80 m|12 → 8|25084 → 25084|31563 → 28425|853331 → 787862|
+
+每種狀態跑 8 組各 1200 次 tick，第一組暖機，取其餘中位數。停站 6.46 → 0.05 ms，轉動 6.78 → 6.40 ms，護桿移動 7.58 → 3.17 ms。矩陣版本增加次數分別從 8400 到 0、3600、1200。僅量測 Node 的模型更新，不含 GPU、畫面和模擬，不代表實際上傳次數或遊戲幀率。
+
+## 畫面與回歸
+
+逐席核對 28152 個索引的座標、法線、線性色彩、金屬度與粗糙度等輸入，兩級皆與舊版相同。圍欄工具原先假設四個群組，首次讀取合批版時 0 !== 4。已支援四段連續索引，另用合批前的 2ca813c 比對。吊架、鞋與座墊檢查通過。
+
+最初移除部分管件端面，每張有 2–127 個像素不同，資料在 openEnds 和 openEnds.json。獨立保留端面重測後恢復一致，最終保留全部端面。使用固定時鐘和合成滿載乘客，Chromium 800 × 480 十組新舊鏡位 RGB 全部一致，涵蓋護桿開合、座椅背面、轉軸、旋轉、俯視與遠景。已逐組檢視。只覆蓋指定時點及日間，未驗證所有動態畫面或夜間。另以觸控模擬 844 × 500 實際開園、選取、搭乘、觀察相機改變、返回管理通過。
+
+離線版省電管理場景，Chromium SwiftShader 844 × 390，124–132 人，15.22 秒共 22 幀，1.45 fps，P95 899.9 ms。未達 30 fps，未實測 iPhone。390 × 844 圖冊 58 張圖片解碼、14 組觸控切換與比較控制、頁寬正常。尚待跨平台日夜、全園與玩家驗收。
+
 # 0.4.31 · 飛椅吊架與滑動護桿 · 2026-12-25
 
 art/coast04，基準 2ca813c。Node 24.22.3。npm test 69 項通過，0 失敗或跳過。npm run build 成功，主 JS 777.60 kB 仍有分包警告。部署 ZIP 與 dist 比對成功。證據在 docs/evidence/v0431。

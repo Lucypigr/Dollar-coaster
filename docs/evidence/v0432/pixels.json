@@ -1,0 +1,152 @@
+[
+  {
+    "name": "rear",
+    "changed": 0,
+    "over8": 0,
+    "peak": 0,
+    "bounds": null,
+    "calls": [
+      40,
+      36
+    ],
+    "triangles": [
+      146402,
+      146402
+    ]
+  },
+  {
+    "name": "collar",
+    "changed": 0,
+    "over8": 0,
+    "peak": 0,
+    "bounds": null,
+    "calls": [
+      29,
+      25
+    ],
+    "triangles": [
+      163020,
+      163020
+    ]
+  },
+  {
+    "name": "open",
+    "changed": 0,
+    "over8": 0,
+    "peak": 0,
+    "bounds": null,
+    "calls": [
+      100,
+      96
+    ],
+    "triangles": [
+      349816,
+      349816
+    ]
+  },
+  {
+    "name": "sliding",
+    "changed": 0,
+    "over8": 0,
+    "peak": 0,
+    "bounds": null,
+    "calls": [
+      100,
+      96
+    ],
+    "triangles": [
+      351500,
+      351500
+    ]
+  },
+  {
+    "name": "closed",
+    "changed": 0,
+    "over8": 0,
+    "peak": 0,
+    "bounds": null,
+    "calls": [
+      100,
+      96
+    ],
+    "triangles": [
+      351660,
+      351660
+    ]
+  },
+  {
+    "name": "front",
+    "changed": 0,
+    "over8": 0,
+    "peak": 0,
+    "bounds": null,
+    "calls": [
+      99,
+      95
+    ],
+    "triangles": [
+      349096,
+      349096
+    ]
+  },
+  {
+    "name": "side",
+    "changed": 0,
+    "over8": 0,
+    "peak": 0,
+    "bounds": null,
+    "calls": [
+      127,
+      123
+    ],
+    "triangles": [
+      385604,
+      385604
+    ]
+  },
+  {
+    "name": "top",
+    "changed": 0,
+    "over8": 0,
+    "peak": 0,
+    "bounds": null,
+    "calls": [
+      103,
+      99
+    ],
+    "triangles": [
+      318936,
+      318936
+    ]
+  },
+  {
+    "name": "far",
+    "changed": 0,
+    "over8": 0,
+    "peak": 0,
+    "bounds": null,
+    "calls": [
+      96,
+      92
+    ],
+    "triangles": [
+      215608,
+      215608
+    ]
+  },
+  {
+    "name": "release",
+    "changed": 0,
+    "over8": 0,
+    "peak": 0,
+    "bounds": null,
+    "calls": [
+      100,
+      96
+    ],
+    "triangles": [
+      351660,
+      351660
+    ]
+  }
+]

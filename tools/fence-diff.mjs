@@ -18,7 +18,8 @@ for (const offset of [-4, 0, 4]) {
         o.children[0].geometry?.userData.detail,
     )
     .slice(0, 4);
-  assert.equal(original.length, 4);
+  const merged = a.root.getObjectByName("tide-fences");
+  if (!merged) assert.equal(original.length, 4);
   for (const dist of [3, 80]) {
     for (const r of [a, v]) {
       r.detail(dist);
@@ -28,13 +29,17 @@ for (const offset of [-4, 0, 4]) {
       n = 0;
     const src = new Vector3(),
       dst = new Vector3();
-    for (const [k, g] of original.entries()) {
-      const m = g.children[0],
+    if (merged) assert.equal(merged.geometry.groups.length, 4);
+    for (let k = 0; k < 4; k++) {
+      const m = merged ?? original[k].children[0],
         geo = m.geometry,
         range = mesh.geometry.groups[k];
-      assert.equal(range.count, geo.index.count);
+      const from = merged
+        ? geo.groups[k]
+        : { start: 0, count: geo.index.count };
+      assert.equal(range.count, from.count);
       for (let j = 0; j < range.count; j++) {
-        const i = geo.index.getX(j),
+        const i = geo.index.getX(j + from.start),
           h = mesh.geometry.index.getX(j + range.start);
         for (const key of ["position", "normal", "color", "finish"]) {
           src.fromBufferAttribute(geo.attributes[key], i);

@@ -1,0 +1,133 @@
+{
+  "costs": [
+    {
+      "distance": 3,
+      "groups": {
+        "tide-fences": {
+          "triangles": 14976,
+          "points": 15296,
+          "bytes": 686400,
+          "calls": 1
+        },
+        "station": {
+          "triangles": 20862,
+          "points": 22084,
+          "bytes": 986420,
+          "calls": 3
+        },
+        "rotor-frame": {
+          "triangles": 384,
+          "points": 624,
+          "bytes": 2220,
+          "calls": 1
+        },
+        "suspension": {
+          "triangles": 19776,
+          "points": 27048,
+          "bytes": 97794,
+          "calls": 1
+        },
+        "tide-bar": {
+          "triangles": 3456,
+          "points": 5616,
+          "bytes": 19980,
+          "calls": 1
+        },
+        "carriage": {
+          "triangles": 7968,
+          "points": 11436,
+          "bytes": 205755,
+          "calls": 5
+        }
+      }
+    },
+    {
+      "distance": 80,
+      "groups": {
+        "tide-fences": {
+          "triangles": 5416,
+          "points": 8008,
+          "bytes": 344808,
+          "calls": 1
+        },
+        "station": {
+          "triangles": 9204,
+          "points": 9371,
+          "bytes": 420665,
+          "calls": 3
+        },
+        "rotor-frame": {
+          "triangles": 384,
+          "points": 624,
+          "bytes": 2220,
+          "calls": 1
+        },
+        "suspension": {
+          "triangles": 5208,
+          "points": 5352,
+          "bytes": 19998,
+          "calls": 1
+        },
+        "tide-bar": {
+          "triangles": 3456,
+          "points": 5616,
+          "bytes": 19980,
+          "calls": 1
+        },
+        "carriage": {
+          "triangles": 1416,
+          "points": 2592,
+          "bytes": 45660,
+          "calls": 5
+        }
+      }
+    }
+  ],
+  "timings": [
+    {
+      "phase": "idle",
+      "uploads": 8400,
+      "ms": [
+        9.977884999999958,
+        6.860278999999991,
+        6.462061000000006,
+        6.033123999999987,
+        6.045293000000015,
+        6.294848000000002,
+        6.988273000000049,
+        6.518195000000048
+      ],
+      "median": 6.462061000000006
+    },
+    {
+      "phase": "running",
+      "uploads": 8400,
+      "ms": [
+        8.448812000000032,
+        7.591552000000036,
+        7.438580000000002,
+        6.749964000000034,
+        6.706118000000004,
+        7.208756000000051,
+        6.6789569999999685,
+        6.776454000000001
+      ],
+      "median": 6.776454000000001
+    },
+    {
+      "phase": "gate",
+      "uploads": 8400,
+      "ms": [
+        8.13260600000001,
+        7.575668000000007,
+        6.516682000000003,
+        6.139814999999999,
+        7.529397999999958,
+        12.949028000000055,
+        8.621050999999966,
+        13.79098799999997
+      ],
+      "median": 7.575668000000007
+    }
+  ]
+}

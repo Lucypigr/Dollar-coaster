@@ -1,0 +1,202 @@
+[
+  {
+    "name": "rear",
+    "changed": 43,
+    "over8": 18,
+    "peak": 89,
+    "bounds": [
+      101,
+      275,
+      429,
+      387
+    ],
+    "calls": [
+      40,
+      37
+    ],
+    "triangles": [
+      146402,
+      144686
+    ]
+  },
+  {
+    "name": "collar",
+    "changed": 7,
+    "over8": 6,
+    "peak": 27,
+    "bounds": [
+      39,
+      12,
+      580,
+      470
+    ],
+    "calls": [
+      29,
+      25
+    ],
+    "triangles": [
+      163020,
+      161292
+    ]
+  },
+  {
+    "name": "open",
+    "changed": 27,
+    "over8": 27,
+    "peak": 45,
+    "bounds": [
+      300,
+      6,
+      564,
+      279
+    ],
+    "calls": [
+      100,
+      96
+    ],
+    "triangles": [
+      349816,
+      348088
+    ]
+  },
+  {
+    "name": "sliding",
+    "changed": 28,
+    "over8": 28,
+    "peak": 55,
+    "bounds": [
+      300,
+      6,
+      530,
+      317
+    ],
+    "calls": [
+      100,
+      96
+    ],
+    "triangles": [
+      351500,
+      349772
+    ]
+  },
+  {
+    "name": "closed",
+    "changed": 27,
+    "over8": 27,
+    "peak": 55,
+    "bounds": [
+      300,
+      6,
+      510,
+      340
+    ],
+    "calls": [
+      100,
+      96
+    ],
+    "triangles": [
+      351660,
+      349932
+    ]
+  },
+  {
+    "name": "front",
+    "changed": 74,
+    "over8": 46,
+    "peak": 29,
+    "bounds": [
+      320,
+      219,
+      520,
+      271
+    ],
+    "calls": [
+      99,
+      95
+    ],
+    "triangles": [
+      349096,
+      347368
+    ]
+  },
+  {
+    "name": "side",
+    "changed": 127,
+    "over8": 37,
+    "peak": 42,
+    "bounds": [
+      13,
+      37,
+      749,
+      297
+    ],
+    "calls": [
+      127,
+      123
+    ],
+    "triangles": [
+      385604,
+      383876
+    ]
+  },
+  {
+    "name": "top",
+    "changed": 53,
+    "over8": 28,
+    "peak": 33,
+    "bounds": [
+      156,
+      92,
+      649,
+      328
+    ],
+    "calls": [
+      103,
+      99
+    ],
+    "triangles": [
+      318936,
+      317208
+    ]
+  },
+  {
+    "name": "far",
+    "changed": 2,
+    "over8": 2,
+    "peak": 21,
+    "bounds": [
+      329,
+      229,
+      440,
+      264
+    ],
+    "calls": [
+      96,
+      92
+    ],
+    "triangles": [
+      215608,
+      215032
+    ]
+  },
+  {
+    "name": "release",
+    "changed": 28,
+    "over8": 28,
+    "peak": 55,
+    "bounds": [
+      300,
+      6,
+      530,
+      317
+    ],
+    "calls": [
+      100,
+      96
+    ],
+    "triangles": [
+      351660,
+      349932
+    ]
+  }
+]

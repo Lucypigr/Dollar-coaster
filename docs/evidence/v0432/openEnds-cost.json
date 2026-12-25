@@ -1,0 +1,133 @@
+{
+  "costs": [
+    {
+      "distance": 3,
+      "groups": {
+        "tide-fences": {
+          "triangles": 14976,
+          "points": 14368,
+          "bytes": 650208,
+          "calls": 1
+        },
+        "station": {
+          "triangles": 20862,
+          "points": 19394,
+          "bytes": 881510,
+          "calls": 3
+        },
+        "rotor-frame": {
+          "triangles": 384,
+          "points": 456,
+          "bytes": 1674,
+          "calls": 1
+        },
+        "suspension": {
+          "triangles": 18624,
+          "points": 18336,
+          "bytes": 68904,
+          "calls": 1
+        },
+        "tide-bar": {
+          "triangles": 2880,
+          "points": 3240,
+          "bytes": 11970,
+          "calls": 1
+        },
+        "tide-chairs": {
+          "triangles": 7968,
+          "points": 8592,
+          "bytes": 32804,
+          "calls": 1
+        }
+      }
+    },
+    {
+      "distance": 80,
+      "groups": {
+        "tide-fences": {
+          "triangles": 5416,
+          "points": 7952,
+          "bytes": 342624,
+          "calls": 1
+        },
+        "station": {
+          "triangles": 9204,
+          "points": 8893,
+          "bytes": 402023,
+          "calls": 3
+        },
+        "rotor-frame": {
+          "triangles": 384,
+          "points": 456,
+          "bytes": 1674,
+          "calls": 1
+        },
+        "suspension": {
+          "triangles": 5208,
+          "points": 5220,
+          "bytes": 19569,
+          "calls": 1
+        },
+        "tide-bar": {
+          "triangles": 2880,
+          "points": 3240,
+          "bytes": 11970,
+          "calls": 1
+        },
+        "tide-chairs": {
+          "triangles": 1416,
+          "points": 2016,
+          "bytes": 7608,
+          "calls": 1
+        }
+      }
+    }
+  ],
+  "timings": [
+    {
+      "phase": "idle",
+      "uploads": 0,
+      "ms": [
+        0.6563579999999547,
+        0.27306099999998423,
+        0.09298000000001139,
+        0.09299000000004298,
+        0.09687500000001137,
+        0.09558399999997391,
+        0.2655300000000125,
+        0.04999600000002147
+      ],
+      "median": 0.09558399999997391
+    },
+    {
+      "phase": "running",
+      "uploads": 3600,
+      "ms": [
+        11.109768999999972,
+        6.977617000000009,
+        6.308639000000028,
+        6.658085999999969,
+        6.3122450000000185,
+        6.468430000000012,
+        6.421469000000002,
+        6.239625999999987
+      ],
+      "median": 6.421469000000002
+    },
+    {
+      "phase": "gate",
+      "uploads": 1200,
+      "ms": [
+        4.5835819999999785,
+        3.380490000000009,
+        3.3224539999999934,
+        3.614762999999982,
+        2.9179639999999836,
+        2.8829319999999825,
+        2.876801999999998,
+        3.0469980000000305
+      ],
+      "median": 3.0469980000000305
+    }
+  ]
+}

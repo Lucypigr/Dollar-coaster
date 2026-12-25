@@ -114,11 +114,23 @@ export function surfaces() {
       phase: phaseIndex,
     });
     s.vertexShader =
-      "attribute vec3 finish; varying vec3 coat; varying vec3 localPos;\n" +
+      `attribute vec3 finish; varying vec3 coat; varying vec3 localPos;
+#ifdef TIDE_PAINT
+attribute float shell;
+attribute vec3 chairColor;
+attribute vec3 chairFinish;
+#endif
+` +
       s.vertexShader.replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
  coat=vec3(finish.xy,finish.z*3.);
+ #ifdef TIDE_PAINT
+ if(shell>.5){
+   vColor.rgb=chairColor;
+   coat=vec3(chairFinish.xy,chairFinish.z*3.);
+ }
+ #endif
  localPos=position;
  #ifdef USE_INSTANCING
  if(coat.z>1.5) localPos=(instanceMatrix*vec4(position,1.)).xyz;

@@ -535,7 +535,7 @@ test("instanced supports, swinging cables and cars follow every seat across a co
     ride.root.traverse((o) => {
       if (o.isMesh) calls++;
     });
-    assert.ok(calls <= (k === 3 ? 13 : 14));
+    assert.ok(calls <= (k === 3 ? 13 : 8));
     const actual = new Matrix4();
     function matches(mesh, i, anchor) {
       mesh.getMatrixAt(i, actual);
@@ -552,11 +552,14 @@ test("instanced supports, swinging cables and cars follow every seat across a co
           arm = k === 3 ? carriage : carriage.parent;
         matches(frame, i, arm.parent);
         if (k === 5) matches(ride.root.getObjectByName("suspension"), i, arm);
-        matches(
-          ride.root.getObjectByName("carriage-" + (i % 5)),
-          Math.floor(i / 5),
-          carriage,
-        );
+        if (k === 5)
+          matches(ride.root.getObjectByName("tide-chairs"), i, carriage);
+        else
+          matches(
+            ride.root.getObjectByName("carriage-" + (i % 5)),
+            Math.floor(i / 5),
+            carriage,
+          );
       });
     }
   }
@@ -2362,4 +2365,92 @@ test("Tide sliding restraints clear the boarding side, then lock before rotation
       });
     }
   }
+});
+test("Tide reuses motionless seat matrices while a stationary rotor can still close its gate", async () => {
+  const { model } = await import("../art.ts");
+  const b = make(5, 0, 0),
+    ride = model(b);
+  b.batch = 12;
+  b.clock = 31;
+  const layers = ["rotor-frame", "suspension", "tide-chairs", "tide-bar"].map(
+    (k) => ride.root.getObjectByName(k),
+  );
+  const versions = () => layers.map((m) => m.instanceMatrix.version);
+  ride.tick(0);
+  const initial = versions();
+  for (let i = 0; i < 5; i++) ride.tick(0);
+  assert.deepEqual(versions(), initial);
+  b.clock = 30.16;
+  ride.tick(0);
+  assert.deepEqual(
+    versions(),
+    initial.map((n, i) => n + Number(i === 3)),
+  );
+  b.clock = 29;
+  ride.tick(1);
+  assert.deepEqual(
+    versions(),
+    initial.map((n, i) => n + Number(i > 0) + Number(i === 3)),
+  );
+  const active = versions();
+  ride.tick(1);
+  assert.deepEqual(versions(), active);
+  for (const distance of [3, 80, 3]) {
+    ride.detail(distance);
+    const g = layers[2].geometry;
+    assert.equal(g.attributes.chairColor.count, 12);
+    assert.equal(g.attributes.chairFinish.count, 12);
+    assert.deepEqual(new Set(g.attributes.shell.array), new Set([0, 1]));
+    assert.equal(
+      new Set(
+        Array.from({ length: 12 }, (_, i) =>
+          new T.Vector3()
+            .fromBufferAttribute(g.attributes.chairColor, i)
+            .toArray()
+            .join(),
+        ),
+      ).size,
+      5,
+    );
+  }
+});
+test("rigid vertex compaction preserves paint, material, hard edges and indexed ranges", async () => {
+  const { compactRigid } = await import("../compact.ts");
+  const g = new T.BufferGeometry();
+  const field = (key, N, values, norm = false) =>
+    g.setAttribute(key, new T.BufferAttribute(values, N, norm));
+  const count = 7;
+  for (const key of ["position", "normal", "color", "finish", "shell"]) {
+    const size = key === "shell" ? 1 : 3;
+    const data =
+      key === "finish" || key === "shell"
+        ? new Uint8Array(count * size)
+        : new Float32Array(count * size);
+    data[
+      ["position", "normal", "color", "finish", "shell"].indexOf(key) * size
+    ] = key === "position" ? 1e-9 : 1;
+    field(key, size, data, key === "finish");
+  }
+  g.setIndex([0, 1, 3, 4, 5, 6, 2, 5, 0]);
+  g.addGroup(0, 3);
+  g.addGroup(3, 6);
+  function expand() {
+    return Array.from(g.index.array, (i) =>
+      Object.values(g.attributes).map((a) =>
+        Array.from(a.array.slice(a.itemSize * i, a.itemSize * (i + 1))),
+      ),
+    );
+  }
+  const original = expand();
+  compactRigid(g);
+  assert.equal(g.attributes.position.count, 6);
+  assert.equal(g.attributes.finish.normalized, true);
+  assert.deepEqual(expand(), original);
+  assert.deepEqual(
+    g.groups.map(({ start, count }) => [start, count]),
+    [
+      [0, 3],
+      [3, 6],
+    ],
+  );
 });
