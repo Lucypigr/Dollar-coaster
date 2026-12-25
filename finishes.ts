@@ -210,12 +210,28 @@ export function horizon(scene: T.Scene) {
  vec3 top=phase<.5?vec3(.065,.34,.77):phase<1.5?vec3(.16,.18,.45):vec3(.006,.012,.058);
  vec3 haze=phase<.5?vec3(.88,1.,1.12):phase<1.5?vec3(1.6,.47,.175):vec3(.035,.078,.16);
  vec3 col=mix(haze,top,smoothstep(-.08,.7,y));
- vec2 uv=d.xz/(.09+y)*.3+seconds*.00065;
+ // Project two wind layers through a curved horizon. The two field bands
+ // share the prevailing wind but shear at different elevations.
+ vec2 uv=d.xz*(.345/sqrt(.025+y*y))+seconds*vec2(.00083,.00031);
  vec2 puff=texture2D(field,uv).rg;
- float cover=smoothstep(.48,.73,puff.r*.69+puff.g*.31)*smoothstep(.02,.25,y);
+ vec2 tuft=texture2D(field,mat2(1.49,1.12,-1.12,1.49)*uv+.105*puff.gr+vec2(.37,.18)).rg;
+ float density=dot(puff,vec2(.62,.16))+dot(tuft,vec2(.16,.06));
+ float altitude=smoothstep(.015,.22,y);
+ float cover=smoothstep(.524,.586,density)*altitude;
  vec3 lightDir=normalize(vec3(.96,phase<.5?1.4:phase<1.5?.54:1.1,1.));
  float sun=max(0.,dot(lightDir,d));
- col=mix(col,haze*(.88+.6*puff.g),cover);
+ // Sample the adjacent column towards the sun for self-shading and
+ // attenuate transmitted light in the thicker parts of the bank.
+ vec2 adjacent=texture2D(field,uv+.043*lightDir.xz).rg;
+ float lit=smoothstep(-.105,.14,dot(puff-adjacent,vec2(.76,.24)));
+ float depth=smoothstep(.515,.696,density);
+ float fringe=(1.-depth)*(.18+1.16*pow(sun,7.));
+ vec3 core=phase<.5?vec3(.36,.49,.72):phase<1.5?vec3(.19,.095,.19):vec3(.012,.022,.058);
+ vec3 edge=phase<.5?vec3(1.65,1.69,1.76):phase<1.5?vec3(1.66,.65,.29):vec3(.086,.131,.24);
+ vec3 cloud=mix(core,edge,lit*(.97-.37*depth))+edge*fringe;
+ vec2 veil=texture2D(field,d.xz*vec2(.28,.82)/(.25+y)+seconds*vec2(.00054,.00019)).rg;
+ float cirrus=smoothstep(.55,.76,veil.r*.68+veil.g*.32)*altitude;
+ col=mix(mix(col,haze,.19*cirrus),cloud,cover);
  if(phase>1.5){
    vec3 east=normalize(cross(lightDir,vec3(0.,1.,0.)));
    vec2 lunar=vec2(dot(east,d),dot(cross(east,lightDir),d))/.029;
@@ -228,8 +244,8 @@ export function horizon(scene: T.Scene) {
    vec3 moon=vec3(.72,.84,1.)*(.13+light*(.82+1.25*seas));
    col+=vec3(.13,.21,.42)*pow(sun,330.)*(1.-.5*cover);
    col=mix(col,moon,disc*(1.-.75*cover));
- }else col+=haze*pow(sun,24.)*.63+vec3(4.)*smoothstep(.99954,.99972,sun);
- if(phase>1.5)col+=vec3(.95)*step(.997,texture2D(field,(floor(d.xz/(y+.01)*450.)+.5)/512.).b)*smoothstep(.03,.24,y);
+ }else col+=(haze*pow(sun,24.)*.63+vec3(4.)*smoothstep(.99954,.99972,sun))*(1.-.83*cover);
+ if(phase>1.5)col+=vec3(.95)*(1.-cover)*step(.997,texture2D(field,(floor(d.xz/(y+.01)*450.)+.5)/512.).b)*smoothstep(.03,.24,y);
  gl_FragColor=vec4(col,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

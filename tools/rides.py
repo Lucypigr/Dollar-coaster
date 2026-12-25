@@ -37,6 +37,16 @@ with sync_playwright() as pw:
         start=pose()
         if 'RIDE_DIR' in os.environ:
             page.screenshot(path=out/f'board{k}.jpg',quality=91)
+        if k==4 and 'RIDE_DIR' in os.environ:
+            page.locator('#speed').tap()
+            page.locator('#speed').tap()
+            page.wait_for_function('debugPark().cam.position.y>23')
+            page.locator('#speed').tap()
+            height=page.evaluate('debugPark().cam.position.y')
+            assert height>20,height
+            page.screenshot(path=out/'summit4.jpg',quality=95)
+            print('tower camera height',height,flush=True)
+            page.locator('#speed').tap()
         if k==2:
             page.locator('#speed').tap()
             page.locator('#speed').tap()

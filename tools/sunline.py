@@ -38,7 +38,24 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0446" in sys.argv:
+if "--0447" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0447")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.47　／　晴灣島・海風與雲隙</p><p>從入口抬頭看雲影明暗，再從高處觀察遠山上方的雲層。拖動分界看同一時刻的兩版天空。左側 0.4.46，右側 0.4.47。</p></header>"""
+    old,new=[json.loads((root/k/'sky.json').read_text()) for k in ('old','new')]
+    assert old==new and len(old)==12
+    phases=[('白天','day'),('黃昏','dusk'),('夜間','night')]
+    for t,k in phases:
+        pair(t,'視角與時間固定，最後一張為山嶺視角經過 60 秒。','0.4.46','0.4.47',[(title,'old/'+k+'-'+key+'.png','new/'+k+'-'+key+'.png') for title,key in [('入口','gate'),('山嶺','cross'),('迎光','sun'),('一分鐘後','drift')]])
+    body+=f'<h2>黃昏縮時</h2><p>遊戲內每兩秒取一張，共 31 張，以每秒 6 張播放。影片為 12 倍速。</p><video controls muted playsinline loop style="width:100%" src="{data(root/"drift"/"wind.mp4","video/mp4")}"></video>'
+    for key,i in [('cross',0),('drift',30)]:
+        assert (root/'new'/('dusk-'+key+'.png')).read_bytes()==(root/'drift'/f'wind{i:02d}.png').read_bytes()
+    strip('座位視角','六座設施在固定運轉時間的鏡頭。',[(t,'seats/ride-'+k+'.png') for t,k in [('飛車','coaster'),('摩天輪','wheel'),('木馬','side'),('極光塔','tower'),('飛椅','swing'),('海盜船','boat')]])
+    strip('極光塔','從示範園觸控選取設施並搭乘。',[('登乘','tower/board4'),('升高','tower/summit4'),('運轉','tower/seat4')])
+    strip('管理畫面','軟體渲染與觸控模擬。',[('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0446" in sys.argv:
     import json
     root=Path("docs/evidence/v0446")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.46　／　晴灣島・全園投影</p><p>本次保留原畫面，減少固定模型送往陰影貼圖的三角形。白天由 222,564 降至 182,514，黃昏與夜間分別降至 183,535 與 182,835。下方以同一遊戲時間與鏡位核對。</p></header>"""
