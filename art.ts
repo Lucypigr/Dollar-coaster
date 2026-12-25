@@ -1,3 +1,4 @@
+import { loft } from "./loft.ts";
 import { bindLOD, simplify } from "./lod.ts";
 import { enamel } from "./sign.ts";
 import { finish, surfaces } from "./finishes.ts";
@@ -70,7 +71,7 @@ function ring(g, c, r, y, w = 0.09, z = 0) {
 function combine(parts: any[], far: boolean) {
   const meshes = [];
   for (const m of parts) {
-    if (far && m.userData.nearOnly) continue;
+    if (far ? m.userData.nearOnly : m.userData.farOnly) continue;
     const original = far ? simplify(m.geometry) : m.geometry;
     const a = original.clone();
     if (!a.index)
@@ -110,6 +111,192 @@ export function batch(g, levels = false) {
   m.userData.keep = true;
   g.add(m);
 }
+// Hand-drawn cross sections for the Laurel galloper. +X faces the direction
+// of travel. The saddle top and the bridle clear the shared rider anchor.
+function galloper(p: T.Group, i: number) {
+  const coat = [0xffeac9, 0xc56b40, 0xfff2df, 0x994932, 0xffdb9a][i % 5],
+    hair = [0x743b30, 0x422332, 0xb35b35, 0xfad493, 0x60393a][i % 5],
+    tack = 0x573040,
+    cloth = [coral, mint, blue, plum, navy][i % 5];
+  const carve = (color: number, rows: Parameters<typeof loft>[0], sides = 12) =>
+    mesh(p, loft(rows, sides), color);
+  // Rounded hindquarters, tucked flank, barrel and chest.
+  carve(
+    coat,
+    [
+      [-0.82, 0.08, 0.035, 0.025],
+      [-0.78, 0.068, 0.17, 0.154],
+      [-0.67, 0.05, 0.278, 0.232],
+      [-0.5, 0.03, 0.327, 0.26],
+      [-0.32, 0.016, 0.289, 0.219],
+      [-0.13, -0.003, 0.295, 0.225],
+      [0.11, -0.01, 0.32, 0.239],
+      [0.35, 0.03, 0.342, 0.25],
+      [0.51, 0.075, 0.33, 0.239],
+      [0.64, 0.092, 0.25, 0.193],
+      [0.72, 0.12, 0.095, 0.08],
+      [0.73, 0.13, 0.023, 0.025],
+    ],
+    16,
+  );
+  carve(coat, [
+    [0.396, 0.09, 0.28, 0.21, 1.19],
+    [0.469, 0.241, 0.292, 0.215, 1.22],
+    [0.513, 0.424, 0.234, 0.179, 1.34],
+    [0.547, 0.6, 0.18, 0.148, 1.2],
+    [0.624, 0.737, 0.159, 0.134, 0.88],
+    [0.744, 0.815, 0.118, 0.112, 0.32],
+    [0.822, 0.826, 0.048, 0.064, 0],
+  ]);
+  carve(coat, [
+    [0.56, 0.78, 0.035, 0.034],
+    [0.64, 0.775, 0.137, 0.121],
+    [0.736, 0.764, 0.192, 0.163, -0.25],
+    [0.827, 0.735, 0.172, 0.148, -0.46],
+    [0.923, 0.67, 0.129, 0.115, -0.57],
+    [1.004, 0.608, 0.104, 0.094, -0.59],
+    [1.064, 0.566, 0.114, 0.103, -0.59],
+    [1.12, 0.53, 0.079, 0.082, -0.59],
+    [1.146, 0.51, 0.033, 0.05, -0.59],
+  ]);
+  carve(hair, [
+    [0.17, 0.26, 0.014, 0.055, 1.1],
+    [0.251, 0.388, 0.072, 0.088, 1.15],
+    [0.323, 0.56, 0.089, 0.084, 1.16],
+    [0.398, 0.734, 0.085, 0.076, 0.96],
+    [0.516, 0.86, 0.08, 0.075, 0.61],
+    [0.67, 0.925, 0.058, 0.063, 0.18],
+    [0.79, 0.92, 0.032, 0.025, -0.14],
+  ]);
+  carve(hair, [
+    [-0.64, 0.215, 0.048, 0.062, 3.3],
+    [-0.809, 0.216, 0.087, 0.076, 3.41],
+    [-0.942, 0.112, 0.103, 0.084, 4.1],
+    [-0.99, -0.069, 0.108, 0.109, 4.42],
+    [-1.04, -0.219, 0.13, 0.116, 4.04],
+    [-1.172, -0.356, 0.092, 0.082, 3.75],
+    [-1.29, -0.399, 0.033, 0.052, 3.26],
+    [-1.38, -0.38, 0.006, 0.014, 2.8],
+  ]);
+  // Saddle blanket with piping, raised leather cantle and pommel.
+  for (const [y, c, w] of [
+    [0.177, cloth, 0.273],
+    [0.088, gold, 0.264],
+    [0.256, tack, 0.231],
+  ])
+    carve(c, [
+      [-0.405, y + 0.075, 0.057, w * 0.52],
+      [-0.342, y + 0.041, 0.111, w * 0.92],
+      [-0.26, y + 0.019, 0.12, w],
+      [-0.06, y, 0.11, w],
+      [0.146, y + 0.008, 0.112, w],
+      [0.217, y + 0.045, 0.122, w * 0.88],
+      [0.257, y + 0.06, 0.064, w * 0.46],
+    ]);
+  for (const side of [-1, 1]) {
+    const z = side * 0.172;
+    carve(
+      coat,
+      [
+        [0.699, 0.887, 0.056, 0.048, 1.85, side * 0.084],
+        [0.668, 0.987, 0.045, 0.034, 1.85, side * 0.101],
+        [0.657, 1.088, 0.006, 0.007, 1.63, side * 0.126],
+      ],
+      8,
+    );
+    ball(p, 0x261c2d, 0.816, 0.785, 0.15 * side, 0.035, 0.042, 0.016);
+    ball(p, 0xfff9dd, 0.83, 0.801, 0.164 * side, 0.009).userData.nearOnly =
+      true;
+    const start = p.children.length;
+    ball(p, 0x442133, 1.08, 0.59, 0.098 * side, 0.029, 0.017, 0.01);
+    bar(
+      p,
+      tack,
+      [0.713, 0.918, 0.154 * side],
+      [0.822, 0.62, 0.17 * side],
+      0.021,
+    );
+    bar(
+      p,
+      tack,
+      [0.824, 0.62, 0.15 * side],
+      [1.032, 0.534, 0.102 * side],
+      0.022,
+    );
+    bar(
+      p,
+      tack,
+      [1.032, 0.534, 0.102 * side],
+      [1.092, 0.69, 0.062 * side],
+      0.022,
+    );
+    ball(p, gold, 0.835, 0.621, side * 0.157, 0.044, 0.048, 0.015);
+    bar(
+      p,
+      tack,
+      [0.835, 0.62, 0.158 * side],
+      [0.251, 0.44, 0.225 * side],
+      0.016,
+    );
+    for (let j = start; j < p.children.length; j++)
+      p.children[j].userData.nearOnly = true;
+    // Opposite pairs extend at different angles in the carved gallop.
+    for (const front of [false, true]) {
+      const x = front ? 0.465 : -0.51,
+        bend = front ? 0.21 : -0.19;
+      const dx = side * (front ? 0.095 : -0.09),
+        kneeX = x + bend + dx,
+        ankleX = kneeX - 0.116 + dx;
+      const y = -0.681 + side * (front ? 0.079 : -0.066);
+      carve(
+        coat,
+        [
+          [x, 0.1, 0.113, 0.075, -1.57, z],
+          [x, -0.06, 0.15, 0.104, -1.57, z],
+          [x + bend * 0.42, -0.22, 0.116, 0.086, -1.57, z],
+          [kneeX, -0.381, 0.079, 0.071, -1.57, z],
+          [kneeX, -0.441, 0.071, 0.066, -1.57, z],
+          [ankleX, y + 0.08, 0.049, 0.044, -1.57, z],
+          [ankleX, y + 0.03, 0.06, 0.059, -1.57, z],
+          [ankleX + 0.02, y - 0.017, 0.054, 0.052, -1.57, z],
+        ],
+        9,
+      );
+      carve(
+        tack,
+        [
+          [ankleX + 0.013, y, 0.059, 0.054, -1.57, z],
+          [ankleX + 0.037, y - 0.061, 0.085, 0.067, -1.57, z],
+          [ankleX + 0.045, y - 0.084, 0.087, 0.068, -1.57, z],
+        ],
+        9,
+      );
+    }
+  }
+}
+
+// At aerial scale a flower spans only a few pixels. Keep the radial
+// petal outline and coloured centre, collapsing the hidden undersides.
+function floret() {
+  const positions = [0, 0, 0],
+    indices = [];
+  for (let i = 0; i < 10; i++) {
+    const angle = (i * tau) / 10,
+      r = i % 2 ? 0.097 : 0.185;
+    positions.push(
+      Math.sin(angle) * r,
+      i % 2 ? 0.018 : 0.045,
+      Math.cos(angle) * r,
+    );
+    indices.push(0, i + 1, 1 + ((i + 1) % 10));
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+const bloom = floret();
 // Ring profiles sweep a common axis. Cloth falls in a catenary between ribs.
 function canopy(g, y, r, c) {
   const profile = [
@@ -778,13 +965,6 @@ export function model(b: Building) {
         [0.86 * Math.cos(a), h - 0.68, 0.86 * Math.sin(a)],
         0.094,
       );
-      bar(
-        rot,
-        navy,
-        [0, h - 0.56, 0],
-        [3.55 * Math.sin(a), h - 0.82, 3.55 * Math.cos(a)],
-        0.11,
-      );
     }
     let arms = [];
     for (let i = 0; i < n; i++) {
@@ -794,56 +974,18 @@ export function model(b: Building) {
       let p = group(o, 0, h - 0.83, 3.5);
       arms.push(p);
       if (k === 3) {
-        drum(o, gold, 0, 2.5, 3.5, 0.065, 4);
-        ball(p, cream, 0, 0, 0, 0.84, 0.41, 0.32);
-        ball(p, coral, 0, 0.29, 0, 0.44, 0.17, 0.33);
-        ball(p, cream, 0.61, 0.4, 0, 0.24, 0.58, 0.23).rotation.z = 0.34;
-        ball(p, cream, 0.87, 0.79, 0, 0.4, 0.22, 0.21);
-        for (const side of [-1, 1]) {
-          ball(p, navy, 0.92, 0.87, side * 0.2, 0.045);
-          drum(
-            p,
-            cream,
-            0.69,
-            1.03,
-            side * 0.115,
-            0.076,
-            0.28,
-            0.012,
-            8,
-          ).rotation.z = 0.29;
-          bar(
-            p,
-            0x814729,
-            [0.88, 0.64, side * 0.19],
-            [0.38, 0.32, side * 0.28],
-            0.033,
-          );
-          bar(
-            p,
-            gold,
-            [-0.03, 0.31, side * 0.31],
-            [-0.03, -0.21, side * 0.32],
-            0.025,
-          );
-        }
-        const mane = new T.CatmullRomCurve3([
-          new V(0.28, 0.2, 0),
-          new V(0.38, 0.65, 0),
-          new V(0.51, 0.89, 0),
-          new V(0.74, 0.97, 0),
-        ]);
-        mesh(p, new T.TubeGeometry(mane, 9, 0.148, 7), 0x814729);
-        ball(p, coral, -0.86, -0.18, 0, 0.15, 0.45, 0.14).rotation.z = -0.45;
-        for (let x of [-0.5, 0.5])
-          for (let z of [-0.18, 0.18]) {
-            let dx = x > 0 ? 0.28 : -0.19;
-            bar(p, cream, [x, -0.14, z], [x + dx, -0.46, z], 0.115);
-            bar(p, cream, [x + dx, -0.46, z], [x + dx - 0.11, -0.73, z], 0.071);
-            ball(p, navy, x + dx - 0.07, -0.74, z, 0.13, 0.081, 0.089);
-          }
+        const pole = -0.476;
+        drum(o, gold, pole, 2.46, 3.5, 0.044, 3.46);
+        drum(o, navy, pole, 0.827, 3.5, 0.092, 0.153);
+        // Each radial beam follows its own seat frame. The decorative flutes
+        // on the stationary drum have a different count from the moving poles.
+        bar(o, navy, [0, h - 0.56, 0], [pole, h - 0.82, 3.5], 0.11);
+        drum(o, gold, pole, h - 0.88, 3.5, 0.132, 0.154, 0.14, 12);
+        drum(o, navy, pole, h - 1, 3.5, 0.076, 0.1, 0.121, 12);
+        galloper(p, i);
         eye(p, 0, 1.39, 0, -Math.PI / 2);
       } else {
+        bar(o, navy, [0, h - 0.56, 0], [0, h - 0.82, 3.89], 0.11);
         for (let z of [-0.38, 0.38]) bar(p, navy, [0, 0, z], [0, -6, z], 0.036);
         let chair = group(p, 0, -6);
         chair.rotation.y = Math.PI / 2;
@@ -1141,7 +1283,12 @@ export function model(b: Building) {
         x = Math.cos(a) * r,
         z = Math.sin(a) * r,
         y = 1.08 - r * 0.25 + 0.12 * Math.sin(i);
+
       bar(g, 0x367344, [x, 0.45, z], [x, y, z], 0.017);
+      const flowerColor = [cream, coral, plum][i % 3];
+      const flower = mesh(g, bloom, flowerColor, x, y, z);
+      flower.rotation.y = a;
+      flower.userData.farOnly = true;
       for (let j = 0; j < 5; j++) {
         const t = (j * tau) / 5 + a;
         const leaf = mesh(
@@ -1158,11 +1305,12 @@ export function model(b: Building) {
         const petal = mesh(
           g,
           new T.OctahedronGeometry(1),
-          [cream, coral, plum][i % 3],
+          flowerColor,
           x + 0.081 * Math.sin(t),
           y,
           z + 0.081 * Math.cos(t),
         );
+        petal.userData.nearOnly = true;
         petal.rotation.set(-0.38, t, 0, "YXZ");
         petal.scale.set(0.079, 0.046, 0.108);
       }

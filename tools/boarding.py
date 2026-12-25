@@ -1,4 +1,5 @@
 """A small real simulation fixture, played through the browser with the clock and file menu."""
+import os
 import json
 import subprocess
 from playwright.sync_api import sync_playwright
@@ -23,7 +24,7 @@ with sync_playwright() as pw:
     page.set_default_timeout(180000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto('http://127.0.0.1:5173')
+    page.goto(os.getenv('PARK_URL','http://127.0.0.1:5173'))
     def tap(item): page.get_by_text(item,exact=True).first.tap()
     def speed(): page.locator('#speed').tap()
     def shot(name):

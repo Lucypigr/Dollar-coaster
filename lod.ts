@@ -1,3 +1,4 @@
+import { distantLoft } from "./loft.ts";
 import * as T from "three";
 
 // Select the tessellation from the original curved profile. No change to
@@ -51,7 +52,7 @@ export function simplify(geo: T.BufferGeometry) {
       p.closed,
     );
   }
-  return geo;
+  return distantLoft(geo) ?? geo;
 }
 export function bindLOD(root: T.Object3D) {
   const list: { m: T.Mesh; near: T.BufferGeometry; far: T.BufferGeometry }[] =

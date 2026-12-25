@@ -21,3 +21,7 @@ mkdir -p candidate/public
 - art/Sunline.svg 為本專案原創向量構圖與色板，字體引用本機通用字型。招牌 sign.ts 使用 Canvas 繪製，無隨附字型檔。
 - art.ts、lod.ts 與 crowd.ts 保留曲面、機械結構、乘客姿勢及遠近版本的製作參數。grove.ts、verge.ts 產生樹枝葉簇、林帶、地表與植栽。finishes.ts 生成週期性程序紋理、地表、水面與天空著色。皆為專案原創，無外部素材下載或額外付費。
 - tools/bake.py 是入口、GI 與 HDR 的 Blender 母版。0.4 使用 Blender 4.3.2，Cycles CPU 48 samples，1024² Diffuse Indirect，四像素邊界，第二套 UV。產物單獨保留在分支，0.3 舊檔及腳本可由 caa978b 取回。GLB 未採 Draco 壓縮。舊音效未修改。
+
+## 0.4.1 月桂木馬與遊客服飾
+
+loft.ts、art.ts 的 galloper 和 floret、crowd.ts 的服裝截面與乘坐姿態均為專案原創。製作母版是截面、色票和錨點參數，npm run build 會將程式打包，在 Three.js 載入時建模。0.4 原版保留於 ef9a677。未使用外部模型、付費工具或新音訊。

@@ -384,3 +384,140 @@ test("Cycles entrance contains independent secondary UVs and an actual 1024 squa
   const map = readFileSync(new URL("../public/gi.png", import.meta.url));
   assert.deepEqual([map.readUInt32BE(16), map.readUInt32BE(20)], [1024, 1024]);
 });
+
+test("lofted sections have outward normals, closed ends and a lighter distant silhouette", async () => {
+  const { loft, distantLoft } = await import("../loft.ts");
+  const g = loft(
+    Array.from({ length: 9 }, (_, x) => [x, 0, 1, 0.5]),
+    16,
+  );
+  const far = distantLoft(g);
+  assert.ok(far.index.count < g.index.count);
+  for (const geo of [g, far]) {
+    geo.computeBoundingBox();
+    assert.equal(geo.boundingBox.min.x, 0);
+    assert.equal(geo.boundingBox.max.x, 8);
+    const { position, normal } = geo.attributes;
+    const edges = new Map();
+    for (let i = 0; i < geo.index.count; i += 3)
+      for (let j = 0; j < 3; j++) {
+        const u = geo.index.getX(i + j),
+          v = geo.index.getX(i + ((j + 1) % 3));
+        const key = Math.min(u, v) + ":" + Math.max(u, v);
+        edges.set(key, (edges.get(key) ?? 0) + (u < v ? 1 : -1));
+        if (position.getX(u) === 4)
+          assert.ok(
+            normal.getY(u) * position.getY(u) +
+              normal.getZ(u) * position.getZ(u) >
+              0.35,
+          );
+      }
+    assert.ok([...edges.values()].every((v) => v === 0));
+  }
+});
+test("passenger hip stays anchored, legs straddle a mount and seated LOD clears the floor", async () => {
+  const { createCrowd } = await import("../crowd.ts");
+  const { Scene, Object3D, Vector3, Matrix4, Box3 } = await import("three");
+  const scene = new Scene(),
+    crowd = createCrowd(scene),
+    actor = new Object3D();
+  const pose = (horse, far) => {
+    crowd.reset();
+    crowd.draw(
+      actor,
+      1,
+      "ride",
+      0,
+      new Vector3(0, 0, far ? 80 : 1),
+      true,
+      1,
+      horse,
+    );
+    crowd.finish();
+    return scene.children
+      .filter((m) => m.visible)
+      .map((m) => {
+        const box = new Box3(),
+          matrix = new Matrix4();
+        m.geometry.computeBoundingBox();
+        for (let j = 0; j < m.count; j++) {
+          m.getMatrixAt(j, matrix);
+          box.union(m.geometry.boundingBox.clone().applyMatrix4(matrix));
+        }
+        return box;
+      });
+  };
+  const chair = pose(false, false),
+    mounted = pose(true, false);
+  assert.equal(mounted.length, 4);
+  assert.deepEqual(chair[0], mounted[0]);
+  assert.ok(mounted[3].max.x > chair[3].max.x + 0.09);
+  const distant = pose(true, true),
+    resting = pose(false, true);
+  assert.equal(distant.length, 1);
+  assert.equal(resting.length, 1);
+  assert.ok(distant[0].min.y > -0.65 && resting[0].min.y > -0.5);
+  assert.ok(distant[0].max.x > resting[0].max.x + 0.06);
+});
+
+test("Laurel gallopers clear the platform through the cycle and support poles remain behind the seat", async () => {
+  const { model, solid } = await import("../art.ts");
+  const { Box3, Vector3 } = await import("three");
+  const ride = model(make(3, 0, 0));
+  for (const distance of [10, 80]) {
+    ride.detail(distance);
+    const bounds = ride.seats.map((seat) => {
+      const horse = seat.parent,
+        frame = horse.parent;
+      const sculpture = horse.children.find((o) => o.material === solid);
+      const fitting = frame.children.find((o) => o.material === solid);
+      const post = new Box3(),
+        point = new Vector3(),
+        positions = fitting.geometry.attributes.position;
+      for (let i = 0; i < positions.count; i++) {
+        point.fromBufferAttribute(positions, i);
+        if (point.y < 1) post.expandByPoint(point);
+      }
+      assert.ok(!post.isEmpty());
+      assert.ok(post.max.x < seat.position.x - 0.28);
+      sculpture.geometry.computeBoundingBox();
+      return { horse, foot: sculpture.geometry.boundingBox.min.y };
+    });
+    for (let i = 0; i < 360; i++) {
+      ride.tick((ride.duration * i) / 360);
+      for (const { horse, foot } of bounds)
+        assert.ok(horse.position.y + foot > 0.755);
+    }
+  }
+});
+
+test("Laurel and Tide overhead beams reach from the hub to each moving support", async () => {
+  const { model, solid } = await import("../art.ts");
+  for (const k of [3, 5]) {
+    const ride = model(make(k, 0, 0));
+    for (const distance of [10, 80]) {
+      ride.detail(distance);
+      for (const eye of ride.seats) {
+        const frame = k === 3 ? eye.parent.parent : eye.parent.parent.parent;
+        const beam = frame.children.find((o) => o.material === solid);
+        assert.ok(beam, "the arm must rotate in its seat frame");
+        const points = beam.geometry.attributes.position;
+        let hub = false,
+          tip = false;
+        for (let i = 0; i < points.count; i++) {
+          const x = points.getX(i),
+            y = points.getY(i),
+            z = points.getZ(i);
+          if (y < (k === 3 ? 4 : 8)) continue;
+          if (Math.hypot(x, z) < 0.16) hub = true;
+          if (
+            Math.hypot(x - (k === 3 ? -0.476 : 0), z - (k === 3 ? 3.5 : 3.88)) <
+            0.16
+          )
+            tip = true;
+        }
+        assert.ok(hub && tip, "disconnected carousel support");
+      }
+    }
+  }
+});

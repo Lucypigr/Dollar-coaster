@@ -29,3 +29,11 @@ Lucypigr/Dollar-coaster main 的 [ee83dd9](https://github.com/Lucypigr/Dollar-co
 本機建置成功，17 項測試通過。分階段實測建造、拆除復原、舊檔 89 人、木馬乘降和六種視角。最終封裝於 Chromium 844×390 軟體渲染、120–124 人平均 1.26 FPS，P95 為 1616.6 毫秒。iPhone Safari 尚待實測。木馬造型、肩袖、站體、樹冠和夜間受光仍待修正，未達 Q4。
 
 自動審核拒絕公開推送，0.4 無遠端提交、CI 或部署。正式站 https://lucypigr.github.io/Dollar-coaster/ 維持 0.3，部署 ee83dd9。待公開候選分支授權及美術確認。未定位 Notion 專案頁。
+
+## 2026-12-25 · 晴灣島 0.4.1 美術候選
+
+art/coast04 以 ef9a677 為基準。在示範園選月桂木馬搭乘，可見鞍後支柱及對齊的支臂。更新馬身輪廓、馬具、乘客跨坐、遠景乘客姿勢、遊客服飾袖口、飛椅懸臂及花圃遠景。既有玩法、收費及版本 1 存檔不變。製作參數見 loft.ts、art.ts、crowd.ts、lod.ts。
+
+本機建置成功，21 項測試全過，含支臂修正前可重現的退化案例。木馬、飛椅已觸控搭乘。支臂微調前木馬滿載十人、收入 70、閉園存讀及下車驗證通過。最終封裝 Chromium 844×390 省電管理，125–128 人，SwiftShader 平均 1.15 FPS，P95 1683.2 毫秒，未達 30 FPS。詳細數據與對照圖在 docs/evidence/v041。
+
+自動審核先前拒絕公開推送。未有新增公開授權，未執行遠端 CI 或部署。https://lucypigr.github.io/Dollar-coaster/ 維持 0.3。未定位 Notion 專案頁。待實機、車站、林帶、手部與夜間光影驗收，Q4 未通過。

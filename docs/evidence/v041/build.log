@@ -1,0 +1,68 @@
+
+> test
+> node --experimental-strip-types tools/test.mjs
+
+{"seed":913,"peak":155,"repairs":11,"income":8463}
+{"seed":3742,"peak":155,"repairs":12,"income":8476}
+{"seed":55816,"peak":155,"repairs":12,"income":8687}
+✔ station clearance and unsafe modifications (51.057527ms)
+✔ road removal and funds (1.269321ms)
+✔ crowds, purchases, maintenance and closing (526.54584ms)
+✔ disconnect during operation clears riders, blocks subsequent sales (1.645418ms)
+✔ coaster runs continuously at the station after edit (9.763839ms)
+✔ budget exemption does not bypass terrain or occupied land (0.319341ms)
+✔ split exit required and departure follows rotated port (0.639593ms)
+✔ FIFO purchase, camera joins running cycle without restarting or double charge, exit position (7.824791ms)
+✔ segment authoring keeps station fixed and progress continuous through a stop (1.726629ms)
+✔ all six demo rides finish with the same operational clock when viewed (36.20151ms)
+✔ each gondola reaches platform at boarding and exit, including last passenger (1.852699ms)
+✔ close, disconnect, serialize and resume paid batches at each transfer phase (391.874998ms)
+✔ P95 uses real frames, slow samples are not clipped or dropped (0.858663ms)
+✔ three reproducible 10-minute parks preserve accounting, seat uniqueness and close after repeated repairs (1840.295544ms)
+✔ all six LOD swaps retain every camera anchor, near mesh and physical finish (984.184013ms)
+✔ a service sign cannot displace the instanced kiosk structure (26.317031ms)
+✔ Cycles entrance contains independent secondary UVs and an actual 1024 square lightmap (2.713495ms)
+✔ lofted sections have outward normals, closed ends and a lighter distant silhouette (1.04947ms)
+✔ passenger hip stays anchored, legs straddle a mount and seated LOD clears the floor (54.552021ms)
+✔ Laurel gallopers clear the platform through the cycle and support poles remain behind the seat (244.68484ms)
+✔ Laurel and Tide overhead beams reach from the hub to each moving support (172.88002ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4384.825893
+
+> build
+> tsc --noEmit && vite build --base=./
+
+vite v7.3.1 building client environment for production...
+transforming...
+✓ 21 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.34 kB │ gzip:   0.70 kB
+dist/assets/index-DUhYMmpp.css    2.95 kB │ gzip:   1.19 kB
+dist/assets/index-6Pch5alV.js   695.59 kB │ gzip: 194.18 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 2.22s
+花磚步道 82 12 984 984
+星環飛車 1 68012 68012 31780
+晨曦之輪 1 78782 78782 28150
+月桂木馬 1 59882 59882 22270
+極光塔 1 18050 18050 9454
+潮汐飛椅 1 29498 29498 17614
+星河海盜船 1 47170 47170 19018
+冰果屋 2 7926 15852 8796
+洗手間 1 6730 6730 3950
+長椅 2 720 1440 648
+回收桶 1 688 688 360
+楓樹 12 556 6672 2256
+星燈 12 1288 15456 4800
+花圃 7 7552 52864 20496

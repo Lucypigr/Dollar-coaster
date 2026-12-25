@@ -33,3 +33,19 @@ Python 測試使用 Playwright 及 /usr/bin/chromium。先保存 /tmp 下各情�
 ## 判定
 
 十項驗收依序記錄於 docs/QUALITY.md。達標要有可重現的遊戲證據與使用者的最終美術確認。任何未通過項目留下情境與後續處理，不能用平均分抵銷。
+
+## 月桂木馬與服飾 · 0.4.1
+
+木馬的局部 +X 為前方。座位與眼位以同一錨點計算。支柱應在騎手後方，上臂、膝蓋和鞋底需在步行、上馬、乘坐及下馬時檢查。拍攝時比較耳朵、下頜、臀腿曲線、鬃毛與韁繩，避免只看單一色款。遠景也必須保存騎乘輪廓。衣袖終止於單一平面袖口，肩膀與手肘擺動時不應出現鋸齒形的膚色破口。
+
+使用獨立的 0.4 原版及本次版本開啟 Vite。分別執行以下命令，保留舊圖再比較。檢查鏡頭調整渲染視線和人物位置，僅作造型檢查。搭乘與乘降以後兩項真實操作驗收。若使用其他埠，替換對應網址。
+
+```sh
+python tools/portrait.py /tmp/previous http://127.0.0.1:5184
+python tools/portrait.py /tmp/current http://127.0.0.1:5191
+PARK_URL=http://127.0.0.1:5191 RIDES=3,5 python tools/rides.py
+PARK_URL=http://127.0.0.1:5191 python tools/boarding.py
+python tools/sunline.py ../Dreamscape-0.4.1-gallery.html --041
+```
+
+對照頁使用已存入 docs/evidence/v041 的圖，與先前的 v04 圖片分開。替換素材時另存新版本，保留兩組證據。

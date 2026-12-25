@@ -1,8 +1,10 @@
-# 晴灣島 0.4 本機美術候選
+# 晴灣島 0.4.1 本機美術候選
 
 art/coast04 以 57066ef 為基準，兩項模式皆關。0.3 正式部署 ee83dd9，main 後續紀錄 5dd868b。0.4 尚未授權正式發布。自動審核拒絕公開推送，待確認可公開的網站、素材、測試、紀錄及流程範圍。review04 的 a01868f 是過期草稿，勿直接推送。取得授權後須重新核對遠端與最新版 web.sha256，重建獨立候選分支內容，不含開發母版。
 
-先讀 docs/ART.md、docs/QUALITY.md 與 docs/evidence/v04。使用 python tools/sunline.py ../Dreamscape-0.4-gallery.html 還原審圖頁。繼續修正木馬、站體、近看樹冠及遠景重複。以 node tools/fixture.mjs > ../Sunline-120.json 產生手機測試存檔。待實機驗證、遠端 CI 和主觀美術核可。Notion 專案日誌未定位。保留烘焙母版、已驗收行為和既有存檔結構。
+0.4.1 以 ef9a677 為比較基準。先讀 docs/ART.md、docs/QUALITY.md、docs/evidence/v041。進入示範園選月桂木馬或潮汐飛椅搭乘。用 python tools/sunline.py ../Dreamscape-0.4.1-gallery.html --041 重建對照頁。以 node tools/fixture.mjs > ../Sunline-120.json 產生測試檔。保留木馬跨坐、肩袖截面、遠距離坐姿、支柱與每座支臂的對齊，保留 v1 存檔。0.4 歷史證據在 v04。
+
+最終封裝在雲端 125–128 人平均 1.15 FPS，157 次繪製。支臂調整前 147 次。下一輪從旋轉組件的繪製呼叫分布著手，評估同相位頂梁與會場屋架合批，不改各座位置或動畫。另需檢查車站、樹冠、乘客握持及夜間受光。手機硬體驗證、公開候選授權、GitHub CI 和最終主觀美術驗收未完成。未定位 Notion 專案頁。勿將尚未通過的美術候選部署至 main。
 
 用 Node 24 執行 npm ci、npm test、npm run build。npm run dev 後由首頁進示範園。Chromium、Python Playwright 就緒時執行 python tools/browser.py 與 python tools/mobile.py，畫面輸出在 /tmp。硬體不足時軟體渲染耗時較長。
 
