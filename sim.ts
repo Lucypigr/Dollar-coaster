@@ -1,0 +1,405 @@
+import { CatmullRomCurve3, Vector3 } from "three";
+export const types = [
+  ["花磚步道", 1, 20],
+  ["星環飛車", 11, 5200, 18, 8, 30],
+  ["晨曦之輪", 5, 2800, 14, 16, 42],
+  ["月桂木馬", 3, 950, 7, 10, 19],
+  ["極光塔", 3, 1600, 10, 6, 16],
+  ["潮汐飛椅", 5, 1850, 11, 12, 24],
+  ["星河海盜船", 5, 2100, 12, 14, 26],
+  ["冰果屋", 1, 220, 5, 3, 4],
+  ["洗手間", 1, 180, 0, 3, 5],
+  ["長椅", 1, 35, 0, 2, 7],
+  ["回收桶", 1, 15],
+  ["楓樹", 1, 25],
+  ["星燈", 1, 45],
+  ["花圃", 1, 30],
+] as [string, number, number, number?, number?, number?][];
+export const loop = [
+  [-7, 2, 16],
+  [7, 2, 16],
+  [15, 4, 11],
+  [16, 10, -2],
+  [11, 13, -14],
+  [-2, 7, -16],
+  [-14, 3, -12],
+  [-16, 6, 1],
+  [-14, 3, 12],
+];
+export function rail(points: number[][], bend = 0.5) {
+  const curve = new CatmullRomCurve3(
+    points.map((p) => new Vector3(...p)),
+    true,
+    "catmullrom",
+    bend,
+  );
+  curve.arcLengthDivisions = 1000;
+  const path = curve.getSpacedPoints(200),
+    length = curve.getLength(),
+    dt = length / 200;
+  let error = "",
+    seconds = [0],
+    v = 5;
+  if (
+    length < 55 ||
+    length > 180 ||
+    path[0].distanceTo(path[200]) > 0.01 ||
+    points.some(
+      (p, i) =>
+        Math.hypot(
+          p[0] - points[(i + 1) % points.length][0],
+          p[2] - points[(i + 1) % points.length][2],
+        ) > 22,
+    )
+  )
+    error = "接點距離過長或未閉合";
+  for (let i = 0; i < 200; i++) {
+    const p = path[i],
+      q = path[i + 1],
+      a = q.clone().sub(p),
+      r = dt / a.angleTo(p.clone().sub(path[(i + 199) % 200]));
+    v = Math.sqrt(Math.max(0, v * v - 19.62 * a.y - 0.6 * dt));
+    // Chain drive uphill and magnetic brakes ahead of curves and station.
+    v = Math.min(i > 180 ? 5 : 16, Math.sqrt(12 * r), Math.max(5, v));
+    if (
+      (Math.hypot(p.x, p.z) < 6 && p.y < 7) ||
+      Math.max(Math.abs(p.x), Math.abs(p.z)) > 19.6 ||
+      p.y < 1.4 ||
+      p.y > 20
+    )
+      error = "超出安全淨空";
+    if (Math.abs(a.y) > dt * 0.73 || r < 2 || v < 4.8) error = "坡度或彎速超限";
+    for (let j = 0; j < i; j++)
+      if (
+        i - j > 8 &&
+        i - j < 192 &&
+        Math.hypot(p.x - path[j].x, p.z - path[j].z) < 2.6
+      )
+        error = "軌道或支柱相交";
+    seconds.push(seconds[i] + dt / v);
+  }
+  return {
+    curve,
+    error,
+    time: seconds[200],
+    at(t: number) {
+      let k = seconds.findIndex((s) => s > t % seconds[200]);
+      return (
+        (k -
+          1 +
+          ((t % seconds[200]) - seconds[k - 1]) /
+            (seconds[k] - seconds[k - 1])) /
+        200
+      );
+    },
+  };
+}
+export const key = (x, z) => Math.round(x / 4) + "," + Math.round(z / 4);
+export function port(b) {
+  let d = (types[b.k][1] + 1) * 2;
+  return [b.x + Math.sin(b.a) * d, b.z + Math.cos(b.a) * d].map(
+    (v) => Math.round(v / 4) * 4,
+  );
+}
+export function make(k, x, z, a = 0) {
+  return {
+    k,
+    x,
+    z,
+    a,
+    h: 0,
+    id: 0,
+    price: types[k][3] || 0,
+    age: 0,
+    fix: 0,
+    clock: 0,
+    earned: 0,
+    test: 0,
+    ready: k !== 1,
+    points: structuredClone(loop),
+    bend: 0.5,
+    cycle: types[k][5] || 0,
+  };
+}
+export type Building = ReturnType<typeof make>;
+export function fresh(demo = false, free = false) {
+  const s = {
+    version: 1,
+    free,
+    cash: 10000,
+    income: 0,
+    cost: 0,
+    open: demo,
+    time: 0,
+    staff: 1,
+    next: 1,
+    land: {} as Record<string, number>,
+    items: [] as Building[],
+    people: [] as any[],
+  };
+  function put(k, x, z, a = 0) {
+    const b = make(k, x, z, a);
+    b.id = s.next++;
+    s.items.push(b);
+    return b;
+  }
+  put(0, 0, 48);
+  if (demo) {
+    for (let z = -36; z <= 44; z += 4) put(0, 0, z);
+    for (let z of [-12, 12, 32])
+      for (let x = -40; x <= 40; x += 4) if (x) put(0, x, z);
+    let b = put(1, -24, -12 - 24);
+    b.ready = true;
+    b.cycle = rail(loop).time;
+    put(2, 20, -24);
+    put(3, -12, 4);
+    put(4, 12, 4);
+    put(5, 36, 0);
+    put(6, -36, 0);
+    for (let [k, x, z] of [
+      [7, -8, 28],
+      [8, 16, 28],
+      [9, 24, 28],
+      [10, 4, 28],
+      [7, 4, -20],
+      [9, 4, 16],
+    ])
+      put(k, x, z, z === -20 || z === 16 ? -Math.PI / 2 : 0);
+    for (let x = -40; x <= 40; x += 8)
+      if (x)
+        for (let z of [16, 36])
+          if (!s.items.some((b) => b.x === x && b.z === z))
+            put(x % 16 ? 11 : 12, x, z);
+    for (let z = 20; z <= 44; z += 4)
+      for (let x of [-4, 4])
+        if (!s.items.some((b) => b.x === x && b.z === z))
+          put(z % 8 ? 13 : 12, x, z);
+  }
+  return s;
+}
+export type Park = ReturnType<typeof fresh>;
+export function conflict(s: Park, b: Building) {
+  let r = types[b.k][1] * 2;
+  if (
+    Math.abs(b.x) + r > 62 ||
+    Math.abs(b.z) + r > 62 ||
+    (b.z + r > 50 && Math.abs(b.x) < r + 4)
+  )
+    return "超出園界或擋住大門";
+  if (
+    s.items.some(
+      (o) =>
+        o.id !== b.id &&
+        Math.max(Math.abs(b.x - o.x), Math.abs(b.z - o.z)) <
+          r + 2 * types[o.k][1] - 0.01,
+    )
+  )
+    return "位置重疊";
+  if (
+    Object.keys(s.land).some((t) => {
+      let [x, z] = t.split(",").map(Number);
+      return Math.hypot(x * 4 - b.x, z * 4 - b.z) < r * 1.42 + 6 && s.land[t];
+    })
+  )
+    return "請先整平地形";
+  if (!s.free && !b.id && s.cash < types[b.k][2]) return "預算不足";
+  return "";
+}
+export function roads(s: Park) {
+  let tiles = new Map(
+    s.items.filter((b) => !b.k).map((b) => [key(b.x, b.z), b]),
+  );
+  function find(x = 0, z = 48) {
+    const paths = new Map<string, Building[]>(),
+      start = tiles.get(key(x, z));
+    if (start) paths.set(key(x, z), [start]);
+    for (const path of paths.values()) {
+      const b = path.at(-1)!;
+      for (let [dx, dz] of [
+        [4, 0],
+        [-4, 0],
+        [0, 4],
+        [0, -4],
+      ]) {
+        let id = key(b.x + dx, b.z + dz),
+          n = tiles.get(id);
+        if (n && !paths.has(id)) paths.set(id, [...path, n]);
+      }
+    }
+    return paths;
+  }
+  let reach = find();
+  return {
+    reach,
+    find,
+    linked(b) {
+      let [x, z] = port(b);
+      return reach.has(key(x, z));
+    },
+  };
+}
+export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
+  s.time += dt;
+  const people = s.people,
+    shops = s.items.filter((b) => b.k && b.k <= 9);
+  if (
+    s.open &&
+    people.length < 155 &&
+    Math.random() < dt * 1.6 &&
+    shops.some((b) => net.linked(b) && b.ready)
+  ) {
+    people.push({
+      x: 0,
+      z: 48,
+      money: 35 + Math.random() * 60,
+      fav: 1 + Math.floor(Math.random() * 6),
+      hunger: Math.random() * 40,
+      tired: 0,
+      happy: 80,
+      target: 0,
+      state: "choose",
+      wait: 0,
+      last: 0,
+      visits: 0,
+      lane: Math.random() * 2 - 1,
+    });
+  }
+  let workers = s.staff,
+    expense = s.staff * 0.36 * dt;
+  for (let b of shops) {
+    if (b.fix && workers > 0) {
+      workers--;
+      b.fix = Math.max(0, b.fix - dt);
+      if (!b.fix) b.age = 0;
+      continue;
+    }
+    if (b.test) {
+      b.test = Math.max(0, b.test - dt);
+      if (!b.test) b.ready = true;
+      continue;
+    }
+    if ((!net.linked(b) && !b.clock) || !b.ready) continue;
+    expense += types[b.k][2] * 0.00014 * dt;
+    if (b.clock > 0) {
+      b.clock = Math.max(0, b.clock - dt);
+      if (!b.clock) {
+        b.age += b.cycle;
+        for (let p of people)
+          if (p.target === b.id && p.state === "ride") {
+            p.state = "choose";
+            p.last = b.id;
+            p.visits++;
+            p.happy = Math.min(100, p.happy + 8);
+            if (b.k === 7) p.hunger = 0;
+            if (b.k >= 8) p.tired = 0;
+          }
+      }
+    } else if (b.age < 180 && s.open) {
+      let queue = people.filter(
+        (p) => p.target === b.id && p.state === "queue",
+      );
+      if (
+        queue.length &&
+        (queue[0].wait >= 4 || queue.length >= types[b.k][4])
+      ) {
+        for (let p of queue.slice(0, types[b.k][4])) {
+          if (p.money < b.price) {
+            p.state = "choose";
+            continue;
+          }
+          p.money -= b.price;
+          s.cash += b.price;
+          s.income += b.price;
+          b.earned += b.price;
+          p.state = "ride";
+          b.clock = b.cycle;
+        }
+      }
+    }
+  }
+  s.cash -= expense;
+  s.cost += expense;
+  const buckets = new Map();
+  for (let p of people) {
+    if (p.state === "ride") continue;
+    p.tired += dt * 0.6;
+    p.hunger += dt * 0.8;
+    let b = shops.find((b) => b.id === p.target);
+    if (
+      p.target &&
+      (!b || !net.linked(b) || !s.open || b.age >= 180 || b.fix)
+    ) {
+      p.state = "choose";
+      p.target = 0;
+    }
+    if (p.state === "choose") {
+      let best = -Infinity,
+        dest = [0, 48];
+      p.target = 0;
+      if (s.open && p.visits < 6 && p.tired < 150 && p.hunger < 160)
+        for (let o of shops) {
+          if (
+            !net.linked(o) ||
+            !o.ready ||
+            o.fix ||
+            o.age >= 180 ||
+            o.price > p.money ||
+            (o.id === p.last && shops.length > 1)
+          )
+            continue;
+          let n = people.filter((v) => v.target === o.id).length;
+          let score =
+            (o.k === 7
+              ? p.hunger - 35
+              : o.k >= 8
+                ? p.tired - 30
+                : 36 + o.price * 0.1 + (p.fav === o.k ? 20 : 0)) -
+            o.price -
+            ((n * o.cycle) / types[o.k][4]) * 0.55 -
+            Math.hypot(o.x - p.x, o.z - p.z) * 0.16 +
+            Math.random() * 9;
+          if (score > best && score > -8) {
+            best = score;
+            dest = port(o);
+            p.target = o.id;
+          }
+        }
+      let path = net.find(p.x, p.z).get(key(dest[0], dest[1]));
+      if (!path) {
+        p.state = "out";
+        continue;
+      }
+      p.path = path.map((o) => [o.x + p.lane, o.z + p.lane * 0.55]);
+      p.state = "walk";
+      p.wait = 0;
+    }
+    if (p.state === "queue") {
+      p.wait += dt;
+      p.happy = Math.max(0, p.happy - dt * 0.25);
+      if (p.wait > 55) {
+        p.last = p.target;
+        p.state = "choose";
+      }
+      continue;
+    }
+    if (p.state !== "walk") continue;
+    let [x, z] = p.path[0],
+      dx = x - p.x,
+      dz = z - p.z,
+      d = Math.hypot(dx, dz);
+    if (d < 0.47) {
+      p.path.shift();
+      if (!p.path.length) p.state = p.target ? "queue" : "out";
+      continue;
+    }
+    const id = key(p.x, p.z),
+      near = buckets.get(id) || [];
+    let push = near.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < 0.58);
+    p.x += (dx / d) * dt * 1.95 + (push ? Math.sign(p.x - push.x) * 0.09 : 0);
+    p.z += (dz / d) * dt * 1.95;
+    p.yaw = Math.atan2(dx, dz);
+    near.push(p);
+    buckets.set(id, near);
+  }
+  s.people = people.filter((p) => p.state !== "out");
+}

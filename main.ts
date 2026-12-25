@@ -1,0 +1,1170 @@
+/// <reference types="vite/client" />
+import * as T from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import {
+  fresh,
+  make,
+  step,
+  types,
+  roads,
+  key,
+  rail,
+  conflict,
+  port,
+  Building,
+} from "./sim.ts";
+import { model, box, ball, batch, group, solid } from "./art.ts";
+const $ = (id) => document.querySelector<HTMLElement>(id)!,
+  canvas = document.querySelector("canvas"),
+  panel = $("aside"),
+  footer = $("footer");
+const scene = new T.Scene(),
+  cam = new T.PerspectiveCamera(49, 1, 0.06, 560),
+  renderer = new T.WebGLRenderer({ canvas, antialias: innerWidth >= 900 });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFShadowMap;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+const sun = new T.DirectionalLight(0xffebcc, 2),
+  sky = new T.HemisphereLight(0xfff6ea, 0xa4bda1, 1);
+sun.castShadow = true;
+Object.assign(sun.shadow.camera, {
+  left: -80,
+  right: 80,
+  top: 80,
+  bottom: -80,
+  near: 1,
+  far: 290,
+});
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.normalBias = 0.055;
+scene.add(sun, sky);
+scene.fog = new T.FogExp2(0xc9e8ec, 0.0032);
+new HDRLoader().load("./lagoon.hdr", (tex) => {
+  tex.mapping = T.EquirectangularReflectionMapping;
+  scene.environment = tex;
+});
+let gi = new T.TextureLoader().load("./gi.png");
+gi.channel = 1;
+gi.flipY = false;
+gi.colorSpace = T.SRGBColorSpace;
+let stone = new T.MeshStandardMaterial({ color: 0xffe3ab, lightMap: gi });
+new GLTFLoader().load("./arc.glb", ({ scene: g }) => {
+  g.traverse((m: any) => {
+    if (m.isMesh) {
+      if (!m.geometry.attributes.uv1) throw Error("missing uv1");
+      m.material = stone;
+      m.receiveShadow = m.castShadow = true;
+    }
+  });
+  g.position.z = 51;
+  scene.add(g);
+});
+let park = fresh(true),
+  net = roads(park),
+  views = new Map<number, ReturnType<typeof model>>(),
+  phase = 0,
+  low = innerWidth < 900,
+  speed = 1,
+  sense = 1;
+let selected = 0,
+  draft: Building = null,
+  snap = true,
+  mode = "管理",
+  terrain = 0,
+  point = 2,
+  editing = false,
+  history = [],
+  focus = new T.Vector3(0, 0, 2),
+  yaw = -0.32,
+  pitch = 0.61,
+  dist = 104,
+  look = 0,
+  tilt = 0,
+  pos = new T.Vector3(),
+  riding = 0,
+  rideTime = 0,
+  paused = 1;
+let message = "",
+  expires = 0;
+const say = (msg) => {
+  message = msg;
+  expires = performance.now() + 3200;
+};
+const lawn = new T.PlaneGeometry(288, 288, 144, 144);
+lawn.rotateX(-Math.PI / 2);
+const ground = new T.Mesh(
+  lawn,
+  new T.MeshStandardMaterial({ vertexColors: true }),
+);
+ground.receiveShadow = true;
+scene.add(ground);
+function height(x, z) {
+  let h = 0;
+  for (let id in park.land) {
+    let [a, b] = id.split(",").map(Number);
+    h += park.land[id] * Math.max(0, 1 - Math.hypot(x - a * 4, z - b * 4) / 6);
+  }
+  return h;
+}
+function landscape() {
+  let p = lawn.attributes.position,
+    c = [];
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i),
+      z = p.getZ(i),
+      v = 0.92 + 0.07 * Math.cos(x * 0.43) * Math.sin(z * 0.51);
+    p.setY(i, height(x, z));
+    c.push(0.18 * v, 0.43 * v, 0.125 * v);
+  }
+  lawn.setAttribute("color", new T.Float32BufferAttribute(c, 3));
+  p.needsUpdate = true;
+  lawn.computeVertexNormals();
+  lawn.computeBoundingSphere();
+}
+landscape();
+const scenery = group(scene);
+for (let i = 0; i < 65; i++) {
+  let a = i * 2.4,
+    r = 139 + 23 * Math.cos(i * 4);
+  ball(
+    scenery,
+    [0x4d906b, 0x498d79, 0x74a468][i % 3],
+    Math.cos(a) * r,
+    -6,
+    Math.sin(a) * r,
+    24,
+    14 + (i % 7) * 3,
+    24,
+  );
+}
+for (let x of [-1, 1]) {
+  box(scenery, 0x185563, x * 33, 0.55, 51, 58, 1.1, 0.32);
+  for (let i = 5; i < 62; i += 3) {
+    box(scenery, 0xf1c588, x * i, 1, 51, 0.32, 2, 0.32);
+    ball(scenery, 0xffba24, x * i, 2.1, 51, 0.22);
+  }
+}
+box(scenery, 0xeaa470, 0, 0.02, 55, 4, 0.04, 10);
+for (let i = 0; i < 10; i++)
+  box(scenery, 0xffcf99, 0, 0.048, 50.5 + i, 3.85, 0.02, 0.95);
+batch(scenery);
+const pine = new T.InstancedMesh(
+  new T.ConeGeometry(2.8, 9, 9),
+  new T.MeshStandardMaterial(),
+  1440,
+);
+for (let i = 0; i < 480; i++) {
+  let a = i * 2.4,
+    r =
+      65 / Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))) +
+      Math.abs(Math.sin(i * 7.34)) * 25;
+  for (let j = 0; j < 3; j++) {
+    let h = 0.42 + Math.abs(Math.sin(i * 1.6)) * 0.94;
+    let m = new T.Matrix4().makeScale(1.1 - j * 0.16, h, 1.1 - j * 0.16);
+    m.setPosition(Math.cos(a) * r, (2 + j * 2.2) * h, Math.sin(a) * r);
+    pine.setMatrixAt(i * 3 + j, m);
+    pine.setColorAt(
+      i * 3 + j,
+      new T.Color([0x1d6251, 0x2d8053, 0x629449][i % 3]).multiplyScalar(
+        1 + j * 0.12,
+      ),
+    );
+  }
+}
+scene.add(pine);
+const grid = new T.GridHelper(124, 31, 0xefffff, 0xdaead2);
+grid.position.y = 0.14;
+scene.add(grid);
+const cache = new Map(),
+  batches = [];
+const lamps = new T.InstancedMesh(
+  new T.SphereGeometry(0.47, 10, 8),
+  new T.MeshBasicMaterial({ color: 0xffec94 }),
+  2500,
+);
+scene.add(lamps);
+function light() {
+  scene.background = new T.Color([0x86cefa, 0xffb388, 0x182849][phase]);
+  scene.fog.color.copy(scene.background as T.Color);
+  sun.position.set(48, [92, 27, 55][phase], 50);
+  sun.color.set([0xffedd4, 0xff9f54, 0x779aff][phase]);
+  sun.intensity = [2.05, 2.4, 0.7][phase];
+  sky.intensity = [0.7, 0.65, 0.23][phase];
+  scene.environmentIntensity = [0.52, 0.5, 0.16][phase];
+  stone.lightMapIntensity = location.search.includes("nobake")
+    ? 0
+    : [2, 1.4, 0.15][phase];
+  lamps.visible = phase > 0;
+  $("#sun").textContent = ["☀", "◒", "☾"][phase];
+}
+function rebuild() {
+  for (let v of views.values()) {
+    scene.remove(v.root);
+    v.root.traverse((m: any) => {
+      if (m.isMesh) m.geometry.dispose();
+    });
+  }
+  views.clear();
+  for (let m of batches) {
+    scene.remove(m);
+    m.dispose();
+  }
+  batches.length = 0;
+  lamps.count = 0;
+  net = roads(park);
+  for (let k = 0; k < types.length; k++) {
+    let list = park.items.filter((b) => b.k === k);
+    if (!list.length) continue;
+    if (k === 0 || k >= 7) {
+      if (!cache.has(k))
+        cache.set(
+          k,
+          model(make(k, 0, 0)).root.children[0].children.find(
+            (m: any) => m.isMesh,
+          ),
+        );
+      let src = cache.get(k),
+        inst = new T.InstancedMesh(src.geometry, solid, list.length);
+      inst.receiveShadow = true;
+      inst.castShadow = k !== 0;
+      scene.add(inst);
+      batches.push(inst);
+      list.forEach((b, i) => {
+        let o = new T.Object3D();
+        o.position.set(b.x, b.h, b.z);
+        o.rotation.y = b.a;
+        o.updateMatrix();
+        inst.setMatrixAt(i, o.matrix);
+        if (k === 12) {
+          o.position.y += 4.25;
+          o.updateMatrix();
+          lamps.setMatrixAt(lamps.count++, o.matrix);
+        }
+      });
+    } else
+      for (let b of list) {
+        let view = model(b);
+        scene.add(view.root);
+        views.set(b.id, view);
+      }
+  }
+  lamps.instanceMatrix.needsUpdate = true;
+  lamps.computeBoundingSphere();
+}
+const people = [];
+for (let i = 0; i < 5; i++) {
+  let g = new T.Group(),
+    skin = [0xffcc97, 0x985331, 0xe9a674][i % 3];
+  ball(g, skin, 0, 1.53, 0, 0.215, 0.245, 0.213);
+  ball(g, 0x432a28, 0, 1.65, -0.04, 0.228, 0.157, 0.22);
+  ball(
+    g,
+    [0xe43e37, 0x2d72af, 0xffbe33, 0x00988a, 0xdf5890][i],
+    0,
+    1,
+    0,
+    0.277,
+    0.39,
+    0.18,
+  );
+  for (let j of [-1, 1]) {
+    ball(g, skin, 0.29 * j, 1, 0, 0.083, 0.33, 0.084);
+    box(g, 0x154162, 0.12 * j, 0.4, 0, 0.17, 0.76, 0.2);
+    box(g, 0xffefcf, 0.12 * j, 0.11, 0.04, 0.19, 0.14, 0.28);
+  }
+  batch(g);
+  let m = new T.InstancedMesh((g.children[0] as T.Mesh).geometry, solid, 160);
+  m.frustumCulled = false;
+  m.castShadow = true;
+  scene.add(m);
+  people.push(m);
+  let proxy = new T.Group();
+  box(
+    proxy,
+    [0xe43e37, 0x2d72af, 0xffbe33, 0x00988a, 0xdf5890][i],
+    0,
+    1,
+    0,
+    0.51,
+    0.79,
+    0.34,
+  );
+  box(proxy, skin, 0, 1.52, 0, 0.4, 0.4, 0.4);
+  box(proxy, 0x432a28, 0, 1.72, 0, 0.43, 0.15, 0.43);
+  box(proxy, 0x154162, 0, 0.39, 0, 0.39, 0.76, 0.25);
+  batch(proxy);
+  m.userData.near = m.geometry;
+  m.userData.far = (proxy.children[0] as T.Mesh).geometry;
+}
+let marker = new T.Box3Helper(new T.Box3(), 0xffdd44);
+scene.add(marker);
+let ghost = null;
+function preview() {
+  if (ghost) {
+    scene.remove(ghost);
+    ghost.traverse((m) => {
+      if (m.isMesh) m.geometry.dispose();
+    });
+    ghost = null;
+  }
+  if (!draft) return;
+  ghost = model(draft).root;
+  scene.add(ghost);
+  if (draft.k > 0 && draft.k <= 9) {
+    let [x, z] = port(draft);
+    box(
+      ghost,
+      net.linked(draft) ? 0x29cc85 : 0xffae2c,
+      0,
+      0.25,
+      (types[draft.k][1] + 1) * 2,
+      3,
+      0.18,
+      3,
+    );
+  }
+}
+function invalid() {
+  return (
+    draft &&
+    (conflict(park, draft) ||
+      (draft.k === 1 ? rail(draft.points, draft.bend).error : ""))
+  );
+}
+function mark() {
+  const b = draft || current();
+  marker.visible = !!b && mode === "管理";
+  grid.visible = !!draft || !!terrain;
+  if (!marker.visible) return;
+  let r = types[b.k][1] * 2;
+  const x = b.x,
+    z = b.z;
+  marker.box.set(
+    new T.Vector3(x - r, b.h + 0.04, z - r),
+    new T.Vector3(x + r, b.h + 0.57, z + r),
+  );
+  (marker.material as T.LineBasicMaterial).color.set(
+    invalid() ? 0xff3924 : 0xffe542,
+  );
+}
+function current() {
+  return park.items.find((o) => o.id === selected);
+}
+function pay(n) {
+  if (!park.free && park.cash < n) {
+    say("預算不足");
+    return false;
+  }
+  park.cash -= n;
+  park.cost += n;
+  return true;
+}
+function snapshot() {
+  history.push(JSON.stringify(park));
+  if (history.length > 18) history.shift();
+}
+function reset() {
+  draft = null;
+  terrain = 0;
+  editing = false;
+  selected = 0;
+  preview();
+  panel.hidden = true;
+  mark();
+  dock();
+}
+function update() {
+  rebuild();
+  landscape();
+  reset();
+}
+function button(label, fn, cls = "") {
+  let b = document.createElement("button");
+  b.textContent = label;
+  b.className = cls;
+  b.onclick = fn;
+  return b;
+}
+function row(...buttons) {
+  let r = document.createElement("div");
+  r.className = "row";
+  r.append(...buttons);
+  panel.append(r);
+}
+function show(title, body = "") {
+  panel.hidden = false;
+  panel.innerHTML = "<h2>" + title + "</h2><p>" + body + "</p>";
+}
+function dock() {
+  footer.replaceChildren();
+  if (mode !== "管理") {
+    footer.append(
+      button(
+        "↩ 返回管理",
+        () => {
+          mode = "管理";
+          speed = paused;
+          $("#pad").hidden = true;
+          reset();
+        },
+        "primary",
+      ),
+    );
+    return;
+  }
+  footer.append(
+    button("＋ 建造", catalog, "primary"),
+    button("步道", () => start(0)),
+    button("地形", () => {
+      reset();
+      terrain = 1;
+      show("塑造地形", "點選空地調整高度。建築旁保留平地。");
+      row(
+        button("升高", () => (terrain = 1)),
+        button("降低", () => (terrain = -1)),
+        button("整平", () => (terrain = 2)),
+        button("完成", reset),
+      );
+      mark();
+    }),
+    button("漫遊", () => enter(0)),
+    button("↶ 復原", () => {
+      if (history.length) {
+        park = JSON.parse(history.pop());
+        update();
+        say("已回到操作前的園區與財務狀態");
+      } else say("沒有可復原的建造操作");
+    }),
+  );
+}
+function catalog() {
+  reset();
+  show("建造圖鑑", "選擇後點選地面。橙色方塊需要接上入口步道。");
+  for (let i = 0; i < types.length; i += 2)
+    row(
+      ...types
+        .slice(i, i + 2)
+        .map(([name, , cost], j) =>
+          button(name + " $" + cost, () => start(i + j)),
+        ),
+    );
+}
+function start(k, b = null) {
+  reset();
+  draft = b
+    ? structuredClone(b)
+    : make(k, Math.round(focus.x / 4) * 4, Math.round(focus.z / 4) * 4);
+  buildPanel();
+}
+function buildPanel() {
+  preview();
+  mark();
+  const b = draft;
+  show(
+    types[b.k][0] + (b.id ? " · 移動或修改" : " · $" + types[b.k][2]),
+    invalid() ||
+      (b.k && b.k < 10 && !net.linked(b)
+        ? "入口尚未連通，接上步道後才能營運"
+        : "位置可用"),
+  );
+  row(button("取消", reset), button("確認", commit, "primary"));
+  if (b.k)
+    row(
+      button("轉向 ↻", () => {
+        b.a = (b.a + Math.PI / 2) % (Math.PI * 2);
+        buildPanel();
+      }),
+      button("高度 " + b.h, () => {
+        b.h = (b.h + 0.25) % 1;
+        buildPanel();
+      }),
+      button(snap ? "格線" : "自由", () => {
+        snap = !snap;
+        buildPanel();
+      }),
+    );
+  if (b.k === 1) {
+    row(
+      button(editing ? "收合軌道" : "編輯軌道", () => {
+        editing = !editing;
+        buildPanel();
+      }),
+    );
+    if (editing) {
+      let p = b.points[point];
+      row(
+        button("‹", () => {
+          point = point <= 2 ? 8 : point - 1;
+          buildPanel();
+        }),
+        button("節點 " + (point + 1) + " / 9", () => say("首兩點固定於月台")),
+        button("›", () => {
+          point = point >= 8 ? 2 : point + 1;
+          buildPanel();
+        }),
+      );
+      for (let [i, label] of ["東西", "高度", "南北", "彎曲"].entries()) {
+        let adjust = (sign) => {
+          if (i === 3)
+            b.bend = Math.min(0.85, Math.max(0.25, b.bend + sign * 0.05));
+          else p[i] += sign;
+          let scroll = panel.scrollTop;
+          buildPanel();
+          panel.scrollTop = scroll;
+        };
+        row(
+          button("−", () => adjust(-1)),
+          label + " " + (i === 3 ? b.bend.toFixed(2) : p[i] + "m"),
+          button("＋", () => adjust(1)),
+        );
+      }
+      let a = b.points[point - 1];
+      row(
+        "入坡 " +
+          Math.round(
+            (Math.atan2(p[1] - a[1], Math.hypot(p[0] - a[0], p[2] - a[2])) *
+              180) /
+              Math.PI,
+          ) +
+          "°",
+      );
+      ball(ghost, 0xff1830, ...(p as [number, number, number]), 0.98);
+    }
+  }
+}
+function commit() {
+  if (draft.id && park.items.find((o) => o.id === draft.id)?.clock)
+    return say("請等待本輪結束");
+  if (invalid()) return say(invalid());
+  const b = draft;
+  snapshot();
+  if (b.id) {
+    let old = park.items.find((o) => o.id === b.id);
+    b.age = old.age;
+    b.earned = old.earned;
+  }
+  if (!b.id) {
+    pay(types[b.k][2]);
+    b.id = park.next++;
+    park.items.push(b);
+  } else park.items[park.items.findIndex((o) => o.id === b.id)] = b;
+  if (b.k === 1) {
+    b.ready = false;
+    b.cycle = rail(b.points, b.bend).time;
+  }
+  reroute();
+  update();
+  if (b.k === 0) {
+    start(0);
+    say("已鋪設，點下一格或取消");
+  } else inspect(b);
+}
+function reroute() {
+  for (let p of park.people) if (p.state !== "ride") p.state = "choose";
+}
+function inspect(b) {
+  reset();
+  selected = b.id;
+  mark();
+  show(types[b.k][0], '<span id="status"></span>');
+  if (b.k && b.k <= 9) {
+    row(
+      button("−", () => (b.price = Math.max(0, b.price - 1))),
+      "票價 / 售價",
+      button("＋", () => b.price++),
+    );
+    if (b.k === 1 && !b.ready)
+      row(
+        button(
+          "開始試車",
+          () => {
+            if (!b.test) {
+              b.test = b.cycle;
+              speed = 1;
+            }
+          },
+          "primary",
+        ),
+      );
+    if (b.k <= 6)
+      row(
+        button(
+          "搭乘",
+          () => {
+            if (!b.ready || b.fix || b.age >= 180)
+              return say("請先完成試車或維修");
+            enter(b.id);
+          },
+          "primary",
+        ),
+      );
+    row(
+      button("派工維修 $60", () => {
+        if (b.clock) return say("請等待本輪結束");
+        if (!b.fix && pay(60)) b.fix = 8;
+      }),
+    );
+  }
+  if (b.x || b.z !== 48)
+    row(
+      button(b.k === 1 ? "移動 / 編軌" : "移動", () => {
+        if (b.clock || b.test || b.fix) return say("請等待本輪結束");
+        start(b.k, b);
+      }),
+      button("拆除", () => {
+        if (b.clock || b.test) return say("請等待本輪結束");
+        snapshot();
+        park.items = park.items.filter((o) => o !== b);
+        reroute();
+        update();
+      }),
+    );
+  row(button("關閉", reset));
+}
+function enter(id) {
+  reset();
+  riding = id;
+  rideTime = 0;
+  paused = speed;
+  speed = 1;
+  mode = id ? "乘坐" : "漫遊";
+  pos.set(0, 1.72, 59);
+  look = tilt = 0;
+  $("#pad").hidden = !!id;
+  dock();
+}
+function validate(s) {
+  if (
+    s?.version !== 1 ||
+    !Array.isArray(s.items) ||
+    !Array.isArray(s.people) ||
+    s.people.length > 155 ||
+    s.items.length > 2200 ||
+    !s.land ||
+    !Number.isFinite(s.cash) ||
+    !s.items.some((b) => !b.k && b.x === 0 && b.z === 48)
+  )
+    throw Error();
+  if (
+    !Number.isSafeInteger(s.next) ||
+    ![s.time, s.staff, s.income, s.cost].every(Number.isFinite) ||
+    typeof s.open !== "boolean" ||
+    typeof s.free !== "boolean" ||
+    Object.keys(s.land).length > 961 ||
+    Object.entries(s.land).some(
+      ([k, v]) =>
+        !/^[-]?\d+,[-]?\d+$/.test(k) ||
+        !Number.isFinite(v) ||
+        Number(v) < -2 ||
+        Number(v) > 4,
+    )
+  )
+    throw Error();
+  let ids = new Set();
+  for (let b of s.items) {
+    if (
+      !Number.isSafeInteger(b.id) ||
+      b.id < 1 ||
+      b.id >= s.next ||
+      !Number.isInteger(b.k) ||
+      !types[b.k] ||
+      ids.has(b.id) ||
+      ![
+        b.x,
+        b.z,
+        b.a,
+        b.h,
+        b.id,
+        b.price,
+        b.age,
+        b.clock,
+        b.test,
+        b.cycle,
+        b.earned,
+        b.fix,
+      ].every(Number.isFinite) ||
+      conflict(s, b) ||
+      (b.k === 1 && (b.points.length !== 9 || rail(b.points, b.bend).error))
+    )
+      throw Error();
+    ids.add(b.id);
+  }
+  for (let p of s.people)
+    if (
+      ![
+        p.x,
+        p.z,
+        p.money,
+        p.tired,
+        p.happy,
+        p.hunger,
+        p.lane,
+        p.visits,
+        p.wait,
+      ].every(Number.isFinite) ||
+      !["walk", "choose", "ride", "queue"].includes(p.state) ||
+      (p.state === "walk" &&
+        (!Array.isArray(p.path) ||
+          !p.path.length ||
+          p.path.some(
+            (v) =>
+              !Array.isArray(v) || v.length !== 2 || !v.every(Number.isFinite),
+          )))
+    )
+      throw Error();
+  return s;
+}
+function load(str) {
+  try {
+    let next = validate(JSON.parse(str));
+    park = next;
+    history = [];
+    update();
+    say("園區已載入");
+  } catch {
+    say("無法載入，請檢查存檔版本與內容");
+  }
+}
+const slot = "dreamscape.v1";
+function menu() {
+  reset();
+  show(
+    "夢境樂園 · 0.1",
+    "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
+  );
+  row(
+    button("存檔", () => {
+      try {
+        if (localStorage[slot])
+          localStorage[slot + ".bak"] = localStorage[slot];
+        localStorage[slot] = JSON.stringify(park);
+        say("已儲存至本機");
+      } catch {
+        say("無法寫入，請匯出備份");
+      }
+    }),
+    button("讀檔", () => load(localStorage[slot])),
+    button("上次備份", () => load(localStorage[slot + ".bak"])),
+  );
+  row(
+    button("匯出 JSON", () => {
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(park)]));
+      a.download = "Dreamscape.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }),
+    button("匯入", () => $("#file").click()),
+  );
+  row(
+    ...["示範園", "經營新局", "沙盒新局"].map((t, i) =>
+      button(t, () => {
+        show("建立" + t, "將替換目前畫面，保留本機存檔。");
+        row(
+          button("取消", menu),
+          button(
+            "建立",
+            () => {
+              park = fresh(i === 0, i === 2);
+              history = [];
+              focus.set(0, 0, i ? 31 : 2);
+              dist = i ? 60 : 104;
+              speed = 1;
+              update();
+            },
+            "primary",
+          ),
+        );
+      }),
+    ),
+  );
+  row(
+    button(low ? "畫質 · 省電" : "畫質 · 高", () => {
+      low = !low;
+      resize();
+      menu();
+    }),
+    button("靈敏 " + sense, () => {
+      sense = sense === 1.5 ? 0.5 : sense + 0.5;
+      menu();
+    }),
+  );
+  row(
+    button("回到全景", () => {
+      focus.set(0, 0, 2);
+      dist = 104;
+      pitch = 0.61;
+      yaw = -0.32;
+      reset();
+    }),
+    button("關閉", reset),
+  );
+}
+$("#file").onchange = async (e) => {
+  let input = e.target as HTMLInputElement;
+  if (input.files[0]) load(await input.files[0].text());
+  input.value = "";
+};
+$("#menu").onclick = () => (mode === "管理" ? menu() : say("請先返回管理"));
+$("#open").onclick = () => (park.open = !park.open);
+$("#speed").onclick = () => (speed = { 0: 1, 1: 2, 2: 4, 4: 0 }[speed]);
+$("#sun").onclick = () => {
+  phase = (phase + 1) % 3;
+  light();
+};
+$("#stats").onclick = () => {
+  if (mode !== "管理") return;
+  reset();
+  show("財務與人力", '<span id="finance"></span>');
+  row(
+    button("減員", () => (park.staff = Math.max(1, park.staff - 1))),
+    button("聘維修員", () => park.staff++),
+  );
+  row(button("關閉", reset));
+};
+function hud() {
+  if (sound)
+    train.volume =
+      mode === "乘坐" && park.items.find((b) => b.id === riding)?.k === 1
+        ? 0.55
+        : 0;
+  let b = current(),
+    n = park.people.length,
+    q = park.people.filter((p) => p.state === "queue").length,
+    stars = n
+      ? (park.people.reduce((a, p) => a + p.happy, 0) / n / 20).toFixed(1)
+      : "—";
+  $("#stats").textContent =
+    (park.free ? "∞" : "$" + Math.floor(park.cash)) +
+    "　♟ " +
+    n +
+    "　★ " +
+    stars;
+  $("#open").textContent = park.open ? "營業中" : "已閉園";
+  $("#speed").textContent = speed ? speed + "×" : "Ⅱ";
+  $("#hint").textContent =
+    performance.now() < expires
+      ? message
+      : mode !== "管理"
+        ? mode + " · 拖曳轉頭"
+        : draft
+          ? "點地面定位，再按確認"
+          : !park.open
+            ? "從大門步道接到設施入口，點「已閉園」開園"
+            : "晴灣島　·　" + q + " 人排隊　·　點選設施查看";
+  if ($("#finance"))
+    $("#finance").textContent =
+      "收入 $" +
+      park.income +
+      "　支出 $" +
+      Math.ceil(park.cost) +
+      "　淨額 $" +
+      Math.floor(park.income - park.cost) +
+      "　維修員 " +
+      park.staff +
+      " 人，每人每秒 $0.36　待修 " +
+      park.items.filter((o) => o.age >= 180).length;
+  if (b && $("#status"))
+    $("#status").textContent =
+      b.k > 0 && b.k <= 9
+        ? (!net.linked(b)
+            ? "道路未通"
+            : b.fix
+              ? "維修中 " + Math.ceil(b.fix)
+              : b.age >= 180
+                ? "故障"
+                : b.test
+                  ? "試車 " + Math.ceil(b.test)
+                  : !b.ready
+                    ? "待試車"
+                    : b.clock
+                      ? "運轉中"
+                      : park.open
+                        ? "候客"
+                        : "休園") +
+          "　$" +
+          b.price +
+          "　容量 " +
+          types[b.k][4] +
+          "　排隊 " +
+          park.people.filter((p) => p.target === b.id && p.state === "queue")
+            .length +
+          "　收入 $" +
+          b.earned +
+          "　耗損 " +
+          Math.floor(b.age / 1.8) +
+          "%"
+        : "位置 " + b.x + " / " + b.z;
+}
+const pointers = new Map(),
+  ray = new T.Raycaster(),
+  keys = new Set(),
+  stick = new T.Vector2();
+function tap(x, z) {
+  if (terrain) {
+    x = Math.round(x / 4) * 4;
+    z = Math.round(z / 4) * 4;
+    if (
+      Math.max(Math.abs(x), Math.abs(z)) > 60 ||
+      park.items.some(
+        (b) => Math.hypot(b.x - x, b.z - z) < types[b.k][1] * 2.84 + 6,
+      )
+    )
+      return say("太靠近建物或邊界");
+    snapshot();
+    park.land[key(x, z)] =
+      terrain === 2
+        ? 0
+        : T.MathUtils.clamp((park.land[key(x, z)] || 0) + terrain, -2, 4);
+    landscape();
+    return;
+  }
+  if (draft) {
+    let d = snap || !draft.k ? 4 : 0.5;
+    draft.x = Math.round(x / d) * d;
+    draft.z = Math.round(z / d) * d;
+    buildPanel();
+    return;
+  }
+  let b = park.items.find(
+    (o) => Math.max(Math.abs(o.x - x), Math.abs(o.z - z)) <= types[o.k][1] * 2,
+  );
+  if (b) inspect(b);
+  else reset();
+}
+canvas.oncontextmenu = (e) => e.preventDefault();
+canvas.onpointerdown = (e) => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, m: 0 });
+  if (pointers.size > 1) for (let p of pointers.values()) p.m = 99;
+};
+canvas.onpointermove = (e) => {
+  let p = pointers.get(e.pointerId);
+  if (!p) return;
+  let dx = e.clientX - p.x,
+    dy = e.clientY - p.y;
+  p.m += Math.hypot(dx, dy);
+  if (mode !== "管理") {
+    look -= dx * 0.005 * sense;
+    tilt = T.MathUtils.clamp(tilt - dy * 0.005 * sense, -1.25, 1.25);
+  } else if (pointers.size === 2) {
+    let q = [...pointers.values()].find((o) => o !== p),
+      a = p.x - q.x,
+      b = p.y - q.y;
+    dist = T.MathUtils.clamp(
+      (dist * Math.hypot(a, b)) / Math.max(1, Math.hypot(a + dx, b + dy)),
+      10,
+      180,
+    );
+    yaw += Math.atan2(b + dy, a + dx) - Math.atan2(b, a);
+    pitch = T.MathUtils.clamp(pitch + dy * 0.003, 0.15, 1.52);
+  } else if (e.buttons === 2 || e.shiftKey) {
+    yaw -= dx * 0.007 * sense;
+    pitch = T.MathUtils.clamp(pitch + dy * 0.006, 0.15, 1.52);
+  } else {
+    let f = dist / innerHeight;
+    focus.x -= f * (dx * Math.cos(yaw) + dy * Math.sin(yaw));
+    focus.z -= f * (-dx * Math.sin(yaw) + dy * Math.cos(yaw));
+    focus.clampScalar(-62, 62);
+  }
+  p.x = e.clientX;
+  p.y = e.clientY;
+};
+canvas.onpointercancel = (e) => pointers.delete(e.pointerId);
+canvas.onpointerup = (e) => {
+  let p = pointers.get(e.pointerId);
+  pointers.delete(e.pointerId);
+  if (mode !== "管理" || !p || p.m > 8 || e.button !== 0) return;
+  ray.setFromCamera(
+    new T.Vector2((2 * p.x) / innerWidth - 1, 1 - (2 * p.y) / innerHeight),
+    cam,
+  );
+  if (!draft && !terrain) {
+    for (let hit of ray.intersectObjects(
+      [...views.values()].map((v) => v.root),
+    )) {
+      let o = hit.object;
+      while (o.parent !== scene) o = o.parent;
+      let b = park.items.find((b) => views.get(b.id)?.root === o);
+      if (b) return inspect(b);
+    }
+  }
+  let pt = ray.intersectObject(ground)[0]?.point;
+  if (pt) tap(pt.x, pt.z);
+};
+canvas.onwheel = (e) => {
+  dist = T.MathUtils.clamp(dist * Math.exp(e.deltaY * 0.001), 10, 180);
+};
+let pad = $("#pad");
+pad.onpointerdown = (e) => pad.setPointerCapture(e.pointerId);
+pad.onpointermove = (e) => {
+  if (pad.hasPointerCapture(e.pointerId)) {
+    let r = pad.getBoundingClientRect();
+    stick
+      .set((e.clientX - r.left) / 47 - 1, (e.clientY - r.top) / 47 - 1)
+      .clampLength(0, 1);
+  }
+};
+pad.onlostpointercapture = () => stick.set(0, 0);
+onkeydown = (e) => keys.add(e.code);
+onkeyup = (e) => keys.delete(e.code);
+onblur = () => {
+  keys.clear();
+  stick.set(0, 0);
+  pointers.clear();
+};
+function resize() {
+  cam.aspect = innerWidth / innerHeight;
+  cam.updateProjectionMatrix();
+  renderer.setPixelRatio(Math.min(low ? 1 : 1.65, devicePixelRatio));
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.shadowMap.enabled = !low;
+}
+onresize = resize;
+function camera(dt) {
+  if (mode === "管理") {
+    cam.position
+      .setFromSphericalCoords(dist, Math.PI / 2 - pitch, yaw)
+      .add(focus);
+    cam.lookAt(focus);
+    return;
+  }
+  if (mode === "漫遊") {
+    let v = new T.Vector3(
+      stick.x + Number(keys.has("KeyD")) - Number(keys.has("KeyA")),
+      0,
+      stick.y + Number(keys.has("KeyS")) - Number(keys.has("KeyW")),
+    )
+      .clampLength(0, 1)
+      .applyAxisAngle(new T.Vector3(0, 1, 0), look)
+      .multiplyScalar(dt * 6)
+      .add(pos);
+    if (
+      !(Math.abs(v.z - 51) < 0.65 && Math.abs(v.x) > 2.25) &&
+      Math.max(Math.abs(v.x), Math.abs(v.z)) < 61 &&
+      !park.items.some(
+        (b) =>
+          b.k &&
+          Math.max(Math.abs(b.x - v.x), Math.abs(b.z - v.z)) <
+            (b.k >= 9 ? 1 : types[b.k][1] * 2 + 0.18),
+      )
+    )
+      pos.copy(v);
+    pos.y = height(pos.x, pos.z) + 1.74;
+    cam.position.copy(pos);
+    cam.rotation.set(tilt, look, 0, "YXZ");
+  } else {
+    let seat = views.get(riding).seats[0];
+    seat.getWorldPosition(cam.position);
+    seat.getWorldQuaternion(cam.quaternion);
+    cam.rotateY(look);
+    cam.rotateX(tilt);
+  }
+}
+let last = performance.now(),
+  acc = 0,
+  nextHud = 0;
+const dummy = new T.Object3D();
+function frame(now) {
+  let dt = Math.min(0.18, (now - last) / 1000);
+  last = now;
+  acc += dt * speed;
+  while (acc >= 0.2) {
+    step(park, net);
+    acc -= 0.2;
+  }
+  rideTime += dt * speed;
+  for (let b of park.items) {
+    let v = views.get(b.id);
+    if (!v) continue;
+    let t =
+      mode === "乘坐" && b.id === riding
+        ? rideTime % v.duration
+        : b.clock || b.test
+          ? Math.max(0, b.cycle - (b.clock || b.test) + acc)
+          : 0;
+    v.tick(t);
+  }
+  let counts = {};
+  people.forEach((m) => {
+    m.count = 0;
+    m.geometry =
+      mode === "管理" && dist > 63 ? m.userData.far : m.userData.near;
+  });
+  park.people.forEach((p, i) => {
+    let m = people[i % 5],
+      b = park.items.find((o) => o.id === p.target);
+    dummy.position.set(p.x, 0.11, p.z);
+    dummy.rotation.set(0, p.yaw || 0, 0);
+    dummy.scale.setScalar(1);
+    if (p.state === "ride") {
+      let seat = views.get(p.target)?.seats[counts[p.target] || 0];
+      counts[p.target] = (counts[p.target] || 0) + 1;
+      if (
+        !seat ||
+        (mode === "乘坐" && riding === p.target && counts[p.target] === 1)
+      )
+        return;
+      seat.getWorldPosition(dummy.position);
+      seat.getWorldQuaternion(dummy.quaternion);
+      dummy.position.y -= 1.13;
+      dummy.scale.y = 0.76;
+    } else if (p.state === "queue" && b) {
+      let j = counts["q" + p.target] || 0;
+      counts["q" + p.target] = j + 1;
+      dummy.position
+        .set(
+          -0.7 + (Math.floor(j / 5) % 3) * 0.64,
+          0.22,
+          types[b.k][1] * 2 - 1.5 + (j % 5) * 0.61 + Math.floor(j / 15) * 0.5,
+        )
+        .applyAxisAngle(new T.Vector3(0, 1, 0), b.a)
+        .add(new T.Vector3(b.x, b.h, b.z));
+      dummy.rotation.y = b.a + Math.PI;
+    } else dummy.position.y += 0.048 * Math.sin(park.time * 13 + i);
+    dummy.updateMatrix();
+    m.setMatrixAt(m.count++, dummy.matrix);
+  });
+  people.forEach((m) => (m.instanceMatrix.needsUpdate = true));
+  camera(dt);
+  if (now > nextHud) {
+    hud();
+    nextHud = now + 240;
+  }
+  renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+if (import.meta.env.DEV)
+  Object.assign(window, {
+    debugPark: () => ({ park, cam, renderer, net, views, mode, stone }),
+  });
+const ambient = new Audio("./park.mp3"),
+  train = new Audio("./rail.mp3");
+ambient.loop = train.loop = true;
+ambient.volume = 0.26;
+let sound = false;
+$("#audio").onclick = async () => {
+  sound = !sound;
+  try {
+    if (sound) {
+      train.volume = 0;
+      await Promise.all([ambient.play(), train.play()]);
+    } else {
+      ambient.pause();
+      train.pause();
+    }
+  } catch {
+    sound = false;
+    ambient.pause();
+    train.pause();
+    say("聲音播放受限");
+  }
+  $("#audio").classList.toggle("active", sound);
+};
+resize();
+light();
+rebuild();
+reset();
+hud();
+requestAnimationFrame(frame);
