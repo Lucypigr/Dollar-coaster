@@ -6,6 +6,8 @@ import * as T from "three";
 type Entry = {
   view?: T.Matrix4;
   cameraOwner?: number;
+  cameraVersion?: number;
+  cameraCount?: number;
   vw?: number;
   vh?: number;
   front?: number;
@@ -163,6 +165,7 @@ const viewClip = new T.Matrix4(),
   viewport = new T.Vector4();
 let screen = new Float64Array(0);
 function frontStream(
+  batch: T.InstancedMesh,
   g: T.BufferGeometry,
   entry: Entry,
   width: number,
@@ -170,38 +173,53 @@ function frontStream(
 ) {
   const pos = g.attributes.position,
     idx = g.index!,
-    indices = idx.array,
-    e = viewClip.elements;
-  if (screen.length < pos.count * 3) screen = new Float64Array(pos.count * 3);
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i),
-      y = pos.getY(i),
-      z = pos.getZ(i);
-    const w = x * e[3] + y * e[7] + z * e[11] + e[15];
-    screen[3 * i] =
-      ((x * e[0] + y * e[4] + z * e[8] + e[12]) * width * 0.5) / w;
-    screen[3 * i + 1] =
-      ((x * e[1] + y * e[5] + z * e[9] + e[13]) * height * 0.5) / w;
-    screen[3 * i + 2] = w;
+    indices = idx.array;
+  const faces = entry.full / 3;
+  if (keep.length < faces) keep = new Uint8Array(faces);
+  keep.fill(0, 0, faces);
+  // A shared index can be skipped only if it faces away in every instance.
+  for (let j = 0; j < (batch.isInstancedMesh ? batch.count : 1); j++) {
+    if (batch.isInstancedMesh) {
+      batch.getMatrixAt(j, instance);
+      local.multiplyMatrices(viewClip, instance);
+    } else local.copy(viewClip);
+    const e = local.elements;
+    if (screen.length < pos.count * 3) screen = new Float64Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i),
+        y = pos.getY(i),
+        z = pos.getZ(i);
+      const w = x * e[3] + y * e[7] + z * e[11] + e[15];
+      screen[3 * i] =
+        ((x * e[0] + y * e[4] + z * e[8] + e[12]) * width * 0.5) / w;
+      screen[3 * i + 1] =
+        ((x * e[1] + y * e[5] + z * e[9] + e[13]) * height * 0.5) / w;
+      screen[3 * i + 2] = w;
+    }
+    for (let i = 0; i < entry.full; i += 3) {
+      if (keep[i / 3]) continue;
+      const a = indices[i] * 3,
+        b = indices[i + 1] * 3,
+        c = indices[i + 2] * 3;
+      // Leave clipping to the GPU for triangles crossing the eye or near plane.
+      if (screen[a + 2] > 0.1 && screen[b + 2] > 0.1 && screen[c + 2] > 0.1) {
+        const x = screen[b] - screen[a],
+          y = screen[b + 1] - screen[a + 1],
+          u = screen[c] - screen[a],
+          v = screen[c + 1] - screen[a + 1];
+        if (
+          x * v - y * u <
+          -0.04 * (Math.abs(x) + Math.abs(y) + Math.abs(u) + Math.abs(v) + 0.08)
+        )
+          continue;
+      }
+      keep[i / 3] = 1;
+    }
   }
   const start = 2 * entry.full;
   let end = start;
   for (let i = 0; i < entry.full; i += 3) {
-    const a = indices[i] * 3,
-      b = indices[i + 1] * 3,
-      c = indices[i + 2] * 3;
-    // Leave clipping to the GPU for triangles crossing the eye or near plane.
-    if (screen[a + 2] > 0.1 && screen[b + 2] > 0.1 && screen[c + 2] > 0.1) {
-      const x = screen[b] - screen[a],
-        y = screen[b + 1] - screen[a + 1],
-        u = screen[c] - screen[a],
-        v = screen[c + 1] - screen[a + 1];
-      if (
-        x * v - y * u <
-        -0.04 * (Math.abs(x) + Math.abs(y) + Math.abs(u) + Math.abs(v) + 0.08)
-      )
-        continue;
-    }
+    if (!keep[i / 3]) continue;
     indices[end++] = indices[i];
     indices[end++] = indices[i + 1];
     indices[end++] = indices[i + 2];
@@ -213,15 +231,20 @@ function frontStream(
   }
 }
 export function stationaryView(mesh: T.Mesh, camera: T.PerspectiveCamera) {
+  const batch = mesh as T.InstancedMesh;
   if (
-    (mesh as T.InstancedMesh).isInstancedMesh ||
     mesh.onBeforeRender !== T.Object3D.prototype.onBeforeRender ||
     mesh.onAfterRender !== T.Object3D.prototype.onAfterRender
   )
     return;
   for (const g of [mesh.geometry, mesh.geometry.userData.detail]) {
     const entry = streams.get(g);
-    if (!entry || entry.full < 3000 || entry.view) continue;
+    if (
+      !entry ||
+      entry.full < (batch.isInstancedMesh ? 900 : 3000) ||
+      entry.view
+    )
+      continue;
     const idx = g.index!;
     const data =
       idx.array instanceof Uint32Array
@@ -236,6 +259,7 @@ export function stationaryView(mesh: T.Mesh, camera: T.PerspectiveCamera) {
     if (
       !entry?.view ||
       c !== camera ||
+      batch.count > 32 ||
       m.side !== T.FrontSide ||
       mesh.matrixWorld.determinant() <= 0 ||
       r.getRenderTarget()
@@ -247,19 +271,23 @@ export function stationaryView(mesh: T.Mesh, camera: T.PerspectiveCamera) {
     r.getCurrentViewport(viewport);
     if (
       entry.cameraOwner !== mesh.id ||
+      entry.cameraVersion !== batch.instanceMatrix?.version ||
+      entry.cameraCount !== batch.count ||
       entry.vw !== viewport.z ||
       entry.vh !== viewport.w ||
       !entry.view.equals(viewClip)
     ) {
       entry.view.copy(viewClip);
       entry.cameraOwner = mesh.id;
+      entry.cameraVersion = batch.instanceMatrix?.version;
+      entry.cameraCount = batch.count;
       entry.vw = viewport.z;
       entry.vh = viewport.w;
       entry.front = undefined;
       return;
     }
     if (entry.front === undefined)
-      frontStream(g, entry, viewport.z, viewport.w);
+      frontStream(batch, g, entry, viewport.z, viewport.w);
     g.setDrawRange(2 * entry.full, entry.front!);
   };
   mesh.onAfterRender = (_r, _s, _c, g) => {

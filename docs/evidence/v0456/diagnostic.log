@@ -1,0 +1,11 @@
+park {'mode': 'old', 'view': [-0.32, 0.61, 104, 0], 'ms': 849.7000000029802, 'submit': 4.100000001490116, 'empty': [], 'guests': 120, 'triangles': 238504, 'calls': 105, 'error': 0} {'mode': 'new', 'view': [-0.32, 0.61, 104, 0], 'ms': 884.1000000014901, 'submit': 3.5, 'empty': [], 'guests': 120, 'triangles': 228954, 'calls': 105, 'error': 0}
+old {'ms': 879.6500000022352, 'submit': 4.599999997764826, 'triangles': 238504.0, 'calls': 105.0}
+new {'ms': 817.25, 'submit': 4.299999997019768, 'triangles': 228954.0, 'calls': 105.0}
+dusk {'mode': 'old', 'view': [0.45, 0.48, 65, 1], 'ms': 1068.2999999970198, 'submit': 4.100000001490116, 'empty': [], 'guests': 120, 'triangles': 213327, 'calls': 102, 'error': 0} {'mode': 'new', 'view': [0.45, 0.48, 65, 1], 'ms': 948.5, 'submit': 3.2000000029802322, 'empty': [], 'guests': 120, 'triangles': 201225, 'calls': 102, 'error': 0}
+night {'mode': 'old', 'view': [-0.32, 0.61, 104, 2], 'ms': 871.1000000014901, 'submit': 4, 'empty': [], 'guests': 120, 'triangles': 238504, 'calls': 106, 'error': 0} {'mode': 'new', 'view': [-0.32, 0.61, 104, 2], 'ms': 936.4000000059605, 'submit': 11.400000005960464, 'empty': [], 'guests': 120, 'triangles': 228954, 'calls': 106, 'error': 0}
+close {'mode': 'old', 'view': [1, 0.42, 17, 0], 'ms': 1383.1999999955297, 'submit': 3.399999998509884, 'empty': [], 'guests': 120, 'triangles': 334842, 'calls': 108, 'error': 0} {'mode': 'new', 'view': [1, 0.42, 17, 0], 'ms': 1299.5, 'submit': 6.800000004470348, 'empty': [], 'guests': 120, 'triangles': 324448, 'calls': 107, 'error': 0}
+Traceback (most recent call last):
+  File "/workspace/Dollar-coaster/tools/batch-profile.py", line 66, in <module>
+    assert old['calls']+len(old['empty'])==new['calls']+len(new['empty'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

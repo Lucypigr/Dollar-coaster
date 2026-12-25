@@ -3468,3 +3468,51 @@ test("paving draft updates bordering tiles without changing the park or leaving 
   assert.deepEqual(links(), [1, 0, 0, 1]);
   assert.deepEqual(items, saved);
 });
+
+test("stationary instance union respects opposing faces, matrix updates and LOD counts", () => {
+  const g = new T.BufferGeometry();
+  g.setAttribute(
+    "position",
+    new T.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3),
+  );
+  const source = Array(150).fill([0, 1, 2, 0, 2, 1]).flat();
+  g.setIndex(source);
+  const m = new T.InstancedMesh(g, new T.MeshStandardMaterial(), 33);
+  const sun = new T.DirectionalLight();
+  const c = new T.PerspectiveCamera(49, 2, 0.06, 560);
+  c.position.z = 4;
+  c.updateMatrixWorld();
+  m.castShadow = true;
+  m.count = 2;
+  staticCaster(m, sun);
+  stationaryView(m, c);
+  const r = {
+    getCurrentViewport: (v) => v.set(0, 0, 800, 400),
+    getRenderTarget: () => null,
+  };
+  const full = source.length;
+  function draw(count) {
+    const args = [r, null, c, g, m.material, null];
+    m.onBeforeRender(...args);
+    assert.equal(g.drawRange.count, count);
+    if (count < full)
+      assert.deepEqual(
+        [...g.index.array.slice(g.drawRange.start, g.drawRange.start + 3)],
+        [0, 1, 2],
+      );
+    m.onAfterRender(...args);
+    assert.deepEqual(g.drawRange, { start: 0, count: full });
+  }
+  draw(full);
+  draw(full / 2);
+  m.setMatrixAt(1, new T.Matrix4().makeRotationY(Math.PI));
+  m.instanceMatrix.needsUpdate = true;
+  draw(full);
+  draw(full);
+  m.count = 1;
+  draw(full);
+  draw(full / 2);
+  m.count = 33;
+  draw(full);
+  draw(full);
+});

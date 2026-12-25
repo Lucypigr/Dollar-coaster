@@ -38,7 +38,14 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0455" in sys.argv:
+if "--0456" in sys.argv:
+    root=Path("docs/evidence/v0456")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.56　／　晴灣島・固定鏡頭繪製</p><p>120 名遊客，四種視角。比較同一畫面中啟用與停用重複物件背面剔除的差異。這次的目標是保留相同畫面，同時減少送出的三角形。</p></header>"""
+    pair('固定鏡頭','滑動分界檢查細小欄杆、路燈、店面與座椅。','完整索引','略過所有實例都背對鏡頭的面',[(label,name+'-old.png',name+'-new.png') for label,name in [('近景','close'),('全園','park'),('黃昏','dusk'),('夜間','night')]])
+    strip('本機部署包','一般操作與活動人群量測。',[('園內','inside'),('入口','first'),('直向','portrait'),('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0455" in sys.argv:
     root=Path("docs/evidence/v0455")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.55　／　晴灣島・步道施工預覽</p><p>看畫面中央的轉角。加上右側步道時，原本的轉角在確認前就會改成丁字路口，並展開羅盤花磚。近景使用固定測試鏡位。</p></header>"""
     pair('同一個路口','拖動分界線，檢查中央圖案和兩側嵌邊。','0.4.54','0.4.55',[('施工預覽','before/draft','road/draft'),('確認完工','before/built','road/built')])

@@ -42,7 +42,7 @@ with sync_playwright() as pw:
         page.locator("aside").wait_for()
         menu = page.locator("aside").inner_text()
         print("營業中", menu.splitlines()[0])
-        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.4.55"
+        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.4.56"
         assert not errors, errors
     finally:
         print("Page errors", errors)

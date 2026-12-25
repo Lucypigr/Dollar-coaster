@@ -1,0 +1,28 @@
+main 238360
+17808 MeshStandardMaterial 5 15567  BufferGeometry 7 4271 0 1.7133523695328317
+13819 MeshStandardMaterial 14 8821 Cube090 BufferGeometry 1 33600 0 5.073532270600817
+13520 MeshStandardMaterial 18 19  BufferGeometry 1 7884 2 361.7908194934119
+9504 MeshStandardMaterial 5 15558  BufferGeometry 12 634 0 2.6611170697889652
+9206 MeshStandardMaterial 5 10567  BufferGeometry 1 16258 0 31.676360113697022
+8850 MeshStandardMaterial 32 99 Promenade distant BufferGeometry 25 620 0 2.09997129482076
+8548 MeshStandardMaterial 5 15518  BufferGeometry 2 7120 0 3.707714986892486
+6252 MeshStandardMaterial 5 15507  BufferGeometry 1 4328 0 7.605959831903876
+5792 MeshLambertMaterial 25 26  PlaneGeometry 724 9 0 0.760894860302869
+5268 MeshStandardMaterial 5 14278 tide-fences BufferGeometry 1 7706 0 13.983455746504227
+5208 MeshStandardMaterial 5 14725 suspension BufferGeometry 12 435 0 None
+4677 MeshStandardMaterial 5 14754  BufferGeometry 1 6821 0 14.720430665254192
+3632 MeshStandardMaterial 5 11415  BufferGeometry 4 810 0 None
+sun 191270
+14313 MeshDepthMaterial 10 8821 Cube090 BufferGeometry 1 33600 0 5.073532270600817
+13452 MeshDepthMaterial 10 99 Promenade distant BufferGeometry 38 620 0 2.09997129482076
+8257 MeshDepthMaterial 10 10567  BufferGeometry 1 16258 0 31.676360113697022
+7966 MeshDepthMaterial 10 15567  BufferGeometry 7 4271 0 1.7133523695328317
+6252 MeshDepthMaterial 10 15507  BufferGeometry 1 4328 0 7.605959831903876
+5954 MeshDepthMaterial 10 15518  BufferGeometry 2 7120 0 3.707714986892486
+5268 MeshDepthMaterial 10 14278 tide-fences BufferGeometry 1 7706 0 13.983455746504227
+5208 MeshDepthMaterial 10 14725 suspension BufferGeometry 12 435 0 None
+4872 MeshDepthMaterial 10 15558  BufferGeometry 12 634 0 2.6611170697889652
+3632 MeshDepthMaterial 10 11415  BufferGeometry 4 810 0 None
+3628 MeshDepthMaterial 10 12813  BufferGeometry 1 2672 0 5.993857718801818
+3572 MeshDepthMaterial 10 11964 laurel-fences BufferGeometry 1 5114 0 8.434276950141784
+3564 MeshDepthMaterial 10 396  BufferGeometry 33 186 0 0.9226276102271951

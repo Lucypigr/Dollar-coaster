@@ -1,0 +1,11 @@
+park 238504 228954
+old {'ms': 786.6000000014901, 'submit': 5.449999999254942, 'triangles': 238504.0, 'calls': 105.0}
+new {'ms': 812.8000000007451, 'submit': 4.75, 'triangles': 228954.0, 'calls': 105.0}
+dusk 213327 201225
+night 238504 228954
+close 334842 324448
+Traceback (most recent call last):
+  File "/workspace/Dollar-coaster/tools/batch-profile.py", line 57, in <module>
+    assert old['calls']==new['calls'] and old['triangles']>=new['triangles']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
