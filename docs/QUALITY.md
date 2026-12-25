@@ -1,3 +1,34 @@
+# 0.4.39 · 固定日光投影 · 2026-12-25
+
+art/coast04 對照 449fcd6，Three.js 0.180.0，Node 24.22.3。npm test 82 項通過，無失敗或跳過。新增的模擬渲染器檢查動態更新、固定物搬移、LOD、日光方向、切換 2048、附件不完整時的回退及資源釋放。npm run build 通過，主 JS 806.33 kB，仍有 500 kB 提示。Pages 候選包 9 個網站檔案 SHA256SUMS 通過。本機 /Dollar-coaster/ 觸控開園、音訊及選單版本通過，無頁面錯誤。live-park.jpg、live-menu.jpg 屬本機驗證。
+
+## 重現
+
+舊版與候選分別在 5491 與 5492 啟動 Vite，5493 為候選。以 Chromium 156 SwiftShader 在本機執行。
+
+```sh
+d=docs/evidence/v0439
+python tools/sun-cost.py http://127.0.0.1:5491 "$d/old"
+python tools/sun-cost.py http://127.0.0.1:5492/?sunCache=1 "$d/final"
+python tools/verify-sun.py http://127.0.0.1:5493/?sunCache=1 "$d/final"
+python tools/offline.py ../Dreamscape-0.4.39.html
+python tools/sun-trial.py ../Dreamscape-0.4.39.html
+python tools/sun-timing.py http://127.0.0.1:5495/?sunCache=1 "$d/final"
+python tools/measure.py ../Dreamscape-0.4.39.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.39-gallery.html --0439
+python tools/pages/package.py ../Dreamscape-0.4.39-pages.zip
+```
+
+- 844 × 390 省電模式，合成 120 人園區，固定時刻 50。首次兩次獨立載入時模擬剩餘時間不同，畫面存在差異。改成固定模擬初始時刻及影格時間，白天、黃昏、夜間各取第 3 和第 5 幀，六組 PNG 逐位元一致。draw.json 的 interval 包含截圖開銷，不能作為效能基準。
+- Three.js 在主畫面前重設 renderer.info，新增工具直接計算 renderBufferDirect 的統計差。主畫面白天 104 次、黃昏夜間 105 次，皆為 252342 三角形。可重用時投影 85 → 67 次，224628 → 121692 三角形，另需一次 RGBA 與深度複製。日光改變首幀會重新繪製 224628 個投影三角形。不代表幀率提升。
+- 工具曾直接呼叫 shadowMap.render，缺少完整渲染狀態，已改為透過 renderer.render 檢查。verify-sun.py 在示範園內直接調整場景物件，主畫面縮至 160 × 90，讀回完整 1024 × 1024 投影貼圖。每次先暖機，再修改場景，與當下強制完整重畫的 RGBA 比對。原場景、木馬轉動、平移、移除、放回、近景、遠景、黃昏及夜間九組差異都為零。此為渲染層驗證，未經建造介面實際拆除。
+- 390 × 844 觸控圖庫 54 張圖、12 區切換與滑桿檢查通過。主畫面 98 calls、252666 三角形。
+快取試作版 Chromium SwiftShader 844 × 390，省電管理，合成 121–125 人。15.499 秒 19 幀，平均 1.23 FPS、P95 1766.5 ms。上版 1.43 FPS，遊客數與執行條件不同，無法歸因或推論 iPhone 表現。
+- 交替測量工具 sun-timing.py 在相同 120 人畫面依完整／快取／快取／完整順序重複兩輪，每組暖機一次再量四次。每次讀回一像素等待 GPU。完整與快取各 16 次，時間中位數 767.30、785.95 ms，平均 760.54、763.06 ms。減少投影幾何未使本環境變快。保留完整重畫為預設，僅 ?sunCache=1 及獨立 -shadow.html 開啟試作。投影讀回、交替計時及 trial.json 來自增加開關前的同一快取實作。整合開關後重新建置與測試，預設版跑玩家入口，快取選項與 0.4.38 比較六組固定畫面。
+- 開關整合後，重拍工具曾在匯入存檔後沿用上一幀時鐘差，造成畫面時刻 134.2，已捨棄。將測試時刻明確設為 50，並逐幀檢查後再取對照圖。
+- node tools/compact-budget.mjs 僅在複本量測去重潛力。飛車近距離可少 501111 bytes、遠景少 129870 bytes，仍需評估實際載入時間和逐頂點正確性。尚未改變遊戲模型。
+預設版在另一個 Chromium 測試同時執行時，以 120–124 人量得 0.90 FPS，P95 1783.2 ms，14 幀。此數據受共用 CPU 影響，未達 30 FPS，不能與獨立運行的結果直接比較。
+
 # 0.4.38 · 月桂木馬退場 · 2026-12-25
 
 art/coast04 對照 ebb3e29。Node 24.22.3，npm test 81 項通過，無失敗或跳過。npm run build 成功，JS 803.99 kB，Vite 仍提示大於 500 kB。Pages 候選包解壓後 9 個網站檔案 SHA256SUMS 全符。本機子目錄 /Dollar-coaster/ 以 Chromium 156 開園、啟用音訊、讀取選單版本 0.4.38 通過。live-park.jpg、live-menu.jpg 是本機結果。

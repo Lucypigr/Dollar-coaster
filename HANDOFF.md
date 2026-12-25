@@ -1,3 +1,7 @@
+# 晴灣島 0.4.39 本機候選
+
+art/coast04 接續 449fcd6。預設完整重畫。省電模式加上 ?sunCache=1 才會使用 sun-cache.ts，固定模型登記見 main.ts。保留動態投影、近景幾何、烘焙 GI、存檔與遊戲流程。重現見 docs/QUALITY.md。候選幾何去重預估見 tools/compact-budget.mjs。遠景仍有約 25 萬主畫面三角形，後續應檢查飛車軌道、護欄、木馬細節與主畫面片段著色成本，保持近景與搭乘品質。實機頻寬、百人 30 FPS、遊客快跑步幅與全園主觀驗收待辦。公開推送未放行，GitHub Actions、正式 Pages、Notion 未更新。
+
 # 晴灣島 0.4.38 本機候選
 
 art/coast04 接續 ebb3e29。開園後看月桂木馬右側出口。transfer.ts、exits.ts 依出口分列，保留乘客序號、五秒營業退場與既有存檔。依 docs/QUALITY.md 重現。tools/exit-guide.txt 為原始引導座標，勿以套用曲線後的輸出覆蓋。下一步優先檢查全園遠景幾何與陰影成本，對照 tools/laurel-budget.mjs、lod.ts、art.ts 與實際百人渲染，保留正式近景。木馬遠端座位仍有快跑，需改善步幅與腳底接觸。iPhone 30 FPS、全園動態與使用者美術驗收未完成。公開推送未放行，遠端 CI、Pages、Notion 未更新。

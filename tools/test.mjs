@@ -2716,3 +2716,68 @@ test("Laurel departure curves keep every load clear through all three openings",
     assert.ok(row.peak < 8.7, detail);
   }
 });
+
+test("sun cache restores dynamic depth each frame and invalidates on layout, light, LOD and quality changes", async () => {
+  const { sunCache } = await import("../sun-cache.ts");
+  const { Scene, Mesh, BoxGeometry, DirectionalLight, PerspectiveCamera, PCFShadowMap } = await import("three");
+  const sun = new DirectionalLight(), scene = new Scene(), camera = new PerspectiveCamera();
+  const fixed = new Mesh(new BoxGeometry()), rotor = new Mesh(new BoxGeometry());
+  fixed.castShadow = rotor.castShadow = true;
+  scene.add(fixed, rotor, sun);
+  sun.castShadow = true;
+  sun.shadow.mapSize.setScalar(1024);
+  let target = null, disposed = 0, copies = 0, complete = true;
+  const log = [];
+  const gl = {
+    FRAMEBUFFER_COMPLETE: 1,
+    getParameter: () => target,
+    checkFramebufferStatus: () => Number(complete),
+    bindFramebuffer() {},
+    blitFramebuffer() { copies++; },
+  };
+  const renderer = {
+    domElement: {addEventListener() {}},
+    getContext: () => gl,
+    getRenderTarget: () => target,
+    setRenderTarget(t) { target = t; },
+    clear() {},
+    shadowMap: {
+      enabled: true, autoUpdate: true, type: PCFShadowMap,
+      render() {
+        target = sun.shadow.map ??= {dispose() { disposed++; }};
+        renderer.clear();
+        log.push([fixed.castShadow,rotor.castShadow]);
+        target = null;
+      }
+    }
+  };
+  const clear=renderer.clear;
+  sunCache(renderer,sun)(fixed);
+  function frame() {
+    log.length=0;
+    scene.updateMatrixWorld(true);
+    renderer.shadowMap.render([sun],scene,camera);
+    assert.equal(renderer.clear,clear);
+    assert.ok(fixed.castShadow && rotor.castShadow);
+    return log.slice();
+  }
+  const rebuild=[[true,false],[false,true]], reuse=[[false,true]], full=[[true,true]];
+  assert.deepEqual(frame(),rebuild);
+  rotor.position.x=1;
+  assert.deepEqual(frame(),reuse);
+  assert.equal(copies,2);
+  fixed.position.x=3;
+  assert.deepEqual(frame(),rebuild);
+  fixed.geometry=new BoxGeometry(2);
+  assert.deepEqual(frame(),rebuild);
+  sun.position.y=27;
+  assert.deepEqual(frame(),rebuild);
+  sun.shadow.mapSize.setScalar(2048);
+  assert.deepEqual(frame(),full);
+  assert.equal(disposed,1);
+  sun.shadow.mapSize.setScalar(1024);
+  complete=false;
+  assert.deepEqual(frame(),[[true,false],[true,true]]);
+  assert.deepEqual(frame(),full);
+  assert.equal(disposed,2);
+});

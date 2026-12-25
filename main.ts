@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { sunCache } from "./sun-cache.ts";
 import { street } from "./lantern.ts";
 import { createSpacing } from "./spacing.ts";
 import * as T from "three";
@@ -60,6 +61,10 @@ Object.assign(sun.shadow.camera, {
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.normalBias = 0.055;
 scene.add(sun, sky);
+const fixedShadow =
+  new URLSearchParams(location.search).get("sunCache") === "1"
+    ? sunCache(renderer, sun)
+    : (_: T.Object3D) => {};
 scene.fog = new T.FogExp2(0xc9e8ec, 0.00365);
 new HDRLoader().load("./lagoon.hdr", (tex) => {
   tex.mapping = T.EquirectangularReflectionMapping;
@@ -76,6 +81,7 @@ new GLTFLoader().load("./arc.glb", ({ scene: g }) => {
     if (m.isMesh) {
       if (!m.geometry.attributes.uv1) throw Error("missing uv1");
       m.material = stone;
+      fixedShadow(m);
       m.receiveShadow = m.castShadow = true;
     }
   });
@@ -343,6 +349,7 @@ function rebuild() {
         inst.receiveShadow = true;
         inst.castShadow = k !== 0 && !src.material.transparent;
         scene.add(inst);
+        if (k !== 11) fixedShadow(inst);
         batches.push(inst);
         list.forEach((b, i) => {
           let o = new T.Object3D();
@@ -368,6 +375,7 @@ function rebuild() {
             treeBatches.add(far);
           }
           scene.add(far);
+          if (k !== 11) fixedShadow(far);
           batches.push(far);
         }
       }
@@ -375,6 +383,13 @@ function rebuild() {
       for (let b of list) {
         let view = model(b);
         scene.add(view.root);
+        for (const part of view.root.children[0].children)
+          if (
+            part instanceof T.Mesh &&
+            !(part instanceof T.InstancedMesh) &&
+            !part.customDepthMaterial
+          )
+            fixedShadow(part);
         views.set(b.id, view);
       }
   }
@@ -975,7 +990,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.38",
+    "夢境樂園 · 0.4.39",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1468,7 +1483,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.38",
+        version: "0.4.39",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

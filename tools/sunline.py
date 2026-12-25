@@ -38,7 +38,20 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0438" in sys.argv:
+if "--0439" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0439")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.39　／　晴灣島・固定建物陰影</p><p>右側為手動啟用陰影快取的測試版，預設保留完整重畫。120 名遊客，固定模擬時刻與鏡頭。拖曳滑桿檢查兩版在同一光線下有沒有差異，再切換白天、黃昏與夜間。省電模式採 1024 × 1024 陰影貼圖。</p></header>"""
+    choices=[('白天','day'),('黃昏','dusk'),('夜間','night')]
+    for _,key in choices:
+        for i in [2,4]:
+            old,new=[(root/k/(key+str(i)+'.png')).read_bytes() for k in ('old','final')]
+            assert old==new
+    pair("光影一致性","每種光線各取兩幀，六組 PNG 均一致。兩版都保留動態陰影與原始光照貼圖。","0.4.38","0.4.39 快取測試",[(label,'old/'+key+'4.png','final/'+key+'4.png')for label,key in choices])
+    strip("省電模式","快取可重用時，陰影繪製從 85 次降至 67 次。光源變動後會重新建立固定建物陰影。快取在軟體渲染交替計時中未加速。下方量測為預設版。",[("管理","live-park"),("選單","live-menu"),("量測","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0438" in sys.argv:
     import json
     root=Path("docs/evidence/v0438")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.38　／　月桂木馬・分列退場</p><p>示範園的右側出口，十位乘客離座後依座位方位分成兩列。拖曳分隔線觀察彎道與護欄間的距離。每格為固定時刻的實際遊戲取樣。</p></header>"""
