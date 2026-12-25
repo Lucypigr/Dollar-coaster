@@ -1,0 +1,107 @@
+[
+  {
+    "pitch": 0.15,
+    "dist": 104,
+    "total": 36,
+    "before": 2,
+    "after": 0
+  },
+  {
+    "pitch": 0.15,
+    "dist": 145,
+    "total": 36,
+    "before": 18,
+    "after": 0
+  },
+  {
+    "pitch": 0.15,
+    "dist": 180,
+    "total": 36,
+    "before": 20,
+    "after": 0
+  },
+  {
+    "pitch": 0.25,
+    "dist": 104,
+    "total": 36,
+    "before": 8,
+    "after": 0
+  },
+  {
+    "pitch": 0.25,
+    "dist": 145,
+    "total": 36,
+    "before": 8,
+    "after": 0
+  },
+  {
+    "pitch": 0.25,
+    "dist": 180,
+    "total": 36,
+    "before": 9,
+    "after": 0
+  },
+  {
+    "pitch": 0.42,
+    "dist": 104,
+    "total": 36,
+    "before": 0,
+    "after": 0
+  },
+  {
+    "pitch": 0.42,
+    "dist": 145,
+    "total": 36,
+    "before": 0,
+    "after": 0
+  },
+  {
+    "pitch": 0.42,
+    "dist": 180,
+    "total": 36,
+    "before": 0,
+    "after": 0
+  },
+  {
+    "pitch": 0.61,
+    "dist": 104,
+    "total": 36,
+    "before": 0,
+    "after": 0
+  },
+  {
+    "pitch": 0.61,
+    "dist": 145,
+    "total": 36,
+    "before": 0,
+    "after": 0
+  },
+  {
+    "pitch": 0.61,
+    "dist": 180,
+    "total": 36,
+    "before": 0,
+    "after": 0
+  },
+  {
+    "pitch": 0.85,
+    "dist": 104,
+    "total": 36,
+    "before": 0,
+    "after": 0
+  },
+  {
+    "pitch": 0.85,
+    "dist": 145,
+    "total": 36,
+    "before": 0,
+    "after": 0
+  },
+  {
+    "pitch": 0.85,
+    "dist": 180,
+    "total": 36,
+    "before": 0,
+    "after": 0
+  }
+]

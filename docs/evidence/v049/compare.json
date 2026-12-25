@@ -1,0 +1,82 @@
+[
+  {
+    "view": "shallow",
+    "reference": "0.4.9 before cutaway",
+    "referenceTriangles": 298256,
+    "unculled": 298256,
+    "final": 298256,
+    "calls": 107,
+    "unculledSHA256": "9efae8f650ae034ca2263153b2ee91652f1b8c73a3c06a955cca553b3348fac3",
+    "finalSHA256": "9efae8f650ae034ca2263153b2ee91652f1b8c73a3c06a955cca553b3348fac3"
+  },
+  {
+    "view": "north",
+    "reference": "0.4.8",
+    "referenceTriangles": 122380,
+    "unculled": 131028,
+    "final": 121876,
+    "calls": 10,
+    "unculledSHA256": "261982ec67c425d13e7c803109b60d87b316a38f86dae2cb0fea25ad004b21df",
+    "finalSHA256": "261982ec67c425d13e7c803109b60d87b316a38f86dae2cb0fea25ad004b21df"
+  },
+  {
+    "view": "wheel",
+    "reference": "0.4.8",
+    "referenceTriangles": 324632,
+    "unculled": 333280,
+    "final": 324752,
+    "calls": 48,
+    "unculledSHA256": "2666d925e890ebcb6757eee42ed290d531b72be2c8bdce2338a45b5dc7294e69",
+    "finalSHA256": "2666d925e890ebcb6757eee42ed290d531b72be2c8bdce2338a45b5dc7294e69"
+  },
+  {
+    "view": "east",
+    "reference": "0.4.8",
+    "referenceTriangles": 76292,
+    "unculled": 84940,
+    "final": 74956,
+    "calls": 10,
+    "unculledSHA256": "1b5c12c7467e6dab09cd06fc2572f5af9e6e3caeb2c90028a0b42acf84126ba2",
+    "finalSHA256": "1b5c12c7467e6dab09cd06fc2572f5af9e6e3caeb2c90028a0b42acf84126ba2"
+  },
+  {
+    "view": "park",
+    "reference": "0.4.8",
+    "referenceTriangles": 272498,
+    "unculled": 281146,
+    "final": 277194,
+    "calls": 105,
+    "unculledSHA256": "e58da4a85164be4a6a99ec6da8174c7f2056175ce69e0a50602741abe8d0f85e",
+    "finalSHA256": "e58da4a85164be4a6a99ec6da8174c7f2056175ce69e0a50602741abe8d0f85e"
+  },
+  {
+    "view": "pass",
+    "reference": "0.4.8",
+    "referenceTriangles": 61240,
+    "unculled": 69888,
+    "final": 60736,
+    "calls": 6,
+    "unculledSHA256": "6d25df260e584efc2711bdac4ffe35b4bdbe0fdddadd79abeb9c7c07cc7743aa",
+    "finalSHA256": "6d25df260e584efc2711bdac4ffe35b4bdbe0fdddadd79abeb9c7c07cc7743aa"
+  },
+  {
+    "view": "dusk",
+    "reference": "0.4.8",
+    "referenceTriangles": 122380,
+    "unculled": 131028,
+    "final": 121876,
+    "calls": 11,
+    "unculledSHA256": "536efdd942f82d54d937e481694e847eb0ec4daa5e489b453509a7ab89f7d225",
+    "finalSHA256": "536efdd942f82d54d937e481694e847eb0ec4daa5e489b453509a7ab89f7d225"
+  },
+  {
+    "view": "night",
+    "reference": "0.4.8",
+    "referenceTriangles": 122380,
+    "unculled": 131028,
+    "final": 121876,
+    "calls": 11,
+    "unculledSHA256": "57adee006baccfbbe76b7add20cb0a855e1d03117197941d4132131e9cbf5389",
+    "finalSHA256": "57adee006baccfbbe76b7add20cb0a855e1d03117197941d4132131e9cbf5389"
+  }
+]

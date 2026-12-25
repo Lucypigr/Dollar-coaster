@@ -99,3 +99,9 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 保留 0db5784 和 docs/evidence/v048/old。尺寸由 gate.ts 和 art.ts 的 stationRail、threshold 控制。近景保留日輪弧、雙色射線、燈罩、金屬套環與踏面防滑線。遠景保留導向、立柱、燈與門檻輪廓。木馬階梯不得遮住指引或跟著轉盤轉動。夜間以現有材質的自發光處理燈罩，不在每個端點增加光源。
 
 使用 node tools/gate-check.mjs 及 WALK_PHASE=.31 node tools/gate-check.mjs --partial 檢查滿載與半載。更換欄杆外形時須同步更新取樣邊界並重查端點接觸。以 python tools/portal.py <目錄> <Vite 網址> 重拍七視角，前後 trace.json 應相符。樹冠或旗幟遮擋時另補視角，保留原鏡頭。測試只覆蓋出口段，尚不能取代排隊、上車及整段動作的驗收。
+
+## 0.4.9 林線與遠峰
+
+保留 94fd9d4 與 docs/evidence/v049/old。以 range.ts 的稜線、林線、岩壁和大氣透視維持遠近層次。近坡偏綠，灰岩出現在陡坡及高處，遠峰保留天空留白。grove.ts 的圖集分針葉與闊葉，遠景卡片不得拿來替換可接近的園內樹木。樹幹要埋入網格表面，禁止把一整圈山林固定在同一高度。
+
+用 python tools/range.py <目錄> <Vite網址> 拍攝八個視角，用 node tools/sightline.mjs 檢查山體和管理鏡頭的焦點。更改頂點位移時同步更新工具的計算與分區包圍盒，保留角度接縫與相機拉遠的檢查。重拍時監測細枝、岩紋閃爍和樹冠遮擋，另用 tools/range-play.py 驗證操作入口。

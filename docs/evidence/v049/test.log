@@ -1,0 +1,53 @@
+
+> test
+> node --experimental-strip-types tools/test.mjs
+
+{"seed":913,"peak":155,"repairs":11,"income":8463}
+{"seed":3742,"peak":155,"repairs":12,"income":8476}
+{"seed":55816,"peak":155,"repairs":12,"income":8687}
+✔ station clearance and unsafe modifications (23.737005ms)
+✔ road removal and funds (0.91653ms)
+✔ crowds, purchases, maintenance and closing (391.960477ms)
+✔ disconnect during operation clears riders, blocks subsequent sales (1.806209ms)
+✔ coaster runs continuously at the station after edit (9.138247ms)
+✔ budget exemption does not bypass terrain or occupied land (0.587885ms)
+✔ split exit required and departure follows rotated port (0.872624ms)
+✔ FIFO purchase, camera joins running cycle without restarting or double charge, exit position (9.450227ms)
+✔ segment authoring keeps station fixed and progress continuous through a stop (2.346373ms)
+✔ all six demo rides finish with the same operational clock when viewed (17.005762ms)
+✔ each gondola reaches platform at boarding and exit, including last passenger (0.646514ms)
+✔ close, disconnect, serialize and resume paid batches at each transfer phase (271.340491ms)
+✔ P95 uses real frames, slow samples are not clipped or dropped (0.914627ms)
+✔ three reproducible 10-minute parks preserve accounting, seat uniqueness and close after repeated repairs (2062.031626ms)
+✔ all six LOD swaps retain every camera anchor, near mesh and physical finish (1515.726257ms)
+✔ a service sign cannot displace the instanced kiosk structure (108.313178ms)
+✔ Cycles entrance contains independent secondary UVs and an actual 1024 square lightmap (14.597156ms)
+✔ lofted sections have outward normals, closed ends and a lighter distant silhouette (2.020342ms)
+✔ passenger hip stays anchored, legs straddle a mount and seated LOD clears the floor (171.266587ms)
+✔ Laurel gallopers clear the platform through the cycle and support poles remain behind the seat (287.597941ms)
+✔ Laurel and Tide overhead beams reach from the hub to each moving support (246.085666ms)
+✔ instanced supports, swinging cables and cars follow every seat across a complete cycle (217.396435ms)
+✔ coaster tread geometry follows both rails over the loop, including the station seam (313.327496ms)
+✔ aerial posts keep a full-height cap and all rail runs keep their close mesh (647.074017ms)
+✔ lamps and flowers switch detail independently, preserve matrices, hide empty batches and avoid threshold flicker (91.44613ms)
+✔ seated fingers wrap both sides of each lap bar and disappear on release or distant LOD (70.697112ms)
+✔ all five outfits share two grip draws with matching skin, even after seats change (120.829546ms)
+✔ finger caps face away from the curved centreline at both ends (1.074457ms)
+✔ boarding retains the approach tangent when walking stops and a rider turns to sit (529.636984ms)
+✔ street distance reduces triangles while preserving arm, knee and sole transforms between bands (60.225924ms)
+✔ eye highlights retain their physical radius at street distance (0.470859ms)
+✔ full groups exit on the connected tile at four rotations and three port offsets (5.363414ms)
+✔ street spacing crosses a tile seam, stays fixed during pause and leaves simulation untouched (3.448612ms)
+✔ split gate funnels both files inside the 1.5 m rails before spreading (94.041267ms)
+✔ all wheel cabins follow the same dock path when aligned by time to disembark (1.435171ms)
+✔ shared and split exits keep rows separated inside the railings, including partial batches (349.901828ms)
+✔ mountain rings are deterministic, welded across north and entirely outside the playable square (45.405436ms)
+✔ angular range culling retains every frustum-intersecting triangle across the seam (50.214511ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7770.422876

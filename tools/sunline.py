@@ -37,7 +37,18 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--048" in sys.argv:
+if "--049" in sys.argv:
+    root=Path("docs/evidence/v049")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.9 美術候選　／　晴灣山林</p>
+    <p>向左拉看新版。前兩組以相同相機固定取景，實際操作組從遊戲管理畫面進入。請留意山稜、樹冠與設施輪廓的分離。</p></header>"""
+    pair("山脈與林線","示範園 844 × 500，包含高處視野與林線接縫。","0.4.8","0.4.9",[(t,"old/"+n,"final/"+n) for t,n in [("全景","park"),("摩天輪","wheel"),("東側","east"),("山口","pass")]])
+    pair("北側步道","同一個 1.74 m 高度的視角，依序切換日光、晚霞和夜空。","0.4.8","0.4.9",[(t,"old/"+n,"final/"+n) for t,n in [("白天","north"),("黃昏","dusk"),("夜間","night")]])
+    pair("低角度遮擋修正","同為 0.4.9 開發版本。拉遠鏡頭後壓低近側丘陵，避免遮住遊樂園。","修正前","修正後",[("低角度","blocked/shallow","final/shallow")])
+    strip("實際操作","從管理模式進入漫遊，使用左側搖桿通過拱門，再返回管理搭乘晨曦之輪。",[("管理","manage"),("漫遊","avenue"),("登艙","dock"),("高處","summit")])
+    strip("百人園區","Chromium 軟體渲染。兩次測試的遊客數略有差異。",[("0.4.8","../v048/bench"),("0.4.9","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--048" in sys.argv:
     root=Path("docs/evidence/v048")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.8 美術候選　／　月桂木馬 · 站口與踏階</p>
     <p>向左拉看新版。七組畫面均來自遊戲，鏡頭與乘客資料一致。入口及扶手使用 1.74 公尺視點。乘客畫面固定同一班 10 人。</p></header>"""

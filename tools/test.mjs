@@ -1070,3 +1070,77 @@ test("shared and split exits keep rows separated inside the railings, including 
       }
     }
 });
+
+test("mountain rings are deterministic, welded across north and entirely outside the playable square", async () => {
+  const { relief, woodland } = await import("../range.ts");
+  const g = relief(),
+    p = g.attributes.position;
+  const h = relief();
+  assert.deepEqual(p.array, h.attributes.position.array);
+  const edgeCount = new Map();
+  for (let i = 0; i < g.index.count; i += 3) {
+    for (let j = 0; j < 3; j++) {
+      const a = g.index.getX(i + j),
+        b = g.index.getX(i + ((j + 1) % 3));
+      const id = Math.min(a, b) * p.count + Math.max(a, b);
+      edgeCount.set(id, (edgeCount.get(id) || 0) + 1);
+      assert.ok(g.attributes.normal.getY(a) > 0);
+      assert.ok(Math.max(Math.abs(p.getX(a)), Math.abs(p.getZ(a))) > 63);
+    }
+  }
+  for (const [key, n] of edgeCount) {
+    if (n === 2) continue;
+    assert.equal(n, 1);
+    for (const index of [Math.floor(key / p.count), key % p.count]) {
+      const radius = Math.hypot(p.getX(index), p.getZ(index));
+      assert.ok(
+        Math.abs(radius - 91) < 0.001 || Math.abs(radius - 358) < 0.001,
+      );
+    }
+  }
+  const trees = woodland(g);
+  assert.deepEqual(trees, woodland(h));
+  for (const tree of trees)
+    assert.ok(Math.max(Math.abs(tree.x), Math.abs(tree.z)) > 63);
+});
+
+test("angular range culling retains every frustum-intersecting triangle across the seam", async () => {
+  const { relief, cullRange } = await import("../range.ts");
+  const { Mesh, PerspectiveCamera, Frustum, Matrix4, Vector3, Box3 } =
+    await import("three");
+  const g = relief(),
+    p = g.attributes.position,
+    mesh = new Mesh(g),
+    n = g.index.count;
+  const triangleBounds = [],
+    update = cullRange(mesh),
+    v = new Vector3();
+  for (let i = 0; i < n; i += 3) {
+    const box = new Box3();
+    for (let j = 0; j < 3; j++)
+      box.expandByPoint(v.fromBufferAttribute(p, g.index.getX(i + j)));
+    box.min.y = -4;
+    triangleBounds.push(box);
+  }
+  const cam = new PerspectiveCamera(49, 1.75, 0.06, 560),
+    fr = new Frustum();
+  for (let i = 0; i < 32; i++) {
+    const a = (i * Math.PI) / 16;
+    cam.position.set(31 * Math.cos(a), i % 2 ? 36 : 1.74, 20);
+    cam.lookAt(cam.position.x + 90 * Math.sin(a), 0, 20 + 90 * Math.cos(a));
+    cam.updateMatrixWorld(true);
+    update(cam);
+    fr.setFromProjectionMatrix(
+      new Matrix4().multiplyMatrices(
+        cam.projectionMatrix,
+        cam.matrixWorldInverse,
+      ),
+    );
+    const { start, count } = g.drawRange;
+    assert.ok(count > 0 && count < n);
+    for (let k = 0; k < n; k += 3) {
+      if (fr.intersectsBox(triangleBounds[k / 3]))
+        assert.ok((k + n - start) % n < count);
+    }
+  }
+});

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { randomStream } from "./finishes.ts";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { relief, woodland, crags, cutaway, cullRange } from "./range.ts";
 
 // A cutout cluster is drawn once. Separate angled branches share it rather
 // than making a transparent material and sorting each leaf in the park.
@@ -129,28 +129,60 @@ function ridge(forest, scene, evergreen) {
       );
     }
     if (evergreen) {
-      for (let j = 0; j < 29; j++) {
-        const t = j / 29,
-          y = 530 - 459 * t,
+      // Draw drooping, irregular tiers with a turned-up leading shoot.
+      // Each fork carries its own dark needles and a bright upper edge.
+      for (let j = 0; j < 22; j++) {
+        const t = j / 22,
+          y = 525 - 465 * t,
           x = axis((629 - y) / 565);
-        for (const d of [-1, 1]) {
+        for (const side of [-1, 1]) {
           const length =
-            (165 + variant * 9) * (1 - t * 0.94) * (0.63 + rng() * 0.4);
-          const rise = length * (0.11 + rng() * 0.48);
-          line(x, y, x + d * length, y + rise, 5 - t * 4, bark);
-          for (let k = 5; k >= 0; k--) {
-            const u = k / 5;
-            tuft(
-              x + u * d * length,
-              y + u * rise + (rng() - 0.5) * 23,
-              15 + (1 - t) * 24,
-              147 - variant * 6,
-              17 + t * 12 - u * 2,
+            (184 + variant * 10) *
+            Math.pow(1 - t, 0.79) *
+            (0.51 + rng() * 0.55);
+          const depth = length * (0.12 + rng() * 0.24);
+          const branch = (u: number) =>
+            y + depth * (1.55 * u - 0.72 * u * u) - u * u * u * 12;
+          const hue = 140 - variant * 8;
+          const light = 18 + t * 12 + rng() * 6;
+          for (let n = 0; n < 16; n++) {
+            const u = n / 16,
+              bx = x + side * length * u,
+              by = branch(u);
+            line(
+              bx,
+              by,
+              x + side * length * (u + 0.065),
+              branch(u + 0.065),
+              4 - 2 * t,
+              bark,
             );
+            const fan = (1 - 0.7 * u) * (0.6 + rng() * 0.72) * (32 - 17 * t);
+            for (let k = 0; k < 7; k++) {
+              const w = k / 6;
+              const tx = bx + side * fan * (0.36 + 0.72 * w),
+                ty = by + fan * (0.85 - 1.18 * w);
+              line(
+                bx,
+                by,
+                tx,
+                ty,
+                4.5 - 2 * t,
+                "hsl(" + hue + ", 36%, " + (light - 6 + 11 * w) + "%)",
+              );
+              line(
+                tx,
+                ty,
+                tx + side * (2 + rng() * 7),
+                ty - 3 - rng() * 8,
+                2.8,
+                "hsl(" + (hue - 10) + ", 44%, " + (light + 11 * w) + "%)",
+              );
+            }
           }
         }
       }
-      tuft(axis(1), 55, 21, 119, 32);
+      tuft(axis(1), 55, 11, 126, 34);
     } else {
       const canopy = [];
       for (let j = 0; j < 21; j++) {
@@ -188,11 +220,17 @@ function ridge(forest, scene, evergreen) {
   });
   material.onBeforeCompile = (s) => {
     s.vertexShader =
+      cutaway +
       "varying float branchCoverage; attribute vec2 patchOrigin;\n" +
       s.vertexShader.replace(
         "#include <uv_vertex>",
-        "#include <uv_vertex>\nvMapUv=patchOrigin+vMapUv*.5;\n vec2 eyeXZ=cameraPosition.xz-instanceMatrix[3].xz;\n float facing=abs(dot(normalize(eyeXZ),instanceMatrix[2].xz));\n branchCoverage=smoothstep(.1,.59,facing);",
+        "#include <uv_vertex>\nvMapUv=patchOrigin+vMapUv*.5;\n vec2 eyeXZ=cameraPosition.xz-instanceMatrix[3].xz;\n float facing=abs(dot(eyeXZ/max(length(eyeXZ),.001),instanceMatrix[2].xz));\n branchCoverage=smoothstep(.1,.59,facing);",
       );
+    s.vertexShader = s.vertexShader.replace(
+      "#include <begin_vertex>",
+      `#include <begin_vertex>
+      transformed.y -= coastCut(instanceMatrix[3].xz)*(1.1+max(0.,instanceMatrix[3].y)/length(instanceMatrix[1].xyz));`,
+    );
     s.fragmentShader =
       "varying float branchCoverage;\n" +
       s.fragmentShader
@@ -214,7 +252,7 @@ function ridge(forest, scene, evergreen) {
   const m = new T.InstancedMesh(geo, material, forest.length * 2);
   const obj = new T.Object3D();
   forest.forEach((b, i) => {
-    const wide = (evergreen ? 0.55 : 0.86) * b.size * (0.8 + rng() * 0.41);
+    const wide = (evergreen ? 0.77 : 0.89) * b.size * (0.8 + rng() * 0.41);
     const phi = b.a - Math.PI / 4 + (rng() - 0.5) * 0.37,
       tint = 0.83 + rng() * 0.28;
     const paint = new T.Color().setRGB(
@@ -225,7 +263,7 @@ function ridge(forest, scene, evergreen) {
     for (let j = 0; j < 2; j++) {
       const v = (b.id + j) % 4;
       uv.setXY(2 * i + j, (v % 2) * 0.5, Math.floor(v / 2) * 0.5);
-      obj.position.set(b.x, -0.45, b.z);
+      obj.position.set(b.x, b.h, b.z);
       obj.rotation.set(0, phi + (j * Math.PI) / 2, 0);
       obj.scale.set(wide, b.size, 1);
       obj.updateMatrix();
@@ -284,59 +322,12 @@ export function crowns(scene: T.Scene, trees: any[]) {
   return mesh;
 }
 export function coast(scene: T.Scene) {
-  const rng = randomStream(53),
-    forest = [];
-  const hills = [];
-  for (let j = 0; j < 2; j++) {
-    const m = new T.PlaneGeometry(1, 1, 176, 14),
-      p = m.attributes.position,
-      cols = [];
-    for (let i = 0; i < p.count; i++) {
-      const a = p.getX(i) * Math.PI * 2,
-        t = p.getY(i) + 0.5,
-        r = 77 + j * 61 + t * 100;
-      const h =
-        (16 +
-          j * 30 +
-          9 * Math.sin(6 * a) +
-          7 * Math.sin(11 * a + 2) +
-          4 * Math.sin(a * 32)) *
-        (1 - Math.cos(t * Math.PI * 2)) *
-        0.5;
-      p.setXYZ(
-        i,
-        Math.sin(a) * r,
-        h - 3 + Math.min(1, h * 0.4) * rng() * 4,
-        Math.cos(a) * r,
-      );
-      new T.Color(j ? 0x466c75 : 0x34664a)
-        .multiplyScalar(0.63 + rng() * 0.45 + h * 0.012)
-        .toArray(cols, 3 * i);
-    }
-    m.setAttribute("color", new T.Float32BufferAttribute(cols, 3));
-    m.computeVertexNormals();
-    hills.push(m);
-  }
-  scene.add(
-    new T.Mesh(
-      mergeGeometries(hills),
-      new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide }),
-    ),
-  );
-  for (let i = 0; i < 570; i++) {
-    const a = i * 2.4,
-      r =
-        68 / Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))) +
-        rng() * 29;
-    forest.push({
-      id: i,
-      a,
-      x: Math.sin(a) * r,
-      z: Math.cos(a) * r,
-      h: -0.4,
-      size: 7 + rng() * 12,
-    });
-  }
+  const mesh = relief();
+  const forest = woodland(mesh);
+  const range = new T.Mesh(mesh, crags());
+  range.renderOrder = 2;
+  cullRange(range);
+  scene.add(range);
   ridge(
     forest.filter((b) => b.id % 3 === 0),
     scene,
