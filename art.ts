@@ -836,16 +836,30 @@ function pavilion(g: T.Group) {
 // A shared timber landing with contrasting brass nosings. Bake the annuli
 // into the station batch so every rung keeps the same level at both LODs.
 function swingLanding(g: T.Group) {
+  // Use identical angular samples across each tread, lip and riser so
+  // the lower-cost silhouette stays closed at every shared radius.
+  const farSides = 48;
   const band = (inner: number, outer: number, y: number, c: number) => {
     const strip = new T.RingGeometry(inner, outer, 96).rotateX(-Math.PI / 2);
-    mesh(g, strip, c, 0, y, 0);
+    mesh(g, strip, c, 0, y, 0).userData.distant = new T.RingGeometry(
+      inner,
+      outer,
+      farSides,
+    ).rotateX(-Math.PI / 2);
   };
   for (let i = 1; i <= landing.steps; i++) {
     const r = treadRadius(i),
       h = treadHeight(i);
     const wall = new T.CylinderGeometry(r, r, landing.rise, 96, 1, true);
     const front = mesh(g, wall, navy, 0, h - landing.rise / 2, 0);
-    front.userData.distant = wall;
+    front.userData.distant = new T.CylinderGeometry(
+      r,
+      r,
+      landing.rise,
+      farSides,
+      1,
+      true,
+    );
     band(
       i < landing.steps ? treadRadius(i + 1) : 1.09,
       r - 0.047,
@@ -1938,14 +1952,28 @@ export function model(b: Building) {
       }
     }
     box(boat, cream, 0, -7, 0, 11, 0.24, 3.7);
+    // The entire bank moves rigidly with the hull. Keep individual eye
+    // anchors for boarding, while sharing one unmodified seat mesh.
+    const prototype = new T.Group();
+    box(prototype, navy, 0, -0.126, 0, 0.59, 0.109, 0.32);
+    seat(prototype, coral, 0, 0, 0);
+    batch(prototype, true);
+    const bank = new T.InstancedMesh(
+      (prototype.children[0] as T.Mesh).geometry,
+      solid,
+      14,
+    );
+    bank.name = "ship-seats";
+    bank.castShadow = bank.receiveShadow = bank.userData.keep = true;
+    boat.add(bank);
+    let index = 0;
     for (let i = -3; i <= 3; i++)
       for (let z of [-0.75, 0.75]) {
-        let o = group(boat, 1.36 * i, -6.7, z);
+        const o = group(boat, 1.36 * i, -6.7, z);
         o.rotation.y = i > 0 ? -Math.PI / 2 : Math.PI / 2;
-        box(o, navy, 0, -0.126, 0, 0.59, 0.109, 0.32);
-        seat(o, coral, 0, 0, 0);
         eye(o, 0, seatLens[6], 0);
-        batch(o, true);
+        o.updateMatrix();
+        bank.setMatrixAt(index++, o.matrix);
       }
     batch(boat, true);
     tick = (t) =>

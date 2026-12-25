@@ -971,7 +971,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.24",
+    "夢境樂園 · 0.4.25",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1453,7 +1453,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.24",
+        version: "0.4.25",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

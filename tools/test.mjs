@@ -1995,3 +1995,59 @@ test("swing boarding and alighting reach the raised landing at all twelve chairs
       );
     }
 });
+test("the single ship seat batch stays registered to every moving passenger", async () => {
+  const { model } = await import("../art.ts");
+  const ride = model(make(6, -32, 8, Math.PI / 2)),
+    bank = ride.root.getObjectByName("ship-seats");
+  assert(bank.isInstancedMesh && bank.castShadow && bank.receiveShadow);
+  assert.equal(bank.count, 14);
+  assert.equal(ride.seats.length, 14);
+  const world = new T.Matrix4();
+  for (const distance of [3, 58, 45, 38]) {
+    ride.detail(distance);
+    for (let i = 0; i <= 40; i++) {
+      ride.tick((ride.duration * i) / 40);
+      ride.root.updateMatrixWorld(true);
+      ride.seats.forEach((eye, j) => {
+        bank.getMatrixAt(j, world);
+        world.premultiply(bank.matrixWorld);
+        assert(
+          world.elements.every(
+            (v, n) => Math.abs(v - eye.parent.matrixWorld.elements[n]) < 1e-5,
+          ),
+        );
+      });
+    }
+  }
+});
+test("swing landing LOD preserves each tread and brass lip through zoom hysteresis", async () => {
+  const { model } = await import("../art.ts"),
+    { treadHeight, treadRadius } = await import("../dock.ts");
+  const ride = model(make(5, 0, 0)),
+    frame = ride.root.children[0].children.find(
+      (o) => o.isMesh && o.geometry.attributes.position.count > 1000,
+    );
+  ride.root.updateMatrixWorld(true);
+  const near = frame.geometry;
+  const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0), 0, 2);
+  for (const d of [3, 58, 45, 38]) {
+    ride.detail(d);
+    const far = d === 58 || d === 45;
+    assert.equal(frame.geometry === near, !far);
+    if (far) assert(frame.geometry.index.count < near.index.count);
+    for (let step = 1; step <= 10; step++) {
+      const a = Math.PI / 48;
+      for (const offset of [0.16, 0.03]) {
+        const r = treadRadius(step) - offset;
+        ray.ray.origin.set(Math.sin(a) * r, 2.05, Math.cos(a) * r);
+        const [hit] = ray.intersectObject(frame, false);
+        assert(hit && Math.abs(hit.point.y - treadHeight(step)) < 1e-5);
+        const color = new T.Color().fromBufferAttribute(
+          frame.geometry.attributes.color,
+          hit.face.a,
+        );
+        assert.equal(color.getHex() === 0xffb232, offset === 0.03);
+      }
+    }
+  }
+});

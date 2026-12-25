@@ -149,3 +149,7 @@ Lucypigr/Dollar-coaster 本機 art/coast04 接續 fcbfb28。保留樹幹、分�
 Lucypigr/Dollar-coaster，art/coast04，基準 b9d9d18。飛椅增加十級環形月台和吊桿接頭，遊客沿踏面升降。船塢改用外展支架、貫穿軸與固定軸承。修正 676 × 400 觸控選取直接誤搭乘。主要檔案為 art.ts、dock.ts、transfer.ts、main.ts。
 
 60 項測試通過，0 失敗、0 跳過。TypeScript 和 Vite 建置成功。平台支架干涉由 42/549 降至 0/549。確認兩項設施發車及回站，保留 34 組對照與 2 段無聲短片。844 × 390 Chromium 軟體渲染 120–127 人，1.12 fps。iPhone 30 fps 未驗證。依 docs/QUALITY.md 接續步態、前排視野、遠景及全園驗收。無新增費用。本機候選，公開推送未放行，未更新 Actions 或 Pages，尚待玩家驗收。
+
+### 2026-12-25 · 0.4.25 · 座椅與踏階遠景
+
+Lucypigr/Dollar-coaster，art/coast04，接續 24b04c5。art.ts 改用單批海盜船座椅，飛椅遠景踏階共用 48 段輪廓。保留近景、座位視點和上車動線。62 項通過，無失敗或跳過，TypeScript 與 Vite 通過。16 對影像，日暮夜乘坐相機畫面相同。百人觸控模擬 118 降至 105 次繪製，軟體渲染 1.10 至 1.16 fps，P95 從 1183.3 到 1200 ms。未取得實機效能。見 docs/QUALITY.md。尚待乘坐視野、遊客步態、全園回歸與玩家驗收。無新增費用，未推送或部署。
