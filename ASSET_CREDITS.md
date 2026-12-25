@@ -194,3 +194,7 @@ stair.ts 的輪艙腳步曲線與 transfer.ts 的直梯定位為本專案原創�
 ### 0.4.47 · 2026-12-26
 
 海風雲層由專案 finishes.ts 的 horizon 與 randomStream(1729) 即時生成，沿用 512 × 512 週期噪聲。無外部影像、新授權或新增費用。tools/sky-review.py 縮時取自本專案實際遊戲渲染，無音軌。
+
+### 0.4.48 · 2026-12-26
+
+極光塔中空承載環、弧形翼紋、檢修蓋、滑靴及燈罩為本專案原創。母版在 art.ts 的 auroraCarriage、auroraLights 與 model 的 k4 分支，材質沿用 finishes.ts。無新增外部素材、授權或費用。運轉影片由 tools/lift-review.py 的 WebGL 輸出編碼，未加音樂。

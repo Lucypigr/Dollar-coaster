@@ -3108,3 +3108,46 @@ test("sun indices preserve colour order and cover every instance orientation", (
   renderer.shadowMap.autoUpdate = false;
   draw(original);
 });
+
+import { sweep } from "./lift-check.mjs";
+test("Aurora frame and both guide tracks clear the moving deck and chairs at both LODs", async () => {
+  const { model } = await import("../art.ts");
+  const ride = model(make(4, 0, 0));
+  const pad = ride.root.getObjectByName("aurora-carriage");
+  assert.equal(ride.seats.length, 6);
+  for (const distance of [3, 80, 3]) {
+    const result = sweep(ride, distance);
+    assert.ok(result.faces && result.fixed);
+    assert.equal(result.deckRisk, 0);
+    assert.equal(result.seatRisk, 0);
+    const deck = pad.children.find((part) => part.isMesh);
+    // Probe the annulus itself to reject an absent or solid deck.
+    const probe = new T.Raycaster(new T.Vector3(), new T.Vector3(0, -1, 0));
+    for (let i = 0; i < 24; i++) {
+      for (const r of [1.15, 1.85, 2.5]) {
+        const a = i * Math.PI / 12 + 0.03;
+        probe.ray.origin.set(r * Math.cos(a), 3, r * Math.sin(a));
+        assert.equal(probe.intersectObject(deck, false).length > 0, r > 1.47);
+      }
+    }
+  }
+  for (const [fraction, height] of [[0, 1], [0.32, 14], [0.64, 27], [0.75, 27], [0.85, 14], [1, 1]]) {
+    ride.tick(fraction * ride.duration);
+    assert.ok(Math.abs(pad.position.y - height) < 1e-6);
+  }
+});
+test("Aurora night halos stay on the mast or crown", async () => {
+  const { auroraLights, model, solid } = await import("../art.ts");
+  const ride = model(make(4, 0, 0));
+  ride.root.updateMatrixWorld(true);
+  const body = ride.root.children[0].children.find((m) => m.material === solid);
+  let lights = 0;
+  auroraLights((x, y, z) => {
+    const radial = new T.Vector3(x, 0, z).normalize();
+    const origin = new T.Vector3(x, y, z).addScaledVector(radial, 0.15);
+    const hit = new T.Raycaster(origin, radial.negate(), 0, 0.19).intersectObject(body, false);
+    assert.ok(hit.length && Math.abs(hit[0].distance - 0.153) < 0.001, "missing lamp lens");
+    lights++;
+  });
+  assert.equal(lights, 62);
+});

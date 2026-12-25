@@ -38,7 +38,27 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0447" in sys.argv:
+if "--0448" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0448")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.48　／　極光塔・升降承載環</p><p>從下方看兩側滑靴沿著銀色導軌升降。六個座位與中央塔柱之間保留空間。拖曳分界比較相同高度的兩版模型。</p></header>"""
+    old,new=[json.loads((root/k/'poses.json').read_text()) for k in ('base','revised')]
+    assert old[0]['name']==new[0]['name']=='warmup'
+    old,new=old[1:],new[1:]
+    assert len(old)==len(new)==11
+    for a,b in zip(old,new):
+        assert all(a[k]==b[k] for k in ['name','cam','f','height','calls'])
+    for title,note,views in [
+        ('承載環','井架穿過中央開口。底部有環狀補強、座椅下方的肋板和兩側導靴。',[('下方','under'),('導軌','rail'),('俯瞰','top'),('側面','oblique')]),
+        ('搭乘區','比較椅背、檢修蓋和腳下的防滑踏條。',[('座位','platform'),('起點','landing'),('下降','drop'),('回站','return')]),
+        ('全塔與夜景','燈罩與光點共用塔柱和塔冠上的定位。',[('黃昏','dusk'),('夜間','night'),('遠景','far')])]:
+        pair(title,note,'0.4.47','0.4.48',[(t,'base/'+k+'.png','revised/'+k+'.png') for t,k in views])
+    body+=f'<h2>升降追蹤</h2><p>相機跟著升降台移動。運轉段每 0.4 秒取樣一次，共 41 張，以每秒 5 張播放。畫面約為兩倍速。</p><video controls muted playsinline loop style="width:100%" src="{data(root/"lift.mp4","video/mp4")}"></video>'
+    strip('觸控搭乘','示範園選取極光塔後搭乘，升高後返回管理。',[('登乘','ride/board4'),('高處','ride/summit4'),('運轉','ride/seat4')])
+    strip('管理畫面','軟體渲染與觸控模擬。',[('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0447" in sys.argv:
     import json
     root=Path("docs/evidence/v0447")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.47　／　晴灣島・海風與雲隙</p><p>從入口抬頭看雲影明暗，再從高處觀察遠山上方的雲層。拖動分界看同一時刻的兩版天空。左側 0.4.46，右側 0.4.47。</p></header>"""

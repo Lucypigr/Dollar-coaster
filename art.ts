@@ -2085,6 +2085,234 @@ function cabinVisibility(
     }
   };
 }
+// One mounting schedule drives both the lens and its night-time halo.
+export const auroraSpan = 0.8;
+export function auroraLights(
+  place: (x: number, y: number, z: number, amber: boolean) => void,
+) {
+  for (let i = 1; i <= 31; i++) {
+    const radius = i === 31 ? 2.41 : Math.SQRT2 * auroraSpan + 0.235;
+    for (const sign of [-1, 1])
+      place(
+        sign * radius * Math.SQRT1_2,
+        i === 31 ? 30.85 : i === 30 ? 29.8 : i,
+        radius * Math.SQRT1_2,
+        i % 4 === 0,
+      );
+  }
+}
+
+// The carriage runs on replaceable sliding shoes. Its annular box section
+// keeps a through bore at both LODs, including the underside and edge rolls.
+function auroraCarriage(pad: T.Group) {
+  const steel = 0xa9babb,
+    brass = 0xc99643,
+    rubber = 0x223139;
+  function profile(color: number, points: number[][], nearOnly = false) {
+    const path = points.map(([r, y]) => new T.Vector2(r, y));
+    const shell = mesh(pad, new T.LatheGeometry(path, 72), color);
+    if (nearOnly) shell.userData.nearOnly = true;
+    else {
+      // The far rings share angular divisions and seam positions. Retain
+      // the underside bend and inner wall, omit only intermediate bevels.
+      const coarse =
+        color === steel
+          ? path
+          : path.length === 4 && color === navy
+            ? [path[0], path[1], path[3]]
+            : [path[0], path[path.length - 1]];
+      shell.userData.distant = new T.LatheGeometry(coarse, 20);
+    }
+  }
+  // Trace the skin from the lower flange up the outside, then inward
+  // along the walking surface. Separate strips keep the hard edges crisp.
+  profile(navy, [
+    [1.47, -0.26],
+    [2.42, -0.26],
+    [2.58, -0.21],
+    [2.655, -0.145],
+  ]);
+  profile(gold, [
+    [2.655, -0.145],
+    [2.69, -0.118],
+    [2.69, -0.086],
+  ]);
+  profile(mint, [
+    [2.69, -0.086],
+    [2.71, -0.055],
+    [2.71, 0.14],
+    [2.69, 0.166],
+  ]);
+  profile(cream, [
+    [2.69, 0.166],
+    [2.72, 0.19],
+    [2.72, 0.223],
+    [2.69, 0.26],
+  ]);
+  profile(navy, [
+    [2.69, 0.26],
+    [2.57, 0.26],
+  ]);
+  profile(brass, [
+    [2.57, 0.26],
+    [2.54, 0.26],
+  ]);
+  profile(0x44757a, [
+    [2.54, 0.26],
+    [1.52, 0.26],
+  ]);
+  profile(steel, [
+    [1.52, 0.26],
+    [1.47, 0.23],
+    [1.47, -0.26],
+  ]);
+  profile(
+    steel,
+    [
+      [1.65, -0.26],
+      [1.65, -0.32],
+      [1.84, -0.32],
+      [1.84, -0.26],
+    ],
+    true,
+  );
+  // A curved, tapered wing inlay on each fascia bay. Build the face on
+  // the same chord grid as the skin so the tips stay flush.
+  for (let i = 0; i < 6; i++) {
+    const angle = (i * tau) / 6;
+    const radial = (r: number, y: number, offset = 0) =>
+      [r * Math.sin(angle + offset), y, r * Math.cos(angle + offset)] as const;
+    for (const sign of [-1, 1]) {
+      const verts: number[] = [],
+        indices: number[] = [];
+      for (let j = 0; j <= 5; j++) {
+        const h = 0.026 + 0.018 * j;
+        const a = (sign * (j + 0.05) * tau) / 72;
+        for (const y of [h - 0.086 + 0.008 * j, h + 0.045 - 0.011 * j])
+          verts.push(...radial(2.719, y, a));
+        const n = j * 2;
+        if (j)
+          indices.push(
+            ...(sign === 1
+              ? [n - 2, n, n + 1, n - 2, n + 1, n - 1]
+              : [n - 2, n + 1, n, n - 2, n - 1, n + 1]),
+          );
+      }
+      const wing = new T.BufferGeometry();
+      wing.setAttribute("position", new T.Float32BufferAttribute(verts, 3));
+      wing.setIndex(indices);
+      wing.computeVertexNormals();
+      mesh(pad, wing, cream).userData.nearOnly = true;
+      const fin = box(
+        pad,
+        navy,
+        ...radial(2.11, -0.318, sign * 0.17),
+        0.085,
+        0.118,
+        0.72,
+      );
+      fin.rotation.y = angle + sign * 0.17;
+      fin.userData.nearOnly = true;
+      const bolt = drum(
+        pad,
+        steel,
+        ...radial(2.41, -0.396, sign * 0.17),
+        0.063,
+        0.042,
+        0.063,
+        6,
+      );
+      bolt.userData.nearOnly = true;
+    }
+    const badge = box(pad, gold, ...radial(2.725, 0.037), 0.133, 0.133, 0.029);
+    badge.rotation.set(0, angle, Math.PI / 4, "YXZ");
+    badge.userData.nearOnly = true;
+    const plinth = box(pad, steel, ...radial(2, 0.278), 0.72, 0.036, 0.46);
+    plinth.rotation.y = angle;
+    plinth.userData.nearOnly = true;
+    // Curved access plates between the seat mounts. Closed gasket,
+    // paired captive fasteners and inset lifting slot follow the deck.
+    const h = angle + tau / 12;
+    const cover = (color: number, r: number, half: number, y: number) => {
+      const arc = new T.LatheGeometry(
+        [new T.Vector2(r, y), new T.Vector2(3.98 - r, y)],
+        6,
+        h - half,
+        2 * half,
+      );
+      mesh(pad, arc, color).userData.nearOnly = true;
+    };
+    cover(rubber, 2.337, 0.181, 0.263);
+    cover(0x557b81, 2.315, 0.172, 0.266);
+    for (const sign of [-1, 1]) {
+      const fastener = drum(
+        pad,
+        steel,
+        ...radial(2.216, 0.271, tau / 12 + sign * 0.123),
+        0.033,
+        0.012,
+        0.033,
+        6,
+      );
+      fastener.userData.nearOnly = true;
+    }
+    for (const [color, r, y, w] of [
+      [rubber, 1.793, 0.271, 0.076],
+      [steel, 1.797, 0.275, 0.024],
+    ]) {
+      const pull = box(pad, color, ...radial(r, y, tau / 12), 0.204, 0.01, w);
+      pull.rotation.y = h;
+      pull.userData.nearOnly = true;
+    }
+    // Raised tread strips on the foot side of each seat.
+    for (let j = 0; j < 4; j++) {
+      const strip = box(
+        pad,
+        rubber,
+        ...radial(2.27 + j * 0.066, 0.264),
+        0.67,
+        0.009,
+        0.033,
+      );
+      strip.rotation.y = angle;
+      strip.userData.nearOnly = true;
+    }
+  }
+  for (const s of [-1, 1]) {
+    // The track face is at |x|=1.3425. Leave 5 mm running clearance.
+    box(pad, rubber, s * 1.38, -0.125, 0, 0.065, 0.63, 0.24);
+    box(pad, steel, s * 1.463, -0.125, 0, 0.101, 0.632, 0.34);
+    box(pad, navy, s * 1.65, -0.354, 0, 0.365, 0.18, 0.34);
+    for (const z of [-0.19, 0.19]) {
+      box(
+        pad,
+        brass,
+        s * 1.402,
+        -0.125,
+        z,
+        0.219,
+        0.58,
+        0.063,
+      ).userData.nearOnly = true;
+      for (const y of [-0.31, 0.07]) {
+        const nut = drum(
+          pad,
+          steel,
+          s * 1.394,
+          y,
+          z * 1.22,
+          0.043,
+          0.035,
+          0.043,
+          6,
+        );
+        nut.rotation.x = Math.PI / 2;
+        nut.userData.nearOnly = true;
+      }
+    }
+  }
+}
+
 export function model(b: Building) {
   let root = new T.Group(),
     g = group(root, 0, b.h),
@@ -2847,18 +3075,48 @@ export function model(b: Building) {
     };
   }
   if (k === 4) {
-    for (let x of [-1, 1])
-      for (let z of [-1, 1]) {
-        bar(g, coral, [x, 0, z], [x, 31, z], 0.21);
+    const span = auroraSpan;
+    auroraLights((x, y, z, amber) => {
+      const lamp = drum(
+        g,
+        amber ? 0xffedc9 : 0xf69774,
+        x - Math.sign(x) * 0.04 * Math.SQRT1_2,
+        y,
+        z - 0.04 * Math.SQRT1_2,
+        0.071,
+        0.074,
+        0,
+        6,
+      );
+      lamp.rotation.set(Math.PI / 2, (Math.sign(x) * Math.PI) / 4, 0, "YXZ");
+      lamp.userData.nearOnly = true;
+    });
+    for (let x of [-span, span])
+      for (let z of [-span, span]) {
+        bar(g, coral, [x, 0, z], [x, 31, z], 0.168);
         for (let i = 0; i < 30; i += 3)
           bar(g, cream, [x, i, z], [-x, i + 3, z], 0.1);
       }
-    for (let j = 0; j < 10; j++)
-      for (let side of [-1, 1]) {
-        bar(g, navy, [side, 3 * j, -1], [side, 3 * j + 3, 1], 0.081);
-        bar(g, navy, [side, 3 * j, 1], [side, 3 * j + 3, -1], 0.081);
-        box(g, 0xa9babb, side * 1.28, j * 3 + 1.5, 0, 0.125, 3, 0.29);
+    for (let side of [-1, 1]) {
+      const x = side * span;
+      box(g, 0xa9babb, side * 1.28, 15, 0, 0.125, 30, 0.29);
+      for (let j = 0; j < 10; j++) {
+        bar(g, navy, [x, 3 * j, -span], [x, 3 * j + 3, span], 0.081);
+        bar(g, navy, [x, 3 * j, span], [x, 3 * j + 3, -span], 0.081);
+        const y = j * 3 + 1.5;
+        box(g, navy, side * 1.01, y, 0, 0.46, 0.18, 0.148);
+        box(
+          g,
+          gold,
+          side * 1.177,
+          y,
+          0,
+          0.083,
+          0.278,
+          0.272,
+        ).userData.nearOnly = true;
       }
+    }
     lathe(g, gold, 0, 30, 0, [
       [1.35, 0],
       [2.21, 0.65],
@@ -2869,7 +3127,8 @@ export function model(b: Building) {
     ring(g, navy, 2.23, 30.85, 0.12).rotation.x = Math.PI / 2;
     ball(g, coral, 0, 32, 0, 0.68);
     let pad = group(g);
-    drum(pad, mint, 0, 0, 0, 2.72, 0.52);
+    pad.name = "aurora-carriage";
+    auroraCarriage(pad);
     for (let i = 0; i < 6; i++) {
       let a = group(pad);
       a.rotation.y = (i * tau) / 6;

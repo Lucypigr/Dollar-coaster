@@ -37,7 +37,16 @@ import {
   trackShape,
   Building,
 } from "./sim.ts";
-import { mesh, model, box, ball, batch, group, solid } from "./art.ts";
+import {
+  auroraLights,
+  mesh,
+  model,
+  box,
+  ball,
+  batch,
+  group,
+  solid,
+} from "./art.ts";
 const $ = (id) => document.querySelector<HTMLElement>(id)!,
   canvas = document.querySelector("canvas"),
   panel = $("aside"),
@@ -245,8 +254,7 @@ function highlights() {
           add(10 * Math.sin(a), 13 + 10 * Math.cos(a), z, i % 4 ? amber : ice);
       }
     if (b.k === 4)
-      for (let i = 1; i <= 31; i++)
-        for (let x of [-1.24, 1.24]) add(x, i, 1.24, i % 4 ? rose : amber);
+      auroraLights((x, y, z, warm) => add(x, y, z, warm ? amber : rose));
     if ([3, 5].includes(b.k))
       for (let i = 0; i < 36; i++) {
         let a = (i * Math.PI) / 18,
@@ -989,7 +997,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.47",
+    "夢境樂園 · 0.4.48",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1484,7 +1492,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.47",
+        version: "0.4.48",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",
