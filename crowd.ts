@@ -121,15 +121,68 @@ function hands(scene: T.Scene) {
     return form(scene, g);
   }
 
+  // Straight index and three flexed fingers for choosing a flavour.
+  // Reuse the rider elbow profile, but keep the grasping hand exclusive to rides.
+  const order = lower.clone();
+  cloth(
+    order,
+    skin,
+    [
+      [-0.365, 0.05, 0.021, 0.028],
+      [-0.329, 0.061, 0.03, 0.022],
+      [-0.281, 0.047, 0.032, 0.012],
+      [-0.253, 0.043, 0.035, 0],
+    ],
+    12,
+  );
+  const digit = (points: number[][], r: number) => {
+    const path = new T.CatmullRomCurve3(
+      points.map(([x, y, z]) => new T.Vector3(-x, y, z)),
+    );
+    const tube = fingerTube(path, r);
+    mesh(order, tube, skin).userData.distant = tube;
+  };
+  digit(
+    [
+      [-0.037, -0.34, 0.025],
+      [-0.04, -0.395, 0.021],
+      [-0.043, -0.432, 0.01],
+      [-0.043, -0.457, -0.002],
+    ],
+    0.014,
+  );
+  for (let i = 0; i < 3; i++) {
+    const x = i * 0.026 - 0.01;
+    digit(
+      [
+        [x, -0.346, 0.026],
+        [x, -0.381 + i * 0.006, 0.014],
+        [x, -0.376 + i * 0.006, -0.019],
+        [x, -0.351, -0.034],
+      ],
+      0.014 - i * 0.001,
+    );
+  }
+  digit(
+    [
+      [-0.035, -0.292, 0.011],
+      [-0.058, -0.314, -0.005],
+      [-0.043, -0.345, -0.024],
+      [-0.02, -0.361, -0.029],
+    ],
+    0.018,
+  );
+  const point = form(scene, order);
+  point.name = "order-hand";
   const left = hand(-1),
     right = hand(1);
   left.name = "rider-left";
   right.name = "rider-right";
-  for (const m of [left, right]) {
+  for (const m of [left, right, point]) {
     m.setColorAt(0, skinTones[0]);
     m.instanceColor!.setUsage(T.DynamicDrawUsage);
   }
-  return { left, right };
+  return { left, right, point };
 }
 function outfit(scene: T.Scene, i: number) {
   const skin = skinTones[i].getHex();
@@ -404,8 +457,13 @@ export function createCrowd(scene: T.Scene) {
     o.upper.name = "rider-upper";
     o.shin.name = "lower-leg";
   }
-  const { left, right } = hands(scene);
-  const meshes = [...outfits.flatMap((o) => Object.values(o)), left, right];
+  const { left, right, point } = hands(scene);
+  const meshes = [
+    ...outfits.flatMap((o) => Object.values(o)),
+    left,
+    right,
+    point,
+  ];
   // Use the same skeleton at street distance. Only split detailed meshes,
   // avoiding a duplicate draw for components that have no cheaper profile.
   const previousBand = new WeakMap<object, boolean>();
@@ -462,6 +520,7 @@ export function createCrowd(scene: T.Scene) {
       hasGrip = false,
       rideKind = 0,
       identity?: object,
+      service = 0,
     ) {
       const o = outfits[index % 5],
         sitting = blend;
@@ -502,7 +561,29 @@ export function createCrowd(scene: T.Scene) {
       const torso = part(o.body);
       torso.setMatrixAt(torso.count++, upright);
       for (const d of [-1, 1]) {
-        if (hasGrip && blend > 0) {
+        if (state === "shop" && d === -1) {
+          // Pull the elbow back before lifting the fingertip past the counter lip.
+          const smooth = T.MathUtils.smoothstep;
+          const raised =
+            smooth(service, 0.03, 0.35) * (1 - smooth(service, 0.61, 0.95));
+          const select =
+            smooth(service, 0.34, 0.49) * (1 - smooth(service, 0.51, 0.62));
+          const elbow =
+            0.53 * (smooth(service, 0, 0.23) * (1 - smooth(service, 0.77, 1))) -
+            0.23 * select;
+          add(part(o.upper), upright, -grip.side, shoulder, 0, elbow);
+          knee.copy(world);
+          const forearm = part(point);
+          forearm.setColorAt(forearm.count, skinTones[index % 5]);
+          add(
+            forearm,
+            knee,
+            0,
+            -upperLength,
+            0,
+            -0.11 - 1.92 * raised + 0.23 * select - elbow,
+          );
+        } else if (hasGrip && blend > 0) {
           const swing = d * walk * 0.44;
           add(
             part(o.upper),

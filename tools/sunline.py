@@ -37,7 +37,25 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0415" in sys.argv:
+if "--0416" in sys.argv:
+    import json,subprocess
+    root=Path("docs/evidence/v0416")
+    old,new=[json.loads((root/n/"trace.json").read_text()) for n in ("old","final")]
+    assert len(old)==3 and len(new)==42
+    assert all(a["name"]==b["name"] and a["camera"]==b["camera"] for a,b in zip(old,new[:3]))
+    assert all(f["seconds"]==i/10 and f["camera"]==old[2]["camera"] for i,f in enumerate(new[2:]))
+    video=Path(sys.argv[1]).with_name("Dreamscape-0.4.16-order.mp4")
+    subprocess.run(["ffmpeg","-loglevel","error","-y","-framerate","10","-i",str(root/"final/frame%02d.jpg"),"-frames:v","40","-c:v","libx264","-pix_fmt","yuv420p","-crf","16","-movflags","+faststart",str(video)],check=True)
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.16 美術候選　／　冰果屋點餐</p>
+    <p>三位顧客各自抬起左手，指向玻璃櫃再收回。四秒服務時間取自遊戲，示範園暫停後以合成顧客逐格取樣，每秒十張。影片播放速度無法代表裝置幀率。</p></header>"""
+    body+=f'<video muted loop controls playsinline preload="auto" style="width:100%;border-radius:8px" poster="{jpg("final/frame22")}" src="{data(video,"video/mp4")}"></video>'
+    pair("選擇口味","拖曳滑桿檢查櫃內冰品、抬肘幅度與手指位置。第一組為櫃內特寫，第二組為同一時刻的三位顧客，後兩組以舊版站姿作為對照。","0.4.15","0.4.16",[("冰品","old/case","final/case"),("三人點餐","old/group","final/group"),("抬手","old/frame00","final/frame15"),("指向","old/frame00","final/frame23")])
+    strip("四秒服務時間","近側顧客比第一位晚 0.6 秒開始。",[(f"{i/10:.1f} 秒",f"final/frame{i:02}") for i in (0,9,13,17,23,27,31,35,39)])
+    strip("觸控實測","從經營新局建造，重新整理並讀檔後開園。開園時注入五名測試顧客，近景使用測試相機。",[("建造","built"),("讀檔","loaded"),("開園","busy"),("購物","guests")])
+    strip("百人園區","兩次獨立執行。實際客流與環境負載會變動。",[("0.4.15","../v0415/bench"),("0.4.16","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0415" in sys.argv:
     root=Path("docs/evidence/v0415")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.15 美術候選　／　晴灣長廊</p><p>由立面設計到實際遊戲。拖曳滑桿對照兩版的同一座示範園，切換日照和拍攝角度。固定視角拍攝時暫停遊客活動。</p></header>"""
     body+=f'<img src="{data(Path("art/Promenade.svg"),"image/svg+xml")}" alt="原創立面概念稿">'

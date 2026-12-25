@@ -75,3 +75,6 @@ loft.ts、art.ts 的 galloper 和 floret、crowd.ts 的服裝截面與乘坐姿�
 
 ### 晴灣長廊 0.4.15
 promenade.ts 為本專案依 art/Promenade.svg 原創的建築、展示櫃、杯具、甜筒、招牌支架與釉面磁磚生成器。沿用 sign.ts 字牌與 finishes.ts 亂數工具，使用既有 Three.js。無新增外部資產、署名義務或費用。
+
+### 晴灣長廊 0.4.16
+crowd.ts 點餐手勢、promenade.ts 冰品刮紋、配料及金屬盤緣均為專案原創，沿用專案手臂輪廓及 Three.js。tools/order.py 使用遊戲內模型擷取畫面，tools/sunline.py 用 FFmpeg 輸出無聲影片，未加入第三方影音或新遊戲依賴。額外費用 NT$0。

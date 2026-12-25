@@ -1,3 +1,7 @@
+# 晴灣島 0.4.16 本機候選
+
+art/coast04 接續 eb5a9e6。參閱 docs/QUALITY.md、docs/ART.md、docs/evidence/v0416。執行 python tools/sunline.py ../Dreamscape-0.4.16-gallery.html --0416 可重建含影片的對照頁。保留點餐時間、手勢淨空、既有握把及 v1 兼容規則。下一輪檢查夜間逆光招牌、植被透明像素負載、遊客過渡和真機效能。全園回歸、Q4 主觀確認未完成。公開推送未獲放行。
+
 # 晴灣島 0.4.15 本機候選
 
 art/coast04 接續 7bae860。參閱 docs/QUALITY.md、docs/ART.md 及 docs/evidence/v0415。python tools/sunline.py ../Dreamscape-0.4.15-gallery.html --0415 可重建對照。保留 v1 存檔、格位、模型母版與前方淨空測試。下輪檢查服務動作、展示櫃內容質感與夜間逆光招牌，繼續檢查樹冠及遊客效能。iPhone、乘降及全園回歸仍待驗。Q4 尚未通過，公開推送未獲放行。

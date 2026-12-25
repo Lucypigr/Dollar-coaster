@@ -1569,3 +1569,62 @@ test("kiosk and washroom charge once and satisfy the appropriate need", () => {
     assert.ok((k === 7 ? p.hunger : p.tired) < 1);
   }
 });
+test("order fingertip clears the case throughout the service, including the street LOD", async () => {
+  const { createCrowd } = await import("../crowd.ts");
+  const scene = new T.Scene(),
+    crowd = createCrowd(scene),
+    actor = new T.Object3D(),
+    matrix = new T.Matrix4(),
+    v = new T.Vector3();
+  actor.position.y = 0.26;
+  for (const z of [3, 19]) {
+    const camera = new T.Vector3(0, 1.7, z);
+    let max = 0,
+      first,
+      prev;
+    for (let i = 0; i <= 240; i++) {
+      crowd.reset();
+      crowd.draw(
+        actor,
+        2,
+        "shop",
+        i / 60,
+        camera,
+        true,
+        0,
+        false,
+        false,
+        7,
+        undefined,
+        i / 240,
+      );
+      crowd.finish();
+      const hands = scene.children.filter(
+        (m) => m.name === "order-hand" && m.visible,
+      );
+      assert.equal(hands.length, 1);
+      const hand = hands[0];
+      assert.equal(hand.count, 1);
+      hand.getMatrixAt(0, matrix);
+      if (i === 0) first = matrix.clone();
+      if (i === 240) assert.ok(matrix.equals(first));
+      let tip = 0;
+      const p = hand.geometry.attributes.position;
+      for (let j = 0; j < p.count; j++) {
+        v.fromBufferAttribute(p, j).applyMatrix4(matrix);
+        assert.ok(Math.abs(v.x) < 0.36);
+        const gap = 1.88 - v.z - (v.y <= 1.135 ? 1.532 : 1.426);
+        assert.ok(gap > 0.01, JSON.stringify({ i, gap, y: v.y, z: v.z }));
+        tip = Math.max(tip, v.z);
+      }
+      if (prev !== undefined) assert.ok(Math.abs(tip - prev) < 0.02);
+      prev = tip;
+      max = Math.max(max, tip);
+    }
+    assert.ok(max > 0.33);
+  }
+  crowd.reset();
+  crowd.draw(actor, 2, "walk", 1, new T.Vector3(), false);
+  crowd.finish();
+  assert.ok(!scene.children.some((m) => m.visible && m.name === "order-hand"));
+});

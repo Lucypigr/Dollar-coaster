@@ -314,27 +314,54 @@ export function promenade(
   for (let i = 0; i < 5; i++) {
     const x = (i - 2) * 0.53;
     box(g, 0xa9babb, x, 1.204, 1.042, 0.508, 0.094, 0.59);
-    const scoop = new T.SphereGeometry(
-      1,
-      14,
-      8,
-      0,
-      Math.PI * 2,
-      0,
-      Math.PI / 2,
-    );
-    const a = scoop.attributes.position;
-    for (let j = 0; j < a.count; j++) {
-      const r =
-        1 +
-        0.091 * Math.sin(11 * a.getX(j) + i) * Math.cos(7 * a.getZ(j)) +
-        0.056 * Math.sin(21 * a.getZ(j));
-      a.setY(j, a.getY(j) * r);
+    const height = (u: number, v: number) => {
+      const wave = u * 10 + 1.6 * Math.sin(v * 3.7 + i) + i;
+      const crest = (0.5 + 0.5 * Math.sin(wave)) ** 2;
+      return (
+        0.095 +
+        0.048 * crest +
+        0.031 * Math.cos(v * 4 + u * 3 + i) +
+        0.008 * Math.sin(wave * 3) +
+        0.024 * Math.cos(u * 4 - v * 6)
+      );
+    };
+    // Spatula folds taper into the pan. Share sample points with embedded toppings.
+    function churn(n: number) {
+      const surface = new T.PlaneGeometry(0.478, 0.555, n, n);
+      surface.rotateX(-Math.PI / 2);
+      const a = surface.attributes.position;
+      for (let j = 0; j < a.count; j++) {
+        const u = a.getX(j) / 0.239,
+          v = a.getZ(j) / 0.2775;
+        const edge = Math.max(Math.abs(u), Math.abs(v));
+        a.setY(j, height(u, v) * (1 - T.MathUtils.smoothstep(edge, 0.81, 1)));
+      }
+      surface.computeVertexNormals();
+      return surface;
     }
-    scoop.computeVertexNormals();
-    const m = mesh(g, scoop, flavours[i], x, 1.248, 1.042);
-    m.scale.set(0.234, 0.174 + 0.025 * Math.sin(8 * i), 0.275);
-    m.userData.distant = scoop;
+    const m = mesh(g, churn(24), flavours[i], x, 1.25, 1.042);
+    m.userData.distant = churn(6);
+    const rng = randomStream(i + 433);
+    const garnish = [0xba253f, 0xff8814, 0x52732b, 0x48251b, 0xb08144][i];
+    for (let j = 0; j < 22; j++) {
+      const u = (Math.floor(rng() * 19) - 9) / 12,
+        v = (Math.floor(rng() * 19) - 9) / 12;
+      const chip = mesh(
+        g,
+        new T.IcosahedronGeometry(1, 0),
+        j % 5 ? garnish : 0xffdb94,
+        x + 0.239 * u,
+        1.251 + height(u, v),
+        1.042 + 0.2775 * v,
+      );
+      chip.scale.set(0.009 + rng() * 0.012, 0.011, 0.012 + rng() * 0.016);
+      chip.rotation.set(rng(), rng() * Math.PI, rng());
+      chip.userData.nearOnly = true;
+    }
+    for (const s of [-1, 1]) {
+      box(g, 0xe4eff0, x + 0.245 * s, 1.254, 1.042, 0.014, 0.018, 0.582);
+      box(g, 0xe4eff0, x, 1.254, 1.042 + 0.284 * s, 0.485, 0.018, 0.014);
+    }
     box(g, navy, x, 1.195, 1.35, 0.342, 0.088, 0.026);
     for (let j = 0; j < 3; j++)
       ball(
