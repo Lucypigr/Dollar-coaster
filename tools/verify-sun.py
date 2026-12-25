@@ -12,16 +12,20 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda e:errors.append(str(e)))
     p.on('console',lambda e:errors.append(e.text[:300]) if e.type=='error' or 'GL_INVALID' in e.text else None)
     p.goto(sys.argv[1],wait_until="networkidle")
-    rows=p.evaluate("""async()=>{
+    p.locator('#menu').tap()
+    p.locator('#file').set_input_files({"name":"crowd.json","mimeType":"application/json","buffer":fixture})
+    p.wait_for_function("debugPark().park.people.length>=100 && debugPark().stone.lightMap.image?.width===1024")
+    rows=p.evaluate("""async w=>{
       const {renderer:r,cam,park,views}=debugPark(),gl=r.getContext()
       r.setSize(160,90,false);const b=park.items.find(b=>b.k===3),v=views.get(b.id),scene=v.root.parent
       const sun=scene.children.find(m=>m.isDirectionalLight),s=sun.shadow,map=r.shadowMap
-      const data=new Uint8Array(1024*1024*4),results=[],old=v.root.position.clone()
+      s.map?.dispose();s.map=null;s.mapSize.set(w,w)
+      const data=new Uint8Array(w*w*4),results=[],old=v.root.position.clone()
       function draw(){
         scene.updateMatrixWorld(true)
         map.needsUpdate=true
         r.render(scene,cam)
-        r.readRenderTargetPixels(s.map,0,0,1024,1024,data)
+        r.readRenderTargetPixels(s.map,0,0,w,w,data)
         if(gl.getError())throw Error('WebGL error')
       }
       const cases=[
@@ -34,6 +38,7 @@ with sync_playwright() as pw:
         draw()
         mutate();draw()
         const saved=data.slice()
+        if(!saved.some(x=>x!==255))throw Error("empty shadow map")
         map.autoUpdate=false;draw()
         let changed=0
         for(let i=0;i<data.length;i++)if(data[i]!==saved[i])changed++
@@ -41,7 +46,7 @@ with sync_playwright() as pw:
       }
       map.autoUpdate=true
       return results
-    }""")
+    }""",2048 if "--high" in sys.argv else 1024)
     print(rows,errors)
     (out/'checks.json').write_text(json.dumps(rows,indent=2)+'\n')
     assert not errors and not any(r['changed'] for r in rows)

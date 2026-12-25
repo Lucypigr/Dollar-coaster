@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { staticCaster } from "./shadow-faces.ts";
 import { sunCache } from "./sun-cache.ts";
 import { street } from "./lantern.ts";
 import { createSpacing } from "./spacing.ts";
@@ -61,10 +62,14 @@ Object.assign(sun.shadow.camera, {
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.normalBias = 0.055;
 scene.add(sun, sky);
-const fixedShadow =
+const registerShadow =
   new URLSearchParams(location.search).get("sunCache") === "1"
     ? sunCache(renderer, sun)
     : (_: T.Object3D) => {};
+function fixedShadow(m: T.Mesh) {
+  registerShadow(m);
+  staticCaster(m, sun);
+}
 scene.fog = new T.FogExp2(0xc9e8ec, 0.00365);
 new HDRLoader().load("./lagoon.hdr", (tex) => {
   tex.mapping = T.EquirectangularReflectionMapping;
@@ -81,8 +86,8 @@ new GLTFLoader().load("./arc.glb", ({ scene: g }) => {
     if (m.isMesh) {
       if (!m.geometry.attributes.uv1) throw Error("missing uv1");
       m.material = stone;
-      fixedShadow(m);
       m.receiveShadow = m.castShadow = true;
+      fixedShadow(m);
     }
   });
   g.position.z = 51;
@@ -984,7 +989,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.45",
+    "夢境樂園 · 0.4.46",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1479,7 +1484,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.45",
+        version: "0.4.46",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

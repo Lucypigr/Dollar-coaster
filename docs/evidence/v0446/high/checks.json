@@ -1,0 +1,38 @@
+[
+  {
+    "name": "baseline",
+    "changed": 0
+  },
+  {
+    "name": "spin",
+    "changed": 0
+  },
+  {
+    "name": "move",
+    "changed": 0
+  },
+  {
+    "name": "remove",
+    "changed": 0
+  },
+  {
+    "name": "restore",
+    "changed": 0
+  },
+  {
+    "name": "near",
+    "changed": 0
+  },
+  {
+    "name": "far",
+    "changed": 0
+  },
+  {
+    "name": "dusk",
+    "changed": 0
+  },
+  {
+    "name": "night",
+    "changed": 0
+  }
+]

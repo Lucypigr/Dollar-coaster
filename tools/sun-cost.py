@@ -32,6 +32,9 @@ with sync_playwright() as pw:
       const draw=r.render, submit=r.renderBufferDirect, result=[]
       const phases=['day','dusk','night']
       let frame=0,last=performance.now(),row
+      const labels=new Map()
+      for(const b of park.items)views.get(b.id)?.root.traverse(o=>labels.set(o,'item-'+b.k))
+
       r.renderBufferDirect=function(camera,scene,geo,mat,obj,group){
         const stats=this.info.render,t=stats.triangles,n=stats.calls
         submit.apply(this,arguments)
@@ -39,6 +42,12 @@ with sync_playwright() as pw:
         const pass=camera===cam?'main':'shadow'
         row[pass].calls+=stats.calls-n
         row[pass].triangles+=stats.triangles-t
+        if(row.i===4){
+          const name=labels.get(obj)||obj.name||obj.material.name||obj.material.type
+          const id=[name,obj.count??1,geo.attributes.position.count,Object.keys(geo.attributes).join(',')].join('/')
+          const cost=row[pass].objects??={}
+          cost[id]=(cost[id]||0)+stats.triangles-t
+        }
       }
       return new Promise(resolve=>{
         r.render=function(scene,camera){
@@ -59,7 +68,7 @@ with sync_playwright() as pw:
     for row in rows:
         if 'image' in row:(out/(row['phase']+str(row['i'])+'.png')).write_bytes(base64.b64decode(row.pop('image')))
     (out/'draw.json').write_text(json.dumps(rows,indent=2)+'\n')
-    print(rows[4])
+    print(rows[3])
     assert all(abs(r["clock"]-50)<1e-7 for r in rows)
     assert not errors and not any(r['error'] for r in rows),errors
     browser.close()

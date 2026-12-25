@@ -1,0 +1,665 @@
+[
+  {
+    "k": 1,
+    "d": 3,
+    "meshes": 12,
+    "old": {
+      "bytes": 3396778,
+      "vertices": 74454,
+      "triangles": 108104,
+      "geometries": 9
+    },
+    "final": {
+      "bytes": 3396778,
+      "vertices": 74454,
+      "triangles": 108104,
+      "geometries": 9
+    }
+  },
+  {
+    "k": 1,
+    "d": 80,
+    "meshes": 12,
+    "old": {
+      "bytes": 1468099,
+      "vertices": 33297,
+      "triangles": 34128,
+      "geometries": 9
+    },
+    "final": {
+      "bytes": 1468099,
+      "vertices": 33297,
+      "triangles": 34128,
+      "geometries": 9
+    }
+  },
+  {
+    "k": 1,
+    "d": 3,
+    "meshes": 12,
+    "old": {
+      "bytes": 3396778,
+      "vertices": 74454,
+      "triangles": 108104,
+      "geometries": 9
+    },
+    "final": {
+      "bytes": 3396778,
+      "vertices": 74454,
+      "triangles": 108104,
+      "geometries": 9
+    }
+  },
+  {
+    "k": 2,
+    "d": 3,
+    "meshes": 13,
+    "old": {
+      "bytes": 2828586,
+      "vertices": 62560,
+      "triangles": 126294,
+      "geometries": 13
+    },
+    "final": {
+      "bytes": 2828586,
+      "vertices": 62560,
+      "triangles": 126294,
+      "geometries": 13
+    }
+  },
+  {
+    "k": 2,
+    "d": 80,
+    "meshes": 13,
+    "old": {
+      "bytes": 776517,
+      "vertices": 17465,
+      "triangles": 26668,
+      "geometries": 13
+    },
+    "final": {
+      "bytes": 776517,
+      "vertices": 17465,
+      "triangles": 26668,
+      "geometries": 13
+    }
+  },
+  {
+    "k": 2,
+    "d": 3,
+    "meshes": 13,
+    "old": {
+      "bytes": 2828586,
+      "vertices": 62560,
+      "triangles": 126294,
+      "geometries": 13
+    },
+    "final": {
+      "bytes": 2828586,
+      "vertices": 62560,
+      "triangles": 126294,
+      "geometries": 13
+    }
+  },
+  {
+    "k": 3,
+    "d": 3,
+    "meshes": 12,
+    "old": {
+      "bytes": 2222738,
+      "vertices": 46974,
+      "triangles": 111750,
+      "geometries": 12
+    },
+    "final": {
+      "bytes": 2222738,
+      "vertices": 46974,
+      "triangles": 111750,
+      "geometries": 12
+    }
+  },
+  {
+    "k": 3,
+    "d": 80,
+    "meshes": 12,
+    "old": {
+      "bytes": 773741,
+      "vertices": 16971,
+      "triangles": 30888,
+      "geometries": 12
+    },
+    "final": {
+      "bytes": 773741,
+      "vertices": 16971,
+      "triangles": 30888,
+      "geometries": 12
+    }
+  },
+  {
+    "k": 3,
+    "d": 3,
+    "meshes": 12,
+    "old": {
+      "bytes": 2222738,
+      "vertices": 46974,
+      "triangles": 111750,
+      "geometries": 12
+    },
+    "final": {
+      "bytes": 2222738,
+      "vertices": 46974,
+      "triangles": 111750,
+      "geometries": 12
+    }
+  },
+  {
+    "k": 4,
+    "d": 3,
+    "meshes": 13,
+    "old": {
+      "bytes": 1544459,
+      "vertices": 34917,
+      "triangles": 30454,
+      "geometries": 13
+    },
+    "final": {
+      "bytes": 1544459,
+      "vertices": 34917,
+      "triangles": 30454,
+      "geometries": 13
+    }
+  },
+  {
+    "k": 4,
+    "d": 80,
+    "meshes": 13,
+    "old": {
+      "bytes": 446210,
+      "vertices": 10210,
+      "triangles": 8008,
+      "geometries": 13
+    },
+    "final": {
+      "bytes": 446210,
+      "vertices": 10210,
+      "triangles": 8008,
+      "geometries": 13
+    }
+  },
+  {
+    "k": 4,
+    "d": 3,
+    "meshes": 13,
+    "old": {
+      "bytes": 1544459,
+      "vertices": 34917,
+      "triangles": 30454,
+      "geometries": 13
+    },
+    "final": {
+      "bytes": 1544459,
+      "vertices": 34917,
+      "triangles": 30454,
+      "geometries": 13
+    }
+  },
+  {
+    "k": 5,
+    "d": 3,
+    "meshes": 8,
+    "old": {
+      "bytes": 1654486,
+      "vertices": 36482,
+      "triangles": 67422,
+      "geometries": 8
+    },
+    "final": {
+      "bytes": 1654486,
+      "vertices": 36482,
+      "triangles": 67422,
+      "geometries": 8
+    }
+  },
+  {
+    "k": 5,
+    "d": 80,
+    "meshes": 8,
+    "old": {
+      "bytes": 787862,
+      "vertices": 17810,
+      "triangles": 25084,
+      "geometries": 8
+    },
+    "final": {
+      "bytes": 787862,
+      "vertices": 17810,
+      "triangles": 25084,
+      "geometries": 8
+    }
+  },
+  {
+    "k": 5,
+    "d": 3,
+    "meshes": 8,
+    "old": {
+      "bytes": 1654486,
+      "vertices": 36482,
+      "triangles": 67422,
+      "geometries": 8
+    },
+    "final": {
+      "bytes": 1654486,
+      "vertices": 36482,
+      "triangles": 67422,
+      "geometries": 8
+    }
+  },
+  {
+    "k": 6,
+    "d": 3,
+    "meshes": 8,
+    "old": {
+      "bytes": 1972217,
+      "vertices": 42511,
+      "triangles": 72614,
+      "geometries": 8
+    },
+    "final": {
+      "bytes": 1972217,
+      "vertices": 42511,
+      "triangles": 72614,
+      "geometries": 8
+    }
+  },
+  {
+    "k": 6,
+    "d": 80,
+    "meshes": 8,
+    "old": {
+      "bytes": 723473,
+      "vertices": 16215,
+      "triangles": 16720,
+      "geometries": 8
+    },
+    "final": {
+      "bytes": 723473,
+      "vertices": 16215,
+      "triangles": 16720,
+      "geometries": 8
+    }
+  },
+  {
+    "k": 6,
+    "d": 3,
+    "meshes": 8,
+    "old": {
+      "bytes": 1972217,
+      "vertices": 42511,
+      "triangles": 72614,
+      "geometries": 8
+    },
+    "final": {
+      "bytes": 1972217,
+      "vertices": 42511,
+      "triangles": 72614,
+      "geometries": 8
+    }
+  },
+  {
+    "k": 7,
+    "d": 3,
+    "meshes": 3,
+    "old": {
+      "bytes": 1122344,
+      "vertices": 25840,
+      "triangles": 19132,
+      "geometries": 3
+    },
+    "final": {
+      "bytes": 995828,
+      "vertices": 22596,
+      "triangles": 19132,
+      "geometries": 3
+    }
+  },
+  {
+    "k": 7,
+    "d": 80,
+    "meshes": 3,
+    "old": {
+      "bytes": 341330,
+      "vertices": 8098,
+      "triangles": 4286,
+      "geometries": 3
+    },
+    "final": {
+      "bytes": 303812,
+      "vertices": 7136,
+      "triangles": 4286,
+      "geometries": 3
+    }
+  },
+  {
+    "k": 7,
+    "d": 3,
+    "meshes": 3,
+    "old": {
+      "bytes": 1122344,
+      "vertices": 25840,
+      "triangles": 19132,
+      "geometries": 3
+    },
+    "final": {
+      "bytes": 995828,
+      "vertices": 22596,
+      "triangles": 19132,
+      "geometries": 3
+    }
+  },
+  {
+    "k": 8,
+    "d": 3,
+    "meshes": 3,
+    "old": {
+      "bytes": 352508,
+      "vertices": 8404,
+      "triangles": 4158,
+      "geometries": 3
+    },
+    "final": {
+      "bytes": 273182,
+      "vertices": 6370,
+      "triangles": 4158,
+      "geometries": 3
+    }
+  },
+  {
+    "k": 8,
+    "d": 80,
+    "meshes": 3,
+    "old": {
+      "bytes": 255185,
+      "vertices": 6119,
+      "triangles": 2790,
+      "geometries": 3
+    },
+    "final": {
+      "bytes": 207839,
+      "vertices": 4905,
+      "triangles": 2790,
+      "geometries": 3
+    }
+  },
+  {
+    "k": 8,
+    "d": 3,
+    "meshes": 3,
+    "old": {
+      "bytes": 352508,
+      "vertices": 8404,
+      "triangles": 4158,
+      "geometries": 3
+    },
+    "final": {
+      "bytes": 273182,
+      "vertices": 6370,
+      "triangles": 4158,
+      "geometries": 3
+    }
+  },
+  {
+    "k": 9,
+    "d": 3,
+    "meshes": 1,
+    "old": {
+      "bytes": 214740,
+      "vertices": 4884,
+      "triangles": 4044,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 175506,
+      "vertices": 3878,
+      "triangles": 4044,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 9,
+    "d": 80,
+    "meshes": 1,
+    "old": {
+      "bytes": 44190,
+      "vertices": 1014,
+      "triangles": 774,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 43956,
+      "vertices": 1008,
+      "triangles": 774,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 9,
+    "d": 3,
+    "meshes": 1,
+    "old": {
+      "bytes": 214740,
+      "vertices": 4884,
+      "triangles": 4044,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 175506,
+      "vertices": 3878,
+      "triangles": 4044,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 10,
+    "d": 3,
+    "meshes": 1,
+    "old": {
+      "bytes": 40242,
+      "vertices": 926,
+      "triangles": 688,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 35406,
+      "vertices": 802,
+      "triangles": 688,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 10,
+    "d": 80,
+    "meshes": 1,
+    "old": {
+      "bytes": 24000,
+      "vertices": 560,
+      "triangles": 360,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 22830,
+      "vertices": 530,
+      "triangles": 360,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 10,
+    "d": 3,
+    "meshes": 1,
+    "old": {
+      "bytes": 40242,
+      "vertices": 926,
+      "triangles": 688,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 35406,
+      "vertices": 802,
+      "triangles": 688,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 11,
+    "d": 3,
+    "meshes": 1,
+    "old": {
+      "bytes": 91084,
+      "vertices": 1703,
+      "triangles": 2692,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 91084,
+      "vertices": 1703,
+      "triangles": 2692,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 11,
+    "d": 80,
+    "meshes": 1,
+    "old": {
+      "bytes": 7436,
+      "vertices": 145,
+      "triangles": 176,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 7436,
+      "vertices": 145,
+      "triangles": 176,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 11,
+    "d": 3,
+    "meshes": 1,
+    "old": {
+      "bytes": 91084,
+      "vertices": 1703,
+      "triangles": 2692,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 91084,
+      "vertices": 1703,
+      "triangles": 2692,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 12,
+    "d": 3,
+    "meshes": 1,
+    "old": {
+      "bytes": 124434,
+      "vertices": 2750,
+      "triangles": 2864,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 101502,
+      "vertices": 2162,
+      "triangles": 2864,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 12,
+    "d": 80,
+    "meshes": 1,
+    "old": {
+      "bytes": 33456,
+      "vertices": 736,
+      "triangles": 792,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 29478,
+      "vertices": 634,
+      "triangles": 792,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 12,
+    "d": 3,
+    "meshes": 1,
+    "old": {
+      "bytes": 124434,
+      "vertices": 2750,
+      "triangles": 2864,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 101502,
+      "vertices": 2162,
+      "triangles": 2864,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 13,
+    "d": 3,
+    "meshes": 1,
+    "old": {
+      "bytes": 517833,
+      "vertices": 11407,
+      "triangles": 12160,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 453249,
+      "vertices": 9751,
+      "triangles": 12160,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 13,
+    "d": 80,
+    "meshes": 1,
+    "old": {
+      "bytes": 184797,
+      "vertices": 4347,
+      "triangles": 2544,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 181833,
+      "vertices": 4271,
+      "triangles": 2544,
+      "geometries": 1
+    }
+  },
+  {
+    "k": 13,
+    "d": 3,
+    "meshes": 1,
+    "old": {
+      "bytes": 517833,
+      "vertices": 11407,
+      "triangles": 12160,
+      "geometries": 1
+    },
+    "final": {
+      "bytes": 453249,
+      "vertices": 9751,
+      "triangles": 12160,
+      "geometries": 1
+    }
+  }
+]

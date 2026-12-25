@@ -38,7 +38,33 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0445" in sys.argv:
+if "--0446" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0446")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.46　／　晴灣島・全園投影</p><p>本次保留原畫面，減少固定模型送往陰影貼圖的三角形。白天由 222,564 降至 182,514，黃昏與夜間分別降至 183,535 與 182,835。下方以同一遊戲時間與鏡位核對。</p></header>"""
+    for folder in ['trial','high']:
+        checks=json.loads((root/folder/'checks.json').read_text())
+        assert len(checks)==9 and not any(x['changed'] for x in checks)
+    old,new=[json.loads((root/folder/'poses.json').read_text()) for folder in ('old','new')]
+    assert len(old)==len(new)==15
+    for row,current in zip(old,new):
+        assert all(row[k]==current[k] for k in ('name','time','cam'))
+        delta=tuple(current[k]-row[k] for k in ('calls','triangles'))
+        if delta!=(0,0):print(row['name'],'draw and triangle delta',delta)
+        filename=row['name']+'.png'
+        assert (root/'old'/filename).read_bytes()==(root/'new'/filename).read_bytes(),filename
+    phases=[('白天','day'),('黃昏','dusk'),('夜間','night')]
+    for _,name in phases:
+        for i in (2,4):
+            assert (root/'before'/f'{name}{i}.png').read_bytes()==(root/'trial'/f'{name}{i}.png').read_bytes()
+    pair('百人園區','固定 120 名遊客，三個時段各兩張原始 PNG 逐位元組相同。','0.4.45','0.4.46',[(t,'before/'+k+'4.png','trial/'+k+'4.png') for t,k in phases])
+    seats=[('雲霄飛車','coaster'),('摩天輪','wheel'),('旋轉木馬','side'),('自由落體','tower'),('飛椅','swing'),('海盜船','boat')]
+    for prefix,title in [('', '近景'),('ride-', '座位視角')]:
+        pair(title,'固定時間與攝影機的遊戲渲染。','0.4.45','0.4.46',[(t,'old/'+prefix+k+'.png','new/'+prefix+k+'.png') for t,k in seats])
+    strip('本機管理畫面','Chromium 軟體渲染。',[('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0445" in sys.argv:
     import json
     root=Path("docs/evidence/v0445")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.45　／　晨曦之輪・上階與下階</p><p>左側 0.4.44，右側 0.4.45。影片取自遊戲實際渲染，每段 17 個時刻，以每秒 5 張慢放。影片播放速度不代表遊戲幀率。</p></header>"""

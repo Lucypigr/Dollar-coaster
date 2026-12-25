@@ -1,4 +1,4 @@
-"""Interleave full and cached scene renders, with a synchronous one-pixel read."""
+"""Interleave full and optimized scene renders, with a synchronous one-pixel read."""
 from pathlib import Path
 import base64,json,subprocess,sys
 from playwright.sync_api import sync_playwright

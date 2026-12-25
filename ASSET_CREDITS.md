@@ -186,3 +186,7 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 
 ### 0.4.45 · 直梯步態
 stair.ts 的輪艙腳步曲線與 transfer.ts 的直梯定位為本專案原創。沿用現有鞋子、角色網格、骨架及 Three.js r180。對照影片用 tools/stair-film.py 及 tools/wheel-replay.py 重現，標籤由本機 FFmpeg drawtext 繪製。未加入外部動畫、音訊、付費服務或執行期依賴。
+
+### 0.4.46 · 2026-12-26
+
+沿用原有園區模型、入口光照貼圖與環境資源。索引重排與共用頂點由本專案 compact.ts、shadow-faces.ts 在載入時產生，未變更母版、UV 或素材授權。無新增外部素材或費用。

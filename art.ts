@@ -3196,7 +3196,7 @@ export function model(b: Building) {
     }
   }
   batch(g, true);
-  if (k >= 1 && k <= 6) {
+  if (k >= 1 && k <= 13) {
     const packed = new Set<T.BufferGeometry>();
     g.traverse((node) => {
       if (

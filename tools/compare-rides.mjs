@@ -68,7 +68,7 @@ function same(a, b) {
   }
 }
 const report = [];
-for (let k = 1; k <= 6; k++) {
+for (let k = 1; k <= (process.argv.includes("--fixtures") ? 13 : 6); k++) {
   const old = before.model(sim.make(k, 0, 0)),
     candidate = model(make(k, 0, 0));
   for (const d of [3, 80, 3]) {

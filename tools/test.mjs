@@ -3065,3 +3065,46 @@ test("rotated wheel exits keep feet fixed in stance with connected knees and smo
       assert.equal(planted.size, 4);
     }
 });
+
+import { staticCaster } from "../shadow-faces.ts";
+test("sun indices preserve colour order and cover every instance orientation", () => {
+  const g = new T.BufferGeometry();
+  g.setAttribute(
+    "position",
+    new T.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3),
+  );
+  const original = Array(160).fill([0, 1, 2, 0, 2, 1]).flat();
+  g.setIndex(original);
+  const m = new T.InstancedMesh(g, new T.MeshStandardMaterial(), 2);
+  const sun = new T.DirectionalLight(),
+    light = sun.shadow.camera;
+  const renderer = { shadowMap: { autoUpdate: true, type: T.PCFShadowMap } };
+  const flip = new T.Matrix4().makeRotationY(Math.PI);
+  m.castShadow = true;
+  m.setMatrixAt(1, flip);
+  staticCaster(m, sun);
+  function draw(expected) {
+    const args = [renderer, m, null, light, g, { side: T.BackSide }, null];
+    m.onBeforeShadow(...args);
+    const { start, count } = g.drawRange;
+    assert.deepEqual([...g.index.array.slice(start, start + count)], expected);
+    m.onAfterShadow(...args);
+    assert.deepEqual(g.drawRange, { start: 0, count: original.length });
+    assert.deepEqual([...g.index.array.slice(0, original.length)], original);
+  }
+  const front = Array(160).fill([0, 1, 2]).flat();
+  const back = Array(160).fill([0, 2, 1]).flat();
+  draw(original);
+  m.count = 1;
+  draw(back);
+  const stable = g.index.version;
+  draw(back);
+  assert.equal(g.index.version, stable);
+  light.matrixWorldInverse.copy(flip);
+  draw(front);
+  m.setMatrixAt(0, flip);
+  m.instanceMatrix.needsUpdate = true;
+  draw(back);
+  renderer.shadowMap.autoUpdate = false;
+  draw(original);
+});
