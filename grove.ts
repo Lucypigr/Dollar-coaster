@@ -1,4 +1,4 @@
-import { timberBatch, treeFade } from "./timber.ts";
+import { timberBatch, treeFade, sampleMask } from "./timber.ts";
 import { woodlandCard } from "./outline.ts";
 import { ridgeBatch } from "./visibility.ts";
 import { canopyDetails } from "./canopy.ts";
@@ -82,7 +82,7 @@ function spray() {
 const leaves = spray();
 // Four profiles per species share an atlas and one instanced draw. The
 // background cards never enter the buildable park or replace walkable trees.
-function ridge(forest, scene, evergreen) {
+function ridge(forest, scene, evergreen, coverage: boolean) {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 1280;
@@ -332,6 +332,7 @@ function ridge(forest, scene, evergreen) {
   const material = new T.MeshLambertMaterial({
     map,
     alphaTest: 0.42,
+    ...sampleMask(coverage),
     side: T.DoubleSide,
   });
   material.onBeforeCompile = (s) => {
@@ -358,7 +359,7 @@ function ridge(forest, scene, evergreen) {
           "#include <normal_fragment_begin>",
           "#include <normal_fragment_begin>\n normal=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));",
         );
-    treeFade(s, false);
+    treeFade(s, false, undefined, coverage);
   };
   const geo = woodlandCard(evergreen);
   const uv = new T.InstancedBufferAttribute(
@@ -404,7 +405,7 @@ function ridge(forest, scene, evergreen) {
   });
   scene.add(m);
   const update = ridgeBatch(m),
-    close = timberBatch(scene, evergreen, poses, tints);
+    close = timberBatch(scene, evergreen, poses, tints, coverage);
   return (clip, frustum, eye) => {
     update(clip, frustum, eye);
     close(eye, clip, frustum);
@@ -473,7 +474,7 @@ export function crowns(scene: T.Scene, trees: any[]) {
   scene.add(mesh);
   return mesh;
 }
-export function coast(scene: T.Scene) {
+export function coast(scene: T.Scene, coverage: boolean) {
   const mesh = relief();
   const forest = woodland(mesh);
   const range = new T.Mesh(mesh, crags());
@@ -484,11 +485,13 @@ export function coast(scene: T.Scene) {
     forest.filter((b) => b.id % 3 === 0),
     scene,
     false,
+    coverage,
   );
   const fir = ridge(
     forest.filter((b) => b.id % 3 !== 0),
     scene,
     true,
+    coverage,
   );
   const clip = new T.Matrix4(),
     frustum = new T.Frustum();

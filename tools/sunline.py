@@ -38,7 +38,27 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0422" in sys.argv:
+if "--0423" in sys.argv:
+    root=Path("docs/evidence/v0423")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.23 美術候選　／　透過針葉看遠山</p><p>從示範園開園，點「漫遊」，水平滑動半圈。先看近處針葉與蕨葉，再看透過枝條照到草地的光。下方滑桿可切換前後版本。</p></header>"""
+    pair("林冠與樹根","比較林帶中央與樹幹邊緣的交錯點紋。固定鏡位、原始 PNG。","0.4.22","0.4.23",[(t,"../v0422/final/"+n+".png","final/"+n+".png") for t,n in [('北側','northGrove'),('南側','edge'),('東側','eastGrove'),('西側','westGrove'),('黃昏','evening'),('夜間','dark')]])
+    pair("側枝的密度","第一輪花葉過於密集。比較兩次試作的枝條尖端，以及蕨葉與根部的交界。","試作","修訂",[(t,"study/"+n+".png","final/"+n+".png") for t,n in [('樹根','edge'),('枝簇','northGrove')]])
+    body+="<style>.alphaReview .pair{background:#fff}</style><div class='alphaReview'>"
+    pair("確認畫布不透明","用白色網頁背景重現試作版的淡色樹影。修訂版只讓透明度控制取樣，保留畫布原有的不透明度。","修正前","修正後",[(t,"alpha/"+n+".png","final/"+n+".png") for t,n in [('夜間','dark'),('拱門外','trail3')]])
+    body+="</div>"
+    pair("裝置取樣差異","Chromium，兩種圖形設定。關閉多重取樣會影響整張畫面，右圖使用原本的互補點陣。","多重取樣","單一取樣",[(t,"final/"+n+".png","fallback/"+n+".png") for t,n in [('北側','northGrove'),('西側','westGrove')]])
+    strip("走向林下","六個固定位置從入口延伸到園界。",[(f"Z = {z}",f"final/trail{i}.png") for i,z in enumerate([42,46,50,54,58,60])])
+    strip("觸控操作","實際示範園的選單和虛擬搖桿。",[(t,"play/"+n) for t,n in [('管理','manage'),('轉身','turn'),('走近','near'),('返回','return')]])
+    import json,statistics
+    body+='<h2>林下每幀間隔</h2><p>每組 24 幀，顯示中位數。橫條越短越好。百人園區的 Chromium 軟體渲染，不能推論 iPhone 效能。預先寫入深度的版本僅做實驗。</p>'
+    for name,source in [('0.4.22','../v0422/after'),('先寫入深度','prepass'),('第一次調整','study/profile'),('0.4.23','profile')]:
+        records=json.loads((root/(source+'.json')).read_text())
+        median=statistics.median(r['interval'] for r in records)
+        body+=f'<label><span>{name}</span><span>{median:,.1f} ms</span></label><div style="background:#30484c"><div style="height:9px;background:#e4bf7a;width:{min(median/16,100):.2f}%"></div></div>'
+    strip("百人俯視","844 × 390 省電模式，管理視角。",[('上版','../v0422/bench'),('本版','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0422" in sys.argv:
     root=Path('docs/evidence/v0422')
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.22 美術候選　／　走向林下</p><p>從示範園按「漫遊」，水平滑動半圈，面向園外林帶。近處的樹幹有根系與分枝，光線能穿過枝葉。遠山保留原來的輪廓。</p></header>"""
     pair("園界四面與日夜","拖曳滑桿比較 844 × 500 的遊戲原圖。固定相機，使用同一份造景測試存檔。","0.4.21","0.4.22",[(t,("../v0421/final/" if n in ["edge","crest"] else "old/")+n+".png","final/"+n+".png") for t,n in [('南側','edge'),('西側','westGrove'),('北側','northGrove'),('東側','eastGrove'),('黃昏','evening'),('夜間','dark'),('高空','crest')]])

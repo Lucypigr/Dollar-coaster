@@ -1,0 +1,37 @@
+--- a/timber.ts
++++ b/timber.ts
+@@ -337,7 +337,7 @@
+   });
+   depth.onBeforeCompile = (s) => treeFade(s, true, eye);
+   material.onBeforeCompile = (s) => {
+-    treeFade(s, true, eye);
++
+     // The frond planes represent many individual needles. Bias their
+     // normals toward the sky while retaining bark normals and sun shadows.
+     s.fragmentShader = s.fragmentShader.replace(
+@@ -354,6 +354,16 @@
+   m.receiveShadow = true;
+   m.instanceMatrix.setUsage(T.DynamicDrawUsage);
+   scene.add(m);
++  const mask=new T.MeshBasicMaterial({map:atlas,alphaTest:.43,side:T.DoubleSide,colorWrite:false})
++  mask.onBeforeCompile=s=>treeFade(s,true,eye)
++  const pre=new T.InstancedMesh(m.geometry,mask,0)
++  pre.instanceMatrix=m.instanceMatrix
++  pre.renderOrder=-2;pre.name='Timber depth';pre.frustumCulled=false
++  pre.onBeforeRender=()=>{m.onBeforeRender(null,null,null,null,null,null);pre.count=m.count;m.onAfterRender(null,null,null,null,null,null)}
++  material.depthFunc=T.EqualDepth
++  material.depthWrite=false
++  material.alphaTest=0
++  scene.add(pre)
+   const screen = screenBatch(m),
+     last = new T.Vector3(Infinity, Infinity, Infinity);
+   return (camera: T.Vector3, clip: T.Matrix4, frustum: T.Frustum) => {
+@@ -368,7 +378,7 @@
+         m.setMatrixAt(n, matrix);
+         m.setColorAt(n++, tints[i]);
+       });
+-    m.visible = n > 0;
++    pre.visible=m.visible = n > 0;
+     m.count = n;
+     if (n) {
+       m.instanceMatrix.needsUpdate = true;

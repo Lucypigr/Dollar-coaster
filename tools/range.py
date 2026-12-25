@@ -14,6 +14,18 @@ with sync_playwright() as pw:
  p.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{
    for(let i=0;i<3;i++)document.querySelector('#speed').click()
  })""")
+ if '--all-timber' in sys.argv:
+  # Diagnostic only. Retain every nearby tree in the main pass, just as
+  # the shadow pass does, without changing camera or vertex transforms.
+  p.add_init_script('window.fullTimber=true')
+ if '--no-msaa' in sys.argv:
+  p.add_init_script("""{
+    const original=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,options,...args){
+      if(type==="webgl2")options={...options,antialias:false};
+      return original.call(this,type,options,...args)
+    }
+  }""")
  p.goto(sys.argv[2],wait_until='networkidle')
  p.wait_for_function('debugPark().stone.lightMap.image?.width===1024')
  if '--orchard' in sys.argv:
@@ -27,7 +39,7 @@ with sync_playwright() as pw:
    renderer.renderBufferDirect=function(camera,scene,g,m,obj,group){
     if(obj.isInstancedMesh){
      let name=obj.name==='Maple branchlets'?'tips':obj.material.bumpScale===.023?'wood':obj.children.some(c=>c.name==='Maple branchlets')?'core':null;
-     if(obj.name==='Coastal timber'){name='timber';if(camera===cam)audit.stems=(audit.stems||0)+obj.count}
+     if(obj.name==='Coastal timber'){name='timber';if(camera===cam)audit.coverage=m.alphaToCoverage;if(camera===cam)audit.stems=(audit.stems||0)+obj.count}
      if(g.attributes.patchOrigin){
       name='ridge'
       audit.cards=(audit.cards||0)+obj.count
@@ -63,9 +75,14 @@ with sync_playwright() as pw:
     const {renderer}=debugPark(),draw=renderer.render
     let count=0
     renderer.render=function(scene,camera){
+      if(window.fullTimber){
+        for(const m of scene.children)if(m.name==='Coastal timber')m.onBeforeRender=()=>{}
+      }
+      const gl=renderer.getContext()
+      window.groveSamples=gl.getParameter(gl.SAMPLES)
       window.audit={};draw.call(this,scene,camera)
       if(camera!==cam||++count<1)return
-      window.frameAudit={...audit,camera:[...cam.matrixWorld.elements],calls:this.info.render.calls,triangles:this.info.render.triangles}
+      window.frameAudit={...audit,samples:window.groveSamples,camera:[...cam.matrixWorld.elements],calls:this.info.render.calls,triangles:this.info.render.triangles}
       this.render=draw
       this.getContext().finish()
       clearTimeout(guard)
@@ -168,6 +185,9 @@ with sync_playwright() as pw:
   else:views[-11][1][-1]=1
   if '--study' in sys.argv:
    views=[views[1],*views[-11:-8],views[-3]];views[1][1][-1]=0
+ if '--all-timber' in sys.argv:
+  assert '--study' in sys.argv
+  views=[v for v in views if v[0]=='northGrove']
  for name,n in views:
   if '--wind' in sys.argv or '--gust' in sys.argv:
    p.evaluate('(i)=>debugPark().park.time=9+i*.35',len(frames))

@@ -1907,3 +1907,44 @@ test("coastal timber is deterministic with buried roots, finite geometry and gua
   assert.equal(detailWeight(0, 7), 0);
   assert.equal(detailWeight(18, 5), 0.25);
 });
+test("tree coverage uses the colour buffer sample path only on MSAA and keeps shadow gating independent", async () => {
+  const { treeFade } = await import("../timber.ts");
+  for (const near of [true, false])
+    for (const coverage of [true, false]) {
+      const shader = {
+        uniforms: {},
+        vertexShader: T.ShaderLib.lambert.vertexShader,
+        fragmentShader: T.ShaderLib.lambert.fragmentShader,
+      };
+      const eye = new T.Vector3();
+      treeFade(shader, near, eye, coverage);
+      assert.ok(shader.vertexShader.includes("float rangeXZ"));
+      assert.equal(shader.vertexShader.includes("gl_Position=vec4(2."), !near);
+      assert.equal(shader.fragmentShader.includes("float woodGate"), !coverage);
+      assert.equal(
+        shader.fragmentShader.includes("diffuseColor.a<alphaTest"),
+        coverage,
+      );
+      if (near) assert.equal(shader.uniforms.timberEye.value, eye);
+    }
+  const depth = {
+    uniforms: {},
+    vertexShader: T.ShaderLib.depth.vertexShader,
+    fragmentShader: T.ShaderLib.depth.fragmentShader,
+  };
+  treeFade(depth, true, new T.Vector3());
+  assert.ok(
+    depth.fragmentShader.includes("woodGate") &&
+      depth.vertexShader.includes("timberEye"),
+  );
+});
+test("sample coverage affects the fragment mask without reducing framebuffer alpha", async () => {
+  const { sampleMask } = await import("../timber.ts");
+  const m = new T.MeshLambertMaterial(sampleMask(true));
+  assert.equal(m.alphaToCoverage, true);
+  assert.deepEqual(
+    [m.blending, m.blendSrc, m.blendDst, m.blendSrcAlpha, m.blendDstAlpha],
+    [T.CustomBlending, T.OneFactor, T.ZeroFactor, T.ZeroFactor, T.OneFactor],
+  );
+  assert.deepEqual(sampleMask(false), {});
+});

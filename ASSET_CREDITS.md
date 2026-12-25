@@ -99,3 +99,7 @@ outline.ts 由本專案樹木圖集的透明度範圍設計。tools/sunline.py �
 ### 0.4.22 · 園界立體林帶
 
 原創立體樹幹、分枝、根系與蕨葉，母版 timber.ts 的 timberModel、paint。1024 × 1024 四象限圖集在執行時以固定種子產出，沿用專案既有 Three.js、Canvas 2D 和材質系統。無新增外部素材、付費服務或散布義務。
+
+### 0.4.23 · 針葉分枝與蕨葉
+
+timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖集大小及固定種子。由 Canvas 2D 產出枝葉表面，Three.js 0.180.0 以原生 WebGL 多重取樣呈現。未新增外部素材、插件或費用。

@@ -32,59 +32,71 @@ function paint() {
     };
     const fir = row === 1,
       fern = row === 3;
-    stroke(256, 509, 256, 24, fir ? 7 : 4, "#78643c");
-    for (let i = 0; i < 44; i++) {
-      const t = i / 44,
-        y = 477 - t * 442,
-        side = i % 2 ? 1 : -1;
-      const length =
-        (0.65 + rand() * 0.35) *
-        (fir
-          ? 193 * (1 - 0.75 * t)
-          : fern
-            ? 143 * Math.sin(0.45 + t * 2.5)
-            : 163 * Math.sin(0.9 + t * 2.1));
-      const x = 256 + side * length,
-        v = y - length * (0.23 + rand() * 0.48);
-      stroke(256, y, x, v, 4, "#6b6536");
-      for (let j = 0; j < 19; j++) {
-        const q = j / 19,
-          u = 256 + (x - 256) * q,
-          b = y + (v - y) * q;
-        const light = 31 + t * 13 + q * 8 + rand() * 12;
-        const ink =
-          "hsl(" +
-          Math.round((fir ? 112 : fern ? 77 : 93) - q * 18) +
-          ",38%," +
-          Math.round(light) +
-          "%)";
-        if (fir) {
-          for (let k = 0; k < 5; k++)
-            stroke(
-              u,
-              b,
-              u + side * (4 + rand() * 29),
-              b + rand() * 52 - 24,
-              3 + rand() * 3,
-              ink,
+    // Separate needles into irregular lateral sprays. Keep gaps between
+    // shoots wide enough to survive the first few mip levels.
+    stroke(256, 509, 256, 19, fir ? 8 : 5, fern ? "#64863b" : "#7b6841");
+    const pairs = fir ? 8 : fern ? 12 : 8;
+    for (let j = 0; j < pairs; j++)
+      for (let side of [-1, 1]) {
+        const t = (j + 0.45 * rand()) / pairs;
+        const y = 473 - t * 399,
+          span =
+            (0.66 + rand() * 0.33) *
+            (fir
+              ? 207 * (1 - 0.74 * t)
+              : fern
+                ? 143 * Math.sin(0.7 + t * 2.26)
+                : 171 * Math.sin(0.94 + t * 1.99));
+        const x = 256 + side * span,
+          v = y - span * (0.31 + rand() * 0.42) - 24;
+        stroke(256, y, x, v, fir ? 5 : 4, fern ? "#679448" : "#6a7034");
+        const leaves = fir ? 19 : fern ? 9 : 5;
+        for (let i = 0; i < leaves; i++) {
+          const q = (i + rand() * 0.6) / leaves,
+            u = 256 + (x - 256) * q,
+            b = y + (v - y) * q;
+          const light = 30 + t * 10 + q * 9 + rand() * 16;
+          const hue = (fir ? 126 : fern ? 106 : 103) - q * 13 - rand() * 13;
+          const ink =
+            "hsl(" + Math.round(hue) + ",37%," + Math.round(light) + "%)";
+          if (fir) {
+            for (let k = 0; k < 3; k++) {
+              const dx = side * (8 + rand() * 29),
+                dy = rand() * 46 - 29;
+              stroke(u, b, u + dx, b + dy, 4 + rand() * 3, ink);
+              stroke(
+                u + dx,
+                b + dy,
+                u + dx + side * 6,
+                b + dy - 5,
+                2,
+                "#91ae61",
+              );
+            }
+          } else {
+            const rad = fern ? 8 + rand() * 5 : 13 + rand() * 10;
+            const sign = i % 2 ? 1 : -1;
+            c.save();
+            c.translate(u, b);
+            c.rotate(side * (1.22 + sign * (0.41 + rand() * 0.53)));
+            c.fillStyle = ink;
+            c.beginPath();
+            c.moveTo(0, 0);
+            c.bezierCurveTo(
+              -rad,
+              -rad * 0.34,
+              -rad,
+              -rad * 1.6,
+              0,
+              -rad * 2.46,
             );
-        } else {
-          const r = fern ? 6 : 12 + rand() * 7;
-          c.fillStyle = ink;
-          c.beginPath();
-          c.ellipse(
-            u,
-            b,
-            r,
-            r * (fern ? 3 : 1.6),
-            side * (rand() * 1.6 - 0.2),
-            0,
-            Math.PI * 2,
-          );
-          c.fill();
+            c.bezierCurveTo(rad, -rad * 1.6, rad, -rad * 0.4, 0, 0);
+            c.fill();
+            stroke(0, 0, 0, -rad * 1.86, 1.6, "#a2b970");
+            c.restore();
+          }
         }
       }
-    }
     c.restore();
   }
   const tex = new T.CanvasTexture(canvas);
@@ -188,14 +200,16 @@ export function timberModel(fir: boolean) {
       5,
     );
     for (let k = 0; k < 4; k++) {
-      const b = a + rng() * 0.83,
-        r = 0.046 + rng() * 0.077;
+      const base = radial(a + 0.46, 0.068 + 0.018 * Math.sin(j * 5), -0.002);
+      const b = a + k * 2.4 + rng() * 0.36,
+        height = 0.023 + rng() * 0.025;
+      const reach = 0.018 + rng() * 0.019;
       fan(
-        radial(b, r, -0.004),
-        radial(b, r + 0.016 + rng() * 0.023, 0.008 + rng() * 0.015),
-        radial(b + Math.PI / 2, 0.025, 0),
+        base,
+        base.clone().add(radial(b, reach, height * (0.7 + rng() * 0.38))),
+        radial(b + Math.PI / 2, 0.028, 0.004),
         3,
-        0.8 + rng() * 0.65,
+        1.18 + rng() * 0.61,
       );
     }
   }
@@ -219,16 +233,16 @@ export function timberModel(fir: boolean) {
     );
     if (fir) {
       for (let j = 0; j < 7; j++) {
-        const f = 0.11 + j * 0.139;
+        const f = 0.21 + j * 0.127;
         const root = start.clone().lerp(tip, f);
-        const extent = (0.062 + 0.047 * (1 - t)) * (1 - 0.48 * f);
+        const extent = (0.053 + 0.051 * (1 - t)) * (1 - 0.48 * f);
         const end = root
           .clone()
           .add(
             radial(
               a + (j % 2 ? 1 : -1) * (0.41 + rng() * 0.88),
               extent,
-              0.015 - rng() * extent * 0.65,
+              0.014 - rng() * extent * 0.58,
             ),
           );
         fan(
@@ -236,10 +250,10 @@ export function timberModel(fir: boolean) {
           end,
           cross
             .clone()
-            .multiplyScalar(extent * 0.66)
+            .multiplyScalar(extent * 0.55)
             .setY((rng() - 0.4) * extent),
           1,
-          0.68 + 0.47 * t + rng() * 0.31,
+          0.84 + 0.47 * t + rng() * 0.31,
         );
       }
     } else {
@@ -252,13 +266,13 @@ export function timberModel(fir: boolean) {
           const theta = b + k * 2.4;
           const end = shoot
             .clone()
-            .add(radial(theta, 0.126, 0.028 + rng() * 0.109));
+            .add(radial(theta, 0.111, 0.028 + rng() * 0.109));
           fan(
             shoot.clone().lerp(anchor, 0.5),
             end,
-            radial(theta + Math.PI / 2, 0.103, rng() * 0.073 - 0.037),
+            radial(theta + Math.PI / 2, 0.085, rng() * 0.073 - 0.037),
             2,
-            0.74 + 0.33 * t + rng() * 0.32,
+            0.91 + 0.33 * t + rng() * 0.32,
           );
         }
       }
@@ -284,7 +298,12 @@ export function detailWeight(dist: number, eyeY: number) {
   );
 }
 // Share the same screen-door threshold between the near and distant passes.
-export function treeFade(shader: any, near: boolean, eye?: T.Vector3) {
+export function treeFade(
+  shader: any,
+  near: boolean,
+  eye?: T.Vector3,
+  coverage = false,
+) {
   if (near) shader.uniforms.timberEye = { value: eye };
   shader.vertexShader =
     (near ? "uniform vec3 timberEye;\n" : "") +
@@ -305,6 +324,20 @@ export function treeFade(shader: any, near: boolean, eye?: T.Vector3) {
       `#include <project_vertex>
    if(woodWeight>=1.)gl_Position=vec4(2.,2.,2.,1.);`,
     );
+  if (coverage) {
+    // Stagger the two masks. At least one representation always covers
+    // every sample where its atlas is opaque. Shadow maps use the old gate.
+    shader.fragmentShader =
+      "varying float woodWeight;\n" +
+      shader.fragmentShader.replace(
+        "#include <alphatest_fragment>",
+        `
+    if(diffuseColor.a<alphaTest) discard;
+    diffuseColor.a=${near ? "smoothstep(0.,.65,woodWeight)" : "1.-smoothstep(.65,1.,woodWeight)"};
+    if(diffuseColor.a<=0.)discard;`,
+      );
+    return;
+  }
   shader.fragmentShader =
     "varying float woodWeight;\n" +
     shader.fragmentShader.replace(
@@ -314,17 +347,33 @@ export function treeFade(shader: any, near: boolean, eye?: T.Vector3) {
  if(woodWeight ${near ? "<=" : ">"} woodGate)discard;`,
     );
 }
+// Alpha selects the covered MSAA samples. Preserve the opaque canvas alpha
+// separately, otherwise a browser may composite pale silhouettes over the page.
+export function sampleMask(coverage: boolean): T.MaterialParameters {
+  return coverage
+    ? {
+        alphaToCoverage: true,
+        blending: T.CustomBlending,
+        blendSrc: T.OneFactor,
+        blendDst: T.ZeroFactor,
+        blendSrcAlpha: T.ZeroFactor,
+        blendDstAlpha: T.OneFactor,
+      }
+    : {};
+}
 let atlas: T.Texture;
 export function timberBatch(
   scene: T.Scene,
   fir: boolean,
   poses: T.Matrix4[],
   tints: T.Color[],
+  coverage: boolean,
 ) {
   const eye = new T.Vector3();
   atlas ??= paint();
   const material = new T.MeshLambertMaterial({
     vertexColors: true,
+    ...sampleMask(coverage),
     map: atlas,
     alphaTest: 0.43,
     side: T.DoubleSide,
@@ -337,7 +386,7 @@ export function timberBatch(
   });
   depth.onBeforeCompile = (s) => treeFade(s, true, eye);
   material.onBeforeCompile = (s) => {
-    treeFade(s, true, eye);
+    treeFade(s, true, eye, coverage);
     // The frond planes represent many individual needles. Bias their
     // normals toward the sky while retaining bark normals and sun shadows.
     s.fragmentShader = s.fragmentShader.replace(
@@ -349,6 +398,7 @@ export function timberBatch(
   const m = new T.InstancedMesh(timberModel(fir), material, poses.length);
   m.customDepthMaterial = depth;
   m.name = "Coastal timber";
+  m.renderOrder = -1;
   m.frustumCulled = false;
   m.castShadow = true;
   m.receiveShadow = true;

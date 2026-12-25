@@ -1,0 +1,132 @@
+{
+  "crest": {
+    "changes": 0,
+    "isolatedBefore": 1485,
+    "isolatedAfter": 1485
+  },
+  "edge": {
+    "changes": 266590,
+    "isolatedBefore": 9192,
+    "isolatedAfter": 1415
+  },
+  "turn0": {
+    "changes": 268594,
+    "isolatedBefore": 9656,
+    "isolatedAfter": 1488
+  },
+  "turn1": {
+    "changes": 272036,
+    "isolatedBefore": 10115,
+    "isolatedAfter": 1515
+  },
+  "turn2": {
+    "changes": 275508,
+    "isolatedBefore": 10990,
+    "isolatedAfter": 1509
+  },
+  "turn3": {
+    "changes": 276711,
+    "isolatedBefore": 11598,
+    "isolatedAfter": 1400
+  },
+  "slope": {
+    "changes": 0,
+    "isolatedBefore": 995,
+    "isolatedAfter": 995
+  },
+  "rim": {
+    "changes": 0,
+    "isolatedBefore": 378,
+    "isolatedAfter": 378
+  },
+  "overhead": {
+    "changes": 0,
+    "isolatedBefore": 2653,
+    "isolatedAfter": 2653
+  },
+  "lane": {
+    "changes": 0,
+    "isolatedBefore": 599,
+    "isolatedAfter": 599
+  },
+  "cross": {
+    "changes": 0,
+    "isolatedBefore": 520,
+    "isolatedAfter": 520
+  },
+  "under": {
+    "changes": 0,
+    "isolatedBefore": 168,
+    "isolatedAfter": 168
+  },
+  "reverse": {
+    "changes": 0,
+    "isolatedBefore": 617,
+    "isolatedAfter": 617
+  },
+  "dusk": {
+    "changes": 0,
+    "isolatedBefore": 350,
+    "isolatedAfter": 350
+  },
+  "night": {
+    "changes": 0,
+    "isolatedBefore": 173,
+    "isolatedAfter": 173
+  },
+  "northGrove": {
+    "changes": 262958,
+    "isolatedBefore": 9908,
+    "isolatedAfter": 2292
+  },
+  "westGrove": {
+    "changes": 195384,
+    "isolatedBefore": 7140,
+    "isolatedAfter": 1566
+  },
+  "eastGrove": {
+    "changes": 229383,
+    "isolatedBefore": 14678,
+    "isolatedAfter": 1527
+  },
+  "trail0": {
+    "changes": 0,
+    "isolatedBefore": 281,
+    "isolatedAfter": 281
+  },
+  "trail1": {
+    "changes": 0,
+    "isolatedBefore": 172,
+    "isolatedAfter": 172
+  },
+  "trail2": {
+    "changes": 13087,
+    "isolatedBefore": 2089,
+    "isolatedAfter": 409
+  },
+  "trail3": {
+    "changes": 154302,
+    "isolatedBefore": 16048,
+    "isolatedAfter": 623
+  },
+  "trail4": {
+    "changes": 227590,
+    "isolatedBefore": 10562,
+    "isolatedAfter": 1347
+  },
+  "trail5": {
+    "changes": 243904,
+    "isolatedBefore": 8454,
+    "isolatedAfter": 1358
+  },
+  "evening": {
+    "changes": 291078,
+    "isolatedBefore": 2027,
+    "isolatedAfter": 328
+  },
+  "dark": {
+    "changes": 269694,
+    "isolatedBefore": 573,
+    "isolatedAfter": 96
+  }
+}

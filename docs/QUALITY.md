@@ -1,3 +1,65 @@
+# 0.4.23 · 林冠透光與取樣 · 2026-12-25
+
+art/coast04 接續 fcbfb28。Node 24.22.3，npm ci --offline --ignore-scripts --no-audit、npm test、npm run build 通過。58 項無失敗或跳過。新增主畫面與陰影著色器分支及畫布 Alpha 保護檢查。Vite 主程式超過 500 kB 警告仍在，Web ZIP 已對照 dist 逐檔檢查。原始紀錄 docs/evidence/v0423。
+
+### 凍結相機的診斷
+
+tools/forest-cost.py 在 0.4.22 開發站固定南側相機，於同一個 JS 工作中重畫場景，以讀回單像素等待結束。每個條件先畫兩次，再計算五次的中位數。只有開發站診斷暫時修改林帶材質、繪製範圍與陰影參與狀態，結束前恢復設定。測的是同步整幀耗時，非 GPU 計時器。後續的預寫深度試作啟動時間與最後恢復樣本可能重疊，該組不可作為獨立基準。
+
+|條件|中位數 ms|
+|---|---:|
+|完整畫面|1001.3|
+|停用近樹投影|1020.5|
+|停用近樹接收陰影|921.8|
+|兩者皆停用|890.3|
+|兩者皆停用且近樹只畫木質結構|585.0|
+|隱藏近樹|440.6|
+|恢復原狀|1288.1|
+
+未觀察到只移除投影就能顯著改善。未啟用陰影的兩組對照中，移除枝葉和蕨葉後少 305.3 ms，包含幾何、透明度取樣與重疊像素，不能單獨歸因於某個 GPU 階段。故保留動態投影及接收陰影。frond-area.mjs 逐三角形對照兩版母版。木質結構頂點相同，各材質三角形數相同。闊葉與針葉的枝簇幾何表面積分別縮小 22.4% 及 31.1%，不含透視縮放與透明裁切，並非螢幕重疊量或幀率。
+
+### 重現
+
+在獨立目錄啟動 fcbfb28 舊站 5424 和修訂版 5426。舊站目錄含對應的 Node 依賴。預寫深度試作如需重播，於另一份 fcbfb28 副本套用 prepass.patch，再以 frame-profile.py --timber 執行。正式包不含開發介面。
+
+```sh
+d=docs/evidence/v0423
+url=http://127.0.0.1:5426
+python tools/forest-cost.py http://127.0.0.1:5424 "$d/isolation.json"
+node tools/frond-area.mjs /tmp/old423 "$d/area.json"
+python tools/range.py "$d/final" "$url" --orchard --foliage --outline --timber
+python tools/range.py "$d/fallback" "$url" --orchard --foliage --outline --timber --study --no-msaa
+python tools/range.py "$d/unculled" "$url" --orchard --foliage --outline --timber --study --all-timber
+python tools/spray-proof.py
+python tools/timber-play.py "$d/play" "$url"
+python tools/frame-profile.py "$url" "$d/profile.json" --timber
+python tools/offline.py ../Dreamscape-0.4.23.html
+python tools/measure.py ../Dreamscape-0.4.23.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.23-gallery.html --0423
+```
+
+### 實際操作與回歸
+
+- 844 × 500 Chromium 觸控模擬從示範園開園，進入漫遊，滑動 628 px 轉向園界，推動及放開搖桿，Z 由 59 至 60.057，確認停止。返回管理後恢復原鏡位。已檢視 play 目錄四張截圖。
+- 切換多重取樣覆蓋率後，試作版夜間最低 Alpha 163，拱門外最低 174，部分樹木透出網頁底色。保留 alpha/dark.png 與 alpha/trail3.png 供重現。修正採 RGB 取來源、Alpha 保留目的值，並將畫布不透明檢查加入 tools/spray-proof.py。接收陰影及投影仍啟用。
+- 最初比較所有機位的提交量，北側發現闊葉樹由 21 棵近樹中的一棵被額外剔除。枝簇伸展範圍改變後，北側送出 20 棵，少 1,654 個三角形。保留原陰影量。另用 --all-timber 關閉主畫面的近樹視錐剔除，強制提交 22 棵。兩張畫面逐像素一致。驗證程式對此鏡位另查強制重繪證據與三角形差，其他機位保留原全部數量檢查。
+- 修訂版 26 組四倍 MSAA 固定機位、5 組強制無 MSAA 相容性機位以及北側全樹版的 Alpha 皆為 255。無 MSAA 不使用覆蓋率，點紋仍可見。12 組遠景與上版逐像素一致。南側孤立高反差像素 9,192 → 1,415，北側 9,908 → 2,292。量測定義為亮度比上下左右四個鄰點都高或都低超過 25/255，不排除細枝及葉面亮點，僅用於找出取樣紋理。已檢視兩組修正前後、四個方位、黃昏與夜間；枝簇局部仍偏平，夜間細部較難辨識。
+
+### 844 × 390 百人效能
+
+林下開發站暖機五幀後，量測 24 幀。每個版本單次量測，訪客數略有差異。以下皆為 Chromium SwiftShader，並非 iPhone 實機。
+
+|方案|訪客|幀間隔中位數 ms|平均 FPS|
+|---|---:|---:|---:|
+|0.4.22|121–129|1046.25|0.942|
+|預寫深度試作|120–127|1235.40|0.802|
+|第一輪枝葉|121–128|968.40|1.028|
+|修訂並修復畫布 Alpha|120–128|1008.95|0.988|
+
+修訂版最長幀間隔 1569.9 ms。第一輪與修訂版除取樣外亦調整了樹葉和蕨葉，不能單獨歸因。差距不足以證明真機加速。未通過手機 30 FPS 驗收。
+
+獨立 HTML 省電管理，125 建物，121–129 名遊客，15.08 秒 19 幀，平均 1.26 FPS，P95 1016.6 ms。圖集於 390 × 844 觸控模擬，81 張解碼、17 組切換、滑桿與頁寬檢查通過。未執行遠端 CI、全園完整回歸及發布。
+
 # 0.4.22 · 園界立體林帶 · 2026-12-25
 
 本機 art/coast04，基準 8596956。原始檔 docs/evidence/v0422。Node 24.22.3，npm ci --offline --ignore-scripts --no-audit、npm test、npm run build 通過。56 項無失敗或跳過。新增固定種子、幾何、接地、UV 邊距及切換權重檢查。主程式仍觸發 Vite 500 kB 警告。ZIP 與 dist 逐檔位元組核對通過。
