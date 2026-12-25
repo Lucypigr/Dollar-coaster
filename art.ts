@@ -1,3 +1,4 @@
+import { awning, joinAwning, tideLift } from "./awning.ts";
 import { steps, stepZ, stepLevel, front as towerFront } from "./aurora.ts";
 import { painted, strand, blanket, embroidery } from "./laurel.ts";
 import { compactRigid } from "./compact.ts";
@@ -623,48 +624,8 @@ const leafForm = blade([
 const bloom = floret();
 // Ring profiles sweep a common axis. Cloth falls in a catenary between ribs.
 function canopy(g, y, r, c) {
-  const profile = [
-    [0.05, 0.23],
-    [0.17, 0.186],
-    [0.32, 0.087],
-    [0.61, -0.095],
-    [0.84, -0.169],
-    [1, -0.18],
-    [0.99, -0.245],
-  ];
+  g.add(awning(y, r, c === mint));
   for (let i = 0; i < 16; i++) {
-    const verts = [],
-      indices = [];
-    for (let row = 0; row < profile.length; row++) {
-      const [rad, h] = profile[row];
-      for (let j = 0; j <= 6; j++) {
-        const a = (tau * (i + j / 6)) / 16;
-        const dip =
-          Math.sin((j * Math.PI) / 6) * rad * (row === 6 ? 0.068 : 0.018);
-        verts.push(
-          r * rad * Math.sin(a),
-          y + r * (h - dip),
-          r * rad * Math.cos(a),
-        );
-        if (row && j) {
-          let v = verts.length / 3 - 1;
-          indices.push(v - 8, v - 7, v, v - 8, v, v - 1);
-        }
-      }
-    }
-    const geo = new T.BufferGeometry();
-    geo.setAttribute("position", new T.Float32BufferAttribute(verts, 3));
-    geo.setIndex(indices);
-    geo.computeVertexNormals();
-    const back = geo.clone(),
-      idx = back.index;
-    for (let j = 0; j < idx.count; j += 3) {
-      const first = idx.getX(j);
-      idx.setX(j, idx.getX(j + 1));
-      idx.setX(j + 1, first);
-    }
-    back.computeVertexNormals();
-    for (const side of [geo, back]) mesh(g, side, i % 2 ? cream : c);
     let a = (i * tau) / 16;
     const pt = (rad, h) => [
       r * Math.sin(a) * rad,
@@ -2948,7 +2909,21 @@ export function model(b: Building) {
       n = types[k][4],
       rot = group(g);
     drum(g, coral, 0, h / 2, 0, 1.12, h, 0.75);
-    canopy(rot, h, k === 3 ? 5 : 4.3, k === 3 ? coral : mint);
+    if (k === 5) {
+      // Load path from the raised crown into the rotating hub. The lower
+      // clevises stay at their existing height and keep the original sweep.
+      lathe(rot, navy, 0, h - 0.51, 0, [
+        [0.99, 0], [1.04, 0.21], [0.88, 0.32], [0.61, 0.66],
+        [0.45, 1.85], [0.34, 2.18], [0.24, 2.43],
+      ]);
+      for (let j = 0; j < 8; j++) {
+        const a = (j * tau) / 8;
+        const pt = (r, y) => [r * Math.sin(a), y, r * Math.cos(a)];
+        bar(rot, navy, pt(0.72, h - 0.12), pt(3.14, h + tideLift - 0.66), 0.063);
+      }
+      drum(rot, gold, 0, h + 0.25, 0, 0.64, 0.095, 0.61);
+      canopy(rot, h + tideLift, 4.3, mint);
+    } else canopy(rot, h, 5, coral);
     if (k === 3) {
       // The concentric stationary steps stay outside the moving turntable.
       for (const [radius, h] of [
@@ -3152,6 +3127,7 @@ export function model(b: Building) {
     let lastTime = NaN,
       lastSlide = NaN;
     batch(rot, true);
+    joinAwning(rot);
     tick = (t, acc = 0) => {
       const moving = t !== lastTime;
       let sliding = false;

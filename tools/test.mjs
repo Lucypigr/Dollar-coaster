@@ -3516,3 +3516,71 @@ test("stationary instance union respects opposing faces, matrix updates and LOD 
   draw(full);
   draw(full);
 });
+
+test("embroidered rotating awnings share fabric by style and meet at all sixteen seams", async () => {
+  const { awning } = await import("../awning.ts");
+  const { model } = await import("../art.ts");
+  const materials = new Set();
+  for (const [y, radius, tide] of [[5, 5, false], [9, 4.3, true]]) {
+    const panel = awning(y, radius, tide);
+    const { geometry, material } = panel;
+    materials.add(material);
+    assert.equal(awning(y, radius, tide).material, material);
+    assert.equal(material.side, T.DoubleSide);
+    assert.equal(geometry.index.count, 2304 * 3);
+    const { position: p, normal, uv } = geometry.attributes;
+    for (let i = 0; i < p.count; i++) {
+      assert.ok(Math.abs(new T.Vector3().fromBufferAttribute(normal,i).length()-1)<1e-5);
+      assert.ok(uv.getX(i)>0 && uv.getX(i)<1);
+      assert.ok(uv.getY(i)>0 && uv.getY(i)<=1);
+    }
+    for (let i = 0; i < 16; i++) {
+      for (let j = 0; j < 10; j++) {
+        const a = new T.Vector3().fromBufferAttribute(p, i*90+j*9+8);
+        const b = new T.Vector3().fromBufferAttribute(p, ((i+1)%16)*90+j*9);
+        assert.ok(a.distanceTo(b)<1e-5);
+      }
+    }
+    const ride=model(make(tide?5:3,0,0));
+    const canopy=ride.root.getObjectByName("Sunline awning");
+    assert.equal(canopy.material,material);
+    assert.equal(canopy.parent,ride.root.getObjectByName("rotor-frame").parent);
+    const before=canopy.parent.rotation.y;
+    ride.tick(ride.duration*.35);
+    assert.notEqual(canopy.parent.rotation.y,before);
+  }
+  assert.equal(materials.size,2);
+});
+
+test("Tide canopy stays above the swept suspension and pivot caps at both LODs", async () => {
+  const { model } = await import("../art.ts");
+  const ride = model(make(5, 0, 0));
+  const roof = ride.root.getObjectByName("Sunline awning");
+  const pins = ride.root.getObjectByName("suspension");
+  assert.equal(pins.parent,roof.parent);
+  const hem = () => {
+    const {position,uv}=roof.geometry.attributes;
+    let low=Infinity;
+    for(let i=0;i<position.count;i++)if(uv.getX(i)>0)low=Math.min(low,position.getY(i));
+    assert.ok(Number.isFinite(low));
+    return low;
+  };
+  const matrix = new T.Matrix4(), point = new T.Vector3();
+  for(const distance of [2,70]){
+    ride.detail(distance);
+    const bottom=hem();
+    const vertices=pins.geometry.attributes.position;
+    let top=-Infinity;
+    for(let f=0;f<=120;f++){
+      ride.tick(ride.duration*f/120);
+      for(let n=0;n<pins.count;n++){
+        pins.getMatrixAt(n,matrix);
+        for(let i=0;i<vertices.count;i++){
+          top=Math.max(top,point.fromBufferAttribute(vertices,i).applyMatrix4(matrix).y);
+        }
+      }
+    }
+    console.log({distance,bottom,top,clearance:bottom-top});
+    assert.ok(bottom-top>.1);
+  }
+});

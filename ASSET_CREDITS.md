@@ -214,3 +214,7 @@ stair.ts 的輪艙腳步曲線與 transfer.ts 的直梯定位為本專案原創�
 ### 0.4.53 · 花磚大道
 
 原創鋪面圖案和材質程式，來源為 paving.ts。沿用專案的 Three.js、finishes.ts 雜訊與 lantern.ts 路燈照明。未新增外部素材、付費服務或授權義務。
+
+### 0.4.57 月桂與卷浪篷布
+
+專案原創。母版為 awning.ts 的 jacquard、awning 與 joinAwning，飛椅上部支撐由 art.ts 建模。以 Canvas 2D 路徑繪製葉片、浪花、織線、羅盤和滾邊，種子 153。兩種 1024 × 1024 sRGB 圖集在首次使用時建立，使用 mipmap。Three.js、共用材質與授權沿用本專案。無外部圖檔、付費服務或新增第三方授權。

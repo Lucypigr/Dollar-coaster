@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { tideLift } from "./awning.ts";
 import { roadLayer } from "./paving.ts";
 import { arrival } from "./arrival.ts";
 import { entrance } from "./entrance.ts";
@@ -190,12 +191,12 @@ function highlights() {
   for (const b of park.items) {
     if (!b.k || b.k > 6) continue;
     const r = types[b.k][1] * 2;
-    const add = (x, y, z, c = amber) => {
+    const add = (x, y, z, c = amber, intensity = 3.2) => {
       let p = new T.Vector3(x, y, z)
         .applyAxisAngle(new T.Vector3(0, 1, 0), b.a)
         .add(new T.Vector3(b.x, b.h, b.z));
       pts.push(...p.toArray());
-      colors.push(...new T.Color(c).multiplyScalar(3.2).toArray());
+      colors.push(...new T.Color(c).multiplyScalar(intensity).toArray());
     };
     if (b.k <= 6) {
       for (let i = -3; i <= 3; i++)
@@ -212,12 +213,13 @@ function highlights() {
     if ([3, 5].includes(b.k))
       for (let i = 0; i < 36; i++) {
         let a = (i * Math.PI) / 18,
-          w = b.k === 3 ? 5.14 : 4.47;
+          w = b.k === 3 ? 5.02 : 4.32;
         add(
           w * Math.sin(a),
-          b.k === 3 ? 4 : 8.17,
+          b.k === 3 ? 4 : 8.17 + tideLift,
           w * Math.cos(a),
           i % 2 ? amber : rose,
+          1.25,
         );
       }
     if (b.k === 1) {
@@ -974,7 +976,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.56",
+    "夢境樂園 · 0.4.57",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1470,7 +1472,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.56",
+        version: "0.4.57",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

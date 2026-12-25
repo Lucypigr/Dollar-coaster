@@ -38,7 +38,18 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0456" in sys.argv:
+if "--0457" in sys.argv:
+    root=Path("docs/evidence/v0457")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.57　／　月桂木馬與潮汐飛椅</p><p>旋轉篷布加入月桂枝、卷浪與羅盤繡紋。飛椅篷架抬高 1.1 公尺，讓吊桿轉軸能在篷下擺動。比較圖取自同一組遊戲鏡位。</p></header>"""
+    for k,title in [(3,'月桂木馬'),(5,'潮汐飛椅')]:
+        views=[('外側','edge-0'),('俯視','roof-0'),('乘坐','seat-0'),('黃昏','edge-1'),('夜晚','edge-2')]
+        pair(title,'選擇視角再拖動滑桿。乘坐畫面使用座位鏡頭，飛椅朝外看到園景。','0.4.56','0.4.57',[(label,f'base457/{k}-{suffix}-380.png',f'woven/{k}-{suffix}-380.png') for label,suffix in views])
+        body+=f'<p>模擬週期的 36% 到 42%，13 張連續實際渲染依模擬時間播放。影片不代表手機實測幀率。</p><video controls muted loop playsinline style="width:100%" src="{data(root/f"rotor{k}.mp4","video/mp4")}"></video>'
+    strip('觸控搭乘','從示範園選擇設施後實際點按搭乘。',[('木馬上車','riders/board3'),('木馬乘坐','riders/seat3'),('飛椅上車','riders/board5'),('飛椅乘坐','riders/seat5')])
+    strip('本機試玩','由入口走入園內，檢查直向與橫向操作。',[('園內','inside'),('入口','first'),('直向','portrait'),('開園','live-park'),('選單','live-menu')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0456" in sys.argv:
     root=Path("docs/evidence/v0456")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.56　／　晴灣島・固定鏡頭繪製</p><p>120 名遊客，四種視角。比較同一畫面中啟用與停用重複物件背面剔除的差異。這次的目標是保留相同畫面，同時減少送出的三角形。</p></header>"""
     pair('石拱門間接光','同一鏡位只切換第二組 UV 的間接光強度。注意柱頭下緣和拱圈內側，夜間差異較小。','關閉','開啟',[(t,'gi/'+k+'-off.png','gi/'+k+'-on.png') for t,k in [('白天','day'),('黃昏','dusk'),('夜間','night')]])
