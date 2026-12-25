@@ -88,6 +88,8 @@ function combine(parts: any[], far: boolean) {
     a.applyMatrix4(m.matrix);
     a.deleteAttribute("uv");
     const n = a.attributes.position.count;
+    const tint = a.getAttribute("tint");
+    a.deleteAttribute("tint");
     const values = finish(m.material.color.getHex());
     const params = new Uint8Array(n * 3),
       colors = new Float32Array(n * 3);
@@ -96,6 +98,10 @@ function combine(parts: any[], far: boolean) {
       params[i + 1] = Math.round(values[1] * 255);
       params[i + 2] = values[2] * 85;
       m.material.color.toArray(colors, i);
+      if (tint) {
+        const intensity = tint.getX(i / 3);
+        for (let j = 0; j < 3; j++) colors[i + j] *= intensity;
+      }
     }
     a.setAttribute("finish", new T.BufferAttribute(params, 3, true));
     a.setAttribute("color", new T.BufferAttribute(colors, 3));

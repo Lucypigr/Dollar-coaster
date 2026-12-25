@@ -1,3 +1,4 @@
+import { bill, face, coiffure, knot, capCrown } from "./portrait.ts";
 import {
   reach,
   grip,
@@ -238,12 +239,11 @@ function outfit(scene: T.Scene, i: number) {
     20,
   );
   drum(body, skin, 0, 1.37, 0, 0.092, 0.16, 0.092, 10);
-  ball(body, skin, 0, 1.558, 0.015, 0.181, 0.212, 0.184);
-  ball(body, cut, 0, 1.674, -0.025, 0.201, 0.143, 0.202);
-  ball(body, cut, 0, 1.586, -0.084, 0.19, 0.182, 0.134);
+  mesh(body, face(), skin).userData.distant = face(true);
+  mesh(body, coiffure(i), cut).userData.distant = coiffure(i, true);
   ball(body, pants, 0, 0.774, 0, 0.224, 0.12, 0.143);
   for (const side of [-1, 1]) {
-    ball(body, skin, 0.17 * side, 1.546, 0.01, 0.035, 0.058, 0.036);
+    ball(body, skin, 0.181 * side, 1.538, 0.013, 0.035, 0.049, 0.033);
     ball(body, 0x32202a, 0.062 * side, 1.551, 0.185, 0.016, 0.025, 0.012);
     mesh(
       body,
@@ -297,19 +297,62 @@ function outfit(scene: T.Scene, i: number) {
       );
     }
   }
-  ball(body, skin, 0, 1.505, 0.194, 0.026, 0.032, 0.023);
+  ball(body, skin, 0, 1.509, 0.194, 0.021, 0.024, 0.019);
   const smile = new T.QuadraticBezierCurve3(
-    new T.Vector3(-0.041, 1.474, 0.174),
-    new T.Vector3(0, 1.442, 0.186),
-    new T.Vector3(0.041, 1.474, 0.174),
+    new T.Vector3(-0.041, 1.474, 0.187),
+    new T.Vector3(0, 1.439, 0.184),
+    new T.Vector3(0.041, 1.474, 0.187),
   );
   mesh(body, new T.TubeGeometry(smile, 7, 0.006, 5), 0x713733);
   if (i === 0 || i === 3)
     ball(body, 0x9c5227, 0, 1.075, -0.193, 0.193, 0.235, 0.104);
   if (i === 1 || i === 4) {
-    ball(body, shirts[(i + 1) % 5], 0, 1.747, 0, 0.218, 0.124, 0.225);
-    ball(body, shirts[(i + 1) % 5], 0, 1.689, 0.156, 0.216, 0.022, 0.184);
-  } else if (i === 2) ball(body, cut, 0, 1.782, -0.14, 0.113, 0.112, 0.123);
+    mesh(body, capCrown(), shirts[(i + 1) % 5]).userData.distant =
+      capCrown(true);
+    ball(body, lining, 0, 1.849, 0, 0.025, 0.013, 0.025).userData.nearOnly =
+      true;
+    mesh(body, bill(), shirts[(i + 1) % 5]).userData.distant = bill(true);
+    const badge = mesh(
+      body,
+      new T.CircleGeometry(0.041, 20),
+      0xfff1c9,
+      0,
+      1.745,
+      0.216,
+    );
+    badge.rotation.x = -0.44;
+    badge.userData.nearOnly = true;
+    const star = new T.Shape();
+    for (let j = 0; j < 10; j++) {
+      const r = j % 2 ? 0.014 : 0.032,
+        a = (j * Math.PI) / 5;
+      if (!j) star.moveTo(0, r);
+      else star.lineTo(-r * Math.sin(a), r * Math.cos(a));
+    }
+    star.closePath();
+    const patch = mesh(
+      body,
+      new T.ShapeGeometry(star),
+      lining,
+      0,
+      1.745,
+      0.218,
+    );
+    patch.rotation.x = -0.44;
+    patch.userData.nearOnly = true;
+  } else if (i === 2) {
+    mesh(body, knot(), cut).userData.distant = knot(true);
+    const band = mesh(
+      body,
+      new T.TorusGeometry(0.107, 0.012, 6, 32),
+      lining,
+      0,
+      1.733,
+      -0.13,
+    );
+    band.rotation.x = 0.91;
+    band.userData.nearOnly = true;
+  }
   cloth(
     arm,
     shirt,

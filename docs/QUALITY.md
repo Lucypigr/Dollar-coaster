@@ -1,3 +1,25 @@
+# 0.4.27 · 遊客頭部與模式提示 · 2026-12-25
+
+art/coast04 基準 f550c88。Node 24.22.3，沿用既有鎖檔與依賴。npm test 通過 63 項，0 失敗、0 跳過。新增兩種精度九組曲面閉合、索引方向、體積、色階、法線與邊界檢查。npm run build 完成型別檢查與 Vite 建置，主程式超過 500 kB 警告仍在。ZIP 逐檔對照 dist。證據目錄 docs/evidence/v0427。
+
+## 近景修訂
+
+在兩個 Vite 站對 f550c88 和候選執行 python tools/guest-portraits.py 開發站網址 輸出目錄。old、study、final 各 24 張。Chromium SwiftShader 844 × 500 觸控模擬，正式渲染器與遊客模型，固定步道上五位遊客與相機。水平距離 0.86 m 各拍正面、側面及後方。初稿呈現齒狀後頸、耳朵被遮與過厚帽簷，修訂版重塑髮際線、微調五官、收束盤髮並加上曲面帽簷與星章。仍屬風格化角色，肩帶、衣料與手臂動作有改善空間。
+
+python tools/guest-check.py docs/evidence/v0427 核對三輪鏡頭矩陣、光照時間、繪製數及遠景影像。compare.log 依序為鏡位、繪製數、舊版、初稿、修訂版的三角形數及最終差額。白天、黃昏與夜間 2.85 m 各增加 10476 三角形，17 m 增加 1452，37 m 不變。24 個角度的繪製次數均相同。37 m 鏡頭有樹木遮擋，另以 node tools/guest-bands.mjs 加上前版絕對路徑檢查步行及乘坐變換、37 m 網格索引和頂點屬性。五人近距離步行從 21926 至 32402 三角形，乘坐從 28766 至 39242，近距離人群成本增加，仍需實機密集視角測試。
+
+python tools/ship-view.py 開發站網址 docs/evidence/v0427/full --full -.18。刻意配置其他 13 名遊客，保留玩家第一席視點。與 v0426/full 比較靠站、上仰和俯視，髮圈與後頸可辨識，前方旅客仍占部分視野。這三張為固定時刻，與正常觸控搭乘分開記錄。
+
+## 點按當下的提示
+
+python tools/guest-hud.py 開發站網址 輸出目錄。舊版加 --baseline。676 × 400 Chromium 觸控模擬，閉園後按漫遊、返回管理、選取飛椅再搭乘、返回管理。在按鈕 click 冒泡到 document 當下讀取文字。舊版 0/4 符合當前模式，新版 4/4。main.ts 在 enter 及返回管理時同步呼叫 hud，不改動原本每 240 ms 更新的背景節奏。計時訊息與量測依舊優先。
+
+初次複測在等待「搭乘」時逾時，見 early-tap.log。提示已在按鈕處理時改變，測試原先在提示切換後立即用鏡頭座標定位設施，可能早於管理鏡頭回復。改為另外等候俯視鏡頭高度回復後再投影設施位置，保留原始點擊當下的提示斷言。另以 RIDES=6、PARK_URL 和 RIDE_DIR 執行 python tools/rides.py，844 × 500 觸控選取海盜船、搭乘、鏡頭移動與返回通過。本版未重錄完整週期。
+
+## 效能與圖集
+
+python tools/measure.py ../Dreamscape-0.4.27.html docs/evidence/v0427/bench。844 × 390，Chromium SwiftShader 省電管理視角，匯入合成存檔。125 建物、122–128 人，15.083 秒共 18 幀，1.19 fps，P95 1016.7 ms，105 次繪製，240310 個三角形。管理視角大量採用遠景代理，結果無法推論密集步道近拍與 iPhone 30 fps。python tools/sunline.py ../Dreamscape-0.4.27-gallery.html --0427 產出圖集。390 × 844 觸控模擬核對 111 張圖片解碼、17 區切換、比較滑桿和頁寬。
+
 # 0.4.26 · 船身初始視線 · 2026-12-25
 
 art/coast04 接續 8e547e8。Node 24.22.3，npm test 62 項通過，0 失敗與跳過。npm run build 通過，保留 Vite 主程式超過 500 kB 警告。Web 壓縮檔已與建置目錄逐檔比對。證據見 docs/evidence/v0426。

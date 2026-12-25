@@ -2051,3 +2051,48 @@ test("swing landing LOD preserves each tread and brass lip through zoom hysteres
     }
   }
 });
+test("guest head surfaces stay closed, finite and correctly wound in both detail levels", async () => {
+  const { coiffure, face, capCrown, knot, bill } = await import(
+    "../portrait.ts"
+  );
+  for (const build of [
+    face,
+    capCrown,
+    bill,
+    knot,
+    ...Array.from({ length: 5 }, (_, i) => (mid) => coiffure(i, mid)),
+  ]) {
+    const near = build(false),
+      mid = build(true);
+    assert(mid.index.count < near.index.count);
+    for (const geo of [near, mid]) {
+      const { position: p, normal: n, tint } = geo.attributes;
+      assert.equal(p.count, tint.count);
+      assert(n.array.every(Number.isFinite));
+      assert(tint.array.every((x) => x > 0 && x <= 1.4));
+      const edges = new Map(),
+        a = new T.Vector3(),
+        b = new T.Vector3(),
+        c = new T.Vector3();
+      let volume = 0;
+      const ix = geo.index.array;
+      for (let j = 0; j < ix.length; j += 3) {
+        a.fromBufferAttribute(p, ix[j]);
+        b.fromBufferAttribute(p, ix[j + 1]);
+        c.fromBufferAttribute(p, ix[j + 2]);
+        volume += a.dot(b.cross(c)) / 6;
+        for (let t = 0; t < 3; t++) {
+          const x = ix[j + t],
+            y = ix[j + ((t + 1) % 3)],
+            key = x * p.count + y;
+          assert(!edges.has(key));
+          edges.set(key, y * p.count + x);
+        }
+      }
+      assert(volume > 0);
+      for (const rev of edges.values()) assert(edges.has(rev));
+      geo.computeBoundingBox();
+      assert(geo.boundingBox.max.y < 1.89 && geo.boundingBox.min.y > 1.3);
+    }
+  }
+});

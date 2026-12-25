@@ -199,3 +199,9 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 ### 0.4.26 · 海盜船初始視線
 
 保留 main.ts 的 enter 初始轉頭及玩家自由拖曳。以第一席為基準，水平 −0.18、俯仰 0.085 弧度。視線應通過兩根吊桿之間。不要移動座位、刪去相鄰乘客或取消近距離結構。回退至 8e547e8 可取回原始朝向。指定視點研究見 docs/evidence/v0426/full，tools/harbour.py 和 tools/sail.py 的舊朝向保留供原版重現。未來調整頭部造型需重拍滿載三姿態與正常搭乘流程。
+
+### 0.4.27 · 五款遊客頭部
+
+回復基準 f550c88。母版 portrait.ts 的 face、coiffure、knot、capCrown 與 bill 以公尺建立，頭部前方為 +Z。頭髮使用有分線的封閉曲面，盤髮朝後上方收束，帽簷頂底分面且有包邊。亮暗變化為原色乘上頂點色係數，沿用 art.ts 的共用材質和遊客批次。不可把頂點色當作光照烘焙。近景保留眉毛、瞳孔亮點、帽章、髮圈與髮束走向。保留五種配色與座位錨點。中景採簡化環列，極遠沿用舊代理。
+
+每次修訂在同一視高與光照檢查眉眼、嘴角、頭髮後緣、髮髻與帽簷。另用滿載第一席核對靠站、抬升與俯視，不可放大髮髻侵占中央視線。docs/evidence/v0427/study 是初稿，final 才是本輪候選。保留 tools/guest-portraits.py、guest-check.py、guest-bands.mjs、guest-hud.py 和 ship-view.py。近景效能應另以擁擠步道與搭乘人數驗證，勿從管理視角推定。

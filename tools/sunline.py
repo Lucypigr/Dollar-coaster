@@ -38,7 +38,19 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0426" in sys.argv:
+if "--0427" in sys.argv:
+    root=Path("docs/evidence/v0427")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.27　／　晴灣島的訪客</p><p>從入口步道靠近遊客，或在海盜船上看看同行的乘客。下方的五位訪客在同一位置排開，讓你拖曳滑桿比對頭部、髮型和帽子。近拍為遊戲內固定姿勢測試。</p></header>"""
+    names=["側分","黃帽","盤髮","短髮","紅帽"]
+    for yaw,view in [('0','正面'),('1.15','側面'),('3.14','後方')]:
+        pair("步道近拍 · "+view,"鏡頭距離 86 公分。觀察眼睛、眉毛、帽簷、髮束及後頸。","0.4.26","0.4.27",[(label,f"old/{i}-{yaw}-0.86-0",f"final/{i}-{yaw}-0.86-0") for i,label in enumerate(names)])
+    pair("從初稿到修訂","後頸輪廓、髮髻收束與帽子的弧度。","初稿","修訂",[(label,f"study/{i}-{y}-0.86-0",f"final/{i}-{y}-0.86-0") for label,i,y in [("帽簷",1,1.15),("徽章",4,0),("髮髻",2,3.14),("額前",0,0)]])
+    pair("光線與距離","入口步道上的五人組。37 公尺鏡位受樹林遮擋，另以網格與實例資料檢查遠景。","0.4.26","0.4.27",[(label+str(d)+" m",f"old/2-0.25-{d}-{i}",f"final/2-0.25-{d}-{i}") for i,label in enumerate(["日　","暮　","夜　"]) for d in [2.85,17,37]])
+    pair("海盜船上","第一席固定朝向，其他十三位乘客就座。","0.4.26","0.4.27",[(label,f"../v0426/full/{t}--0.18",f"full/{t}--0.18") for label,t in [("停靠",0),("上仰",.45),("俯視",.55)]])
+    strip("觸控複測","676 × 400 檢查提示，844 × 500 從示範園搭乘。",[("乘坐提示","final/hint"),("登船","rides/board6"),("啟動","rides/seat6"),("百人管理視角 · 軟體渲染","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0426" in sys.argv:
     root=Path("docs/evidence/v0426")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.26　／　星河海盜船</p><p>從示範園點選左側海盜船，再按「搭乘」。起始視線朝向兩根吊桿之間，拖曳仍可自由轉頭。</p></header>"""
     pair("滿載時的視線","同一座位與同一船身姿態。指定滿載的模型測試，省略玩家自己的身體。拖曳滑桿比較前後版本。","舊朝向","新朝向",[(title,f"full/{t}-0.78",f"full/{t}--0.18") for title,t in [("靠站",0),("上仰",.45),("俯視",.55)]])

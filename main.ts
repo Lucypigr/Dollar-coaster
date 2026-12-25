@@ -500,6 +500,7 @@ function dock() {
           speed = paused;
           $("#pad").hidden = true;
           reset();
+          hud();
         },
         "primary",
       ),
@@ -769,6 +770,7 @@ function enter(id) {
   tilt = ride === 2 ? -0.15 : ride === 5 ? -0.08 : ride === 6 ? 0.085 : 0;
   $("#pad").hidden = !!id;
   dock();
+  hud();
 }
 function validate(s) {
   if (
@@ -972,7 +974,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.26",
+    "夢境樂園 · 0.4.27",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1454,7 +1456,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.26",
+        version: "0.4.27",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",
