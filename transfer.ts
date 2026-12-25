@@ -1,3 +1,4 @@
+import { railAngle, stepAt, type Flight } from "./stair.ts";
 import { apronHeight, landing } from "./dock.ts";
 import { dwell } from "./station.ts";
 import { stile } from "./gate.ts";
@@ -82,8 +83,17 @@ export function transition(
   const stride = lastDepth + 1.65 + 0.71 * (rows - rank - 1);
   const velocity = 2.85;
   const through = departing ? stride / (velocity * duration) : 0.87 * 0.22;
-  const join = departing ? through + 1.02 / (duration * velocity) : through;
+  const join =
+    departing && b.k !== 5 ? through + 1.02 / (duration * velocity) : through;
   const floor = 0.36;
+  const gateAngle = Math.atan2(gate, r - 1.65);
+  const seatAngle = Math.atan2(seat.x, seat.z);
+  const turnAngle = Math.atan2(
+    Math.sin(seatAngle - gateAngle),
+    Math.cos(seatAngle - gateAngle),
+  );
+  const approachEnd = 0.54;
+  const apron = 4.34;
   function path(p: Vector3, u: number) {
     if (u < through) {
       const ratio = u / through;
@@ -118,6 +128,26 @@ export function transition(
     const v = MathUtils.clamp((u - join) / (0.87 - join), 0, 1);
     if (u < join)
       return p.set(gate, floor, r - 1.65 - (u - through) * duration * velocity);
+    if (b.k === 5) {
+      // Travel across the concentric steps, then turn on the flat upper
+      // landing. Keep the original gate lanes and service window.
+      const across = Math.min(1, v / approachEnd);
+      const arc = MathUtils.clamp((v - approachEnd) / (1 - approachEnd), 0, 1);
+      const distance = MathUtils.lerp(
+        Math.hypot(gate, r - 1.65),
+        apron,
+        across,
+      );
+      const angle =
+        railAngle(gateAngle, turnAngle, stepAt(distance)) +
+        0.915 * turnAngle * arc * arc * (2 - arc);
+      const radius = distance - 0.34 * arc;
+      return p.set(
+        Math.sin(angle) * radius,
+        0.35 + 0.01 * (1 - across),
+        Math.cos(angle) * radius,
+      );
+    }
     if (b.k === 2) {
       p.set(
         gate * (1 - v),
@@ -182,12 +212,29 @@ export function transition(
     );
   }
   // The approach and return use the same landing, even at split exits.
-  if (b.k === 5)
-    walk.y += apronHeight(Math.hypot(walk.x, walk.z)) - landing.base;
+  let stairs: Flight | undefined;
+  if (b.k === 5) {
+    const radius = Math.hypot(walk.x, walk.z);
+    walk.y += apronHeight(radius) - landing.base;
+    const weight =
+      MathUtils.smoothstep(radius, 4.35, 4.63) *
+      (1 - MathUtils.smoothstep(radius, 7.96, 8.31));
+    if (weight > 0 && t >= through && t < 0.85)
+      stairs = {
+        q: stepAt(radius),
+        gate: gateAngle + b.a,
+        turn: turnAngle,
+        x: b.x,
+        z: b.z,
+        base: b.h,
+        up: entering,
+        weight,
+      };
+  }
   const blend = MathUtils.smoothstep(t, 0.85, 1);
   walk.lerp(seat, blend);
   actor.position.copy(toWorld(walk, b));
   actor.rotation.set(0, b.a + facing + (entering ? 0 : Math.PI), 0);
   actor.quaternion.slerp(turn, blend);
-  return { pose: t <= 0 ? "queue" : t >= 1 ? "ride" : "walk", blend };
+  return { pose: t <= 0 ? "queue" : t >= 1 ? "ride" : "walk", blend, stairs };
 }

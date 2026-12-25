@@ -1,3 +1,31 @@
+# 0.4.29 · 潮汐飛椅分腳踏階 · 2026-12-25
+
+art/coast04，基準 053a790。Node 24，npm test 通過 66 項，失敗與跳過均為 0。新增左右轉向及上下行的承重腳鎖定、骨長與接點測試。npm run build 通過，主 JS 774.32 kB 仍有分包警告。ZIP 已核對 dist 內容。詳見 docs/evidence/v0429。
+
+## 重現方式與範圍
+
+將 053a790 解至獨立目錄 OLD 並安裝相同鎖檔依賴。使用新版工具執行以下檢查。兩個 Vite 站台分別執行在 5435 和 5436。掃描器用共用且未改動的 dock.ts 和 sim.ts，分別載入兩版 art、transfer 和 crowd。
+
+```sh
+node tools/stair-scan.mjs "$OLD" --baseline
+node tools/stair-scan.mjs "$PWD"
+node tools/steps.mjs
+node tools/hold.mjs "$OLD"
+node tools/transfer-check.mjs "$OLD"
+python tools/stair-film.py http://127.0.0.1:5435 /tmp/old-stairs
+python tools/stair-film.py http://127.0.0.1:5436 /tmp/new-stairs
+RIDES=5 PARK_URL=http://127.0.0.1:5436 RIDE_DIR=/tmp/rides python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.29.html
+python tools/measure.py ../Dreamscape-0.4.29.html /tmp/bench429
+python tools/sunline.py ../Dreamscape-0.4.29-gallery.html --0429
+```
+
+每條路線將轉乘進度等分 600 段，只取角色半徑位於 4.85–7.73 m 的樣本，讀回兩腳實例矩陣及鞋面、鞋底頂點，以各頂點下方階高計算全體最小間距。12 席、共用入口與三種出口各在 3 m 及 18 m 重複。舊版 10068 筆中，5187 筆穿入超過 5 mm、3541 筆兩腳都離地超過 20 mm，最深穿入 124.94 mm。新版 13098 筆皆有腳落在 4 mm 內，最小間距約 1.5 mm，穿入與雙腳懸空均為零。樣本數受路徑在階梯區的停留時間影響。沒有檢查鞋底三角面內部、護欄、平地銜接或乘客間碰撞。
+
+704 × 420 Chromium 單人受控時間取樣，已看過舊版與新版上下樓各 25 幀的縮圖和部分放大畫面。50 組鏡頭矩陣及轉乘進度相同。首輪拍攝結束後測試程式未解除時鐘覆寫，取空陣列出錯，修正後重拍兩版。MP4 以每秒 8 幀編碼，實際步頻仍偏快。觸控模擬 844 × 500 經開園、選取、搭乘、相機移動與返回管理通過。乘坐截圖接近發車，未涵蓋完整運轉週期。
+
+844 × 390 省電管理離線版，Chromium SwiftShader，合成存檔 122–130 人，15.20 秒共 22 幀，1.45 fps、P95 833.3 ms。這個測試未達 30 fps，無法推論 iPhone 表現或改版效益。390 × 844 觸控圖冊檢查通過，68 張圖片可解碼，13 組切換與滑桿、4 段影片起播和頁面寬度正常。尚待全園回歸、CI、實機及美術確認。
+
 # 0.4.28 · 人群視野裁切與步道避讓 · 2026-12-25
 
 art/coast04 接續 d0c6c4d。Node 24.22.3，沿用鎖檔與離線安裝的依賴。npm test 65 項通過，0 失敗或跳過。新增反轉相機、邊界球、膚色對位、投影數量、清空批次及兩向路緣、暫停和模擬獨立性檢查。第一次 npm run build 出現 TS2339，Foot 與推斷的物件聯集缺少沿路方向欄位，已補上 Foot 型別註記並重跑測試和建置，保留 first-build.log。Vite 主程式超過 500 kB 警告仍在。部署壓縮檔已與 dist 逐檔核對。證據在 docs/evidence/v0428。

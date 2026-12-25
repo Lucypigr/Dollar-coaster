@@ -2183,3 +2183,50 @@ test("walkers open a lane on either axis without changing routes, crossing the c
     }
   }
 });
+test("flying-chair shoes hold each tread through stance with connected knees", async () => {
+  const { Object3D, Vector3 } = await import("three");
+  const { railAngle, stairSolver } = await import("../stair.ts");
+  const { treadHeight, treadRadius, landing } = await import("../dock.ts");
+  const solve = stairSolver(),
+    actor = new Object3D();
+  for (const up of [true, false])
+    for (const turn of [-3, 0, 3])
+      for (let i = 0; i <= 10; i++) {
+        let planted;
+        for (const offset of [-0.48, 0, 0.48]) {
+          const q = i + offset,
+            gate = 1.8,
+            angle = railAngle(gate, turn, q),
+            radius = treadRadius(q) + landing.run / 2;
+          actor.position.set(
+            8 + radius * Math.sin(angle),
+            0,
+            -4 + radius * Math.cos(angle),
+          );
+          actor.rotation.set(0, angle + (up ? Math.PI : 0), 0);
+          const legs = solve(
+            { q, gate, turn, x: 8, z: -4, base: 0.42, up, weight: 1 },
+            actor,
+          );
+          const foot = new Vector3(0, -0.393, 0.052).applyMatrix4(
+            legs[i % 2].shoe,
+          );
+          assert(Math.abs(foot.y - 0.42 - treadHeight(i) - 0.0015) < 1e-6);
+          if (planted) assert(foot.distanceTo(planted) < 1e-6);
+          planted = foot;
+          for (const leg of legs) {
+            assert(
+              new Vector3(0, -0.35, 0)
+                .applyMatrix4(leg.thigh)
+                .distanceTo(new Vector3().setFromMatrixPosition(leg.calf)) <
+                1e-6,
+            );
+            assert(
+              new Vector3(0, -0.275, 0)
+                .applyMatrix4(leg.calf)
+                .distanceTo(leg.ankle) < 1e-6,
+            );
+          }
+        }
+      }
+});

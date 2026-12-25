@@ -38,7 +38,17 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0428" in sys.argv:
+if "--0429" in sys.argv:
+    root=Path("docs/evidence/v0429")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.29　／　潮汐飛椅的十級台階</p><p>先看腳跟，再看鞋尖越過銅邊的瞬間。左右為同一座位、鏡頭及轉乘進度。路徑調整後，遊客會在不同時間抵達每一階。</p></header>"""
+    for title,key in [('上樓','enter'),('下樓','exit')]:
+        pair(title,"固定遊戲時鐘，單人共用出入口。每段取 25 幀，以每秒 8 幀慢放，不代表裝置速度。","0.4.28","0.4.29",[(f"第 {i+1} 幀",f"old/{key}-{i:02}",f"final/{key}-{i:02}") for i in [4,8,12,16,20]])
+        for label,file in [('新版',key),('舊版','old-'+key)]:
+            body+=f'<h2>{title}　／　{label}</h2><video controls playsinline preload="metadata" style="width:100%" src="{data(root/(file+".mp4"),"video/mp4")}"></video>'
+    strip("實際操作","觸控模擬下從示範園搭乘飛椅。百人管理畫面使用合成存檔。",[("上座","rides/board5"),("搭乘","rides/seat5"),("管理","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0428" in sys.argv:
     import json
     root=Path("docs/evidence/v0428")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.28　／　迎面而來的遊客</p><p>點「漫遊」，沿大門步道往人群走。第一組是在遊戲中載入 120 人測試存檔後按住 W 步行。兩次實際行走取樣點相差約 10 公分，遊客進度略有不同。</p></header>"""

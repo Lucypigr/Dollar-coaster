@@ -1,3 +1,4 @@
+import { stairSolver, type Flight } from "./stair.ts";
 import { crowdView } from "./crowd-view.ts";
 import { bill, face, coiffure, knot, capCrown } from "./portrait.ts";
 import {
@@ -431,13 +432,15 @@ function outfit(scene: T.Scene, i: number) {
     ],
     10,
   ).userData.nearOnly = true;
+  const calf = shin.clone(),
+    shoe = new T.Group();
   // Woven tongue and crossing laces sit on top of the inclined instep.
-  const tongue = box(shin, lining, 0, -0.307, 0.112, 0.072, 0.009, 0.065);
+  const tongue = box(shoe, lining, 0, -0.307, 0.112, 0.072, 0.009, 0.065);
   tongue.rotation.x = 0.248;
   tongue.userData.nearOnly = true;
   for (let j = 0; j < 3; j++) {
     const lace = box(
-      shin,
+      shoe,
       0xfff7e6,
       0,
       -0.296 - j * 0.0045,
@@ -452,7 +455,7 @@ function outfit(scene: T.Scene, i: number) {
   // Sole, welt and upper are separate profiles. Flat bottom is 393 mm
   // below the knee at rest, with a narrowed heel and raised toe box.
   cloth(
-    shin,
+    shoe,
     0x25363e,
     [
       [-0.393, 0.078, 0.129, 0.051],
@@ -462,7 +465,7 @@ function outfit(scene: T.Scene, i: number) {
     12,
   );
   cloth(
-    shin,
+    shoe,
     0xfff5d6,
     [
       [-0.37, 0.088, 0.141, 0.052],
@@ -474,7 +477,7 @@ function outfit(scene: T.Scene, i: number) {
     12,
   );
   cloth(
-    shin,
+    shoe,
     lining,
     [
       [-0.293, 0.075, 0.083, 0.002],
@@ -482,6 +485,7 @@ function outfit(scene: T.Scene, i: number) {
     ],
     12,
   );
+  shin.add(...shoe.children.map((m) => m.clone()));
   return {
     far: form(scene, far),
     resting: form(scene, resting),
@@ -492,14 +496,39 @@ function outfit(scene: T.Scene, i: number) {
 
     thigh: form(scene, thigh, 320),
     shin: form(scene, shin, 320),
+    calf: form(scene, calf, 320),
+    shoe: form(scene, shoe, 320),
   };
 }
 
 export function createCrowd(scene: T.Scene) {
+  const solveStairs = stairSolver();
+  const rest = new T.Quaternion(),
+    end = new T.Quaternion(),
+    a = new T.Vector3(),
+    b = new T.Vector3(),
+    blended = new T.Matrix4(),
+    unit = new T.Vector3(1, 1, 1);
+  function blendLast(
+    m: T.InstancedMesh,
+    base: T.Matrix4,
+    goal: T.Matrix4,
+    w: number,
+  ) {
+    if (w >= 1) {
+      m.setMatrixAt(m.count - 1, goal);
+      return;
+    }
+    a.setFromMatrixPosition(base).lerp(b.setFromMatrixPosition(goal), w);
+    rest.setFromRotationMatrix(base).slerp(end.setFromRotationMatrix(goal), w);
+    m.setMatrixAt(m.count - 1, blended.compose(a, rest, unit));
+  }
   const outfits = shirts.map((_, i) => outfit(scene, i));
   for (const o of outfits) {
     o.upper.name = "rider-upper";
     o.shin.name = "lower-leg";
+    o.calf.name = "stair-calf";
+    o.shoe.name = "stair-shoe";
   }
   const { left, right, point } = hands(scene);
   const meshes = [
@@ -566,13 +595,20 @@ export function createCrowd(scene: T.Scene) {
       rideKind = 0,
       identity?: object,
       service = 0,
+      stairs?: Flight,
     ) {
       const o = outfits[index % 5],
         sitting = blend;
-      const walk =
+      let walk =
         state === "walk"
           ? Math.sin(time * 8.9 + index * 1.73) * (1 - blend)
           : 0;
+      if (stairs)
+        walk = T.MathUtils.lerp(
+          walk,
+          (stairs.up ? 1 : -1) * Math.sin(Math.PI * stairs.q),
+          stairs.weight,
+        );
       const distance = actor.position.distanceToSquared(camera);
       const near = distance < (low ? 26 : 35) ** 2;
       const middle =
@@ -594,6 +630,7 @@ export function createCrowd(scene: T.Scene) {
             T.MathUtils.lerp(1, Math.cos(seatedPitch), blend));
       }
       actor.position.y += 0.035 * Math.abs(walk);
+      const legs = stairs && near ? solveStairs(stairs, actor) : null;
       actor.updateMatrix();
       upright.copy(actor.matrix);
       if (sitting)
@@ -659,8 +696,11 @@ export function createCrowd(scene: T.Scene) {
             (horse ? -0.56 : -0.94) * blend + d * walk * 0.44,
           );
         const swing = (horse ? -0.66 : -seatedPitch) * blend - d * walk * 0.52;
+        const thigh = part(o.thigh),
+          shin = part(legs ? o.calf : o.shin);
+        const pose = legs?.[d < 0 ? 0 : 1];
         add(
-          part(o.thigh),
+          thigh,
           upright,
           (0.108 + (horse ? 0.044 * blend : 0)) * d,
           0.773,
@@ -669,8 +709,9 @@ export function createCrowd(scene: T.Scene) {
           horse ? 0.62 * d * blend : 0,
         );
         knee.copy(world);
+        if (pose) blendLast(thigh, world, pose.thigh, stairs!.weight);
         add(
-          part(o.shin),
+          shin,
           knee,
           0,
           -0.35,
@@ -678,6 +719,12 @@ export function createCrowd(scene: T.Scene) {
           (horse ? 0.74 : seatedPitch) * blend + Math.max(0, -d * walk) * 0.52,
           horse ? -0.62 * d * blend : 0,
         );
+        if (pose) {
+          blendLast(shin, world, pose.calf, stairs!.weight);
+          const shoe = part(o.shoe);
+          shoe.count++;
+          blendLast(shoe, world, pose.shoe, stairs!.weight);
+        }
       }
     },
     finish(camera?: T.Camera) {
