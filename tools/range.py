@@ -27,7 +27,10 @@ with sync_playwright() as pw:
    renderer.renderBufferDirect=function(camera,scene,g,m,obj,group){
     if(obj.isInstancedMesh){
      let name=obj.name==='Maple branchlets'?'tips':obj.material.bumpScale===.023?'wood':obj.children.some(c=>c.name==='Maple branchlets')?'core':null;
-     if(g.attributes.patchOrigin)name='ridge'
+     if(g.attributes.patchOrigin){
+      name='ridge'
+      audit.cards=(audit.cards||0)+obj.count
+     }
      if(m.isMeshLambertMaterial&&!m.map&&obj.instanceMatrix.count===4500)name='grass'
      if(name){
       const key=(camera===cam?'eye':'sun')+name
@@ -54,7 +57,7 @@ with sync_playwright() as pw:
       refresh(cam.position.distanceTo(first.root.position))
     }
   }
-  window.snap=()=>new Promise((resolve,reject)=>{
+  window.snap=(lossless)=>new Promise((resolve,reject)=>{
     const guard=setTimeout(()=>reject(new Error("no rendered camera frame")),30000)
     const {renderer}=debugPark(),draw=renderer.render
     let count=0
@@ -65,7 +68,7 @@ with sync_playwright() as pw:
       this.render=draw
       this.getContext().finish()
       clearTimeout(guard)
-      resolve(this.domElement.toDataURL("image/jpeg",.95))
+      resolve(this.domElement.toDataURL(lossless?"image/png":"image/jpeg",.95))
     }
   })
  }""")
@@ -127,6 +130,9 @@ with sync_playwright() as pw:
  if '--foliage' in sys.argv:
   assert '--orchard' in sys.argv
   views=[('crest',[-35,52,101,0,4,26,0]),('edge',[0,2.1,60,0,4,93,0]),('slope',[83,22,8,0,1,3,0]),('rim',[8.9,1.74,36.95,8,4,36,0])]+views
+ if '--outline' in sys.argv:
+  assert '--foliage' in sys.argv
+  views[2:2]=[('turn'+str(i),[0,2.1,60,1.5+i*1.5,4,93,0]) for i in range(4)]
  if '--shops' in sys.argv:
   views=[
    ('gelato',[-6.1,1.74,34.6,-8,2.32,28,0]),
@@ -158,8 +164,9 @@ with sync_playwright() as pw:
   if len(sys.argv)>3 and not any(arg.startswith('--') for arg in sys.argv[3:]) and name not in sys.argv[3:]: continue
   p.evaluate("n=>shot(n)",n)
   # Read pixels in the same animation frame, before the WebGL buffer clears.
-  img=p.evaluate("snap()")
-  (out/(name+'.jpg')).write_bytes(base64.b64decode(img.split(',')[1]))
+  lossless="--outline" in sys.argv
+  img=p.evaluate("v=>snap(v)",lossless)
+  (out/(name+('.png' if lossless else '.jpg'))).write_bytes(base64.b64decode(img.split(',')[1]))
   frames.append(dict(name=name,**p.evaluate("window.frameAudit")))
   print(name,flush=True)
  assert not errors,errors

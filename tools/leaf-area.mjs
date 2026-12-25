@@ -3,6 +3,8 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 import * as T from "three";
+import { woodlandCard } from "../outline.ts";
+const trim = process.argv.includes("--outline");
 import { ridgeBatch } from "../visibility.ts";
 const source = JSON.parse(fs.readFileSync(process.argv[2])),
   dir = process.argv[3];
@@ -33,7 +35,7 @@ function area(poly) {
 }
 const groups = source.groups
   .filter((g) => g.poses)
-  .map((g) => {
+  .map((g, groupIndex) => {
     const count = g.poses.length / 16;
     const geo = new T.PlaneGeometry(1, 1);
     geo.setAttribute(
@@ -43,7 +45,8 @@ const groups = source.groups
     const mesh = new T.InstancedMesh(geo, new T.MeshLambertMaterial(), count);
     mesh.instanceMatrix.array.set(g.poses);
     for (let i = 0; i < count; i++) mesh.setColorAt(i, new T.Color(i, 1, 1));
-    return { poses: g.poses, mesh, update: ridgeBatch(mesh) };
+    const card = woodlandCard(groupIndex === 1);
+    return { poses: g.poses, mesh, update: ridgeBatch(mesh), card };
   });
 const projection = new T.Matrix4().fromArray(source.projection);
 const rows = cameras.map((c) => {
@@ -53,13 +56,15 @@ const rows = cameras.map((c) => {
     frustum = new T.Frustum().setFromProjectionMatrix(clip);
   let before = 0,
     after = 0,
-    drawn = 0;
-  for (const { poses, mesh, update } of groups) {
+    drawn = 0,
+    trimTris = 0;
+  for (const { poses, mesh, update, card } of groups) {
     update(clip, frustum, eye);
     const visible = new Set();
     for (let i = 0; i < mesh.count; i++)
       visible.add(mesh.instanceColor.getX(i));
     drawn += mesh.count;
+    trimTris += (mesh.count * card.index.count) / 3;
     for (let j = 0; j < poses.length; j += 16) {
       const model = new T.Matrix4().fromArray(poses, j);
       const { x, y, z } = new T.Vector3().setFromMatrixPosition(model);
@@ -80,11 +85,32 @@ const rows = cameras.map((c) => {
           [-0.5, 1],
         ].map(([u, v]) => new T.Vector4(u, v - drop, 0, 1).applyMatrix4(p)),
       );
+      if (trim) {
+        if (visible.has(j / 16)) {
+          before += pixels;
+          const corners = Array.from(
+            { length: card.attributes.position.count },
+            (_, i) =>
+              new T.Vector4(
+                card.attributes.position.getX(i),
+                card.attributes.position.getY(i) - drop,
+                0,
+                1,
+              ).applyMatrix4(p),
+          );
+          for (let t = 0; t < card.index.count; t += 3)
+            after += area(
+              [0, 1, 2].map((i) => corners[card.index.getX(t + i)]),
+            );
+        }
+        continue;
+      }
       before += pixels;
       if (visible.has(j / 16)) after += pixels;
     }
   }
-  assert.equal(2 * drawn, c.eyeridge ?? 0);
+  assert.equal(trim ? trimTris : 2 * drawn, c.eyeridge ?? 0);
+  if (trim) assert.equal(drawn, c.cards ?? 0);
   return {
     name: c.name,
     drawn,

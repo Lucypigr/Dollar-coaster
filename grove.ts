@@ -1,3 +1,4 @@
+import { woodlandCard } from "./outline.ts";
 import { ridgeBatch } from "./visibility.ts";
 import { canopyDetails } from "./canopy.ts";
 import { mapleFork, mapleHeight } from "./maple.ts";
@@ -261,7 +262,7 @@ function ridge(forest, scene, evergreen) {
           "#include <normal_fragment_begin>\n normal=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));",
         );
   };
-  const geo = new T.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+  const geo = woodlandCard(evergreen);
   const uv = new T.InstancedBufferAttribute(
     new Float32Array(forest.length * 4),
     2,

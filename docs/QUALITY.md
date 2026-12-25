@@ -1,3 +1,24 @@
+# 0.4.20 · 林帶輪廓 · 2026-12-25
+
+本機 art/coast04 接續 fc886b5。證據位於 docs/evidence/v0420。Node 24.22.3，npm ci --offline --ignore-scripts --no-audit、npm test、npm run build 成功。54 項通過，無失敗或跳過。新增檢查涵蓋八種樹形的原圖範圍、外框、UV 與法線。主程式仍有 Vite 500 kB 警告。Web ZIP 已與 dist 核對。
+
+- 兩版各以 tools/range.py --orchard --foliage --outline 拍攝 844 × 500 PNG。合成舊檔含 97 棵楓樹，暫停且無遊客。15 組相機矩陣、草木批次、楓樹投影量、樹片張數與繪製呼叫一致。遠山樹片三角形合計 15,112 → 25,328，山脊全畫面三角形 249,710 → 251,186。
+- 重播含重疊、已裁出視窗外部分的投影面積。園界 4,763,314 → 3,394,663 px²，入口 863,894 → 618,146 px²。15 組合計減少 28.8%，含相鄰轉向，無法代表玩家時間分布、深度測試、片段耗時或 FPS。11 個既有視角的起始值均符合上版結果。
+- pixels.json 記錄 8 鄰接區塊，任一 RGB 通道差至少 16/255 即計入。單張最多 268 / 422,000 像素達此差距，最大連通區域 6 像素，最高單張平均絕對差 0.056073 / 255。山脊、園界和轉向局部放大未見連續缺枝。兩張未畫遠山樹片的畫面完全一致。不同三角形的邊界取樣仍可能造成閃爍，需要實機動態檢視。
+- 示範園近景五張風動 JPEG 每隔 0.35 秒取樣。解碼後各張與上版一致，相鄰張不同。Chromium 觸控模擬經營新局，楓樹旋轉、升高、放置、移動、存檔、拆除、復原、重讀均成功。重讀後座標 (0,28)，升高 0.25，方向 2。
+
+重播時從專案根目錄執行。矩陣源自 efdcae6 未剔除林帶的 tools/leaf-source.py 擷取資料。
+
+```sh
+d=docs/evidence/v0420
+gzip -dc "$d/matrices.json.gz" >/tmp/sunline-matrices.json
+node tools/leaf-area.mjs /tmp/sunline-matrices.json "$d" --outline
+python tools/outline-proof.py "$d"
+python tools/sunline.py ../Dreamscape-0.4.20-gallery.html --0420
+```
+
+Chromium SwiftShader 844 × 390 省電管理，125 建物、123–130 人，15.55 秒 21 幀，1.35 FPS，P95 816.6 ms。前版 1.31 FPS，訪客數與執行環境有變動，不能推論加速。手機 30 FPS 未驗。圖集初次打包混入兩組非林帶圖集，已限定兩套林帶且略過空白列。390 × 844 觸控模擬確認 73 圖解碼，15 組切換、滑桿及寬度皆正常。
+
 # 0.4.19 · 林帶與風動 · 2026-12-25
 
 本機 art/coast04，基準 efdcae6。原始輸出於 docs/evidence/v0419。

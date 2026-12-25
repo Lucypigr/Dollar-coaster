@@ -159,3 +159,7 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 - 以樹片水平軸和高度計算六個裁切平面的可見範圍，預留 2 cm。側視角餘弦小於 0.30 時，branchCoverage 最高約 0.365，小於材質 alphaTest 0.42。修改材質時須同步核對門檻。相機矩陣不變時略過重算，只有可見清單有差異的區段才更新實例屬性。
 - 以 python tools/range.py 輸出目錄 開發站網址 --orchard --foliage 分別生成 old、final，另以 --gust 生成 old-wind、breeze。python tools/leaf-proof.py docs/evidence/v0419 核對圖像、草叢、陰影和風動時序。基準 efdcae6。
 - python tools/leaf-source.py 舊版開發站網址 /tmp/forest.json 擷取完整圖集覆蓋率、投影和實例矩陣。node tools/leaf-area.mjs /tmp/forest.json docs/evidence/v0419 在 Node 重播候選相機，核對提交數和齊次裁切後的投影面積。保留每個圖集四個變體的非零像素邊界聯集，不以全圖平均透明度直接裁切。面積估算不代表 GPU 計時。
+
+### 林帶輪廓與取樣保護 · 0.4.20
+
+保留 grove.ts 的隨機序列與兩組四象限圖集。outline.ts 輪廓以 512 × 640 的單一象限為座標，原圖頂端起算。每 40 列合併所有變體的非零 alpha 水平範圍，左右至少預留 12 像素。重畫樹種時需重取範圍，不能僅沿用舊數據。此檢查只涵蓋原始解析度。另須比對遠近縮圖、逆光樹梢與轉向邊緣。若出現斷枝或整片跳動，可由 fc886b5 還原矩形樹片並保留視錐剔除。

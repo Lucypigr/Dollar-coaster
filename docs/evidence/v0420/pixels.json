@@ -1,0 +1,202 @@
+[
+  {
+    "name": "crest",
+    "mae": 0.040992,
+    "changed": 19864,
+    "strong": 268,
+    "max": 143,
+    "largest": 6,
+    "box": [
+      807,
+      193,
+      810,
+      198
+    ]
+  },
+  {
+    "name": "cross",
+    "mae": 0.002171,
+    "changed": 1029,
+    "strong": 15,
+    "max": 82,
+    "largest": 1,
+    "box": [
+      784,
+      138,
+      785,
+      139
+    ]
+  },
+  {
+    "name": "dusk",
+    "mae": 0.001074,
+    "changed": 529,
+    "strong": 8,
+    "max": 65,
+    "largest": 1,
+    "box": [
+      784,
+      138,
+      785,
+      139
+    ]
+  },
+  {
+    "name": "edge",
+    "mae": 0.056073,
+    "changed": 39845,
+    "strong": 221,
+    "max": 209,
+    "largest": 4,
+    "box": [
+      137,
+      155,
+      138,
+      159
+    ]
+  },
+  {
+    "name": "lane",
+    "mae": 0.008882,
+    "changed": 3771,
+    "strong": 54,
+    "max": 114,
+    "largest": 4,
+    "box": [
+      806,
+      260,
+      808,
+      264
+    ]
+  },
+  {
+    "name": "night",
+    "mae": 0.000586,
+    "changed": 371,
+    "strong": 3,
+    "max": 35,
+    "largest": 1,
+    "box": [
+      784,
+      138,
+      785,
+      139
+    ]
+  },
+  {
+    "name": "overhead",
+    "mae": 0.025266,
+    "changed": 13033,
+    "strong": 108,
+    "max": 143,
+    "largest": 2,
+    "box": [
+      806,
+      30,
+      808,
+      32
+    ]
+  },
+  {
+    "name": "reverse",
+    "mae": 0.017783,
+    "changed": 12874,
+    "strong": 67,
+    "max": 117,
+    "largest": 1,
+    "box": [
+      439,
+      105,
+      440,
+      106
+    ]
+  },
+  {
+    "name": "rim",
+    "mae": 0.0,
+    "changed": 0,
+    "strong": 0,
+    "max": 0,
+    "largest": 0,
+    "box": []
+  },
+  {
+    "name": "slope",
+    "mae": 0.032408,
+    "changed": 14452,
+    "strong": 188,
+    "max": 120,
+    "largest": 2,
+    "box": [
+      164,
+      106,
+      165,
+      108
+    ]
+  },
+  {
+    "name": "turn0",
+    "mae": 0.051521,
+    "changed": 38260,
+    "strong": 204,
+    "max": 143,
+    "largest": 2,
+    "box": [
+      676,
+      42,
+      677,
+      44
+    ]
+  },
+  {
+    "name": "turn1",
+    "mae": 0.053849,
+    "changed": 38353,
+    "strong": 218,
+    "max": 148,
+    "largest": 4,
+    "box": [
+      196,
+      237,
+      197,
+      241
+    ]
+  },
+  {
+    "name": "turn2",
+    "mae": 0.048829,
+    "changed": 33986,
+    "strong": 213,
+    "max": 213,
+    "largest": 3,
+    "box": [
+      490,
+      18,
+      491,
+      21
+    ]
+  },
+  {
+    "name": "turn3",
+    "mae": 0.051822,
+    "changed": 37945,
+    "strong": 208,
+    "max": 208,
+    "largest": 2,
+    "box": [
+      240,
+      29,
+      241,
+      31
+    ]
+  },
+  {
+    "name": "under",
+    "mae": 0.0,
+    "changed": 0,
+    "strong": 0,
+    "max": 0,
+    "largest": 0,
+    "box": []
+  }
+]

@@ -1809,3 +1809,45 @@ test("ridge culling keeps sunken silhouettes, tint and atlas ownership through t
   }
   assert.ok(reduced > 0 && empty > 0);
 });
+test("both woodland silhouettes include all measured atlas bands, match UVs and have no reversed faces", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { outline, woodlandCard } = await import("../outline.ts");
+  const { atlases } = JSON.parse(
+    readFileSync(
+      new URL("../docs/evidence/v0419/coverage.json", import.meta.url),
+    ),
+  );
+  for (const evergreen of [false, true]) {
+    const profile = outline(evergreen);
+    const bands = atlases[Number(evergreen)].bands;
+    assert.equal(bands.length, 16);
+    for (let y = 0; y <= 640; y++) {
+      const [l, r] = bands[Math.min(15, Math.floor(y / 40))];
+      if (l > r) continue;
+      const j = profile.findIndex(([row], i) => i > 0 && row >= y);
+      const [a, w] = profile[j - 1],
+        [b, v] = profile[j];
+      const half = w + ((v - w) * (y - a)) / (b - a);
+      assert.ok(
+        256 - half <= l - 12 && 256 + half >= r + 1 + 12,
+        JSON.stringify({ evergreen, y, l, r, half }),
+      );
+    }
+    const g = woodlandCard(evergreen),
+      { position: p, uv } = g.attributes;
+    for (let i = 0; i < p.count; i++) {
+      assert.equal(p.getX(i) + 0.5, uv.getX(i));
+      assert.equal(p.getY(i), uv.getY(i));
+    }
+    let size = 0;
+    for (let i = 0; i < g.index.count; i += 3) {
+      const [a, b, c] = [0, 1, 2].map((j) =>
+        new T.Vector3().fromBufferAttribute(p, g.index.getX(i + j)),
+      );
+      const cross = b.sub(a).cross(c.sub(a));
+      assert.ok(cross.z > 0);
+      size += cross.z / 2;
+    }
+    assert.ok(size > 0.5 && size < 0.8);
+  }
+});

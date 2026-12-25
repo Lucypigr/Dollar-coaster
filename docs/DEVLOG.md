@@ -127,3 +127,7 @@ Lucypigr/Dollar-coaster · art/coast04 · 基準 29b8534。lantern.ts 新增冰�
 ## 2026-12-25 · 晴灣島 0.4.19 本機美術候選
 
 Lucypigr/Dollar-coaster · art/coast04 · 基準 efdcae6。grove.ts、visibility.ts 與 main.ts 提前排除不可見的遠山樹片，保留原圖集與楓樹陰影。園界機位由 2,800 片降至 283 片，估算投影面積減少約 3.3%。53 項自動化測試、建置、11 組靜態與 5 組風動比較、觸控造景存讀通過。SwiftShader 白天 1.31 FPS。詳見 docs/evidence/v0419。手機、全園及主觀美術驗收待辦。未推送或部署，額外費用 NT$0。
+
+## 2026-12-25 · 晴灣島 0.4.20 · 遠山輪廓
+
+Lucypigr/Dollar-coaster，art/coast04 接續 fc886b5。兩種遠山樹片依八種樹形的透明邊界修整。保留原樹木、風動與陰影。15 組實拍投影面積合計減少 28.8%，闊葉樹每片增加四個三角形。見 docs/evidence/v0420、docs/QUALITY.md。54 項測試、建置、觸控楓樹造景及重讀通過。軟體渲染 123–130 人為 1.35 FPS，未驗證 iPhone。待改善林下樹幹與針葉層、全園回歸及玩家確認。自動審核未放行公開推送，未執行遠端 CI 或部署。

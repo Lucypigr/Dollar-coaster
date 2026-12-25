@@ -1,3 +1,7 @@
+# 晴灣島 0.4.20 本機候選
+
+art/coast04 接續 fc886b5。docs/QUALITY.md 記錄重播與畫面證據。下一步改善園界近距離看見的針葉層重複、樹幹缺乏表面紋理與樹根過渡，保護原有遠景、風動和建造流程。仍待遊客動作、全園回歸、iPhone 百人及玩家美術驗收。自動審核未放行公開推送，CI、部署和 Notion 待同步。
+
 # 晴灣島 0.4.19 本機候選
 
 art/coast04 接續 efdcae6。參閱 docs/QUALITY.md、docs/ART.md、docs/evidence/v0419。python tools/sunline.py ../Dreamscape-0.4.19-gallery.html --0419 重建對照頁。下輪依 coverage.json 的 16 段實測透明邊界評估林帶輪廓裁切，保護樹冠與樹幹、風動、山坡退讓與陰影。繼續處理近景植被、遊客過渡、手機效能及全園回歸。Q4 未通過，公開推送尚未獲放行。

@@ -5,6 +5,7 @@ root=Path("docs/evidence/v04")
 def data(path,mime="image/jpeg"):
     return "data:"+mime+";base64,"+base64.b64encode(path.read_bytes()).decode()
 def jpg(name):
+    if name.endswith(".png"):return data(root/name,"image/png")
     return data(root/(name+".jpg"))
 body="""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>夢境樂園 ｜ Sunline 04</title>
 <style>
@@ -37,7 +38,28 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0419" in sys.argv:
+if "--0420" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0420")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.20 美術候選　／　林帶輪廓</p><p>沿著園界看遠山。拖曳滑桿，檢查樹梢、枝葉空隙與林下的透光。兩版各拍攝 15 個固定視角，這裡選出其中六組。完整無損圖收錄在原始碼包。</p></header>"""
+    pair("從園界到山脊","844 × 500，97 棵楓樹的測試園區。兩版的樹木數量、位置與風動時間一致。","0.4.19","0.4.20",[(t,"old/"+n+".png","final/"+n+".png") for t,n in [('山脊','crest'),('園界','edge'),('側坡','slope'),('入口','lane'),('黃昏','dusk'),('夜間','night')]])
+    info=json.loads((root/"coverage.json").read_text())
+    body+='<h2>樹影外的空白</h2><p>金線是新的樹片外框。綠色顯示四種樹形每隔 40 像素合併的非透明範圍。左為闊葉樹，右為針葉樹。</p><div style="display:flex;gap:4%;max-width:520px">'
+    for atlas,profile in zip(info['atlases'][:2],[[(0,224),(352,240),(464,64),(640,48)],[(0,128),(640,256)]],strict=True):
+        points=' '.join(f'{256+s*w},{y}' for s in [-1,1] for y,w in profile[::-s])
+        body+='<svg width="48%" viewBox="0 0 512 640" style="background:#183b40">'
+        for i,(l,r) in enumerate(atlas['bands']):
+            if l>r:continue
+            body+=f'<rect x="{l}" y="{40*i}" width="{r-l+1}" height="39" fill="#478974"/>'
+        body+=f'<polygon points="{points}" fill="none" stroke="#ffd379" stroke-width="5"/></svg>'
+    body+='</div><p>15 個視角加總，樹片投影面積減少 28.8%。此值包含重疊，未扣除遮擋。闊葉樹每片由 2 增至 6 個三角形，手機幀率仍待量測。</p>'
+    strip("沿林帶轉向","逐格檢視轉向時的樹形。",[(f"角度 {i+1}",f"final/turn{i}.png") for i in range(4)])
+    strip("近景風動","示範園楓樹的五個連續時間取樣，間隔 0.35 秒。",[("%0.2f 秒"%(i*.35),"breeze/gust%d"%i) for i in range(5)])
+    strip("觸控造景","從經營新局放置、旋轉、抬高與移動楓樹，再拆除、復原並重新讀檔。",[(t,n) for t,n in [('放置','placed'),('移動','moved'),('拆除','removed'),('復原','restored'),('重讀','loaded')]])
+    strip("百人園區","844 × 390 省電模式，Chromium 軟體渲染。上版取自 0.4.19 的量測。",[('上版白天','../v0419/bench'),('本版白天','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0419" in sys.argv:
     import json
     root=Path("docs/evidence/v0419")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.19 美術候選　／　林帶與風動</p>
