@@ -198,3 +198,7 @@ stair.ts 的輪艙腳步曲線與 transfer.ts 的直梯定位為本專案原創�
 ### 0.4.48 · 2026-12-26
 
 極光塔中空承載環、弧形翼紋、檢修蓋、滑靴及燈罩為本專案原創。母版在 art.ts 的 auroraCarriage、auroraLights 與 model 的 k4 分支，材質沿用 finishes.ts。無新增外部素材、授權或費用。運轉影片由 tools/lift-review.py 的 WebGL 輸出編碼，未加音樂。
+
+### 0.4.49 · 極光塔固定站台與行走動作
+
+專案原創。art.ts 的木階、踏條、欄杆和月台沿用園區材質。aurora.ts、stair.ts、transfer.ts 與 crowd.ts 控制動作。使用 NumPy、SciPy 於離線產生路線資料，製作腳本為 tools/aurora-paths.py。未新增第三方素材或付費服務。

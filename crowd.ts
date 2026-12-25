@@ -604,7 +604,9 @@ export function createCrowd(scene: T.Scene) {
       if (stairs)
         walk = T.MathUtils.lerp(
           walk,
-          (stairs.up ? 1 : -1) * Math.sin(Math.PI * stairs.q),
+          (stairs.up ? 1 : -1) *
+            Math.sin(Math.PI * stairs.q) *
+            (1 - (stairs.towerRest ?? 0)),
           stairs.weight,
         );
       const distance = actor.position.distanceToSquared(camera);

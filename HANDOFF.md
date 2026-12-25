@@ -1,3 +1,9 @@
+# 晴灣島 0.4.49 本機候選
+
+art/coast04 接續 8026b36。示範園選極光塔搭乘，或從入口側觀察五級木階、月台和進出站動作。站台模型在 art.ts，路線、踏面與腳步見 aurora.ts、aurora-lanes.ts、transfer.ts、stair.ts、crowd.ts。97 項測試通過，重製流程見 docs/QUALITY.md 與 docs/evidence/v0449。尚未推送、執行遠端 CI 或更新正式站。Notion 待同步。
+
+接續檢查滿載六席遠端乘客的移動速度、四肢與欄杆間隙。維持四秒停靠段及座位配置。管理視角成本、iPhone 百人實測、全園美術與使用者驗收仍待完成。
+
 # 晴灣島 0.4.48 本機候選
 
 art/coast04 接續 bf1dc93。從示範園選極光塔搭乘，或由周圍觀察中空升降台、導軌、座位踏條及夜間塔燈。art.ts auroraCarriage 與 auroraLights 分別負責機件和燈座，main.ts 共用燈位。保留雙軌位置、座位和運轉時間。tools/lift-check.mjs 以近遠景保守掃掠 26 m 行程，1926 組六席世界矩陣符合舊版。94 項測試通過。證據見 docs/evidence/v0448 與 docs/QUALITY.md。

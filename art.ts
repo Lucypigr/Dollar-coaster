@@ -1,3 +1,4 @@
+import { steps, stepZ, stepLevel, front as towerFront } from "./aurora.ts";
 import { painted, strand, blanket, embroidery } from "./laurel.ts";
 import { compactRigid } from "./compact.ts";
 import { dwell, passenger } from "./station.ts";
@@ -2085,6 +2086,158 @@ function cabinVisibility(
     }
   };
 }
+// A fixed concourse, separate from the lift. The inner edge follows the
+// opening and the outer edge meets the straight stairs without a seam.
+function auroraStation(g: T.Group, exit: number) {
+  const { deck, run, count } = steps;
+  const front = towerFront,
+    lip = 2.81,
+    half = 4.92;
+  const panel = (
+    color: number,
+    outer: number,
+    inner: number,
+    top: number,
+    bottom: number,
+    square = false,
+  ) => {
+    const geo = new T.BufferGeometry(),
+      p: number[] = [],
+      indices: number[] = [];
+    for (let i = 0; i <= 192; i++) {
+      const a = (i * tau) / 192,
+        x = Math.sin(a),
+        z = Math.cos(a);
+      const r = square ? front / Math.max(Math.abs(x), Math.abs(z)) : outer;
+      p.push(x * r, top, z * r, x * inner, bottom, z * inner);
+      if (i) {
+        const n = 2 * i;
+        indices.push(n - 2, n, n + 1, n - 2, n + 1, n - 1);
+      }
+    }
+    geo.setAttribute("position", new T.Float32BufferAttribute(p, 3));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    mesh(g, geo, color);
+  };
+  panel(0x944c24, front, lip + 0.077, deck, deck, true);
+  panel(gold, lip + 0.077, lip, deck, deck);
+  panel(navy, lip, lip, deck, 0.26);
+  box(g, navy, 0, 0.75, -front + 0.04, 2 * front, 1.02, 0.08);
+  for (const side of [-1, 1]) {
+    const x = (side * (front + half)) / 2;
+    box(g, navy, x, 0.728, 0, half - front, 0.97, 2 * front);
+    box(g, 0x944c24, x, deck - 0.025, 0, half - front, 0.05, 2 * front);
+    for (let i = 0; i <= 6; i++) {
+      const z = front - 0.12 - (i * (2 * front - 0.24)) / 6;
+      drum(
+        g,
+        navy,
+        side * (half - 0.08),
+        deck + 0.46,
+        z,
+        0.046,
+        0.92,
+        0.046,
+        8,
+      );
+      drum(
+        g,
+        gold,
+        side * (half - 0.08),
+        deck + 0.85,
+        z,
+        0.061,
+        0.071,
+        0.061,
+        8,
+      ).userData.nearOnly = true;
+    }
+    for (const h of [0.43, 0.94])
+      box(
+        g,
+        h > 0.8 ? gold : mint,
+        side * (half - 0.08),
+        deck + h,
+        0,
+        0.076,
+        0.076,
+        2 * front - 0.12,
+      );
+  }
+  for (let i = -4; i <= 4; i++)
+    drum(
+      g,
+      navy,
+      i * 1.208,
+      deck + 0.46,
+      -front + 0.062,
+      0.046,
+      0.92,
+      0.046,
+      8,
+    );
+  for (const h of [0.43, 0.94])
+    box(
+      g,
+      h > 0.8 ? gold : mint,
+      0,
+      deck + h,
+      -front + 0.062,
+      2 * half - 0.08,
+      0.076,
+      0.076,
+    );
+  // Offset the copper nosing onto the riser so a planted foot lies flat.
+  for (let i = 1; i <= count; i++) {
+    const y = stepLevel(i),
+      z = stepZ(i);
+    const width = i === count ? 0.064 : run;
+    const centre = z + (run - width) / 2;
+    box(g, navy, 0, (y + 0.2) / 2, centre, half * 2, y - 0.24, width);
+    box(
+      g,
+      i % 2 ? 0xb45b30 : 0x944c24,
+      0,
+      y - 0.02 - (i === count ? 0.002 : 0),
+      centre,
+      half * 2,
+      0.04,
+      width,
+    );
+    box(g, gold, 0, y - 0.046, z + run / 2 + 0.004, half * 2, 0.026, 0.009);
+    if (i === count) continue;
+    for (const [x, paint] of [
+      [-0.71, mint],
+      [exit || 0.71, blue],
+    ]) {
+      box(g, paint, x, y - 0.105, z + run / 2 + 0.003, 1.12, 0.083, 0.009);
+      for (const offset of [-0.43, 0.43])
+        box(
+          g,
+          cream,
+          x + offset,
+          y - 0.105,
+          z + run / 2 + 0.009,
+          0.052,
+          0.078,
+          0.006,
+        ).userData.nearOnly = true;
+    }
+    for (let j = -5; j <= 5; j++)
+      box(
+        g,
+        0x613e27,
+        j * 0.83 + (i % 2 ? 0.22 : -0.22),
+        y + 0.0005,
+        z,
+        0.01,
+        0.002,
+        run - 0.006,
+      ).userData.nearOnly = true;
+  }
+}
+
 // One mounting schedule drives both the lens and its night-time halo.
 export const auroraSpan = 0.8;
 export function auroraLights(
@@ -2269,7 +2422,7 @@ function auroraCarriage(pad: T.Group) {
       const strip = box(
         pad,
         rubber,
-        ...radial(2.27 + j * 0.066, 0.264),
+        ...radial(2.27 + j * 0.066, 0.258),
         0.67,
         0.009,
         0.033,
@@ -2403,7 +2556,7 @@ export function model(b: Building) {
           r * 0.86,
           64,
         );
-        for (let f of k === 5 ? [0.82] : [0.82, 0.77, 0.44])
+        for (let f of k === 4 ? [] : k === 5 ? [0.82] : [0.82, 0.77, 0.44])
           ring(g, gold, r * f, 0.31, 0.05).rotation.x = Math.PI / 2;
       }
       const fences: T.Mesh[] = [];
@@ -3075,6 +3228,7 @@ export function model(b: Building) {
     };
   }
   if (k === 4) {
+    auroraStation(g, b.exitOffset);
     const span = auroraSpan;
     auroraLights((x, y, z, amber) => {
       const lamp = drum(

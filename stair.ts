@@ -1,3 +1,4 @@
+import { stepZ, stepLevel, route, type Crossing } from "./aurora.ts";
 import { MathUtils, Matrix4, Quaternion, Vector3, type Object3D } from "three";
 import { landing, treadHeight, treadRadius } from "./dock.ts";
 const { smoothstep, lerp, clamp } = MathUtils;
@@ -7,6 +8,8 @@ export const railAngle = (gate: number, turn: number, q: number) =>
   gate + 0.085 * turn * smoothstep(q, 0, 10);
 export type Flight = {
   wheelSlope?: number;
+  tower?: Crossing;
+  towerRest?: number;
   q: number;
   gate: number;
   turn: number;
@@ -67,6 +70,43 @@ function wheelTarget(
     f.z + z * ca - x * sa - 0.052 * Math.cos(out.angle),
   );
 }
+// Ascent and descent use the same tread centres. Raise the toe before
+// crossing a riser, delay forward swing until the sole clears its edge.
+const from = new Vector3(),
+  to = new Vector3();
+function towerTarget(
+  f: Flight,
+  d: number,
+  out: ReturnType<typeof leg>,
+  start: number,
+  t: number,
+) {
+  const n = start + 2 * smoothstep(t, 0.18, 0.82);
+  const a = f.gate;
+  const c = f.tower!;
+  route(out.ankle, c, n);
+  const facing = route(to, c, n + 0.06).sub(route(from, c, n - 0.06));
+  const straight = 1 - smoothstep(n, 5, 5.7);
+  const heading = Math.atan2(facing.x, facing.z);
+  const local =
+    heading +
+    straight * Math.atan2(Math.sin(heading), -Math.cos(heading)) +
+    (f.up ? 0 : Math.PI);
+  out.ankle.z = lerp(out.ankle.z, stepZ(n), straight);
+  const x = out.ankle.x + d * 0.108 * Math.cos(local) - 0.052 * Math.sin(local);
+  const z = out.ankle.z - d * 0.108 * Math.sin(local) - 0.052 * Math.cos(local);
+  const h =
+    stepLevel(start) +
+    (stepLevel(start + 1) - stepLevel(start)) * smoothstep(t, 0, 0.19) +
+    (stepLevel(start + 2) - stepLevel(start + 1)) * smoothstep(t, 0.18, 0.4) +
+    0.052 * Math.sin(Math.PI * t) ** 2;
+  out.angle = a + local;
+  out.ankle.set(
+    f.x + x * Math.cos(a) + z * Math.sin(a),
+    f.base + h + sole + 0.0015,
+    f.z + z * Math.cos(a) - x * Math.sin(a),
+  );
+}
 // At integer q the stance foot is centred on that tread. Halfway
 // between contacts both feet support the rider. Reverse the same arc
 // for descent so the heel clears the brass lip before lowering.
@@ -74,6 +114,7 @@ function target(f: Flight, d: number, out: ReturnType<typeof leg>) {
   const odd = d > 0 ? 1 : 0;
   const start = 2 * Math.floor((f.q + 0.5 - odd) / 2) + odd;
   const t = clamp(f.q - start - 0.5, 0, 1);
+  if (f.tower !== undefined) return towerTarget(f, d, out, start, t);
   if (f.wheelSlope !== undefined) return wheelTarget(f, d, out, start, t);
   const u = smoothstep(t, 0.15, 0.85);
   const n = start + 2 * u;
@@ -115,12 +156,14 @@ export function stairSolver() {
     const i0 = Math.floor(q);
     let y =
       f.base +
-      (f.wheelSlope === undefined
-        ? treadHeight(clamp(f.q, 0, 10)) + 0.694
-        : lerp(wheelHeight(i0), wheelHeight(i0 + 1), q - i0) +
-          0.666 -
-          0.023 * Math.abs(f.wheelSlope) +
-          0.009 * Math.cos(Math.PI * 2 * f.q));
+      (f.tower !== undefined
+        ? stepLevel(q) + 0.686 + 0.057 * (f.towerRest ?? 0)
+        : f.wheelSlope === undefined
+          ? treadHeight(clamp(f.q, 0, 10)) + 0.694
+          : lerp(wheelHeight(i0), wheelHeight(i0 + 1), q - i0) +
+            0.666 -
+            0.023 * Math.abs(f.wheelSlope) +
+            0.009 * Math.cos(Math.PI * 2 * f.q));
     for (const [i, l] of legs.entries()) {
       const side = 2 * i - 1;
       target(f, side, l);
@@ -128,6 +171,14 @@ export function stairSolver() {
         .set(0.108 * side, 0, 0)
         .applyQuaternion(actor.quaternion)
         .add(actor.position);
+      if (f.tower && f.towerRest) {
+        const w = f.towerRest;
+        l.ankle.x = lerp(l.ankle.x, l.hip.x, w);
+        l.ankle.z = lerp(l.ankle.z, l.hip.z, w);
+        l.ankle.y = lerp(l.ankle.y, f.base + stepLevel(5) + sole + 0.0015, w);
+        const turn = f.gate + f.tower.seat - l.angle;
+        l.angle += w * Math.atan2(Math.sin(turn), Math.cos(turn));
+      }
       const span = (l.hip.x - l.ankle.x) ** 2 + (l.hip.z - l.ankle.z) ** 2;
       y = Math.min(
         y,

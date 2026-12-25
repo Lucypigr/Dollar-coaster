@@ -3151,3 +3151,45 @@ test("Aurora night halos stay on the mast or crown", async () => {
   });
   assert.equal(lights, 62);
 });
+
+test("Aurora treads and stationary concourse meet the carriage across both LODs", async () => {
+  const { model, solid } = await import("../art.ts");
+  const { stepZ, stepLevel } = await import("../aurora.ts");
+  const ride = model(make(4, 0, 0));
+  ride.root.updateMatrixWorld(true);
+  const fixed = ride.root.children[0].children.find(m => m.material === solid);
+  const ray = new T.Raycaster(new T.Vector3(), new T.Vector3(0,-1,0));
+  function level(x,z) {
+    ray.ray.origin.set(x, 2, z);
+    return ray.intersectObject(fixed,false)[0].point.y;
+  }
+  for (const d of [3,80]) {
+    ride.detail(d);
+    for (const x of [-4.31,-.42,.42,4.31])
+      for (let i=1;i<=5;i++) assert.ok(Math.abs(level(x,stepZ(i))-stepLevel(i)) < .003);
+    for(let i=0;i<24;i++){
+      const a=i*Math.PI/12+.025;
+      assert.ok(Math.abs(level(3.01*Math.sin(a),3.01*Math.cos(a))-1.26)<.003);
+      assert.ok(level(2.72*Math.sin(a),2.72*Math.cos(a))<.4);
+    }
+  }
+});
+test("Aurora shoes clear the five risers, deck and grip strips", async () => {
+  const { scan } = await import("./tower-feet.mjs");
+  const rows=await scan(process.cwd());
+  for(const row of rows) for(const part of [row.steps,row.deck,row.sit]){
+    assert.ok(part.frames>0);
+    assert.equal(part.buried,0);
+    assert.equal(part.air,0);
+  }
+});
+test("Aurora entry and discharge separate all six load sizes at all gates", async()=>{
+  const {scan}=await import("./tower-spacing.mjs");
+  const rows=await scan(process.cwd());
+  assert.equal(rows.length,36);
+  for(const row of rows){
+    assert.ok(row.min>.6);
+    assert.ok(row.turn<.26);
+    assert.ok(row.speed<7);
+  }
+});

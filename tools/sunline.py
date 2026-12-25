@@ -38,7 +38,18 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0448" in sys.argv:
+if "--0449" in sys.argv:
+    root=Path("docs/evidence/v0449")
+    assert (root/'before/poses.json').read_bytes()==(root/'after/poses.json').read_bytes()
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.49　／　極光塔・上下客</p><p>觀察鞋底踏上五階木梯、穿過月台，再走到座位的過程。左側為舊版 0.4.48，右側為新版 0.4.49。</p></header>"""
+    body+=f'<h2>往返站台</h2><p>固定鏡頭與模擬時鐘，單人示範。上車和離站各取 21 張，每 0.2 秒一張，以每秒 5 張播放。遊戲效能另測。</p><video controls muted playsinline loop style="width:100%" src="{data(root/"station.mp4","video/mp4")}"></video>'
+    for way,title in [('enter','進站'),('exit','離站')]:
+        pair(title,'選擇時間點，拖動下方滑桿比較。','0.4.48','0.4.49',[(f'{i/5:.1f} 秒',f'before/{way}-{i:02d}',f'after/{way}-{i:02d}') for i in (0,4,7,9,13,16,19)])
+    strip('觸控搭乘','示範園選取極光塔後搭乘，升高後返回管理。',[('登乘','ride/board4'),('高處','ride/summit4'),('運轉','ride/seat4')])
+    strip('管理畫面','軟體渲染與觸控模擬。',[('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0448" in sys.argv:
     import json
     root=Path("docs/evidence/v0448")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.48　／　極光塔・升降承載環</p><p>從下方看兩側滑靴沿著銀色導軌升降。六個座位與中央塔柱之間保留空間。拖曳分界比較相同高度的兩版模型。</p></header>"""

@@ -1,3 +1,10 @@
+import {
+  stepLevel,
+  towerQ,
+  route,
+  crossing as towerCrossing,
+  distanceAt,
+} from "./aurora.ts";
 import { exits } from "./exits.ts";
 import { boarding } from "./boarding.ts";
 import {
@@ -43,6 +50,17 @@ export function queuePosition(p: Vector3, b: Building, j: number) {
       b,
     );
   }
+  if (b.k === 4) {
+    const z = 4.83 + Math.floor(j / 2) * 0.71;
+    return toWorld(
+      p.set(
+        -stile.shared + (j % 2 ? 1 : -1) * stile.lane,
+        z > 6 ? 0.11 - b.h : 0.32,
+        z,
+      ),
+      b,
+    );
+  }
   const split = b.exitOffset && b.k !== 3;
   const side = split ? ((j % 4) - 1.5) * 0.65 : -0.98 + (j % 2) * 0.56;
   const z = types[b.k][1] * 2 - 1.38 + Math.floor(j / (split ? 4 : 2)) * 0.63;
@@ -79,8 +97,16 @@ export function transition(
   const laurel = !entering && b.k === 3 && !!b.batch;
   const first = b.exitOffset === -4 ? 8 : b.exitOffset === 4 ? 1 : 0;
   const bay = (index - first + 10) % 10;
-  const side = laurel ? (bay > 0 && bay <= 5 ? 1 : -1) : index % 2 ? 1 : -1;
-  const row = Math.floor(index / 2);
+  // The nearest pair uses the gate first. Filter the angular order for
+  // partial loads without remapping the saved rider seat numbers.
+  const slot =
+    b.k === 4 && !entering
+      ? (b.exitOffset === -4 ? [5, 0, 4, 1, 3, 2] : [0, 1, 5, 2, 4, 3])
+          .filter((i) => i < group)
+          .indexOf(index)
+      : index;
+  const side = laurel ? (bay > 0 && bay <= 5 ? 1 : -1) : slot % 2 ? 1 : -1;
+  const row = Math.floor(slot / 2);
   // Reverse each file on exit so the nearest occupied chairs clear
   // the landing before riders from the far side reach them.
   const rank = laurel
@@ -124,7 +150,7 @@ export function transition(
   const gate = entering
     ? paired
       ? -stile.shared + side * stile.lane
-      : b.k === 3
+      : b.k === 3 || b.k === 4
         ? -stile.shared + side * stile.lane
         : -0.7
     : (b.exitOffset || stile.shared) +
@@ -135,19 +161,22 @@ export function transition(
   // and only turn towards the curb once the shoulders have cleared them.
   // Synchronise each file in physical seconds. Different boarding lags
   // must not cause the following row to catch up inside the handrails.
-  const duration = dwell(b) - (b.k === 2 ? 0 : Math.min(0.9, index * 0.08));
+  const duration =
+    (b.k === 4 ? 4 : dwell(b)) - (b.k === 2 ? 0 : Math.min(0.9, index * 0.08));
   const departing = !entering && duration > 0;
   const lastDepth =
     2 - (Math.ceil(rows / (wide ? 2 : 1)) - 1) * (paired ? 0.465 : 0.37);
   const stride = lastDepth + 1.65 + (paired ? 0.8 : 0.71) * (rows - rank - 1);
-  const velocity = laurel ? 3.6 : 2.85;
+  const velocity = laurel ? 3.6 : b.k === 4 ? 3.85 : 2.85;
   const through = departing
     ? stride / (velocity * duration)
-    : paired
-      ? (0.25 + 0.33 * row - (dwell(b) - duration)) / duration
-      : b.k === 3 && duration > 0
-        ? (0.15 + row * 0.29 - index * 0.08) / duration
-        : 0.87 * 0.22;
+    : b.k === 4
+      ? (0.28 + row * 0.36 - index * 0.08) / duration
+      : paired
+        ? (0.25 + 0.33 * row - (dwell(b) - duration)) / duration
+        : b.k === 3 && duration > 0
+          ? (0.15 + row * 0.29 - index * 0.08) / duration
+          : 0.87 * 0.22;
   const join =
     departing && b.k !== 5 ? through + 1.02 / (duration * velocity) : through;
   const floor = 0.36;
@@ -178,6 +207,12 @@ export function transition(
       0.085
     : turnAngle;
   const apron = 4.34;
+  const tower =
+    b.k === 4
+      ? towerCrossing(index, group, b.exitOffset || 0, entering, seatAngle)
+      : undefined;
+  const approachQ = (u: number) =>
+    distanceAt(tower!, u * duration + (entering ? index * 0.08 : 0));
   function path(p: Vector3, u: number) {
     // The entry path is shared. Each exit has a separate curved approach
     // that joins the live straight lane before the first rail post.
@@ -271,6 +306,7 @@ export function transition(
         radius * Math.cos(angle),
       );
     }
+    if (tower) return route(p, tower, approachQ(u));
     const v = MathUtils.clamp((u - join) / (0.87 - join), 0, 1);
     if (u < join)
       return p.set(gate, floor, r - 1.65 - (u - through) * duration * velocity);
@@ -302,11 +338,7 @@ export function transition(
       );
     }
     if (b.k === 2) {
-      p.set(
-        gate * (1 - v),
-        0.32,
-        r - 1.65 + (1.8 - r + 1.65) * v,
-      );
+      p.set(gate * (1 - v), 0.32, r - 1.65 + (1.8 - r + 1.65) * v);
     } else if (b.k === 1 || b.k === 6) {
       const deck = b.k === 1 ? 2 : 4.12;
       const endZ = b.k === 1 ? 18.42 : 2.25;
@@ -326,7 +358,7 @@ export function transition(
       );
       p.set(
         Math.sin(angle * v) * radius + gate * (1 - v),
-        b.k === 3 ? 0.77 : b.k === 4 ? 0.7 : 0.35,
+        b.k === 3 ? 0.77 : 0.35,
         Math.cos(angle * v) * radius,
       );
     }
@@ -350,14 +382,15 @@ export function transition(
   }
   // At the end of the approach both samples used to coincide, snapping
   // the rider to world-forward just before the final turn into the seat.
-  const u = Math.min(t, b.k === 3 ? 0.647 : 0.858);
-  path(ahead, u + 0.012);
-  path(walk, u);
+  const u = Math.min(t, b.k === 3 ? 0.647 : b.k === 4 ? 0.74 : 0.858);
+  const tangent = tower ? 0.036 : 0;
+  path(ahead, u + (tangent || 0.012));
+  path(walk, Math.max(0, u - tangent));
   const facing =
     ahead.x === walk.x && ahead.z === walk.z && entering && b.k === 3
       ? Math.PI
       : Math.atan2(ahead.x - walk.x, ahead.z - walk.z);
-  if (u !== t) path(walk, t);
+  if (u !== t || tower) path(walk, t);
   // Follow the stationary steps by radius, including the approach
   // to a side gate. A short ramp smooths each riser between footfalls.
   if (b.k === 3) {
@@ -376,6 +409,36 @@ export function transition(
   }
   // The approach and return use the same landing, even at split exits.
   let stairs: Flight | undefined;
+  if (b.k === 4) {
+    const q = t >= through ? approachQ(t) : towerQ(walk.z);
+    const reached = t >= through;
+    if (reached || q > -0.75) {
+      const floorHeight = stepLevel(q) - 0.03;
+      walk.y = reached
+        ? floorHeight
+        : MathUtils.lerp(
+            walk.y,
+            floorHeight,
+            MathUtils.smoothstep(q, -0.75, 0),
+          );
+      const weight =
+        MathUtils.smoothstep(q, -0.65, 0.2) *
+        (1 - MathUtils.smoothstep(t, 0.825, 0.85));
+      if (weight > 0)
+        stairs = {
+          q,
+          tower,
+          towerRest: MathUtils.smoothstep(t, 0.787, 0.825),
+          gate: b.a,
+          turn: 0,
+          x: b.x,
+          z: b.z,
+          base: b.h,
+          up: entering,
+          weight,
+        };
+    }
+  }
   if (b.k === 2) {
     const q = (5.02 - walk.z) / 0.38;
     const weight =
@@ -442,9 +505,11 @@ export function transition(
     turn,
     b.k === 3
       ? MathUtils.smoothstep(t, 0.54, 0.642)
-      : b.k === 5
-        ? MathUtils.smoothstep(t, 0.75, 0.875)
-        : blend,
+      : b.k === 4
+        ? MathUtils.smoothstep(t, 0.74, 0.826)
+        : b.k === 5
+          ? MathUtils.smoothstep(t, 0.75, 0.875)
+          : blend,
   );
   return {
     pose: t <= 0 ? "queue" : t >= 1 ? "ride" : "walk",
@@ -453,8 +518,10 @@ export function transition(
     stepScale:
       b.k === 3
         ? 1 - MathUtils.smoothstep(t, 0.596, 0.674)
-        : b.k === 5
-          ? 1 - MathUtils.smoothstep(t, 0.735, 0.845)
-          : 1,
+        : b.k === 4
+          ? 1 - MathUtils.smoothstep(t, 0.78, 0.84)
+          : b.k === 5
+            ? 1 - MathUtils.smoothstep(t, 0.735, 0.845)
+            : 1,
   };
 }

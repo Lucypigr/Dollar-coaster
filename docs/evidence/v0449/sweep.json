@@ -1,0 +1,35 @@
+{
+  "before": [
+    {
+      "distance": 3,
+      "fixed": 3688,
+      "faces": 13944,
+      "deckRisk": 0,
+      "seatRisk": 0
+    },
+    {
+      "distance": 80,
+      "fixed": 1112,
+      "faces": 1180,
+      "deckRisk": 0,
+      "seatRisk": 0
+    }
+  ],
+  "after": [
+    {
+      "distance": 3,
+      "fixed": 4840,
+      "faces": 13944,
+      "deckRisk": 0,
+      "seatRisk": 0
+    },
+    {
+      "distance": 80,
+      "fixed": 2264,
+      "faces": 1180,
+      "deckRisk": 0,
+      "seatRisk": 0
+    }
+  ],
+  "seatTransforms": 1926
+}

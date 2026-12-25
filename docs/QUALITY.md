@@ -1,3 +1,15 @@
+## 0.4.49 極光塔進出站 · 2026-12-26
+
+基準 8026b36。docs/evidence/v0449 收錄下列檢查。使用相同依賴，將舊版置於 $OLD。重製路線用 OPENBLAS_NUM_THREADS=1 python tools/aurora-paths.py > /tmp/lanes.ts，再比對 aurora-lanes.ts。
+
+- node --experimental-strip-types tools/tower-spacing.mjs . 和以 "$OLD" 取代末項的結果見 sp3.json、sp0.json。36 組進出站、載客量與出口組合，每秒 100 次。進站最小中心距離由 0.038 m 提高至 0.613 m，離站由 0.261 m 提高至 0.608 m。中心距離無法排除所有肢體交錯。最高離站速度約由 13.5 降至 6.6 m/s，仍偏快。
+- node --experimental-strip-types tools/tower-feet.mjs . 與舊版參數 "$OLD" --old 分別產出 foot3.json、baseline.json。檢查鞋底頂點對踏面高度，近中景各測滿載進站及三個出口。依站內範圍篩選，兩版樣本數不同。舊版 8590 筆中陷入超過 5 mm 有 5089 筆，離地超過 20 mm 有 3446 筆。新版 9308 筆均在容差內。踏面模型未逐一涵蓋板縫及檢修蓋，另有網格射線測試。
+- node --experimental-strip-types tools/lift-check.mjs "$OLD" 產出 sweep.json，兩個細節等級未發現升降干涉，1926 組座椅變換一致。
+- 分別啟動兩版 Vite，以 python tools/stair-film.py "$URL" "$OUT" --tower 拍攝。station.mp4 並排 42 對同時點影像，左舊右新。單人定時演示，欄杆遮擋部分出口。另以 PARK_URL="$URL" RIDES=4 python tools/rides.py 操作觸控入口。
+- npm test 97/97，npm run build 成功。python tools/sunline.py gallery.html --0449 重建圖庫。Pages 站點封包僅在本機子路徑驗證。
+
+極光塔觸控選取、升高與返回通過。Chromium 156、SwiftShader、844×390 觸控模擬，省電管理模式 122–126 人，15232.8 ms 取樣 20 幀，平均 1.31 FPS，P95 983.3 ms。未達 30 FPS，iPhone 實機待測。
+
 # 0.4.48 · 極光塔 · 2026-12-26
 
 以 bf1dc93 為基準。node --experimental-strip-types tools/lift-check.mjs 基準目錄 比較兩版，321 個時間點 × 6 席，1926 組世界矩陣相同。對每個固定三角面取軸對齊包圍盒，外擴 4.9 mm，沿升降軸反向掃過 1 至 27 m 的完整行程。測試移動組件每個三角面，保守計數可能相交的面，不代表實際穿模次數。近景升降台及座椅分別由 64、584 面降至 0，遠景由 64、104 面降至 0。此檢查涵蓋固定結構與活動機件，不含遊客肢體。滑靴的 5 mm 是模型設計值。
