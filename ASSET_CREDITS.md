@@ -3,7 +3,7 @@
 |素材|來源及母版|用途與處理|
 |---|---|---|
 |六座設施、軌道、服務建築、人物與植栽|本專案原創 art.ts、main.ts、crowd.ts、transfer.ts|執行時建立幾何，合併固定零件與共用實例|
-|海灣入口石拱門、GI、天空|原創 tools/bake.py，Blender 4.3.2|arc.glb 保留兩套 UV。gi.png 是 512² Cycles diffuse indirect，lagoon.hdr 為程序建立的線性高動態天空。沒有使用外部 HDRI|
+|海灣入口石拱門、GI、天空|原創 tools/bake.py，Blender 4.3.2|arc.glb 保留兩套 UV。gi.png 是 1024² Cycles diffuse indirect，lagoon.hdr 為程序建立的線性高動態天空。沒有使用外部 HDRI|
 |park.mp3、rail.mp3|本次 OpenAI Sound 生成，10 秒環境音及軌道聲各一段|masters 內的 WAV 母版用 FFmpeg 轉 128 kbps MP3。依使用者帳戶適用的 OpenAI 條款處理，未另行授予 CC0。上線前覆聽及確認散布條件|
 |Three.js 0.180.0|[Three.js 作者群](https://github.com/mrdoob/three.js/tree/r180)，MIT|WebGLRenderer、載入器、幾何工具，授權全文隨 public/THREE-LICENSE.txt 發行|
 
@@ -15,3 +15,9 @@ mkdir -p candidate/public
 ```
 
 拱門烘焙只包含拱門本身的反射光，不烘焙可移動物件到地面。日夜切換會調整間接光強度。動態影子由方向光即時投射。未採用 Draco。烘焙工具不需要 GPU。
+
+## 0.4 美術母版
+
+- art/Sunline.svg 為本專案原創向量構圖與色板，字體引用本機通用字型。招牌 sign.ts 使用 Canvas 繪製，無隨附字型檔。
+- art.ts、lod.ts 與 crowd.ts 保留曲面、機械結構、乘客姿勢及遠近版本的製作參數。grove.ts、verge.ts 產生樹枝葉簇、林帶、地表與植栽。finishes.ts 生成週期性程序紋理、地表、水面與天空著色。皆為專案原創，無外部素材下載或額外付費。
+- tools/bake.py 是入口、GI 與 HDR 的 Blender 母版。0.4 使用 Blender 4.3.2，Cycles CPU 48 samples，1024² Diffuse Indirect，四像素邊界，第二套 UV。產物單獨保留在分支，0.3 舊檔及腳本可由 caa978b 取回。GLB 未採 Draco 壓縮。舊音效未修改。

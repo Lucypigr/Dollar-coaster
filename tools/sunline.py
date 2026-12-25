@@ -1,0 +1,59 @@
+"""Pack reviewed captures for offline comparison without a CDN."""
+from pathlib import Path
+import base64,sys
+root=Path("docs/evidence/v04")
+def data(path,mime="image/jpeg"):
+    return "data:"+mime+";base64,"+base64.b64encode(path.read_bytes()).decode()
+def jpg(name):
+    return data(root/(name+".jpg"))
+body="""<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>夢境樂園 ｜ Sunline 04</title>
+<style>
+*{box-sizing:border-box}html{background:#0c282d;color:#f7ecd5;font:16px/1.7 system-ui,sans-serif}body{margin:0 auto;width:min(1190px,94%);padding:2.5em 0 5em}
+small{letter-spacing:.19em;color:#efbd71;font:600 12px system-ui}h1{font:normal clamp(45px,8.4vw,100px)/1 Georgia,serif;letter-spacing:-.04em;margin:.18em 0 .2em}h2{font-size:clamp(21px,3.2vw,34px);margin:0}p{max-width:57em;margin:.3em 0 1em;color:#b7cfc8}
+section{margin-top:2.8em;padding-top:1.4em;border-top:1px solid #42625f}
+button{color:inherit;border-radius:24px;border:1px solid #7b9f98;background:none;font:inherit;min-height:44px;padding:.36em 1em;margin:0 6px 10px 0;cursor:pointer}
+button[aria-pressed=true]{background:#ffda93;color:#103137;border-color:#ffda93}button:focus-visible,input:focus-visible{outline:3px solid #fff}
+img{display:block;width:100%;height:auto;border-radius:6px}img[hidden]{display:none}.pair{position:relative;overflow:hidden}.pair img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pct,50%))}
+.pair:after{content:"";position:absolute;inset:0 auto 0 var(--pct,50%);width:2px;background:#ffdf98;pointer-events:none}
+input{width:100%;height:32px;margin:0;accent-color:#ffcf83;cursor:ew-resize}label{display:flex;justify-content:space-between;color:#ffce85;font-size:14px;margin-top:.6em}
+summary{color:#ffda93;cursor:pointer;padding:1em 0}details{margin-top:1em}a{color:#ffda93}
+</style><header><small>DREAMSCAPE PARKS　 /　 VISUAL REVIEW 04</small><h1>Sunline</h1><h2>晴灣島　·　海岸長廊</h2>
+<p>0.4 美術候選　／　Chromium 實際渲染　／　尚待驗收</p><p>此頁整合各輪試玩。全景、漫遊及搬移拍攝後曾細修旗幟與欄杆，極光塔及飛椅已補拍。</p></header>"""
+def pair(title,note,left,right,choices):
+    global body
+    body+=f'<section><h2>{title}</h2><p>{note}</p>'
+    for i,(label,a,b) in enumerate(choices):
+        body+=f'<button aria-pressed="{str(i==0).lower()}">{label}</button>'
+    for i,(label,a,b) in enumerate(choices):
+        hide=" hidden" if i else ""
+        body+=f'<div class="pair"{hide}><img src="{jpg(a)}" alt="{left} {label}"><img src="{jpg(b)}" alt="{right} {label}"></div>'
+    body+=f'<label><span>{left}</span><span>{right}</span></label><input type="range" value="50" aria-label="{title}左右比較"></section>'
+def strip(title,note,items):
+    global body
+    body+=f'<section><h2>{title}</h2><p>{note}</p>'
+    for i,(label,name) in enumerate(items):
+        body+=f'<button aria-pressed="{str(i==0).lower()}">{label}</button>'
+    for i,(label,name) in enumerate(items):
+        hide=" hidden" if i else ""
+        body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
+    body+='</section>'
+pair("01　同一座園區","拖動滑桿，向左看完整新版，向右看舊版。同一預設視角、1120 × 700。遊客數與資金隨擷取時間略有不同。","0.3 已發布","0.4 美術候選",[(t,"base-"+s,s) for t,s in [("日間","day"),("黃昏","dusk"),("夜景","night"),("入口步行","walk")]])
+strip("02　從石拱廊走上大街","由漫遊入口向園內步行，轉頭觀察花台、樹冠、店面和路燈。",[("廣場","plaza04"),("街角","kiosk04")])
+pair("03　拱廊的間接光","對比柱頭、拱石縫及內側。兩張均有 HDR 環境光與即時直射光。只改變固定入口的 lightMapIntensity。","關閉間接光","開啟間接光",[("入口石材","gate-off04","gate-on04")])
+strip("04　設施搭乘","由示範園內逐座選取，檢查座位視野。靜態截圖不代表真機幀率。",[(n,"seat"+str(i)) for i,n in enumerate(["星環飛車","晨曦之輪","月桂木馬","極光塔","潮汐飛椅","星河海盜船"],1)])
+pair("04b　調整初始視線","同一座位調整起始朝向，保留拖曳轉頭。飛椅及極光塔另調整出口支架與旗幟。","較早的視角","修正後",[(n,"original-"+str(i),"seat"+str(i)) for i,n in enumerate(["極光塔","潮汐飛椅","星河海盜船"],4)])
+strip("05　移動與拆除","暫停園區，將月桂木馬移到左前方，拆除後復原。檢查樹影、地表磨損及欄杆是否殘留。",[("原位","placed"),("移動","moved"),("拆除","removed"),("復原","restored")])
+strip("06　同一班乘客","以木馬排隊存檔進入測試。檢查上下車、運轉、閉園重讀及離場。",[("排隊","waiting"),("上車","boarding"),("運轉","running"),("乘坐","riders"),("下車","leaving"),("離場","exited")])
+strip("06b　舊存檔漫遊","匯入版本 1 存檔，再存讀一次，從入口回頭看遊客。近距離可看到袖口接縫與肩部稜角。",[("走近","guests"),("近距離","guests2")])
+strip("07　從空地編軌","以下五張取自 0.4 第一輪的玩家流程，保留早期林帶及站台供查核。後續已調整遠景。",[("編輯","build"),("離站","ride"),("途中","ride2"),("擴建","before"),("拆除","after")])
+strip("08　百人園區","同一台雲端機器的 SwiftShader 軟體渲染。第二輪加入遠近模型切換，最終封裝使用固定種子的 120 人存檔。各輪遊客人數略有差異，均未達 30 FPS。",[("第一輪","early"),("加入 LOD","metrics04"),("最終封裝","release04")])
+body+=f'<details><summary>原創概念稿　·　非遊戲畫面</summary><img src="{data(Path("art/Sunline.svg"),"image/svg+xml")}" alt="海岸長廊概念設計"></details>'
+body+="""
+<script>
+for(const section of document.querySelectorAll('section')){
+ const buttons=section.querySelectorAll('button'),images=section.querySelectorAll(':scope > img,:scope > .pair'),bar=section.querySelector('input');
+ buttons.forEach((btn,i)=>btn.onclick=()=>buttons.forEach((other,j)=>{other.setAttribute('aria-pressed',String(j===i));images[j].hidden=i!==j}));
+ if(bar)bar.oninput=()=>section.style.setProperty('--pct',bar.value+'%')
+}
+</script></html>"""
+Path(sys.argv[1]).write_text(body)

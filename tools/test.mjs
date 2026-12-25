@@ -313,3 +313,74 @@ test("three reproducible 10-minute parks preserve accounting, seat uniqueness an
     Math.random = random;
   }
 });
+
+test("all six LOD swaps retain every camera anchor, near mesh and physical finish", async () => {
+  const { model, solid } = await import("../art.ts");
+  for (let k = 1; k <= 6; k++) {
+    const b = make(k, 0, 0),
+      ride = model(b);
+    assert.equal(
+      ride.seats.length,
+      b.cap ?? (await import("../sim.ts")).types[k][4],
+    );
+    ride.tick(ride.duration * 0.36);
+    const anchors = () => {
+      ride.root.updateMatrixWorld(true);
+      return ride.seats.map((o) => o.matrixWorld.toArray());
+    };
+    const near = anchors(),
+      models = [];
+    ride.root.traverse((o) => {
+      if (o.isMesh && o.material === solid) models.push(o);
+    });
+    const original = models.map((m) => m.geometry);
+    const faces = () =>
+      models.reduce((sum, m) => sum + m.geometry.index.count, 0);
+    const count = faces();
+    ride.detail(90);
+    assert.ok(faces() < count);
+    for (const m of models) {
+      const a = m.geometry.attributes;
+      assert.ok(a.finish.normalized);
+      assert.equal(a.finish.count, a.position.count);
+      assert.ok(a.position.array.every(Number.isFinite));
+    }
+    assert.deepEqual(anchors(), near);
+    const distant = faces();
+    ride.detail(46);
+    assert.equal(faces(), distant);
+    ride.detail(12);
+    assert.ok(models.every((m, i) => m.geometry === original[i]));
+    assert.deepEqual(anchors(), near);
+  }
+});
+test("a service sign cannot displace the instanced kiosk structure", async () => {
+  const { model, solid } = await import("../art.ts");
+  for (let k of [7, 8]) {
+    const g = model(make(k, 0, 0)).root.children[0];
+    const meshes = g.children.filter((o) => o.isMesh);
+    assert.ok(
+      meshes.some((o) => o.material === solid && o.geometry.attributes.finish),
+    );
+    assert.ok(meshes.some((o) => o.material !== solid && o.position.z > 1.9));
+  }
+});
+test("Cycles entrance contains independent secondary UVs and an actual 1024 square lightmap", async () => {
+  const { readFileSync } = await import("node:fs");
+  const model = readFileSync(new URL("../public/arc.glb", import.meta.url));
+  const gltf = JSON.parse(
+    model.subarray(20, 20 + model.readUInt32LE(12)).toString(),
+  );
+  for (const mesh of gltf.meshes)
+    for (const p of mesh.primitives) {
+      const { POSITION, TEXCOORD_0, TEXCOORD_1 } = p.attributes;
+      assert.ok(Number.isInteger(TEXCOORD_0) && Number.isInteger(TEXCOORD_1));
+      assert.notEqual(TEXCOORD_0, TEXCOORD_1);
+      assert.equal(
+        gltf.accessors[POSITION].count,
+        gltf.accessors[TEXCOORD_1].count,
+      );
+    }
+  const map = readFileSync(new URL("../public/gi.png", import.meta.url));
+  assert.deepEqual([map.readUInt32BE(16), map.readUInt32BE(20)], [1024, 1024]);
+});

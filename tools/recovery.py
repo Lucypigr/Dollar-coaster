@@ -11,7 +11,7 @@ coaster=next(b for b in original['items'] if b['k']==1)
 with sync_playwright() as pw:
  browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  page=browser.new_page(viewport={'width':844,'height':500},has_touch=True)
- page.set_default_timeout(60000)
+ page.set_default_timeout(180000)
  errors=[]
  page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto('http://127.0.0.1:5173')

@@ -1,0 +1,64 @@
+
+> test
+> node --experimental-strip-types tools/test.mjs
+
+{"seed":913,"peak":155,"repairs":11,"income":8463}
+{"seed":3742,"peak":155,"repairs":12,"income":8476}
+{"seed":55816,"peak":155,"repairs":12,"income":8687}
+✔ station clearance and unsafe modifications (47.937942ms)
+✔ road removal and funds (22.402627ms)
+✔ crowds, purchases, maintenance and closing (633.297956ms)
+✔ disconnect during operation clears riders, blocks subsequent sales (2.720157ms)
+✔ coaster runs continuously at the station after edit (8.139118ms)
+✔ budget exemption does not bypass terrain or occupied land (0.345059ms)
+✔ split exit required and departure follows rotated port (0.567564ms)
+✔ FIFO purchase, camera joins running cycle without restarting or double charge, exit position (10.705051ms)
+✔ segment authoring keeps station fixed and progress continuous through a stop (2.214495ms)
+✔ all six demo rides finish with the same operational clock when viewed (13.399188ms)
+✔ each gondola reaches platform at boarding and exit, including last passenger (0.261103ms)
+✔ close, disconnect, serialize and resume paid batches at each transfer phase (347.975779ms)
+✔ P95 uses real frames, slow samples are not clipped or dropped (0.853595ms)
+✔ three reproducible 10-minute parks preserve accounting, seat uniqueness and close after repeated repairs (1779.370104ms)
+✔ all six LOD swaps retain every camera anchor, near mesh and physical finish (1173.608019ms)
+✔ a service sign cannot displace the instanced kiosk structure (46.106473ms)
+✔ Cycles entrance contains independent secondary UVs and an actual 1024 square lightmap (3.080209ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4115.247997
+
+> build
+> tsc --noEmit && vite build --base=./
+
+vite v7.3.1 building client environment for production...
+transforming...
+✓ 20 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.34 kB │ gzip:   0.70 kB
+dist/assets/index-DUhYMmpp.css    2.95 kB │ gzip:   1.19 kB
+dist/assets/index-D29poME3.js   691.55 kB │ gzip: 192.66 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 3.21s
+花磚步道 82 12 984 984
+星環飛車 1 68012 68012 31780
+晨曦之輪 1 78782 78782 28150
+月桂木馬 1 40006 40006 18710
+極光塔 1 18050 18050 9454
+潮汐飛椅 1 29498 29498 17470
+星河海盜船 1 47170 47170 19018
+冰果屋 2 7926 15852 8796
+洗手間 1 6730 6730 3950
+長椅 2 720 1440 648
+回收桶 1 688 688 360
+楓樹 12 556 6672 2256
+星燈 12 1288 15456 4800
+花圃 7 7552 52864 30576

@@ -50,6 +50,30 @@ function outfit(scene: T.Scene, i: number) {
     if (i === 0 || i === 3)
       box(body, 0x664337, 0.131 * side, 1.137, -0.123, 0.052, 0.38, 0.08);
   }
+  // Knit collar, contrast hem and stitched pocket distinguish guest silhouettes.
+  const lining = shirts[(i + 2) % 5];
+  drum(body, lining, 0, 1.353, 0, 0.131, 0.038, 0.117, 12).scale.z = 0.91;
+  drum(body, lining, 0, 0.834, 0, 0.239, 0.044, 0.237, 12).scale.z = 0.69;
+  if (i % 2 === 0) {
+    box(body, lining, 0.087, 1.16, 0.155, 0.096, 0.106, 0.017).rotation.y =
+      0.22;
+    box(body, 0xf9edd0, 0.087, 1.208, 0.165, 0.096, 0.014, 0.013).rotation.y =
+      0.22;
+  } else {
+    for (let h of [0.98, 1.056, 1.132])
+      drum(
+        body,
+        0xffeccc,
+        0,
+        h,
+        0,
+        0.248 + (h - 1) * 0.06,
+        0.025,
+        0.249 + (h - 1) * 0.06,
+        14,
+      ).scale.z = 0.67;
+  }
+  ball(body, skin, 0, 1.505, 0.194, 0.026, 0.032, 0.023);
   ball(body, 0xb76049, 0, 1.465, 0.179, 0.041, 0.008, 0.01);
   if (i === 0 || i === 3)
     ball(body, 0x9c5227, 0, 1.075, -0.193, 0.193, 0.235, 0.104);

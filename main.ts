@@ -1,5 +1,10 @@
 /// <reference types="vite/client" />
 import * as T from "three";
+import { release } from "./lod.ts";
+import { enamel } from "./sign.ts";
+import { borders, edges, understory } from "./verge.ts";
+import { limestone, clock, phaseIndex, turf, horizon } from "./finishes.ts";
+import { crowns, coast } from "./grove";
 import { meter } from "./metrics.ts";
 import { stage, span, passenger } from "./station.ts";
 import { transition, queuePosition } from "./transfer.ts";
@@ -23,14 +28,14 @@ import {
   trackShape,
   Building,
 } from "./sim.ts";
-import { model, box, ball, batch, group, solid } from "./art.ts";
+import { mesh, model, box, ball, batch, group, solid } from "./art.ts";
 const $ = (id) => document.querySelector<HTMLElement>(id)!,
   canvas = document.querySelector("canvas"),
   panel = $("aside"),
   footer = $("footer");
 const scene = new T.Scene(),
   cam = new T.PerspectiveCamera(49, 1, 0.06, 560),
-  renderer = new T.WebGLRenderer({ canvas, antialias: innerWidth >= 900 });
+  renderer = new T.WebGLRenderer({ canvas, antialias: true });
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFShadowMap;
 renderer.toneMapping = T.ACESFilmicToneMapping;
@@ -48,7 +53,7 @@ Object.assign(sun.shadow.camera, {
 sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.normalBias = 0.055;
 scene.add(sun, sky);
-scene.fog = new T.FogExp2(0xc9e8ec, 0.0032);
+scene.fog = new T.FogExp2(0xc9e8ec, 0.00365);
 new HDRLoader().load("./lagoon.hdr", (tex) => {
   tex.mapping = T.EquirectangularReflectionMapping;
   scene.environment = tex;
@@ -58,6 +63,7 @@ gi.channel = 1;
 gi.flipY = false;
 gi.colorSpace = T.SRGBColorSpace;
 let stone = new T.MeshStandardMaterial({ color: 0xffe3ab, lightMap: gi });
+limestone(stone);
 new GLTFLoader().load("./arc.glb", ({ scene: g }) => {
   g.traverse((m: any) => {
     if (m.isMesh) {
@@ -68,6 +74,7 @@ new GLTFLoader().load("./arc.glb", ({ scene: g }) => {
   });
   g.position.z = 51;
   scene.add(g);
+  enamel(g, "D R E A M S C A P E", 0, 5.31, 0.864, 6.16);
 });
 let park = fresh(true),
   net = roads(park),
@@ -101,10 +108,7 @@ const say = (msg) => {
 };
 const lawn = new T.PlaneGeometry(288, 288, 144, 144);
 lawn.rotateX(-Math.PI / 2);
-const ground = new T.Mesh(
-  lawn,
-  new T.MeshStandardMaterial({ vertexColors: true }),
-);
+const ground = new T.Mesh(lawn, turf(borders));
 ground.receiveShadow = true;
 scene.add(ground);
 function height(x, z) {
@@ -121,9 +125,9 @@ function landscape() {
   for (let i = 0; i < p.count; i++) {
     let x = p.getX(i),
       z = p.getZ(i),
-      v = 0.92 + 0.07 * Math.cos(x * 0.43) * Math.sin(z * 0.51);
+      v = 1.0 + 0.02 * Math.cos(x * 0.43) * Math.sin(z * 0.51);
     p.setY(i, height(x, z));
-    c.push(0.18 * v, 0.43 * v, 0.125 * v);
+    c.push(v, v, v);
   }
   lawn.setAttribute("color", new T.Float32BufferAttribute(c, 3));
   p.needsUpdate = true;
@@ -132,55 +136,46 @@ function landscape() {
 }
 landscape();
 const scenery = group(scene);
-for (let i = 0; i < 65; i++) {
-  let a = i * 2.4,
-    r = 139 + 23 * Math.cos(i * 4);
-  ball(
-    scenery,
-    [0x4d906b, 0x498d79, 0x74a468][i % 3],
-    Math.cos(a) * r,
-    -6,
-    Math.sin(a) * r,
-    24,
-    14 + (i % 7) * 3,
-    24,
-  );
-}
+coast(scene);
+understory(scene);
+horizon(scene);
 for (let x of [-1, 1]) {
   box(scenery, 0x185563, x * 33, 0.55, 51, 58, 1.1, 0.32);
   for (let i = 5; i < 62; i += 3) {
     box(scenery, 0xf1c588, x * i, 1, 51, 0.32, 2, 0.32);
-    ball(scenery, 0xffba24, x * i, 2.1, 51, 0.22);
-  }
-}
-box(scenery, 0xeaa470, 0, 0.02, 55, 4, 0.04, 10);
-for (let i = 0; i < 10; i++)
-  box(scenery, 0xffcf99, 0, 0.048, 50.5 + i, 3.85, 0.02, 0.95);
-batch(scenery);
-const pine = new T.InstancedMesh(
-  new T.ConeGeometry(2.8, 9, 9),
-  new T.MeshStandardMaterial(),
-  1440,
-);
-for (let i = 0; i < 480; i++) {
-  let a = i * 2.4,
-    r =
-      65 / Math.max(Math.abs(Math.sin(a)), Math.abs(Math.cos(a))) +
-      Math.abs(Math.sin(i * 7.34)) * 25;
-  for (let j = 0; j < 3; j++) {
-    let h = 0.42 + Math.abs(Math.sin(i * 1.6)) * 0.94;
-    let m = new T.Matrix4().makeScale(1.1 - j * 0.16, h, 1.1 - j * 0.16);
-    m.setPosition(Math.cos(a) * r, (2 + j * 2.2) * h, Math.sin(a) * r);
-    pine.setMatrixAt(i * 3 + j, m);
-    pine.setColorAt(
-      i * 3 + j,
-      new T.Color([0x1d6251, 0x2d8053, 0x629449][i % 3]).multiplyScalar(
-        1 + j * 0.12,
-      ),
+    box(scenery, 0x174658, x * i, 1.87, 51, 0.435, 0.186, 0.435);
+    box(scenery, 0xc99643, x * i, 2.03, 51, 0.375, 0.132, 0.375);
+    const finial = mesh(
+      scenery,
+      new T.OctahedronGeometry(0.25),
+      0xc99643,
+      x * i,
+      2.27,
+      51,
     );
+    finial.scale.y = 1.38;
   }
 }
-scene.add(pine);
+box(scenery, 0xffd6a2, 0, 0.035, 55, 4, 0.07, 10);
+for (const side of [-1, 1]) {
+  box(scenery, 0xffb232, side * 2, 0.06, 55, 0.095, 0.12, 10);
+  for (let j = 0; j < 14; j++) {
+    const x = side * (4 + j * 4);
+    box(scenery, 0x174658, x + side * 2, 1.56, 51, 4, 0.085, 0.12);
+    for (let k = 0; k < 9; k++)
+      box(
+        scenery,
+        0x174658,
+        x + (side * (k + 0.5) * 4) / 9,
+        1.36,
+        51,
+        0.034,
+        0.54,
+        0.04,
+      );
+  }
+}
+batch(scenery);
 const grid = new T.GridHelper(124, 31, 0xefffff, 0xdaead2);
 grid.position.y = 0.14;
 scene.add(grid);
@@ -212,7 +207,7 @@ const bulbs = new T.Points(
   new T.BufferGeometry(),
   new T.PointsMaterial({
     map: halo,
-    size: 1.95,
+    size: 2.6,
     vertexColors: true,
     transparent: true,
     depthWrite: false,
@@ -247,7 +242,7 @@ function highlights() {
         .applyAxisAngle(new T.Vector3(0, 1, 0), b.a)
         .add(new T.Vector3(b.x, b.h, b.z));
       pts.push(...p.toArray());
-      colors.push(...new T.Color(c).multiplyScalar(2).toArray());
+      colors.push(...new T.Color(c).multiplyScalar(3.2).toArray());
     };
     if (b.k === 12) {
       add(0, 4.2, 0);
@@ -256,6 +251,10 @@ function highlights() {
         new T.Matrix4().makeTranslation(b.x, 0.115, b.z),
       );
       continue;
+    }
+    if (b.k <= 6) {
+      for (let i = -3; i <= 3; i++)
+        add(i * 0.48, 3.47, r - 0.12, i % 2 ? amber : ice);
     }
     if (b.k === 2)
       for (let i = 0; i < 64; i++) {
@@ -299,25 +298,37 @@ function highlights() {
 }
 
 function light() {
-  scene.background = new T.Color([0x86cefa, 0xffb388, 0x182849][phase]);
+  phaseIndex.value = phase;
+  scene.background = new T.Color([0xb2d5df, 0xf2ab88, 0x283f67][phase]);
   scene.fog.color.copy(scene.background as T.Color);
-  sun.position.set(48, [92, 27, 55][phase], 50);
+  sun.position.set(48, [70, 27, 55][phase], 50);
   sun.color.set([0xffedd4, 0xff9f54, 0x779aff][phase]);
-  sun.intensity = [2.05, 2.4, 0.7][phase];
-  sky.intensity = [0.7, 0.65, 0.36][phase];
-  scene.environmentIntensity = [0.52, 0.5, 0.16][phase];
+  sun.intensity = [2.3, 1.85, 0.67][phase];
+  sky.intensity = [0.52, 0.36, 0.22][phase];
+  scene.environmentIntensity = [0.46, 0.29, 0.125][phase];
   stone.lightMapIntensity = location.search.includes("nobake")
     ? 0
     : [2, 1.4, 0.15][phase];
   lamps.visible = bulbs.visible = pools.visible = phase > 0;
   $("#sun").textContent = ["☀", "◒", "☾"][phase];
 }
+let canopyMesh: T.InstancedMesh | null = null;
 function rebuild() {
+  edges(park.items);
+  if (canopyMesh) {
+    scene.remove(canopyMesh);
+    canopyMesh.geometry.dispose();
+    canopyMesh.dispose();
+  }
+  canopyMesh = crowns(
+    scene,
+    park.items.filter((b) => b.k === 11),
+  );
   for (let v of views.values()) {
     scene.remove(v.root);
     v.root.traverse((m: any) => {
       if (m.isInstancedMesh) m.dispose();
-      if (m.isMesh) m.geometry.dispose();
+      if (m.isMesh) release(m);
     });
   }
   views.clear();
@@ -335,28 +346,34 @@ function rebuild() {
       if (!cache.has(k))
         cache.set(
           k,
-          model(make(k, 0, 0)).root.children[0].children.find(
+          model(make(k, 0, 0)).root.children[0].children.filter(
             (m: any) => m.isMesh,
           ),
         );
-      let src = cache.get(k),
-        inst = new T.InstancedMesh(src.geometry, solid, list.length);
-      inst.receiveShadow = true;
-      inst.castShadow = k !== 0;
-      scene.add(inst);
-      batches.push(inst);
-      list.forEach((b, i) => {
-        let o = new T.Object3D();
-        o.position.set(b.x, b.h, b.z);
-        o.rotation.y = b.a;
-        o.updateMatrix();
-        inst.setMatrixAt(i, o.matrix);
-        if (k === 12) {
-          o.position.y += 4.25;
+      for (const src of cache.get(k)) {
+        src.updateMatrix();
+        const inst = new T.InstancedMesh(
+          src.geometry,
+          src.material,
+          list.length,
+        );
+        inst.receiveShadow = true;
+        inst.castShadow = k !== 0;
+        scene.add(inst);
+        batches.push(inst);
+        list.forEach((b, i) => {
+          let o = new T.Object3D();
+          o.position.set(b.x, b.h, b.z);
+          o.rotation.y = b.a;
           o.updateMatrix();
-          lamps.setMatrixAt(lamps.count++, o.matrix);
-        }
-      });
+          inst.setMatrixAt(i, o.matrix.multiply(src.matrix));
+          if (k === 12) {
+            o.position.y += 4.25;
+            o.updateMatrix();
+            lamps.setMatrixAt(lamps.count++, o.matrix);
+          }
+        });
+      }
     } else
       for (let b of list) {
         let view = model(b);
@@ -378,13 +395,17 @@ function preview() {
     scene.remove(ghost);
     ghost.traverse((m) => {
       if (m.isInstancedMesh) m.dispose();
-      if (m.isMesh) m.geometry.dispose();
+      if (m.isMesh) release(m);
     });
     ghost = null;
   }
   if (!draft) return;
   ghost = model(draft).root;
   scene.add(ghost);
+  if (draft.k === 11) {
+    const tree = crowns(scene, [draft]);
+    if (tree) ghost.attach(tree);
+  }
   if (draft.k > 0 && draft.k <= 9) {
     for (const exit of draft.exitOffset ? [false, true] : [false]) {
       const [x, z] = port(draft, exit);
@@ -746,8 +767,10 @@ function enter(id) {
   speed = 1;
   mode = id ? "乘坐" : "漫遊";
   pos.set(0, 1.72, 59);
-  look = 0;
-  tilt = park.items.find((b) => b.id === id)?.k === 2 ? -0.15 : 0;
+  // Face the open side of each seat. Only the initial head turn changes.
+  const ride = park.items.find((b) => b.id === id)?.k;
+  look = ride === 4 ? 1.12 : ride === 5 ? -0.67 : ride === 6 ? 0.78 : 0;
+  tilt = ride === 2 ? -0.15 : ride === 5 ? -0.08 : 0;
   $("#pad").hidden = !!id;
   dock();
 }
@@ -953,7 +976,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.3",
+    "夢境樂園 · 0.4",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1253,7 +1276,13 @@ function resize() {
   cam.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(low ? 1 : 1.65, devicePixelRatio));
   renderer.setSize(innerWidth, innerHeight, false);
-  renderer.shadowMap.enabled = !low;
+  renderer.shadowMap.enabled = true;
+  const side = low ? 1024 : 2048;
+  if (sun.shadow.mapSize.x !== side) {
+    sun.shadow.mapSize.set(side, side);
+    sun.shadow.map?.dispose();
+    sun.shadow.map = null;
+  }
 }
 onresize = resize;
 function camera(dt) {
@@ -1326,6 +1355,15 @@ function frame(now) {
   }
   let counts = {};
   camera(dt);
+  for (const view of views.values())
+    view.detail(cam.position.distanceTo(view.root.position));
+  for (const m of batches) {
+    const primary = (m.userData.primary ??= m.geometry);
+    if (primary.userData.detail) {
+      // Repeated furniture can share one detail mesh at high aerial altitude.
+      m.geometry = cam.position.y > 40 ? primary.userData.detail : primary;
+    }
+  }
   crowd.reset();
   park.people.forEach((p, i) => {
     let b = park.items.find((o) => o.id === p.target);
@@ -1393,6 +1431,7 @@ function frame(now) {
     hud();
     nextHud = now + 240;
   }
+  clock.value = park.time + acc;
   renderer.render(scene, cam);
   if (!firstFrameMs) firstFrameMs = Math.round(performance.now());
   if (bench.active) {
@@ -1400,7 +1439,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.3",
+        version: "0.4",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

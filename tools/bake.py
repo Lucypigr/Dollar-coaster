@@ -3,7 +3,7 @@ base=os.getcwd()+'/public/'
 b.ops.wm.read_factory_settings(use_empty=True)
 s=b.context.scene
 s.render.engine='CYCLES'
-s.cycles.samples=16
+s.cycles.samples=48
 s.world=b.data.worlds.new('Sky')
 s.world.use_nodes=True
 s.world.node_tree.nodes['Background'].inputs[0].default_value=(.76,.88,1,1)
@@ -21,10 +21,22 @@ for x in (-3,3):
   block(x,z,w,h,w)
 block(0,5.15,7.6,.54,1.35)
 block(0,5.47,8,.15,1.65)
+# Paired reveal mouldings sit forward of the limestone face.
+for x in (-3,3):
+ for z,w,h in [(1.04,.84,.12),(4.28,.86,.14),(5.7,.76,.35),(5.94,.54,.16)]:
+  block(x,z,w,h,w)
+ for side in (-1,1):
+  for offset in (-.22,.22):
+   block(x+offset,2.65,.108,3.16,.16)
+   b.context.object.location.y=side*.326
 for i in range(21):
  a=m.pi*(i+.5)/21
  block(2.7*m.cos(a),2.18+2.7*m.sin(a),.59,.398,.7)
  b.context.object.rotation_euler.y=-a
+ for side in (-1,1):
+  block(2.92*m.cos(a),2.18+2.92*m.sin(a),.115,.428,.11)
+  b.context.object.location.y=side*.352
+  b.context.object.rotation_euler.y=-a
 b.ops.object.select_all(action='SELECT')
 b.ops.object.join()
 o=b.context.object
@@ -38,7 +50,7 @@ b.ops.object.mode_set(mode='OBJECT')
 mat=b.data.materials.new('Cream')
 mat.use_nodes=True
 o.data.materials.append(mat)
-im=b.data.images.new('Bounce',512,512)
+im=b.data.images.new('Bounce',1024,1024)
 n=mat.node_tree.nodes.new('ShaderNodeTexImage')
 n.image=im
 mat.node_tree.nodes.active=n
@@ -47,7 +59,7 @@ b.context.object.data.energy=4
 b.ops.object.select_all(action='DESELECT')
 o.select_set(True)
 b.context.view_layer.objects.active=o
-b.ops.object.bake(type='DIFFUSE',pass_filter={'INDIRECT'},margin=2,uv_layer='GI')
+b.ops.object.bake(type='DIFFUSE',pass_filter={'INDIRECT'},margin=4,uv_layer='GI')
 im.filepath_raw=base+'gi.png'
 im.file_format='PNG'
 im.save()

@@ -1,0 +1,214 @@
+import * as T from "three";
+
+// Two packs of periodic value noise and a fine grain channel. The same source
+// supplies wind-blown clouds, turf, the basin and grain in milled timber.
+export function randomStream(seed: number) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+const rand = randomStream(1729),
+  size = 512;
+const grain = new Uint8Array(size * size * 4);
+for (let i = 0; i < grain.length; i += 4) {
+  grain[i + 2] = rand() * 256;
+  grain[i + 3] = 255;
+}
+for (let n = 4; n <= 256; n *= 2) {
+  const knots = Float32Array.from({ length: n * n }, rand);
+  const at = (x, y) => knots[(x % n) + (y % n) * n];
+  const ease = (t) => t * t * (3 - 2 * t);
+  for (let j = 0; j < size; j++) {
+    const y = Math.floor((j * n) / size),
+      b = ease((j * n) / size - y);
+    for (let i = 0; i < size; i++) {
+      const x = Math.floor((i * n) / size),
+        a = ease((i * n) / size - x);
+      const f =
+        (1 - b) * ((1 - a) * at(x, y) + a * at(x + 1, y)) +
+        b * ((1 - a) * at(x, y + 1) + a * at(x + 1, y + 1));
+      grain[4 * (j * size + i) + (n > 16 ? 1 : 0)] +=
+        f *
+        (n <= 16
+          ? [120, 80, 55][Math.log2(n) - 2]
+          : [99, 71, 50, 35][Math.log2(n) - 5]);
+    }
+  }
+}
+export const noise = new T.DataTexture(grain, size, size);
+noise.wrapS = noise.wrapT = T.RepeatWrapping;
+noise.generateMipmaps = true;
+noise.magFilter = T.LinearFilter;
+noise.minFilter = T.LinearMipmapLinearFilter;
+noise.needsUpdate = true;
+export const clock = { value: 0 };
+export const phaseIndex = { value: 0 };
+export function turf(borders: T.Texture) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.field = { value: noise };
+    s.uniforms.border = { value: borders };
+    s.vertexShader =
+      "varying vec2 land;\n" +
+      s.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nland=position.xz;",
+      );
+    s.fragmentShader =
+      "uniform sampler2D field,border; varying vec2 land;\n" +
+      s.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+ #include <color_fragment>
+ vec3 a=texture2D(field,land/93.).rgb;
+ vec3 b=texture2D(field,mat2(.78,.62,-.62,.78)*land/24.+.13*a.rr).rgb;
+ vec3 c=texture2D(field,land/5.+.03*b.rr).rgb;
+ float v=.5+1.24*(a.r-.5)+.58*(b.r-.5)+.38*(a.g-.5);
+ vec3 meadow=mix(vec3(.028,.115,.052),vec3(.25,.405,.076),smoothstep(-.05,1.07,v));
+ meadow=mix(meadow,vec3(.47,.47,.15),smoothstep(.82,1.24,v+.21*b.g));
+ vec2 useMask=texture2D(border,.5+land/144.).rg;
+ float soil=smoothstep(.05,.68,useMask.x+useMask.y*.93+(c.g-.5)*.39);
+ meadow=mix(meadow,vec3(.215,.137,.065)+.25*vec3(.6,.47,.28)*b.g,soil);
+ diffuseColor.rgb*=meadow*(.60+.42*b.g+.32*c.g+.14*c.b);
+ `,
+      );
+  };
+  return m;
+}
+const timber = new Set([
+  0x944c24, 0xb45b30, 0x874332, 0x9b6036, 0xd19862, 0xc8824a, 0xc58652,
+  0xdc9d61, 0x653422, 0xca7951, 0x814729,
+]);
+export function finish(hex: number) {
+  if (hex === 0x68a853) return [0, 0.91, 1];
+  if (hex === 0xe5b58d || hex === 0xffd6a2) return [0, 0.88, 2];
+  if (hex === 0x15a7b0 || hex === 0x319799) return [0.21, 0.15, 3];
+  if (timber.has(hex)) return [0, 0.64, 1];
+  if (hex === 0xffb232 || hex === 0xc99643) return [0.77, 0.26, 0];
+  if (hex === 0x174658 || hex === 0x22aa9d || hex === 0xe95239)
+    return [0.32, 0.34, 0];
+  if (hex === 0xa9babb) return [0.86, 0.22, 0];
+  return [0, 0.72, 0];
+}
+export function surfaces() {
+  const m = new T.MeshStandardMaterial({ vertexColors: true });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, {
+      field: { value: noise },
+      seconds: clock,
+      phase: phaseIndex,
+    });
+    s.vertexShader =
+      "attribute vec3 finish; varying vec3 coat; varying vec3 localPos;\n" +
+      s.vertexShader.replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+ coat=vec3(finish.xy,finish.z*3.);
+ localPos=position;
+ #ifdef USE_INSTANCING
+ if(coat.z>1.5) localPos=(instanceMatrix*vec4(position,1.)).xyz;
+ #endif
+ `,
+      );
+    s.fragmentShader =
+      "uniform sampler2D field; uniform float seconds; uniform float phase; varying vec3 coat; varying vec3 localPos;\n" +
+      s.fragmentShader.replace(
+        "#include <normal_fragment_maps>",
+        `
+ #include <normal_fragment_maps>
+ roughnessFactor=coat.y;
+ metalnessFactor=coat.x;
+ if(phase>.5){
+   float power=phase>1.5?.48:.1;
+   if(coat.x>.7 && coat.y>.24)totalEmissiveRadiance+=power*vec3(1.,.38,.08);
+   if(coat.z>2.5)totalEmissiveRadiance+=power*vec3(.014,.32,.43);
+ }
+ vec2 uvp=localPos.xz;
+ if(coat.z>2.5){
+ vec2 q=texture2D(field,uvp*.15+seconds*vec2(.035,.018)).rg+texture2D(field,uvp.yx*.085-seconds*.029).gr-1.;
+ normal=normalize(normal+mat3(viewMatrix)*vec3(q.x,0.,q.y)*.34);
+ float crest=smoothstep(.25,.5,abs(q.x+q.y));
+ diffuseColor.rgb=mix(vec3(.009,.18,.24),vec3(.04,.59,.49),.5+q.x)+crest*.23;
+ }else if(coat.z>1.5){
+ vec2 p=uvp*vec2(1.33,2.66);
+ p.x+=mod(floor(p.y),2.)*.5;
+ vec2 f=fract(p);
+ vec2 edge=min(f,1.-f)*vec2(.75,.375);
+ float w=min(.05,max(.001,fwidth(uvp.x)+fwidth(uvp.y)));
+ float joint=1.-smoothstep(.008-w,.012+w,min(edge.x,edge.y));
+ float tile=texture2D(field,floor(p)*.043).r;
+ vec3 pores=texture2D(field,uvp/2.).rgb;
+ diffuseColor.rgb=mix(vec3(.41,.254,.16),vec3(.89,.74,.54),tile)*(.83+.12*pores.g+.22*pores.b);
+ diffuseColor.rgb*=1.-joint*.39;
+ normal=normalize(normal+mat3(viewMatrix)*vec3((.5-f.x)*step(edge.x,edge.y),0.,(.5-f.y)*step(edge.y,edge.x))*joint*.45);
+ }else if(coat.z>.5){
+ vec2 board=vec2(localPos.x,localPos.y+localPos.z);
+ vec3 grain=texture2D(field,board*vec2(.16,1.4)).rgb;
+ diffuseColor.rgb*=.55+grain.r*.4+grain.g*.52;
+ roughnessFactor+=.15*(grain.g-.5);
+ }
+ `,
+      );
+  };
+  return m;
+}
+export function horizon(scene: T.Scene) {
+  const sky = new T.Mesh(
+    new T.SphereGeometry(390, 40, 24),
+    new T.ShaderMaterial({
+      side: T.BackSide,
+      depthWrite: false,
+      uniforms: { field: { value: noise }, seconds: clock, phase: phaseIndex },
+      vertexShader: `varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}`,
+      fragmentShader: `varying vec3 ray;uniform float phase,seconds;uniform sampler2D field;
+ void main(){
+ vec3 d=normalize(ray);
+ float y=max(0.,d.y);
+ vec3 top=phase<.5?vec3(.065,.34,.77):phase<1.5?vec3(.16,.18,.45):vec3(.006,.012,.058);
+ vec3 haze=phase<.5?vec3(.88,1.,1.12):phase<1.5?vec3(1.6,.47,.175):vec3(.035,.078,.16);
+ vec3 col=mix(haze,top,smoothstep(-.08,.7,y));
+ vec2 uv=d.xz/(.09+y)*.3+seconds*.00065;
+ vec2 puff=texture2D(field,uv).rg;
+ float cover=smoothstep(.48,.73,puff.r*.69+puff.g*.31)*smoothstep(.02,.25,y);
+ vec3 lightDir=normalize(vec3(.96,phase<.5?1.4:phase<1.5?.54:1.1,1.));
+ float sun=max(0.,dot(lightDir,d));
+ col=mix(col,haze*(.88+.6*puff.g),cover);
+ col+=haze*pow(sun,24.)*.63+vec3(4.)*smoothstep(.99954,.99972,sun);
+ if(phase>1.5)col+=vec3(.95)*step(.997,texture2D(field,(floor(d.xz/(y+.01)*450.)+.5)/512.).b)*smoothstep(.03,.24,y);
+ gl_FragColor=vec4(col,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`,
+    }),
+  );
+  sky.frustumCulled = false;
+  sky.renderOrder = 50;
+  scene.add(sky);
+}
+
+export function limestone(m: T.MeshStandardMaterial) {
+  m.roughness = 0.8;
+  m.onBeforeCompile = (s) => {
+    s.uniforms.field = { value: noise };
+    s.vertexShader =
+      "varying vec3 wall;\n" +
+      s.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nwall=position;",
+      );
+    s.fragmentShader =
+      "uniform sampler2D field;varying vec3 wall;\n" +
+      s.fragmentShader.replace(
+        "#include <color_fragment>",
+        `
+     #include <color_fragment>
+     vec2 plane=vec2(wall.x+wall.z,wall.y+wall.z*.32);
+     vec3 buff=texture2D(field,plane/3.).rgb;
+     vec3 fleck=texture2D(field,plane*.84).rgb;
+     diffuseColor.rgb*=.71+.19*buff.r+.22*buff.g+.16*fleck.g;
+     diffuseColor.rgb-=.08*smoothstep(.88,1.,fleck.b);
+   `,
+      );
+  };
+}

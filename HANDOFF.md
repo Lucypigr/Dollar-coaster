@@ -1,6 +1,8 @@
-# 晴灣島 0.3 開發候選
+# 晴灣島 0.4 本機美術候選
 
-基準 140b55d，候選分支 dreamscape/park-v01。兩項模式皆關。尚未獲准合併及正式發布。
+art/coast04 以 57066ef 為基準，兩項模式皆關。0.3 正式部署 ee83dd9，main 後續紀錄 5dd868b。0.4 尚未授權正式發布。自動審核拒絕公開推送，待確認可公開的網站、素材、測試、紀錄及流程範圍。review04 的 a01868f 是過期草稿，勿直接推送。取得授權後須重新核對遠端與最新版 web.sha256，重建獨立候選分支內容，不含開發母版。
+
+先讀 docs/ART.md、docs/QUALITY.md 與 docs/evidence/v04。使用 python tools/sunline.py ../Dreamscape-0.4-gallery.html 還原審圖頁。繼續修正木馬、站體、近看樹冠及遠景重複。以 node tools/fixture.mjs > ../Sunline-120.json 產生手機測試存檔。待實機驗證、遠端 CI 和主觀美術核可。Notion 專案日誌未定位。保留烘焙母版、已驗收行為和既有存檔結構。
 
 用 Node 24 執行 npm ci、npm test、npm run build。npm run dev 後由首頁進示範園。Chromium、Python Playwright 就緒時執行 python tools/browser.py 與 python tools/mobile.py，畫面輸出在 /tmp。硬體不足時軟體渲染耗時較長。
 

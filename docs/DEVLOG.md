@@ -21,3 +21,11 @@ Lucypigr/Dollar-coaster，本機 work，前版 976565d。六種設施加入分�
 Lucypigr/Dollar-coaster main 的 [ee83dd9](https://github.com/Lucypigr/Dollar-coaster/commit/ee83dd971fe6d3d42a0f366d58a081c6255079aa) 包含網站成品和發布流程。[Actions 51739995452](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51739995452) 已核對 9 個檔案。首次建立 Pages 時 GitHub 回報 Resource not accessible by integration，未上傳或部署。本機 Chromium 844×390 觸控模擬已驗證 /Dollar-coaster/ 子路徑、開園、音效資源與 0.3 選單。
 
 管理員啟用 GitHub Actions 後，[第 2 次部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51739995452/attempts/2) 成功。[正式站](https://lucypigr.github.io/Dollar-coaster/) 回傳 HTTP 200，revision.txt 對應 ee83dd971fe6d3d42a0f366d58a081c6255079aa。後續提交 27629c8 僅新增驗證流程。[正式站驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51744425708) 已核對 9 個檔案的 SHA-256。Chrome 159 於 844×390 觸控模擬開園，點選音效並開啟 0.3 選單，無頁面或資源錯誤。尚未測試 iPhone Safari 實機。日誌更新不觸發重新部署。
+
+## 2026-12-25 · 0.4 晴灣島海岸長廊美術候選
+
+本機 art/coast04，基準 57066ef。進入示範園可切換日暮夜、步行穿過入口及搭乘六種設施。更新設施結構、乘坐視角、植被、遊客、地面與店面。固定入口以 Cycles 烘焙間接光，活動物件使用即時照明。存檔格式仍為版本 1。母版、驗收與規範見 tools/bake.py、art/Sunline.svg、docs/ART.md、docs/QUALITY.md 及 ASSET_CREDITS.md。
+
+本機建置成功，17 項測試通過。分階段實測建造、拆除復原、舊檔 89 人、木馬乘降和六種視角。最終封裝於 Chromium 844×390 軟體渲染、120–124 人平均 1.26 FPS，P95 為 1616.6 毫秒。iPhone Safari 尚待實測。木馬造型、肩袖、站體、樹冠和夜間受光仍待修正，未達 Q4。
+
+自動審核拒絕公開推送，0.4 無遠端提交、CI 或部署。正式站 https://lucypigr.github.io/Dollar-coaster/ 維持 0.3，部署 ee83dd9。待公開候選分支授權及美術確認。未定位 Notion 專案頁。

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860">
+<title>Sunline · Dreamscape Parks • Original art direction study</title>
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#5aabbe"/><stop offset="1" stop-color="#ffefd0"/></linearGradient>
+<linearGradient id="tile"><stop stop-color="#c6946a"/><stop offset="1" stop-color="#fbe8c7"/></linearGradient>
+<g id="ray"><path d="M0 0L-2-174L61-161Z" fill="none" stroke="#f9efdc" stroke-width="2"/><path d="M-16-175h32l-3 17q-13 9-26 0z" fill="#ca5635"/><path d="M-14-175l5-9h18l5 9" fill="#155a61"/></g>
+<g id="pair"><use href="#ray"/><use href="#ray" transform="rotate(20)"/><use href="#ray" transform="rotate(40)"/></g>
+<g id="wing"><use href="#pair"/><use href="#pair" transform="rotate(60)"/><use href="#pair" transform="rotate(120)"/></g>
+<g id="bough" fill="#194f49"><path d="M-7 0L-11-83l-52-44 52 27 4-97 8 91 47-61-38 80L9 0"/><path d="M1-83Q-28-71-48-98Q-107-87-98-141Q-130-185-72-195Q-47-240-7-223Q38-270 60-207Q117-227 106-172Q146-147 93-122Q102-77 29-99Z" fill="#448651"/><path d="M-99-144q-11-49 37-55Q-44-237-5-217Q37-262 57-210L8-175L-17-183L-48-154L-60-165Z" fill="#98b951"/><path d="M-91-128l49 2 20-32 22 17 35-28 24 14 44-22-9 57Q41-74-5-91Q-79-78-91-128Z" opacity=".69"/></g>
+<g id="lamp"><path d="M-14 0H14L7-28L4-132H-4L-7-28Z" fill="#103b47"/><path d="M-13-133H13L23-173H-23Z" fill="#ffeab1" stroke="#103b47" stroke-width="5"/><path d="M-29-174H29L0-202Z" fill="#103b47"/><circle cy="-203" r="5" fill="#e0ad4f"/></g>
+<g id="port"><path d="M0 614V357A297 297 0 0 1 297 60V125A232 232 0 0 0 65 357V614Z" fill="url(#tile)"/><path d="M25 566V359A271 271 0 0 1 297 88" fill="none" stroke="#fff0cf" stroke-width="8"/><path d="M-22 525H88L101 605H-32Z M-18 329H86V362H-18Z M-9 374H75V384H-9Z" fill="#fff0cf"/><path d="M-25 549H91M-18 354H84" stroke="#ae7436" stroke-width="7"/></g>
+</defs>
+<rect width="1400" height="860" fill="#f4e9d3"/>
+<rect width="1400" height="609" fill="url(#sky)"/>
+<circle cx="774" cy="279" r="123" fill="#ffedb7"/>
+<path d="M0 337L223 201 477 346 638 278 785 368 1136 180 1400 328V567H0" fill="#70a297"/>
+<path d="M0 384Q210 273 483 415Q540 353 905 420L1222 313 1400 353V560H0" fill="#467f78"/>
+<path d="M0 492H1400V610H0" fill="#90af61"/>
+<path d="M674 492H741L929 610H472Z" fill="#efd3ae"/>
+<g transform="translate(976 294)">
+<path d="M-107 226L0 0 101 226" stroke="#124552" stroke-width="17" fill="none"/>
+<circle r="171" fill="none" stroke="#b73e30" stroke-width="8"/><circle r="151" fill="none" stroke="#d89337" stroke-width="4"/>
+<use href="#wing"/><use href="#wing" transform="rotate(180)"/>
+<circle r="23" fill="#103b47" stroke="#f2b04b" stroke-width="8"/></g>
+<path d="M0 493C307 468 269 46 486 306S648 386 779 450" stroke="#e2f3df" stroke-width="27" fill="none"/>
+<path d="M0 493C307 468 269 46 486 306S648 386 779 450" stroke="#c84d34" stroke-width="16" fill="none"/>
+<use href="#bough" transform="translate(311 543) scale(1.13)"/><use href="#bough" transform="translate(1186 568) scale(1.44)"/>
+<use href="#bough" transform="translate(546 506) scale(.48)"/><use href="#bough" transform="translate(847 506) scale(.46)"/>
+<use href="#bough" transform="translate(52 589) scale(2)"/><use href="#bough" transform="translate(1370 587) scale(2)"/>
+<use href="#lamp" transform="translate(596 528) scale(.65)"/><use href="#lamp" transform="translate(802 528) scale(.65)"/>
+<use href="#port" x="403"/><use href="#port" transform="translate(997 0) scale(-1 1)"/>
+<rect x="458" y="51" width="484" height="73" rx="8" fill="#123c47" stroke="#e8b854" stroke-width="5"/>
+<text x="700" y="101" text-anchor="middle" font-family="Georgia,serif" font-size="38" letter-spacing="8" fill="#ffe5a7">DREAMSCAPE</text>
+<use href="#lamp" transform="translate(217 610) scale(1.7)"/><use href="#lamp" transform="translate(1194 610) scale(1.7)"/>
+<rect y="610" width="1400" height="250" fill="#f4e9d3"/>
+<g fill="#123c47" font-family="sans-serif"><text x="54" y="669" font-size="19" letter-spacing="4">01   /   COASTAL PROMENADE       +       ART DIRECTION</text>
+<text x="48" y="777" font-size="91" font-family="Georgia,serif">Sunline</text><text x="54" y="815" font-size="19" letter-spacing="2">DREAMSCAPE PARKS    •    STUDY 04</text>
+<g transform="translate(611 700)" font-size="17" text-anchor="middle">
+<path fill="#123c47" d="M0 0h134v69H0z"/><text x="67" y="101">Enamel</text>
+<path fill="#c84d34" d="M152 0h134v69H152z"/><text x="219" y="101">Vermilion</text>
+<path fill="#d89e46" d="M304 0h134v69H304z"/><text x="371" y="101">Brass</text>
+<path fill="#e8cc9f" d="M456 0h134v69H456z"/><text x="523" y="101">Limestone</text>
+<path fill="#448651" d="M608 0h134v69H608z"/><text x="675" y="101">Bay leaf</text></g></g>
+</svg>

@@ -1,15 +1,19 @@
 """Touch each attraction in the demo and verify that the eye moves with a real cycle."""
 from playwright.sync_api import sync_playwright
+import os
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
     page=browser.new_page(viewport={'width':844,'height':500},has_touch=True)
+    page.set_default_timeout(180000)
     errors=[]
     page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto('http://127.0.0.1:5173')
+    page.goto(os.getenv('PARK_URL','http://127.0.0.1:5173'))
     page.wait_for_function('window.debugPark && debugPark().renderer.info.render.frame>4')
     page.locator('#open').tap()
     for k,title in enumerate(['星環飛車','晨曦之輪','月桂木馬','極光塔','潮汐飛椅','星河海盜船'],1):
+        if os.getenv("RIDES") and str(k) not in os.environ["RIDES"].split(","):
+            continue
         for dx,dz in [(0,0),(4,1),(-4,0),(0,3),(-2,-2)]:
             x,y=page.evaluate('''([k,dx,dz])=>{
             const {park,cam}=debugPark(),b=park.items.find(o=>o.k===k)

@@ -9,17 +9,12 @@ from playwright.sync_api import sync_playwright
 html=Path(sys.argv[1]).resolve()
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(html.parent)))
 Thread(target=server.serve_forever,daemon=True).start()
-sample=subprocess.check_output(['node','--input-type=module','-e',"""
-import {fresh,step,roads} from './sim.ts'
-let s=fresh(true),n=roads(s)
-for(let i=0;i<1000&&s.people.length<120;i++)step(s,n)
-if(s.people.length<120)throw Error('park not populated')
-console.log(JSON.stringify(s))
-"""])
+sample=subprocess.check_output(["node","tools/fixture.mjs"])
+prefix=Path(sys.argv[2]) if len(sys.argv)>2 else Path("/tmp/metrics04")
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
     page=browser.new_page(viewport={'width':844,'height':390},has_touch=True,is_mobile=True)
-    page.set_default_timeout(90000)
+    page.set_default_timeout(180000)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.goto('http://127.0.0.1:%d/%s'%(server.server_port,html.name))
@@ -31,10 +26,10 @@ with sync_playwright() as pw:
     menu();tap('本機效能');tap('開始量測')
     page.wait_for_function('document.querySelector("#hint").innerText.includes("量測完成")')
     menu();tap('本機效能')
-    page.screenshot(path='/tmp/metrics03.jpg',quality=92)
+    page.screenshot(path=prefix.with_suffix('.jpg'),quality=92)
     with page.expect_download() as dl:tap('下載數據 JSON')
-    dl.value.save_as('/tmp/metrics03.json')
-    report=json.loads(Path('/tmp/metrics03.json').read_text())
+    dl.value.save_as(prefix.with_suffix('.json'))
+    report=json.loads(Path(prefix.with_suffix('.json')).read_text())
     frames=report.pop('intervalsMs')
     print(report,flush=True)
     assert report['minGuests']>=100 and report['durationMs']>=15000

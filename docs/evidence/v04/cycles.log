@@ -1,0 +1,14 @@
+Blender 4.3.2
+Fra:1 Mem:68.65M (Peak 68.65M) | Time:499495:24:25.28 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.090
+Fra:1 Mem:69.90M (Peak 69.90M) | Time:499495:24:25.28 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:69.89M (Peak 69.90M) | Time:499495:24:25.28 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading Bounce
+Extensions: writing cache failed ([Errno 30] Read-only file system: '/home/agent/.config/blender/4.3/extensions').
+Info: Baking map saved to internal image, save it externally or pack it
+ERROR Draco mesh compression is not available because library could not be found at /usr/bin/4.3/python/lib/python3.13/site-packages/libextern_draco.so
+07:24:56 | INFO: Starting glTF 2.0 export
+07:24:56 | INFO: Extracting primitive: Cube.090
+07:24:56 | INFO: Primitives created: 1
+07:24:56 | INFO: Finished glTF 2.0 export in 0.020453214645385742 s
+
+
+Blender quit

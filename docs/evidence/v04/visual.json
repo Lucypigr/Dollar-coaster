@@ -1,0 +1,34 @@
+{
+  "day": {
+    "meanAbsDifferenceExcludingBars": 25.03519058227539
+  },
+  "night": {
+    "meanAbsDifferenceExcludingBars": 17.823978424072266
+  },
+  "dusk": {
+    "meanAbsDifferenceExcludingBars": 37.12376022338867
+  },
+  "walk": {
+    "meanAbsDifferenceExcludingBars": 26.021774291992188
+  },
+  "left": {
+    "meanChange8bit": 5.902720928192139,
+    "meanAbsDifference": 6.015688896179199
+  },
+  "right": {
+    "meanChange8bit": 6.254570484161377,
+    "meanAbsDifference": 6.414604663848877
+  },
+  "lightmap": {
+    "range": [
+      0.0,
+      255.0
+    ],
+    "stddev": 60.128108978271484
+  },
+  "relocate": {
+    "move": 1.906880497932434,
+    "remove": 1.2213199138641357,
+    "undo": 0.012917513027787209
+  }
+}
