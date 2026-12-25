@@ -1,3 +1,9 @@
+## 2026-12-26 · 夢境樂園 0.5.1 已發布
+
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 art/stable b5accff](https://github.com/Lucypigr/Dollar-coaster/commit/b5accff) · [證據與操作](https://github.com/Lucypigr/Dollar-coaster/tree/b5accff/docs/evidence/v051) · [脫軌短片](https://github.com/Lucypigr/Dollar-coaster/blob/b5accff/docs/evidence/v051/incident-mobile/incident.mp4)
+
+[工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51842728314) 116/116 與建置通過。[main 部署 39f7351](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51842852720) 及 [正式站核對 1781899](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51842935932) 成功。HTTP 200、revision.txt、九檔雜湊正確。Chrome 159 觸控模擬開園、音訊按鈕、沙盒工坊、雙灣交錯與試車起始儀表均正常，無頁面錯誤。後續文件提交不變更成品。
+
 # 2026-12-26 · 0.5.1 風險營運
 
 從 03895da 接續，維持免費 Three.js 與既有美術基線。沙盒或經營新局進入「＋ 建造 → 星環飛車 → 自由軌道工坊」。雷霆俯衝第六節點由煞車改為滑行可重現危險提示。確認、空車試驗、風險營運、承擔風險並開放。經營模式須接步道並營業。事故後等疏散完成、派工、改軌再試車。詳見 docs/SPEC.md 及 docs/evidence/v051。

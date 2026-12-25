@@ -405,3 +405,8 @@ Node 24 執行 npm test（105/105）、npm run build、node tools/budget.mjs 和
 修正相鄰長短弦造成第 15 段切線反轉。採單位弦方向加權與三維外接圓半徑，另檢查取樣間距。工坊適配四模板，新增一鍵平滑、左右轉與升降。雷霆俯衝預設保留可見煞車。急彎、失速與淨空風險可保存、空車預演及再次確認後載客。實作事件現場車廂、輪組、旅客、火花和可關閉音效、疏散、賠償、聲望、維修與存讀檔。未新增依賴、外部資產或費用。
 
 Chromium 156 觸控模擬種子 7 正常回站 8 人，種子 6 第 8 段脫軌、傷 2 人、賠 $824、聲望 78。中斷重載無二次扣款，派工改軌後恢復營收。詳見 docs/evidence/v051 及 docs/QUALITY.md。
+## 2026-12-26 · 夢境樂園 0.5.1 已發布
+
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 art/stable b5accff](https://github.com/Lucypigr/Dollar-coaster/commit/b5accff) · [證據與操作](https://github.com/Lucypigr/Dollar-coaster/tree/b5accff/docs/evidence/v051) · [脫軌短片](https://github.com/Lucypigr/Dollar-coaster/blob/b5accff/docs/evidence/v051/incident-mobile/incident.mp4)
+
+[工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51842728314) 116/116 與建置通過。[main 部署 39f7351](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51842852720) 及 [正式站核對 1781899](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51842935932) 成功。HTTP 200、revision.txt、九檔雜湊正確。Chrome 159 觸控模擬開園、音訊按鈕、沙盒工坊、雙灣交錯與試車起始儀表均正常，無頁面錯誤。後續文件提交不變更成品。
