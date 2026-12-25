@@ -38,7 +38,31 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0442" in sys.argv:
+if "--0443" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0443")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.43　／　晨曦之輪・八瓣頂篷</p><p>拖動滑桿比較吊艙外殼、轉軸與立柱接合。向左看完整新版，向右看舊版。</p></header>"""
+    for left,right,count in [('old','final',15),('before','after',7)]:
+        a,b=[json.loads((root/k/'poses.json').read_text()) for k in (left,right)]
+        assert len(a)==len(b)==count
+        for x,y in zip(a,b):
+            assert all(x[k]==y[k] for k in ('name','cam','time'))
+            name=x['name']+'.png'
+            if left=='before':
+                assert (root/left/name).read_bytes()!=(root/right/name).read_bytes()
+            if x['name']=='ride-wheel':
+                assert x['calls']==y['calls']
+    def compare(title,note,choices,left='before',right='after'):
+        pair(title,note,'0.4.42','0.4.43',[(label,left+'/'+key+'.png',right+'/'+key+'.png') for label,key in choices])
+    compare('吊艙與懸吊接點','立柱藏入篷緣，輪軸穿過中央軸座。',[('吊艙','cabin'),('轉軸','pivot')])
+    compare('乘坐視角','保留第一席原始鏡頭。仰角檢視使用相同座位高度。',[('往前','ride-wheel'),('篷緣','rim'),('抬頭','lining')])
+    compare('光線變化','乳白玻璃隨園區照明亮起。',[('白天','cabin'),('黃昏','dusk'),('夜間','night')])
+    compare('全園遠景','同一時刻和相機位置。',[('白天','day'),('黃昏','dusk'),('夜間','night')],'old','final')
+    strip('示範園搭乘','從遊戲入口點選晨曦之輪並搭乘。',[('登車','rides/board2'),('升空','rides/seat2')])
+    strip('本機驗證','Chromium 軟體渲染。',[('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0442" in sys.argv:
     import json
     root=Path("docs/evidence/v0442")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.42　／　晴灣島・座椅背面與頭墊</p><p>從海盜船第一席往前看。向左拉可看完整新版，向右拉可看改版前。</p></header>"""

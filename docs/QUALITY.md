@@ -1,3 +1,27 @@
+# 0.4.43 · 晨曦之輪頂篷 · 2026-12-25
+
+art/coast04 對照 1a1f128。npm test 87 項通過，失敗與跳過各 0。對五組烤漆實例依序切換近遠近，從內外兩側在 24 個方向與五種半徑檢查篷面，另查四支立柱上方與內環、中心乳白玻璃。npm run build 成功，JS 811.56 kB，仍有 500 kB 提示。Pages 候選包 9 個網站檔案通過 SHA256SUMS。
+
+## 重現
+
+舊版沿用 docs/evidence/v0442/final 作為 old。把 1a1f128 的 Vite 開在 5531，候選版開在 5532 和 5533。固定鏡位由工具控制時刻及乘客。玩家入口另外用觸控測試。
+
+```sh
+d=docs/evidence/v0443
+node tools/budget.mjs
+python tools/ride-views.py http://127.0.0.1:5531 "$d/before" --canopy
+python tools/ride-views.py http://127.0.0.1:5532 "$d/after" --canopy
+python tools/ride-views.py http://127.0.0.1:5532 "$d/final"
+PARK_URL=http://127.0.0.1:5533 RIDES=2 RIDE_DIR="$d/rides" python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.43.html
+python tools/measure.py ../Dreamscape-0.4.43.html "$d/bench"
+python tools/sunline.py ../Dreamscape-0.4.43-gallery.html --0443
+```
+
+22 組同時刻同鏡位比較。原頂篷為截錐與圓環，四支立柱穿出外皮。首輪曲面每瓣六段，摩天輪近景合計 127010 個三角形。第二輪改五段加上乳白玻璃，近景 121634 個，比 0.4.42 多 15104 個。遠景 26356 個，少 480 個。模型批次仍為 13。七組吊艙視角的實際畫面繪製次數不變，其他鏡位中木馬側景較舊版多一次，畫面統計會包含遊客和其他模型。軟體渲染無法外推手機效能。
+
+晨曦之輪的 844×500 觸控搭乘、鏡頭移動及返回管理通過。Chromium 156、SwiftShader、844×390 觸控模擬，省電管理模式 122–126 人，15366 ms 取樣 19 幀，平均 1.24 FPS，P95 966.6 ms。未達 30 FPS，iPhone 實機待測。
+
 # 0.4.42 · 曲面頭墊與椅背 · 2026-12-25
 
 art/coast04 對照 77dd79f。npm test 86 項通過，失敗與跳過各 0。新測試驗證布面朝向、前方倒角遮蓋、徽章接合、左右肋條與兩套背包。海盜船座位近景兩套服裝各取樣 532 點，最小間距 16.71 mm，街景各 50 點，最小間距 24.62 mm。測點僅涵蓋指定範圍與姿態。npm run build 成功，JS 809.90 kB，仍有 500 kB 提示。Pages 候選包 9 個網站檔案通過 SHA256SUMS。本機 /Dollar-coaster/ 以 Chromium 156 觸控 844×390 開園、啟用音訊與確認選單 0.4.42 通過，無頁面錯誤。

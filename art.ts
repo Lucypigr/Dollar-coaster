@@ -1833,6 +1833,120 @@ function carrier(g: T.Group) {
   g.add(axle);
   return axle;
 }
+// Eight pressed panels on a revolving bearing. The exterior and lining
+// meet on one rolled perimeter. Each row specifies the strip ending there.
+function gondolaRoof(p: T.Group, paint: number) {
+  const opal = 0xffedc9;
+  function skin(far: boolean) {
+    const rows = far
+      ? [
+          [0, -0.07, navy],
+          [0.32, -0.106, paint],
+          [0.88, -0.25, paint],
+          [1.155, -0.405, paint],
+          [1.155, -0.49, navy],
+          [0.91, -0.46, cream],
+          [0, -0.32, cream],
+        ]
+      : [
+          [0, -0.081, navy],
+          [0.234, -0.081, navy],
+          [0.29, -0.115, gold],
+          [0.57, -0.156, paint, 0.014],
+          [0.85, -0.245, paint, 0.024],
+          [1.049, -0.335, paint, 0.016],
+          [1.136, -0.389, paint],
+          [1.158, -0.402, gold],
+          [1.161, -0.427, opal],
+          [1.15, -0.47, navy],
+          [1.132, -0.491, navy],
+          [1.085, -0.496, opal],
+          [1.018, -0.474, cream],
+          [1.01, -0.455, navy],
+          [0.9, -0.455, navy],
+          [0.881, -0.433, gold],
+          [0.736, -0.363, cream, -0.012],
+          [0.414, -0.253, cream, -0.015],
+          [0.249, -0.244, cream],
+          [0.217, -0.264, gold],
+          [0.172, -0.265, navy],
+          [0.139, -0.283, gold],
+          [0, -0.308, opal],
+        ];
+    const steps = far ? [0, 0.5] : [0, 0.034, 0.333, 0.667, 0.966];
+    const sectors = steps.length * 8;
+    type Panel = {
+      xyz: number[];
+      ids: Map<number, number>;
+      triangles: number[];
+    };
+    const parts = new Map<number, Panel>();
+    const point = (i: number, j: number) => {
+      const [r, h, , lift = 0] = rows[i];
+      const u = steps[j % steps.length];
+      const a = (tau * (Math.floor(j / steps.length) + u)) / 8;
+      return [
+        r * Math.cos(a),
+        h + lift * Math.sin(Math.PI * u),
+        r * Math.sin(a),
+      ];
+    };
+    // Duplicate only material seams and creases, then keep the whole
+    // roof in the cabin's existing instanced draw.
+    function index(part: Panel, i: number, j: number) {
+      j %= sectors;
+      const key = i * sectors + j;
+      const known = part.ids.get(key);
+      if (known !== undefined) return known;
+      const k = part.ids.size;
+      part.xyz.push(...point(i, j));
+      part.ids.set(key, k);
+      return k;
+    }
+    for (let i = 1; i < rows.length; i++)
+      for (let j = 0; j < sectors; j++) {
+        let color = rows[i][2];
+        if (!far) {
+          const segment = j % steps.length;
+          const seam = segment === 0 || segment === steps.length - 1;
+          if (i >= 3 && i <= 6)
+            color = seam
+              ? gold
+              : Math.floor(j / steps.length) % 2
+                ? paint
+                : cream;
+          if (i >= 16 && i <= 18 && seam) color = gold;
+          if (i === 17 && !seam && Math.floor(j / steps.length) % 2 === 1)
+            color = 0xfff2df;
+          if (i === 18 && segment === 2) color = mint;
+          if (i === 8 && seam) color = gold;
+        }
+        if (!parts.has(color))
+          parts.set(color, { xyz: [], ids: new Map(), triangles: [] });
+        const part = parts.get(color)!;
+        const a = index(part, i - 1, j),
+          b = index(part, i - 1, j + 1),
+          c = index(part, i, j),
+          d = index(part, i, j + 1);
+        if (rows[i - 1][0] > 0) part.triangles.push(a, b, c);
+        if (rows[i][0] > 0) part.triangles.push(b, d, c);
+      }
+    for (const [color, part] of parts) {
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(part.xyz, 3));
+      geo.setIndex(part.triangles);
+      geo.computeVertexNormals();
+      mesh(p, geo, color).userData[far ? "farOnly" : "nearOnly"] = true;
+    }
+  }
+  skin(false);
+  skin(true);
+  const axle = drum(p, navy, 0, 0, 0, 0.156, 0.406, 0.156, 16);
+  axle.rotation.x = Math.PI / 2;
+  drum(p, gold, 0, 0, 0.217, 0.128, 0.038, 0.128, 16).rotation.x = Math.PI / 2;
+  drum(p, 0xa9babb, 0, 0, 0.246, 0.066, 0.028, 0.066, 8).rotation.x =
+    Math.PI / 2;
+}
 export function model(b: Building) {
   let root = new T.Group(),
     g = group(root, 0, b.h),
@@ -2250,11 +2364,10 @@ export function model(b: Building) {
           [0, -2.22],
         ]);
         ring(p, cream, 1.075, -1.71, 0.037).rotation.x = Math.PI / 2;
-        ring(p, navy, 1.065, -0.455, 0.051).rotation.x = Math.PI / 2;
-        drum(p, palette[i % 5], 0, -0.29, 0, 1.16, 0.38, 0.26);
+        gondolaRoof(p, palette[i % 5]);
         for (let x of [-0.72, 0.72])
           for (let z of [-0.63, 0.63])
-            bar(p, cream, [x, -1.9, z], [x, -0.39, z], 0.052);
+            bar(p, cream, [x, -1.9, z], [x, -0.43, z], 0.052);
         ring(p, gold, 1.04, -1.49).rotation.x = Math.PI / 2;
         seat(p, navy, 0, -1.74, 0);
         seatBack(p, 0, -1.74, 0, false);

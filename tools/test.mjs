@@ -2886,3 +2886,43 @@ test("both bag styles clear the ship upholstery in close and street views", asyn
     assert.equal(row.penetration, 0);
   }
 });
+
+test("wheel ceiling encloses the lens and conceals four post ends at both LODs", async () => {
+  const { model } = await import("../art.ts");
+  const wheel = model(make(2, 0, 0));
+  const cabins = [];
+  wheel.root.traverse(m => {
+    if (m.isInstancedMesh && m.count < 16) cabins.push(m);
+  });
+  assert.deepEqual(cabins.map(m => m.count), [4,3,3,3,3]);
+  for (const distance of [3,80,3]) {
+    wheel.detail(distance);
+    for (const cabin of cabins) {
+      const sample = new T.Mesh(cabin.geometry,new T.MeshBasicMaterial());
+      const ray = new T.Raycaster();
+      function hit(x,z,up) {
+        ray.set(new T.Vector3(x,up ? -0.8 : 0.4,z),new T.Vector3(0,up ? 1 : -1,0));
+        const h = ray.intersectObject(sample)[0];
+        assert.ok(h);
+        return h;
+      }
+      for (let j=0;j<24;j++) {
+        const a=(j+.31)*Math.PI/12;
+        for (const r of [.081,.37,.64,.83,1.06]) {
+          const x=r*Math.cos(a), z=r*Math.sin(a);
+          const ceiling=hit(x,z,true),roof=hit(x,z,false);
+          assert.ok(ceiling.point.y>=-.5 && ceiling.point.y<-.2);
+          assert.ok(roof.point.y>ceiling.point.y);
+          if(distance===3 && r===.081){
+            const paint=new T.Color().fromBufferAttribute(cabin.geometry.attributes.color,ceiling.face.a);
+            assert.equal(paint.getHex(),0xffedc9);
+          }
+        }
+      }
+      for (const x of [-.72,.72]) for (const z of [-.63,.63]) {
+        assert.ok(hit(x,z,false).point.y > -.39);
+        assert.ok(hit(x*.923,z*.923,true).point.y < -.40);
+      }
+    }
+  }
+});

@@ -177,3 +177,6 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 
 ### 0.4.42 · 星芒椅背
 本專案原創。art.ts 的 seatBack 保留橫截面、側翼尺寸、八芒星與雙翼飾線母版。沿用 Three.js r180 與 finishes.ts 的織物、琺瑯及金屬材質。無新增第三方依賴、外部素材或費用。npm run build 重建。
+
+### 0.4.43 · 晨曦之輪頂篷
+原創母版在 art.ts 的 gondolaRoof。截面、拼接角度、頂篷內外配色與軸座尺寸均隨原始碼保存。沿用 Three.js r180 與 finishes.ts 的琺瑯、黃銅、乳白玻璃及既有授權聲明。無新增第三方素材、依賴或費用。npm run build 可重建。
