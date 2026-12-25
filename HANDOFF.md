@@ -1,3 +1,9 @@
+# 晴灣島 0.4.50 本機候選
+
+art/coast04 接續 5210bb6。管理鏡頭停止移動後，shadow-faces.ts 的 stationaryView 會過濾大型固定網格背面。原始色彩、投影和透視索引分開。測量工具為 tools/draw-cost.py、tools/stationary-view.py，五對同幀 PNG 與取樣見 docs/evidence/v0450。98 項測試通過，細節見 docs/QUALITY.md。尚未推送、執行遠端 CI 或更新正式站。Notion 待同步。
+
+百人園區仍需實機分析像素著色與幾何成本。保留烘焙材質與抗鋸齒設定。極光塔滿載遠端乘客速度和扶手間隙、全園近景、iPhone 及最終美術驗收待續。
+
 # 晴灣島 0.4.49 本機候選
 
 art/coast04 接續 8026b36。示範園選極光塔搭乘，或從入口側觀察五級木階、月台和進出站動作。站台模型在 art.ts，路線、踏面與腳步見 aurora.ts、aurora-lanes.ts、transfer.ts、stair.ts、crowd.ts。97 項測試通過，重製流程見 docs/QUALITY.md 與 docs/evidence/v0449。尚未推送、執行遠端 CI 或更新正式站。Notion 待同步。

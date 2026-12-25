@@ -1,0 +1,182 @@
+{
+  "rows": [
+    {
+      "name": "park",
+      "raw": true,
+      "ms": 999.7000000029802,
+      "tri": 251436,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "park",
+      "raw": false,
+      "ms": 829.6000000014901,
+      "tri": 234450,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": true,
+      "ms": 840.1999999955297,
+      "tri": 251436,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": false,
+      "ms": 902.6000000014901,
+      "tri": 234450,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": false,
+      "ms": 861.1999999955297,
+      "tri": 234450,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": true,
+      "ms": 1031.7999999970198,
+      "tri": 251436,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": true,
+      "ms": 1041.5999999940395,
+      "tri": 251436,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": false,
+      "ms": 943.2999999970198,
+      "tri": 234450,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": false,
+      "ms": 817.1999999955297,
+      "tri": 234450,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": true,
+      "ms": 1265.5,
+      "tri": 251436,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": true,
+      "ms": 940.8999999985099,
+      "tri": 251436,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": false,
+      "ms": 954.5,
+      "tri": 234450,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": false,
+      "ms": 939.3000000044703,
+      "tri": 234450,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "timing",
+      "raw": true,
+      "ms": 906.5,
+      "tri": 251436,
+      "cut": 7,
+      "removed": 16986
+    },
+    {
+      "name": "gate",
+      "raw": true,
+      "ms": 1170.2000000029802,
+      "tri": 245610,
+      "cut": 7,
+      "removed": 22158
+    },
+    {
+      "name": "gate",
+      "raw": false,
+      "ms": 978.6999999955297,
+      "tri": 223452,
+      "cut": 7,
+      "removed": 22158
+    },
+    {
+      "name": "walk",
+      "raw": true,
+      "ms": 541.3999999985099,
+      "tri": 99574,
+      "cut": 2,
+      "removed": 6450
+    },
+    {
+      "name": "walk",
+      "raw": false,
+      "ms": 494.19999999552965,
+      "tri": 93124,
+      "cut": 2,
+      "removed": 6450
+    },
+    {
+      "name": "rear",
+      "raw": true,
+      "ms": 587.1999999955297,
+      "tri": 85604,
+      "cut": 1,
+      "removed": 7684
+    },
+    {
+      "name": "rear",
+      "raw": false,
+      "ms": 443.09999999403954,
+      "tri": 77920,
+      "cut": 1,
+      "removed": 7684
+    },
+    {
+      "name": "aerial",
+      "raw": true,
+      "ms": 866.2000000029802,
+      "tri": 233494,
+      "cut": 6,
+      "removed": 13312
+    },
+    {
+      "name": "aerial",
+      "raw": false,
+      "ms": 770.8999999985099,
+      "tri": 220182,
+      "cut": 6,
+      "removed": 13312
+    }
+  ],
+  "guests": 120,
+  "error": 0
+}

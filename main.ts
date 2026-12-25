@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { staticCaster } from "./shadow-faces.ts";
+import { staticCaster, stationaryView } from "./shadow-faces.ts";
 import { sunCache } from "./sun-cache.ts";
 import { street } from "./lantern.ts";
 import { createSpacing } from "./spacing.ts";
@@ -78,6 +78,7 @@ const registerShadow =
 function fixedShadow(m: T.Mesh) {
   registerShadow(m);
   staticCaster(m, sun);
+  stationaryView(m, cam);
 }
 scene.fog = new T.FogExp2(0xc9e8ec, 0.00365);
 new HDRLoader().load("./lagoon.hdr", (tex) => {
@@ -997,7 +998,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.49",
+    "夢境樂園 · 0.4.50",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1492,7 +1493,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.49",
+        version: "0.4.50",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

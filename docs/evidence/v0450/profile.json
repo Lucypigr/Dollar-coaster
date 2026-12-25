@@ -1,0 +1,288 @@
+{
+  "rows": [
+    {
+      "mode": "full",
+      "ms": 869,
+      "submit": 6.199999995529652,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "main",
+      "ms": 815.3000000044703,
+      "submit": 2.399999998509884,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "small",
+      "ms": 434.29999999701977,
+      "submit": 2.7999999970197678,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "noGround",
+      "ms": 650.3999999985099,
+      "submit": 2.2999999970197678,
+      "calls": 102,
+      "triangles": 251124
+    },
+    {
+      "mode": "late",
+      "ms": 713.1000000014901,
+      "submit": 2.7999999970197678,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "late",
+      "ms": 710.3999999985099,
+      "submit": 5.700000002980232,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "noGround",
+      "ms": 679.4000000059605,
+      "submit": 2.100000001490116,
+      "calls": 102,
+      "triangles": 251124
+    },
+    {
+      "mode": "small",
+      "ms": 360.1000000014901,
+      "submit": 1.8000000044703484,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "main",
+      "ms": 777.1000000014901,
+      "submit": 2,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "full",
+      "ms": 791.6000000014901,
+      "submit": 3.2000000029802322,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "full",
+      "ms": 789.6999999955297,
+      "submit": 3.100000001490116,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "main",
+      "ms": 690.8000000044703,
+      "submit": 5.600000001490116,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "small",
+      "ms": 425.30000000447035,
+      "submit": 2.2000000029802322,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "noGround",
+      "ms": 709.7000000029802,
+      "submit": 2.5,
+      "calls": 102,
+      "triangles": 251124
+    },
+    {
+      "mode": "late",
+      "ms": 904.3999999985099,
+      "submit": 2.399999998509884,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "late",
+      "ms": 766.3999999985099,
+      "submit": 4.200000002980232,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "noGround",
+      "ms": 599.8000000044703,
+      "submit": 2.100000001490116,
+      "calls": 102,
+      "triangles": 251124
+    },
+    {
+      "mode": "small",
+      "ms": 404.09999999403954,
+      "submit": 9,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "main",
+      "ms": 796.6000000014901,
+      "submit": 2.3000000044703484,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "full",
+      "ms": 756,
+      "submit": 2.8000000044703484,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "full",
+      "ms": 929.6000000014901,
+      "submit": 3.5,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "main",
+      "ms": 767.8999999985099,
+      "submit": 4.300000004470348,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "small",
+      "ms": 437.5,
+      "submit": 2.399999998509884,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "noGround",
+      "ms": 715.3999999985099,
+      "submit": 6.399999998509884,
+      "calls": 102,
+      "triangles": 251124
+    },
+    {
+      "mode": "late",
+      "ms": 724.0999999940395,
+      "submit": 2.5,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "late",
+      "ms": 718.9000000059605,
+      "submit": 2.4000000059604645,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "noGround",
+      "ms": 651.6000000014901,
+      "submit": 2.1999999955296516,
+      "calls": 102,
+      "triangles": 251124
+    },
+    {
+      "mode": "small",
+      "ms": 393.40000000596046,
+      "submit": 2.2000000029802322,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "main",
+      "ms": 754.8000000044703,
+      "submit": 2.2000000029802322,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "full",
+      "ms": 803.5,
+      "submit": 5,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "full",
+      "ms": 762.1000000014901,
+      "submit": 2.8000000044703484,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "main",
+      "ms": 707.6000000014901,
+      "submit": 2.3000000044703484,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "small",
+      "ms": 413.6000000014901,
+      "submit": 2.2999999970197678,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "noGround",
+      "ms": 650.5999999940395,
+      "submit": 3.1999999955296516,
+      "calls": 102,
+      "triangles": 251124
+    },
+    {
+      "mode": "late",
+      "ms": 709.8999999985099,
+      "submit": 2,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "late",
+      "ms": 783.7000000029802,
+      "submit": 2.7000000029802322,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "noGround",
+      "ms": 636.6999999955297,
+      "submit": 2.899999998509884,
+      "calls": 102,
+      "triangles": 251124
+    },
+    {
+      "mode": "small",
+      "ms": 395.6000000014901,
+      "submit": 2,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "main",
+      "ms": 768.5,
+      "submit": 2.5999999940395355,
+      "calls": 103,
+      "triangles": 251412
+    },
+    {
+      "mode": "full",
+      "ms": 797.1000000014901,
+      "submit": 3.600000001490116,
+      "calls": 103,
+      "triangles": 251412
+    }
+  ],
+  "w": 844,
+  "h": 390,
+  "guests": 120,
+  "error": 0
+}

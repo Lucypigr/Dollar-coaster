@@ -1,3 +1,16 @@
+## 0.4.50 固定網格渲染 · 2026-12-26
+
+基準 5210bb6。以 Vite 啟動兩版，證據在 docs/evidence/v0450。Chromium 156、SwiftShader、844×390、日間管理模式。
+
+- 舊版 python tools/draw-cost.py URL OUT 和 python tools/frame-cost.py URL OUT。draw.json 含主畫面與陰影繪製資料，石拱門 17108 和 14313 個三角形。profile.json 的同步讀回中位數為全畫面 794.35 ms、重用陰影 768.20 ms、縮至 84×39 後 408.85 ms。兩次載入的模擬時間不同。
+- 新版 python tools/stationary-view.py URL OUT 固定相同一幀，輪流提交完整及過濾後的主畫面索引。view.json 的 120 人園區三角形 251436 → 234450。交替六對、每幀讀回一像素，兩組中位數 986.35 → 920.95 ms。包含同步等待，樣本少且波動大，無法從中推算真機速度。每個啟用的網格增加相當於原索引大小的快取，鏡頭變動時直接提交完整索引。
+- park、gate、walk、rear、aerial 各有啟用與略過剔除（-old）的 PNG，五對檔案逐位元組相同。測試刻意沿用俯視細節等級，只驗證剔除。first.jpg 另以本機部署包觸控「漫遊」進入第一人稱後拍攝。
+- npm test 98/98，npm run build 通過。新增測試涵蓋鏡頭轉向、視口改變、物件旋轉、陰影交替、雙面及完整索引範圍還原。python tools/measure.py ../Dreamscape-0.4.50.html OUT/bench 量測動態園區。
+
+0.4.49 動態樣本為 1.31 FPS、251988 個三角形，新樣本為 1.18 FPS、235110 個三角形。兩次皆取樣約 15 秒，活動人數與負載有差異，無法確定幀率差異的原因。後續應在同一台實機做多輪交錯比較。入口第一人稱基準見 first.jpg，兩側仍有大片純色牆面及簡化柱頭。
+
+觸控開園、漫遊與返回通過。Chromium 156、SwiftShader、844×390 觸控模擬，省電管理模式 122–127 人，15266.1 ms 取樣 18 幀，平均 1.18 FPS，P95 983.3 ms。未達 30 FPS，iPhone 實機待測。
+
 ## 0.4.49 極光塔進出站 · 2026-12-26
 
 基準 8026b36。docs/evidence/v0449 收錄下列檢查。使用相同依賴，將舊版置於 $OLD。重製路線用 OPENBLAS_NUM_THREADS=1 python tools/aurora-paths.py > /tmp/lanes.ts，再比對 aurora-lanes.ts。

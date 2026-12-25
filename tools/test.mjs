@@ -3193,3 +3193,69 @@ test("Aurora entry and discharge separate all six load sizes at all gates", asyn
     assert.ok(row.speed<7);
   }
 });
+
+import { stationaryView } from "../shadow-faces.ts";
+test("stationary perspective selection preserves picking, sun indices and camera reversals", () => {
+  const g = new T.BufferGeometry();
+  g.setAttribute(
+    "position",
+    new T.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3),
+  );
+  const source = Array(500).fill([0, 1, 2, 0, 2, 1]).flat();
+  g.setIndex(source);
+  const m = new T.Mesh(g, new T.MeshStandardMaterial()),
+    sun = new T.DirectionalLight();
+  const c = new T.PerspectiveCamera(49, 2, 0.06, 560);
+  m.castShadow = true;
+  staticCaster(m, sun);
+  stationaryView(m, c);
+  let width = 800;
+  const r = {
+    getCurrentViewport: (v) => v.set(0, 0, width, 400),
+    getRenderTarget: () => null,
+    shadowMap: { autoUpdate: true, type: T.PCFShadowMap },
+  };
+  const front = Array(500).fill([0, 1, 2]).flat(),
+    back = Array(500).fill([0, 2, 1]).flat();
+  function verify(expected) {
+    const { start, count } = g.drawRange;
+    assert.deepEqual([...g.index.array.slice(start, start + count)], expected);
+  }
+  function draw(expected) {
+    const args = [r, null, c, g, m.material, null];
+    m.onBeforeRender(...args);
+    verify(expected);
+    m.onAfterRender(...args);
+    verify(source);
+  }
+  function face(z) {
+    c.position.z = z;
+    c.lookAt(0, 0, 0);
+    c.updateMatrixWorld();
+    draw(source);
+  }
+  face(3);
+  draw(front);
+  const v = g.index.version;
+  draw(front);
+  assert.equal(g.index.version, v);
+  const args = [r, m, c, sun.shadow.camera, g, { side: T.BackSide }, null];
+  m.onBeforeShadow(...args);
+  verify(back);
+  m.onAfterShadow(...args);
+  draw(front);
+  width = 400;
+  draw(source);
+  draw(front);
+  face(-3);
+  draw(back);
+  face(0.08);
+  draw(source);
+  face(3);
+  draw(front);
+  m.matrixWorld.makeRotationY(Math.PI);
+  draw(source);
+  draw(back);
+  m.material.side = T.DoubleSide;
+  draw(source);
+});
