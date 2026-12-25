@@ -143,3 +143,9 @@ Lucypigr/Dollar-coaster 本機 art/coast04 接續 8596956。園界平地樹近�
 ## 2026-12-25 · 晴灣島 0.4.23 · 林冠透光
 
 Lucypigr/Dollar-coaster 本機 art/coast04 接續 fcbfb28。保留樹幹、分枝、根系及投影，調整枝簇形態與 MSAA 取樣。修復試作版半透明樹影。58 項測試與建置通過，26 組固定鏡位、5 組單一取樣、北側全樹比對與觸控漫遊已驗證。林下 120–128 名遊客，SwiftShader 平均 0.99 FPS，未驗證手機。詳見 docs/evidence/v0423、docs/QUALITY.md。局部枝葉仍顯平，待改善夜間及林下效能、搭乘週期與遊客動作。仍需全園回歸、iPhone 與玩家驗收。自動審核先前未放行新版美術公開推送，未執行遠端 CI 或部署。
+
+### 2026-12-25 · 夢境樂園 0.4.24 · 飛椅與海盜船
+
+Lucypigr/Dollar-coaster，art/coast04，基準 b9d9d18。飛椅增加十級環形月台和吊桿接頭，遊客沿踏面升降。船塢改用外展支架、貫穿軸與固定軸承。修正 676 × 400 觸控選取直接誤搭乘。主要檔案為 art.ts、dock.ts、transfer.ts、main.ts。
+
+60 項測試通過，0 失敗、0 跳過。TypeScript 和 Vite 建置成功。平台支架干涉由 42/549 降至 0/549。確認兩項設施發車及回站，保留 34 組對照與 2 段無聲短片。844 × 390 Chromium 軟體渲染 120–127 人，1.12 fps。iPhone 30 fps 未驗證。依 docs/QUALITY.md 接續步態、前排視野、遠景及全園驗收。無新增費用。本機候選，公開推送未放行，未更新 Actions 或 Pages，尚待玩家驗收。

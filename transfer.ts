@@ -1,3 +1,4 @@
+import { apronHeight, landing } from "./dock.ts";
 import { dwell } from "./station.ts";
 import { stile } from "./gate.ts";
 import { Object3D, Vector3, MathUtils } from "three";
@@ -180,6 +181,9 @@ export function transition(
         (entering ? MathUtils.smoothstep(t, 0.19, 0.32) : 1),
     );
   }
+  // The approach and return use the same landing, even at split exits.
+  if (b.k === 5)
+    walk.y += apronHeight(Math.hypot(walk.x, walk.z)) - landing.base;
   const blend = MathUtils.smoothstep(t, 0.85, 1);
   walk.lerp(seat, blend);
   actor.position.copy(toWorld(walk, b));

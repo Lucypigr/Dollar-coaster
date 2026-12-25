@@ -1,3 +1,26 @@
+# 0.4.24 · 飛椅環階與海盜船登乘淨空 · 2026-12-25
+
+art/coast04 接續 b9d9d18。原始紀錄在 docs/evidence/v0424。Node 24.22.3，npm test 通過 60 項，無失敗及跳過。npm run build 完成型別檢查及 Vite 相對路徑建置，主程式超過 500 kB 的警告仍在。Web ZIP 已與 dist 逐檔核對。
+
+## 模型、動畫與鏡頭
+
+- 在另一目錄解出 b9d9d18，連到相同 node_modules。以該絕對路徑為參數執行 node tools/dock-proof.mjs、node tools/hold.mjs 及 node tools/transfer-check.mjs。另跑 node tools/steps.mjs。核對 geometry.json、hands.log、transfer.log 與 steps.log。
+- 海盜船在平台上方從 y=4.13 m 向上量 1.95 m。三條橫線共 549 點，舊版 42 處遇到支架，新版 0 處。兩個細節距離結果一致。前排 31 個時刻各取 91 條方向射線，12 m 內與固定網格相交從 529 降至 240。這包含階梯和其他固定物，不包含旋轉吊桿，也未計算其他遮擋。前排仍可看見近處金色吊桿。
+- 飛椅踏面每組 240 點，取樣偏離三角形共邊以免浮點漏判。首次沿接縫取樣曾穿透至地面，移至同一踏面內側後誤差低於 0.001 mm。每組 12 席各 121 個時刻，坐姿小腿及鞋底網格最低點比最高嵌條高 43.2 mm。這是保守淨空，步行上階採根節點平滑升降，未做兩腳獨立踏階解算。
+- 分別啟動前後版 Vite。以 python tools/sail.py docs/evidence/v0424/old 舊站網址 --both 及 final 對應新站重拍。記錄相同光照時間、座位及鏡頭矩陣。指定乘客、時刻及視點的測試圖，與真實玩家操作分開。前排視角略去本座乘客。靠站細節需放大檢視。
+
+## 觸控與播放
+
+PARK_URL 指向開發站，RIDE_DIR 指向證據目錄下的 player，執行 python tools/voyage.py。Chromium SwiftShader 844 × 500 觸控模擬，閉園後選擇設施、搭乘、切換 2 倍速、等到站、返回管理。飛椅 73 幀，視高 3.21 至 5.01 m。海盜船 79 幀，視高 3.99 至 11.69 m。每幀相機與座位視點位置差 0。以連續縮圖檢視整趟，另查靠站及擺動近景。python tools/voyage-pack.py docs/evidence/v0424 核對 34 對相機與座位矩陣，再用 FFmpeg 將逐幀 JPEG 以 8 fps 編為無聲 H.264，無補幀。播放器速度無法代表裝置效能。
+
+搭乘錄製後另修 676 × 400 的點擊穿透。舊版選取飛椅時畫布 pointerup 打開設施面板，隨後瀏覽器相容 click 落在新出現的搭乘按鈕。canvas 的 touchend 取消預設動作，保留原指標事件。python tools/tap-panel.py 開發站網址 重現並驗證第一次只選取，第二次按搭乘才發車。此修正後重跑測試、建置及指定時刻對照，完整旅程錄影保留修正前版本。
+
+python tools/sunline.py ../Dreamscape-0.4.24-gallery.html --0424 產出圖集。在 390 × 844 觸控模擬驗證 107 張圖解碼、兩段影片可播放、17 區切換與比較滑桿，無水平溢出。
+
+## 效能限制
+
+python tools/measure.py ../Dreamscape-0.4.24.html docs/evidence/v0424/bench 載入舊格式合成存檔。Chromium SwiftShader 844 × 390 觸控模擬，白天管理省電模式，125 個建物。120 至 127 人，15.116 秒內 17 幀，1.12 fps，P95 1033.3 ms，123 次繪製，243634 個三角形。0.4.23 同模式另一次量測為 1.26 fps、118 次繪製、235030 個三角形。這次樣本較慢，訪客數和主機負載有差異，編碼曾與啟動重疊。仍須分析遠景階梯、軸套、陰影與林帶成本及 iPhone 百人實測。
+
 # 0.4.23 · 林冠透光與取樣 · 2026-12-25
 
 art/coast04 接續 fcbfb28。Node 24.22.3，npm ci --offline --ignore-scripts --no-audit、npm test、npm run build 通過。58 項無失敗或跳過。新增主畫面與陰影著色器分支及畫布 Alpha 保護檢查。Vite 主程式超過 500 kB 警告仍在，Web ZIP 已對照 dist 逐檔檢查。原始紀錄 docs/evidence/v0423。

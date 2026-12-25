@@ -1,3 +1,4 @@
+import { landing, treadHeight, treadRadius, trestle } from "./dock.ts";
 import { promenade } from "./promenade.ts";
 import { maple, mapleHeight } from "./maple.ts";
 import { stile } from "./gate.ts";
@@ -832,6 +833,131 @@ function pavilion(g: T.Group) {
   enamel(g, "PLATFORM   •   01", 0, 5.03, 20.226, 5);
 }
 
+// A shared timber landing with contrasting brass nosings. Bake the annuli
+// into the station batch so every rung keeps the same level at both LODs.
+function swingLanding(g: T.Group) {
+  const band = (inner: number, outer: number, y: number, c: number) => {
+    const strip = new T.RingGeometry(inner, outer, 96).rotateX(-Math.PI / 2);
+    mesh(g, strip, c, 0, y, 0);
+  };
+  for (let i = 1; i <= landing.steps; i++) {
+    const r = treadRadius(i),
+      h = treadHeight(i);
+    const wall = new T.CylinderGeometry(r, r, landing.rise, 96, 1, true);
+    const front = mesh(g, wall, navy, 0, h - landing.rise / 2, 0);
+    front.userData.distant = wall;
+    band(
+      i < landing.steps ? treadRadius(i + 1) : 1.09,
+      r - 0.047,
+      h,
+      i % 2 ? 0xc58652 : 0xd19862,
+    );
+    band(r - 0.047, r, h, gold);
+  }
+  const top = treadHeight(landing.steps);
+  for (const r of [1.65, 2.04, 4.32, 4.55])
+    band(r, r + 0.035, top + 0.004, cream);
+  for (let j = 0; j < 12; j++) {
+    const a = (j * tau) / 12;
+    const mark = (r: number, w: number, l: number, c: number) => {
+      const slat = box(
+        g,
+        c,
+        Math.sin(a) * r,
+        top + 0.008,
+        Math.cos(a) * r,
+        w,
+        0.012,
+        l,
+      );
+      slat.rotation.y = a;
+    };
+    mark(4.13, 0.46, 0.15, navy);
+    mark(4.13, 0.26, 0.155, cream);
+    mark(2.45, 0.056, 0.59, gold);
+  }
+  // Split hub housing leaves the moving suspension clear of the fixed deck.
+  drum(g, navy, 0, top + 0.1, 0, 1.39, 0.2, 1.32, 48);
+  drum(g, gold, 0, top + 0.22, 0, 1.33, 0.05, 1.33, 48);
+  drum(g, mint, 0, top + 0.35, 0, 1.29, 0.21, 1.2, 48);
+}
+
+function shipBearings(g: T.Group, boat: T.Group) {
+  const { base, knee, height, axle, width } = trestle;
+  // Fixed bearing blocks and a through shaft. The four rotating stays
+  // terminate inboard of the bearings instead of crossing the columns.
+  bar(boat, navy, [0, 0, -width - 0.38], [0, 0, width + 0.38], 0.23);
+  for (const s of [-1, 1]) {
+    const z = s * width;
+    for (const d of [-1, 1]) {
+      const a = [d * base, 0.37, z],
+        b = [d * knee, height, z],
+        c = [0, axle, z];
+      box(g, navy, a[0], 0.5, z, 1.32, 0.43, 1.26);
+      box(g, gold, a[0], 0.76, z, 1.12, 0.09, 1.06);
+      bar(g, mint, a, b, 0.29);
+      bar(g, mint, b, c, 0.29);
+      bar(
+        g,
+        navy,
+        [d * (knee + 0.46), height - 1.48, z],
+        [d * (knee - 1.5), height + 1.09, z],
+        0.126,
+      );
+      bar(g, navy, [b[0], height, z - 0.36], [b[0], height, z + 0.36], 0.395);
+      bar(
+        g,
+        gold,
+        [b[0], height, z + s * 0.36],
+        [b[0], height, z + s * 0.405],
+        0.264,
+      );
+      const shoe = [d * 4.32, -7, s * 1.83],
+        end = [0, 0, s * 2.56];
+      bar(boat, gold, shoe, end, 0.14);
+      for (const t of [0.08, 0.87]) {
+        const part = (u: number) => shoe.map((n, i) => n + (end[i] - n) * u);
+        bar(boat, navy, part(t), part(t + 0.055), 0.173);
+        bar(boat, gold, part(t + 0.052), part(t + 0.064), 0.182);
+      }
+      box(boat, navy, shoe[0], -6.84, shoe[2], 0.49, 0.44, 0.29);
+    }
+    const hub = (obj, y, start, stop, r, c) => {
+      const m = drum(
+        obj,
+        c,
+        0,
+        y,
+        s * (start + stop) * 0.5,
+        r,
+        stop - start,
+        r,
+        24,
+      );
+      m.rotation.x = Math.PI / 2;
+    };
+    hub(boat, 0, 2.33, 2.77, 0.45, gold);
+    hub(g, axle, width - 0.42, width + 0.42, 0.61, navy);
+    hub(g, axle, width + 0.42, width + 0.51, 0.51, gold);
+    hub(boat, 0, width + 0.51, width + 0.59, 0.346, mint);
+    for (let i = 0; i < 8; i++) {
+      const a = (tau * i) / 8;
+      const bolt = drum(
+        g,
+        0xa9babb,
+        0.427 * Math.cos(a),
+        axle + 0.427 * Math.sin(a),
+        s * (width + 0.54),
+        0.047,
+        0.08,
+        0.047,
+        6,
+      );
+      bolt.rotation.x = Math.PI / 2;
+      bolt.userData.nearOnly = true;
+    }
+  }
+}
 function seat(g, c, x, y, z) {
   const shell = new T.Shape();
   shell.moveTo(-0.43, -0.11);
@@ -1146,7 +1272,7 @@ export function model(b: Building) {
           r * 0.86,
           64,
         );
-        for (let f of [0.82, 0.77, 0.44])
+        for (let f of k === 5 ? [0.82] : [0.82, 0.77, 0.44])
           ring(g, gold, r * f, 0.31, 0.05).rotation.x = Math.PI / 2;
       }
       for (let i = 0; i < 4; i++) {
@@ -1544,8 +1670,9 @@ export function model(b: Building) {
         ).userData.nearOnly = true;
       }
     }
-    drum(rot, gold, 0, 0.48, 0, k === 3 ? 5 : 2, 0.42);
-    drum(rot, cream, 0, 0.71, 0, k === 3 ? 4.8 : 1.85, 0.09);
+    if (k === 5) swingLanding(g);
+    if (k === 3) drum(rot, gold, 0, 0.48, 0, 5, 0.42);
+    if (k === 3) drum(rot, cream, 0, 0.71, 0, 4.8, 0.09);
     for (const y of [0.84, h - 0.95])
       lathe(g, gold, 0, y, 0, [
         [1.28, 0],
@@ -1631,8 +1758,16 @@ export function model(b: Building) {
         "suspension",
         arms,
         (p) => {
-          for (const z of [-0.38, 0.38])
-            bar(p, navy, [0, 0, z], [0, -6, z], 0.036);
+          bar(p, navy, [0, 0, -0.38], [0, 0, 0.38], 0.068);
+          bar(p, gold, [-0.16, 0, 0], [0.16, 0, 0], 0.103);
+          for (const z of [-0.38, 0.38]) {
+            bar(p, 0xa9babb, [0, 0, z], [0, -6, z], 0.034);
+            for (const y of [-0.16, -5.79]) {
+              drum(p, navy, 0, y, z, 0.061, 0.29, 0.061, 8);
+              drum(p, gold, 0, y + 0.09, z, 0.066, 0.048, 0.066, 8);
+            }
+            bar(p, gold, [0, 0.0, z - 0.087], [0, 0, z + 0.087], 0.096);
+          }
         },
         true,
       );
@@ -1757,11 +1892,7 @@ export function model(b: Building) {
       bar(g, gold, [d * 4.86, 1.3, 8.2], [d * 4.86, 5, 4], 0.075);
     }
     let boat = group(g, 0, 11);
-    for (let z of [-3, 3])
-      for (let x of [-6, 6]) {
-        bar(g, mint, [x, 0, z], [0, 11, z], 0.29);
-        bar(boat, gold, [x * 0.72, -7, z * 0.61], [0, 0, z], 0.14);
-      }
+    shipBearings(g, boat);
     // Loft the hull from keel to gunwale, rising towards the stem and stern.
     for (let side of [-1, 1]) {
       const at = (i, t) => {

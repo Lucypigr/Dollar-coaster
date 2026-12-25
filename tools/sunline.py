@@ -38,7 +38,19 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0423" in sys.argv:
+if "--0424" in sys.argv:
+    root=Path("docs/evidence/v0424")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.24 美術候選　／　從月台到空中</p><p>在示範園點選潮汐飛椅或星河海盜船，再按「搭乘」。以下比較採固定鏡頭與指定運轉進度。兩段短片另從遊戲介面實際出發。</p></header>"""
+    for k,name,angles in [(5,"潮汐飛椅",[0,.25,.5,.75,1]),(6,"星河海盜船",[0,.27,.45,.5,.55,.75,1])]:
+        pair(name,"拖曳滑桿比較滿載測試。留意階梯、支架與乘客的相對位置。","0.4.23","0.4.24",[(t,f"old/{k}-{n}",f"final/{k}-{n}") for t,n in [('停靠','side-0'),('升起','side-0.45'),('回擺','side-0.55'),('手與扶桿','joint-0.48'),('乘客視野','seat-0')]])
+        pair("登乘通道","單人上車測試。百分比為登乘進度，部分路段在鏡頭外。","0.4.23","0.4.24",[(f"{round(t*100)}%",f"approachOld/{k}-gate-{t}",f"approach/{k}-gate-{t}") for t in [.24,.35,.5,.65,.83,.95,1]])
+        strip("第一排視野","固定運轉進度，保留同車乘客。",[(f"{round(t*100)}%",f"final/{k}-seat-{t}") for t in angles])
+        file='chairs.mp4' if k==5 else 'ship.mp4'
+        body+=f'<h2>{name} · 乘坐一圈</h2><p>閉園後透過觸控發車，途中切至兩倍速。連續畫面以每秒 8 幀無聲播放，無法用來判斷手機幀率。</p><video controls playsinline preload="metadata" style="width:100%" src="{data(root/file,"video/mp4")}"></video>'
+    strip("回到月台","實際操作後的到站提示。",[("飛椅","player/dock5"),("海盜船","player/dock6")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0423" in sys.argv:
     root=Path("docs/evidence/v0423")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.23 美術候選　／　透過針葉看遠山</p><p>從示範園開園，點「漫遊」，水平滑動半圈。先看近處針葉與蕨葉，再看透過枝條照到草地的光。下方滑桿可切換前後版本。</p></header>"""
     pair("林冠與樹根","比較林帶中央與樹幹邊緣的交錯點紋。固定鏡位、原始 PNG。","0.4.22","0.4.23",[(t,"../v0422/final/"+n+".png","final/"+n+".png") for t,n in [('北側','northGrove'),('南側','edge'),('東側','eastGrove'),('西側','westGrove'),('黃昏','evening'),('夜間','dark')]])

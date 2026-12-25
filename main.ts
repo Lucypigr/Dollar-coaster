@@ -971,7 +971,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.23",
+    "夢境樂園 · 0.4.24",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1186,6 +1186,11 @@ function tap(x, z) {
   else reset();
 }
 canvas.oncontextmenu = (e) => e.preventDefault();
+// Touch selection runs on pointerup. Suppress the compatibility click
+// that would otherwise land on a newly opened panel under the finger.
+canvas.addEventListener("touchend", (e) => e.preventDefault(), {
+  passive: false,
+});
 canvas.onpointerdown = (e) => {
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, m: 0 });
@@ -1448,7 +1453,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.23",
+        version: "0.4.24",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

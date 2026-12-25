@@ -1,0 +1,48 @@
+[
+  {
+    "before": {
+      "lod": 3,
+      "total": 549,
+      "blocked": 42,
+      "rays": 2821,
+      "staticHits": 529
+    },
+    "after": {
+      "lod": 3,
+      "total": 549,
+      "blocked": 0,
+      "rays": 2821,
+      "staticHits": 240
+    },
+    "stairs": {
+      "lod": 3,
+      "checks": 240,
+      "maxError": 4.291534438927158e-8,
+      "poses": 1452,
+      "gap": 0.043216719051994534
+    }
+  },
+  {
+    "before": {
+      "lod": 18,
+      "total": 549,
+      "blocked": 42,
+      "rays": 2821,
+      "staticHits": 529
+    },
+    "after": {
+      "lod": 18,
+      "total": 549,
+      "blocked": 0,
+      "rays": 2821,
+      "staticHits": 240
+    },
+    "stairs": {
+      "lod": 18,
+      "checks": 240,
+      "maxError": 4.291534438927158e-8,
+      "poses": 1452,
+      "gap": 0.043216719051994534
+    }
+  }
+]

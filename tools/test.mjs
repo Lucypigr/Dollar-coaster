@@ -1948,3 +1948,50 @@ test("sample coverage affects the fragment mask without reducing framebuffer alp
   );
   assert.deepEqual(sampleMask(false), {});
 });
+test("ship approach clears both fixed legs above the boarding deck", async () => {
+  const { model } = await import("../art.ts");
+  const ride = model(make(6, 0, 0));
+  ride.tick(0);
+  ride.root.updateMatrixWorld(true);
+  const frame = ride.root.children[0].children.find(
+    (o) => o.isMesh && o.geometry.attributes.position.count > 1000,
+  );
+  for (let i = -45; i <= 45; i++) {
+    const ray = new T.Raycaster(
+      new T.Vector3(i / 10, 4.13, 3),
+      new T.Vector3(0, 1, 0),
+      0,
+      1.95,
+    );
+    assert.equal(ray.intersectObject(frame, false).length, 0);
+  }
+});
+test("swing boarding and alighting reach the raised landing at all twelve chairs", async () => {
+  const { model } = await import("../art.ts"),
+    { transition } = await import("../transfer.ts"),
+    { riderDrop } = await import("../grip.ts");
+  const b = make(5, 0, 0),
+    ride = model(b),
+    actor = new T.Object3D();
+  b.batch = 12;
+  ride.tick(0);
+  ride.root.updateMatrixWorld(true);
+  for (const [i, eye] of ride.seats.entries())
+    for (const phase of ["enter", "exit"]) {
+      eye.getWorldPosition(actor.position);
+      eye.getWorldQuaternion(actor.quaternion);
+      actor.rotateY(Math.PI);
+      actor.translateY(-riderDrop(5));
+      transition(
+        actor,
+        b,
+        i,
+        { phase, progress: phase === "enter" ? 0.845 : 0.155 },
+        0,
+      );
+      assert(
+        Math.abs(actor.position.y - 1.95) < 0.001,
+        phase + i + " " + actor.position.y,
+      );
+    }
+});
