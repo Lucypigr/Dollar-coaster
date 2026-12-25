@@ -1509,3 +1509,7 @@ npm run dev，python tools/studio-play.py URL OUT mobile 或 desktop。Chrome 15
 - 實機待驗收。相同版本、畫質、視角與百人負載，以選單「本機效能」量測 15 秒，記錄機型、iOS、平均 FPS、P95 幀時間、觸控與試乘舒適度。目標穩定 30 FPS，較佳硬體爭取 60。避免調低省電基準或針對軟體幀率反覆改動。
 
 python tools/flight-package.py ZIP OUT 以未注入測試碼的 Web 發行包及原始動畫時鐘，經 /Dollar-coaster/ 觸控進入沙盒、零元建造雙灣交錯、親乘試車。第 2–4 段速度與 G 值變化、存檔、重新載入、讀檔通過。詳見 package/ui.log 與 shipped.jpg。上述幀間隔受軟體渲染限制。
+
+### 0.5.0-rc1 舊檔實際匯入補驗 · 2026-12-26
+
+程式 fe23555，使用 47b0745 的 tools/fixture.mjs 及 sim.ts 產生 0.4.58 合成 v1 存檔。以 python tools/flight-v1-import.py HTML docs/evidence/v050/legacy/v0458-120.json 在 Chromium 156、844×390 觸控模擬，透過本機 HTTP 服務啟動原封裝。暫停後以選單匯入、存檔、讀檔、再次存檔，比較 125 個園區物件的原有欄位、120 位遊客及財務、地形、時間、下一個 ID。六座遊樂設施共 18 名已付款乘客，飛車有 2 位，剩餘 5.195 秒。金額、座位與班次一致。再匯入改壞月台首點的副本，確認拒絕提示、本機儲存內容未變，重存仍保有原園區。無頁面例外。證據在 docs/evidence/v050/legacy。未使用玩家私人存檔，未測 iPhone。
