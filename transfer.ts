@@ -38,21 +38,60 @@ export function transition(
   seat.z -= b.z;
   seat.y -= b.h;
   seat.applyAxisAngle(up, -b.a);
+  // Wheel cabins unload singly. Simultaneous departures fan out in
+  // local coordinates, including rotated and left-side station exits.
+  const group = entering || b.k === 2 ? 1 : b.batch || 1;
+  const side = index % 2 ? 1 : -1;
+  const rank = Math.floor(index / 2);
+  const rows = Math.ceil(group / 2);
+  const wide = group > 6;
+  const lateral = side * (wide && rank % 2 === 0 ? 1.11 : 0.37);
+  const depth =
+    ((Math.ceil(rows / (wide ? 2 : 1)) - 1) / 2 -
+      Math.floor(rank / (wide ? 2 : 1))) *
+    0.74;
   if (entering) {
     queuePosition(road, b, index);
   } else {
     const [x, z] = port(b, true);
-    road.set(x + 0.7 * lane, 0.11, z);
+    if (group === 1) road.set(x + 0.7 * (lane ?? 0), 0.11, z);
+    else
+      road
+        .set(lateral, 0, depth)
+        .applyAxisAngle(up, b.a)
+        .add(platform.set(x, 0.11, z));
   }
   road.x -= b.x;
   road.z -= b.z;
   road.y -= b.h;
   road.applyAxisAngle(up, -b.a);
-  const gate = entering ? -0.7 : b.exitOffset || 0.7;
+  const gate = entering
+    ? -0.7
+    : (b.exitOffset || 0.7) + (group > 1 ? side * 0.335 : 0);
+  // Earlier rows reach the mouth first. Keep two files inside the rails
+  // and only turn towards the curb once the shoulders have cleared them.
+  const through = group > 1 ? 0.16 + 0.046 * (rows - rank - 1) : 0.87 * 0.22;
   function path(p: Vector3, u: number) {
-    const f = MathUtils.clamp(u / 0.87, 0, 1);
-    if (f < 0.22)
-      return p.copy(road).lerp(platform.set(gate, 0.29, r - 1.65), f / 0.22);
+    if (u < through) {
+      const ratio = u / through;
+      p.copy(road).lerp(platform.set(gate, 0.29, r - 1.65), ratio);
+      if (!entering) {
+        const fan = MathUtils.smoothstep(
+          p.z,
+          r + 0.22,
+          Math.max(r + 0.35, road.z),
+        );
+        p.x = MathUtils.lerp(gate, road.x, fan);
+        p.y = MathUtils.lerp(
+          0.29,
+          road.y,
+          MathUtils.smoothstep(p.z, r - 0.15, r + 0.55),
+        );
+      }
+      return p;
+    }
+    const f =
+      0.22 + 0.78 * MathUtils.clamp((u - through) / (0.87 - through), 0, 1);
     const v = (f - 0.22) / 0.78;
     if (b.k === 2) {
       p.set(
@@ -83,6 +122,15 @@ export function transition(
         Math.cos(angle * v) * radius,
       );
     }
+    if (!entering && b.exitOffset && p.z > r - 2.5) {
+      p.x = MathUtils.lerp(
+        p.x,
+        gate,
+        MathUtils.smoothstep(p.z, r - 2.5, r - 1.98) *
+          (1 - MathUtils.smoothstep(v, 0.12, 0.3)),
+      );
+    }
+    p.y = MathUtils.lerp(0.29, p.y, MathUtils.smoothstep(v, 0, 0.16));
     return p;
   }
   // At the end of the approach both samples used to coincide, snapping

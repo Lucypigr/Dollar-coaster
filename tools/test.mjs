@@ -932,3 +932,86 @@ test("eye highlights retain their physical radius at street distance", async () 
   eye.computeBoundingSphere();
   assert.ok(Math.abs(eye.boundingSphere.radius - 0.005) < 1e-7);
 });
+
+test("full groups exit on the connected tile at four rotations and three port offsets", async () => {
+  const { transition } = await import("../transfer.ts");
+  const { Object3D } = await import("three");
+  const { types } = await import("../sim.ts");
+  for (const k of [1, 3, 4, 5, 6])
+    for (const offset of [-4, 0, 4])
+      for (let q = 0; q < 4; q++) {
+        const b = make(k, 8, -12, (q * Math.PI) / 2);
+        b.exitOffset = offset;
+        b.batch = types[k][4];
+        const [x, z] = port(b, true),
+          positions = [];
+        for (let i = 0; i < b.batch; i++) {
+          const actor = new Object3D();
+          transition(actor, b, i, { phase: "exit", progress: 1 }, 0);
+          assert.ok(
+            Math.max(
+              Math.abs(actor.position.x - x),
+              Math.abs(actor.position.z - z),
+            ) <= 1.63,
+          );
+          for (const other of positions)
+            assert.ok(actor.position.distanceTo(other) > 0.67);
+          positions.push(actor.position);
+        }
+      }
+});
+
+test("street spacing crosses a tile seam, stays fixed during pause and leaves simulation untouched", async () => {
+  const { createSpacing } = await import("../spacing.ts");
+  const s = fresh(true),
+    n = roads(s),
+    layout = createSpacing();
+  s.people = [1.99, 2.01].map((x) => ({
+    x,
+    z: 12,
+    state: "walk",
+    path: [[4, 12]],
+  }));
+  const before = JSON.stringify(s);
+  layout.update(s, n.reach, 0);
+  const feet = s.people.map((p) => layout.at(p));
+  assert.ok(feet[1].x - feet[0].x > 0.67);
+  const copy = structuredClone(feet);
+  layout.update(s, n.reach, 0);
+  assert.deepEqual(feet, copy);
+  assert.equal(JSON.stringify(s), before);
+  s.people[0].state = "queue";
+  layout.update(s, n.reach, 0);
+  assert.equal(layout.at(s.people[0]), undefined);
+});
+
+test("split gate funnels both files inside the 1.5 m rails before spreading", async () => {
+  const { transition } = await import("../transfer.ts");
+  const { Object3D } = await import("three");
+  const { types } = await import("../sim.ts");
+  for (const k of [1, 2, 3, 4, 5, 6])
+    for (const offset of [-4, 4]) {
+      const b = make(k, 0, 0);
+      b.exitOffset = offset;
+      b.batch = types[k][4];
+      const r = 2 * types[k][1];
+      for (let i = 0; i < b.batch; i++) {
+        let samples = 0;
+        for (let j = 0; j <= 100; j++) {
+          const actor = new Object3D();
+          transition(
+            actor,
+            b,
+            i,
+            { phase: "exit", progress: 0.5 + j * 0.005 },
+            0.9,
+          );
+          if (actor.position.z >= r - 1.65 && actor.position.z <= r) {
+            assert.ok(Math.abs(actor.position.x - offset) < 0.34);
+            samples++;
+          }
+        }
+        assert.ok(samples >= 5);
+      }
+    }
+});

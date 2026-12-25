@@ -37,7 +37,15 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--046" in sys.argv:
+if "--047" in sys.argv:
+    root=Path("docs/evidence/v047")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.7 美術候選　／　月桂木馬出口</p>
+    <p>移動滑桿比較同一班 10 名乘客。從出口藍色箭頭看向步道，觀察前排轉彎時後排的間距。兩版在五個時間點的鏡頭與模擬座標一致。左側樹冠遮住部分乘客。</p></header>"""
+    pair("月桂木馬　／　出口至步道","固定班次，Chromium 844 × 500。向左拉可看新版。","0.4.6","0.4.7",[(t,"old/"+n,"new/"+n) for t,n in [("轉彎","walk"),("通過出口","gate"),("散開","apron"),("離場","release"),("前進","bend")]])
+    strip("百人園區","兩次均為軟體渲染，遊客數及負載有所差異。",[("0.4.6","../v046/bench"),("0.4.7","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--046" in sys.argv:
     root=Path("docs/evidence/v046")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.6 美術候選　／　乘客與座艙</p>
     <p>將滑桿向左移可看新版。A 與 B 是 Chromium 844 × 500 固定座位相對鏡頭，使用同一名檢查乘客。下方另附實際搭乘及存讀檔操作紀錄。</p></header>"""

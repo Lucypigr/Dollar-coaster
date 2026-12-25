@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { createSpacing } from "./spacing.ts";
 import * as T from "three";
 import { release, fixtureLOD } from "./lod.ts";
 import { enamel } from "./sign.ts";
@@ -973,7 +974,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.6",
+    "夢境樂園 · 0.4.7",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1325,6 +1326,7 @@ function camera(dt) {
 let last = performance.now(),
   acc = 0,
   nextHud = 0;
+const spacing = createSpacing();
 const dummy = new T.Object3D();
 function frame(now) {
   let dt = Math.min(0.18, (now - last) / 1000);
@@ -1365,6 +1367,7 @@ function frame(now) {
       m.geometry = cam.position.y > 40 ? primary.userData.detail : primary;
     }
   }
+  spacing.update(park, net.reach, acc);
   crowd.reset();
   park.people.forEach((p, i) => {
     let b = park.items.find((o) => o.id === p.target);
@@ -1398,6 +1401,8 @@ function frame(now) {
         const crossing = passenger(b, index, acc);
         if (crossing.phase !== "seated") {
           const movement = transition(dummy, b, index, crossing, p.lane);
+          if (crossing.phase === "exit")
+            spacing.leave(p, dummy.position, park.time + acc);
           pose = movement.pose;
           blend = movement.blend;
         }
@@ -1407,15 +1412,8 @@ function frame(now) {
       queuePosition(dummy.position, b, j);
       dummy.rotation.y = b.a + Math.PI;
     } else if (p.state === "walk" && p.path?.length) {
-      const [gx, gz] = p.path[0],
-        dx = gx - p.x,
-        dz = gz - p.z;
-      const fraction = Math.min(
-        1,
-        (acc * 1.95) / Math.max(0.01, Math.hypot(dx, dz)),
-      );
-      dummy.position.x += dx * fraction;
-      dummy.position.z += dz * fraction;
+      const feet = spacing.at(p);
+      if (feet) dummy.position.set(feet.x, 0.11, feet.z);
     }
     crowd.draw(
       dummy,
@@ -1444,7 +1442,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.6",
+        version: "0.4.7",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

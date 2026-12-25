@@ -1,0 +1,64 @@
+{
+  "rows": [
+    {
+      "k": 1,
+      "frames": 120,
+      "old": 1470,
+      "corrected": 0,
+      "minimum": 0.6776642935516181
+    },
+    {
+      "k": 2,
+      "frames": 0,
+      "old": 0,
+      "corrected": 0,
+      "minimum": null
+    },
+    {
+      "k": 3,
+      "frames": 120,
+      "old": 2727,
+      "corrected": 0,
+      "minimum": 0.6775760099228809
+    },
+    {
+      "k": 4,
+      "frames": 120,
+      "old": 692,
+      "corrected": 0,
+      "minimum": 0.679395970659731
+    },
+    {
+      "k": 5,
+      "frames": 120,
+      "old": 2864,
+      "corrected": 0,
+      "minimum": 0.6752711018850104
+    },
+    {
+      "k": 6,
+      "frames": 120,
+      "old": 5296,
+      "corrected": 0,
+      "minimum": 0.6728559522207641
+    }
+  ],
+  "wheelReleaseTicks": [
+    25,
+    39,
+    52,
+    65,
+    78,
+    91,
+    104,
+    117,
+    130,
+    144,
+    157,
+    170,
+    183,
+    196,
+    209,
+    222
+  ]
+}

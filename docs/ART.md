@@ -87,3 +87,9 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 保留 17143e6 和 docs/evidence/v046/base。座椅曲線前緣要避開脛骨。飛車底盤在兩輪軸間保留鞋底空間與止滑踏板，車底不可穿越軌道。木馬腳鐙配合跨坐足部方向。檢查鞋頭、鞋跟、膝關節、鞋帶、腳鐙和不同距離切換，不可移動鏡頭掩蓋相交。
 
 執行 node tools/steps.mjs 取樣有支撐面的四座設施，另執行 node tools/clearance.mjs。以 python tools/legroom.py <目錄> <開發站網址> 固定六個視角。中距離成本與近景分開量測，node tools/crowd-budget.mjs <前版目錄> 的數據不含環境和陰影通道。
+
+## 0.4.7 出口動線
+
+保留 f4b9977 與 docs/evidence/v047/old。檢查扶手、鞋底、肩寬與轉角。先在欄杆內分兩列，通過後才往兩側展開。不能以隱藏乘客、調減班次容量或改經營時間避免重疊。
+
+以 python tools/egress.py <目錄> <Vite網址> 在相同鏡頭重拍木馬十人班次，核對 trace.json。node tools/egress.mjs 對照步道上的人物中心距離。這些採樣無法取代乘客和設施的連續碰撞檢查。
