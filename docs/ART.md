@@ -65,3 +65,7 @@ python tools/midway.py /tmp/new-station http://127.0.0.1:5193
 PARK_URL=http://127.0.0.1:5193 RIDES=1,3,5 python tools/rides.py
 python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 ```
+
+## 0.4.3 海岸列車
+
+母版為 art.ts 的 coach、carrier 及 loft.ts。保留 05b27e8 的原始模型與 evidence/v043/before。車頭用奶油白導流罩接朱紅車側，金屬腰線繞過鼻端。禁止將輪架焊在車身中央切線。重新製作後執行 tools/coast.py <輸出目錄> <本機開發網址>，核對 bow、turn、wheel、rear 的相機矩陣及畫面。輪軸需在車站接縫及彎道保持貼軌。模型的離散截面須另看畫面，數值檢查無法保證視覺無縫。以 tools/rides.py 驗證真正的搭乘按鈕及返回。

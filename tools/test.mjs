@@ -561,3 +561,53 @@ test("instanced supports, swinging cables and cars follow every seat across a co
     }
   }
 });
+
+test("coaster tread geometry follows both rails over the loop, including the station seam", async () => {
+  const { model } = await import("../art.ts");
+  const { Matrix4, Vector3, Color } = await import("three");
+  const b = make(1, 0, 0),
+    track = rail(b.points, b.bend),
+    ride = model(b);
+  const pair = ride.root.getObjectByName("rail-carriers"),
+    matrix = new Matrix4();
+  assert.equal(pair.count, 8);
+  const tire = new Color(0x27323c);
+  for (const distance of [5, 85]) {
+    ride.detail(distance);
+    const { position, color } = pair.geometry.attributes;
+    for (const side of [-1, 1]) {
+      const tread = [];
+      for (let i = 0; i < position.count; i++) {
+        const v = new Vector3().fromBufferAttribute(position, i);
+        if (
+          Math.abs(v.x * side - 0.65) < 0.09 &&
+          Math.abs(color.getX(i) - tire.r) < 1e-6
+        )
+          tread.push(v);
+      }
+      assert.ok(tread.length > 10);
+      const bottom = Math.min(...tread.map((v) => v.y));
+      assert.ok(Math.abs(bottom - 0.125) < 0.018);
+      for (let i = 0; i <= 90; i++) {
+        const t = (track.time * i) / 90;
+        ride.tick(t);
+        for (let j = 0; j < 8; j++) {
+          pair.getMatrixAt(j, matrix);
+          const offset = (j % 2 ? 0.68 : -0.68) - Math.floor(j / 2) * 2.48;
+          const u =
+            (track.start + track.at(t) + 2 + offset / track.curve.getLength()) %
+            1;
+          const d = track.curve.getTangentAt(u),
+            x = new Vector3(d.z, 0, -d.x).normalize();
+          const up = new Vector3().crossVectors(d, x);
+          const railTop = track.curve
+            .getPointAt(u)
+            .addScaledVector(x, 0.65 * side)
+            .addScaledVector(up, 0.125);
+          const edge = new Vector3(side * 0.65, bottom, 0).applyMatrix4(matrix);
+          assert.ok(edge.distanceTo(railTop) < 0.018);
+        }
+      }
+    }
+  }
+});

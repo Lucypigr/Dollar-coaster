@@ -37,7 +37,15 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--042" in sys.argv:
+if "--043" in sys.argv:
+    root=Path("docs/evidence/v043")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.3 美術候選　／　星環飛車</p>
+    <p>向左拉看完整新版。四個角度均在 Chromium 844 × 500 暫停示範園、清空遊客後固定車廂相對鏡頭。車尾視角是檢查鏡頭，實際搭乘見下方。</p></header>"""
+    pair("A　海岸列車","檢查車頭琺瑯、黃銅飾條、座椅外殼、輪架及側導輪。","0.4.2","0.4.3",[(t,"before/"+n,"after/"+n) for t,n in [("車頭","bow"),("輪軸","wheel"),("轉彎","turn"),("椅背","rear")]])
+    strip("B　搭乘與人群","在觸控模擬中選取星環飛車並搭乘。百人園區另以單檔玩家版匯入存檔，效能為軟體渲染。",[("搭乘","seat1"),("管理","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--042" in sys.argv:
     root=Path("docs/evidence/v042")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.2 美術候選　／　海岸車站與林帶</p>
     <p>將金色分隔線向左移可看完整新版。固定鏡頭比較使用遊戲內實景，園區時間暫停、遊客清空，連續拍攝三種光照。下方另有實際搭乘及百人場景。</p></header>"""

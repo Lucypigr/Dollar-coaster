@@ -605,6 +605,169 @@ function seat(g, c, x, y, z) {
     0.05,
   );
 }
+// Sunline streamlined coach. Sections run aft to forward along local +Z.
+// The underside clears both articulated wheel carriers, seats stay at y=.77.
+function coach(car: T.Group) {
+  const shell = (c: number, rows: Parameters<typeof loft>[0]) =>
+    mesh(car, loft(rows, 20).rotateY(-Math.PI / 2), c);
+  shell(coral, [
+    [-1.04, 0.61, 0.04, 0.81],
+    [-0.99, 0.605, 0.102, 0.93],
+    [-0.79, 0.6, 0.133, 1.01],
+    [-0.46, 0.589, 0.12, 1.025],
+    [0.33, 0.588, 0.117, 1.02],
+    [0.67, 0.606, 0.13, 0.98],
+    [0.89, 0.64, 0.154, 0.89],
+    [1.02, 0.665, 0.148, 0.72],
+    [1.1, 0.675, 0.11, 0.47],
+    [1.145, 0.67, 0.028, 0.1],
+  ]);
+  box(car, navy, 0, 0.596, -0.055, 1.69, 0.14, 1.76);
+  // Raised rear fairing, curved wind deflector and enamel belt mouldings.
+  shell(navy, [
+    [-1.02, 0.71, 0.085, 0.82],
+    [-0.91, 0.804, 0.225, 0.96],
+    [-0.77, 0.78, 0.24, 0.97],
+    [-0.56, 0.69, 0.096, 0.89],
+  ]);
+  shell(cream, [
+    [0.67, 0.701, 0.035, 0.92],
+    [0.726, 0.827, 0.142, 0.95],
+    [0.81, 0.815, 0.149, 0.906],
+    [0.98, 0.763, 0.102, 0.73],
+    [1.095, 0.708, 0.038, 0.32],
+  ]);
+  for (const s of [-1, 1]) {
+    shell(coral, [
+      [-1.015, 0.73, 0.055, 0.08, 0, s * 0.81],
+      [-0.84, 0.842, 0.216, 0.115, 0, s * 0.899],
+      [-0.63, 0.84, 0.228, 0.1, 0, s * 0.931],
+      [-0.31, 0.748, 0.128, 0.078, 0, s * 0.948],
+      [0.14, 0.688, 0.08, 0.079, 0, s * 0.95],
+      [0.5, 0.726, 0.121, 0.083, 0, s * 0.918],
+      [0.78, 0.764, 0.165, 0.082, 0, s * 0.866],
+      [1.01, 0.714, 0.072, 0.065, 0, s * 0.651],
+    ]);
+    const piping = new T.CatmullRomCurve3(
+      [
+        [-0.98, 0.634, 0.924],
+        [-0.74, 0.675, 1.005],
+        [-0.28, 0.642, 1.014],
+        [0.29, 0.635, 1.01],
+        [0.75, 0.661, 0.969],
+        [1.01, 0.689, 0.749],
+        [1.123, 0.68, 0.39],
+        [1.15, 0.676, 0],
+      ].map(([z, y, x]) => new V(x * s, y, z)),
+    );
+    mesh(car, new T.TubeGeometry(piping, 26, 0.024, 6, false), gold);
+    const lens = group(car, s * 0.557, 0.801, 0.989);
+    lens.rotation.set(-0.38, s * 0.39, 0, "YXZ");
+    ball(lens, 0xa9babb, 0, 0, 0, 0.164, 0.087, 0.05);
+    ball(lens, navy, 0, 0, 0.019, 0.148, 0.072, 0.052);
+    ball(lens, 0xfff2c5, 0, 0, 0.046, 0.117, 0.044, 0.042);
+    lens.updateMatrix();
+    for (const child of [...lens.children]) {
+      child.applyMatrix4(lens.matrix);
+      car.add(child);
+    }
+    car.remove(lens);
+    ball(car, 0x286075, s * 0.46, 1.441, -0.315, 0.315, 0.15, 0.085);
+    // Centre the tapered back plate on the passenger, with a recessed grille.
+    const cx = s * 0.46;
+    mesh(
+      car,
+      loft(
+        [
+          [-0.8, 0.93, 0.035, 0.09],
+          [-0.72, 1.06, 0.094, 0.271],
+          [-0.61, 1.31, 0.088, 0.317],
+          [-0.56, 1.47, 0.08, 0.342],
+          [-0.51, 1.534, 0.054, 0.349],
+          [-0.44, 1.54, 0.04, 0.323],
+        ],
+        14,
+      ).rotateY(-Math.PI / 2),
+      cream,
+      cx,
+    );
+    const inlet = ball(car, navy, cx, 1.244, -0.73, 0.203, 0.178, 0.026);
+    inlet.rotation.x = 0.4;
+    inlet.userData.nearOnly = true;
+    for (let i = -1; i <= 1; i++) {
+      const width = i ? 0.116 : 0.15;
+      bar(
+        car,
+        gold,
+        [cx - width, 1.245 + i * 0.055, -0.755 + i * 0.022],
+        [cx + width, 1.245 + i * 0.055, -0.755 + i * 0.022],
+        0.011,
+      ).userData.nearOnly = true;
+    }
+    bar(
+      car,
+      0xa9babb,
+      [cx - 0.267, 1.442, -0.66],
+      [cx + 0.267, 1.442, -0.66],
+      0.021,
+    ).userData.nearOnly = true;
+  }
+  // Brass wing badge on the prow.
+  for (const s of [-1, 1])
+    bar(car, gold, [0, 0.766, 1.075], [s * 0.317, 0.858, 0.988], 0.026);
+  ball(car, gold, 0, 0.794, 1.077, 0.082, 0.082, 0.03);
+}
+function carrier(g: T.Group) {
+  const rig = new T.Group();
+  const steel = 0xa9babb;
+  bar(rig, navy, [-0.86, 0.285, 0], [0.86, 0.285, 0], 0.07);
+  for (const s of [-1, 1]) {
+    const wheel = (
+      x: number,
+      y: number,
+      r: number,
+      w: number,
+      c: number,
+      n = 14,
+    ) => {
+      const m = drum(rig, c, s * x, y, 0, r, w, r, n);
+      m.rotation.z = Math.PI / 2;
+      return m;
+    };
+    wheel(0.65, 0.285, 0.16, 0.159, 0x27323c, 20);
+    wheel(0.735, 0.285, 0.118, 0.025, steel);
+    wheel(0.755, 0.285, 0.083, 0.034, navy);
+    wheel(0.792, 0.285, 0.052, 0.065, gold, 8).userData.nearOnly = true;
+    bar(rig, steel, [s * 0.821, 0.285, 0], [s * 0.821, 0.52, 0], 0.058);
+    bar(rig, navy, [s * 0.82, 0.405, 0], [s * 0.45, 0.507, 0], 0.055);
+    // Horizontal guidance rollers touch the outside face of the rail.
+    drum(rig, 0x27323c, s * 0.855, 0, 0, 0.08, 0.101, 0.08, 14);
+    drum(rig, steel, s * 0.855, 0.163, 0, 0.034, 0.247, 0.034, 8);
+    drum(
+      rig,
+      gold,
+      s * 0.855,
+      0.066,
+      0,
+      0.056,
+      0.03,
+      0.056,
+      8,
+    ).userData.nearOnly = true;
+  }
+  batch(rig, true);
+  const axle = new T.InstancedMesh(
+    (rig.children[0] as T.Mesh).geometry,
+    solid,
+    8,
+  );
+  axle.name = "rail-carriers";
+  axle.userData.keep = true;
+  axle.castShadow = axle.receiveShadow = true;
+  axle.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  g.add(axle);
+  return axle;
+}
 export function model(b: Building) {
   let root = new T.Group(),
     g = group(root, 0, b.h),
@@ -851,7 +1014,10 @@ export function model(b: Building) {
     for (let i = 0; i < 100; i++) {
       let { p, d } = pose(i / 100);
       box(g, cream, p.x, p.y - 0.14, p.z, 1.7, 0.18, 0.22).lookAt(
-        p.clone().add(d),
+        p
+          .clone()
+          .add(d)
+          .add(new V(0, -0.14, 0)),
       );
       if (i % 5 === 0) {
         drum(g, mint, p.x, p.y / 2, p.z, 0.19, p.y - 0.25, 0.15, 10);
@@ -872,28 +1038,38 @@ export function model(b: Building) {
       }
     }
     pavilion(g);
+    const axle = carrier(g),
+      frame = new T.Object3D(),
+      length = track.curve.getLength();
     for (let j = 0; j < 4; j++) {
       let car = group(g);
-      box(car, coral, 0, 0.38, 0, 1.98, 0.5, 2.1);
-      ball(car, gold, 0, 0.54, 0.92, 0.97, 0.38, 0.32);
+      coach(car);
       for (let x of [-0.46, 0.46]) {
         seat(car, navy, x, 0.77, 0);
         eye(car, x, 1.84, 0);
       }
-      for (let x of [-0.65, 0.65])
-        for (let z of [-0.73, 0.73])
-          drum(car, navy, x, 0.23, z, 0.22, 0.22).rotation.z = Math.PI / 2;
       batch(car, true);
       let prev = tick;
       tick = (t) => {
         prev(t);
-        let { p, d } = pose(
-          (track.at(t) +
-            1 -
-            (j * 2.48) / track.curve.getLength() +
-            track.start) %
-            1,
-        );
+        const u = (track.at(t) + 1 - (j * 2.48) / length + track.start) % 1;
+        const { p, d } = pose(u);
+        for (let i = 0; i < 2; i++) {
+          const bogie = pose((u + 1 + (i ? 0.68 : -0.68) / length) % 1);
+          frame.position.copy(bogie.p);
+          frame.rotation.set(
+            -Math.asin(bogie.d.y),
+            Math.atan2(bogie.d.x, bogie.d.z),
+            0,
+            "YXZ",
+          );
+          frame.updateMatrix();
+          axle.setMatrixAt(2 * j + i, frame.matrix);
+        }
+        if (j === 3) {
+          axle.instanceMatrix.needsUpdate = true;
+          axle.computeBoundingSphere();
+        }
         car.position.copy(p);
         car.quaternion.setFromUnitVectors(new V(0, 0, 1), d);
         car.rotation.set(-Math.asin(d.y), Math.atan2(d.x, d.z), 0, "YXZ");

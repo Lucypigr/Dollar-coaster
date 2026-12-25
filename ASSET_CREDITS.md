@@ -29,3 +29,7 @@ loft.ts、art.ts 的 galloper 和 floret、crowd.ts 的服裝截面與乘坐姿�
 ## 0.4.2 海岸車站與林帶
 
 車站柱頭、弧形鐵件、平台、階梯、屋脊和扶手母版在 art.ts 的 pavilion。標牌沿用 sign.ts 的原創繪製方式。grove.ts 及 verge.ts 依固定種子繪製兩張 1024 × 1280 林帶圖集和一張 384 × 384 林下葉簇，以 GPU 實例呈現。皆為專案原創，在瀏覽器本機生成，不需新增下載、外部模型服務或費用。前版可由 929e13e 還原。
+
+### 0.4.3 · 海岸列車
+
+本專案原創程式模型，母版 art.ts 的 coach、carrier，配合既有 loft.ts、finishes.ts 與 Three.js。包含車身曲線、徽飾、頭燈、椅背及輪架。無新增第三方素材、音樂、生成服務或額外授權義務。製作與驗證見 docs/ART.md。

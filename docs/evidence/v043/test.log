@@ -1,0 +1,38 @@
+
+> test
+> node --experimental-strip-types tools/test.mjs
+
+{"seed":913,"peak":155,"repairs":11,"income":8463}
+{"seed":3742,"peak":155,"repairs":12,"income":8476}
+{"seed":55816,"peak":155,"repairs":12,"income":8687}
+✔ station clearance and unsafe modifications (13.427043ms)
+✔ road removal and funds (1.349318ms)
+✔ crowds, purchases, maintenance and closing (561.950481ms)
+✔ disconnect during operation clears riders, blocks subsequent sales (1.144221ms)
+✔ coaster runs continuously at the station after edit (10.302097ms)
+✔ budget exemption does not bypass terrain or occupied land (0.509316ms)
+✔ split exit required and departure follows rotated port (0.989729ms)
+✔ FIFO purchase, camera joins running cycle without restarting or double charge, exit position (9.589144ms)
+✔ segment authoring keeps station fixed and progress continuous through a stop (2.594763ms)
+✔ all six demo rides finish with the same operational clock when viewed (20.547649ms)
+✔ each gondola reaches platform at boarding and exit, including last passenger (0.924685ms)
+✔ close, disconnect, serialize and resume paid batches at each transfer phase (232.385393ms)
+✔ P95 uses real frames, slow samples are not clipped or dropped (0.835757ms)
+✔ three reproducible 10-minute parks preserve accounting, seat uniqueness and close after repeated repairs (1652.605069ms)
+✔ all six LOD swaps retain every camera anchor, near mesh and physical finish (948.123979ms)
+✔ a service sign cannot displace the instanced kiosk structure (36.604642ms)
+✔ Cycles entrance contains independent secondary UVs and an actual 1024 square lightmap (3.414156ms)
+✔ lofted sections have outward normals, closed ends and a lighter distant silhouette (1.388539ms)
+✔ passenger hip stays anchored, legs straddle a mount and seated LOD clears the floor (33.364458ms)
+✔ Laurel gallopers clear the platform through the cycle and support poles remain behind the seat (58.542651ms)
+✔ Laurel and Tide overhead beams reach from the hub to each moving support (91.213176ms)
+✔ instanced supports, swinging cables and cars follow every seat across a complete cycle (120.056042ms)
+✔ coaster tread geometry follows both rails over the loop, including the station seam (198.038646ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4023.583554
