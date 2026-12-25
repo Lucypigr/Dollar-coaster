@@ -38,7 +38,17 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0430" in sys.argv:
+if "--0431" in sys.argv:
+    root=Path("docs/evidence/v0431")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.31　／　潮汐飛椅的吊架與滑動護桿</p><p>選擇入座第 12 幀，拖動滑桿看外側空間。再看離座第 4 幀，觀察護桿朝中央收回。畫面來自同位置的第一席側面。</p></header>"""
+    for title,key in [('入座','enter'),('離座','exit')]:
+        pair(title,"固定遊戲時鐘，12 人共用出入口。每段取 16 幀，以每秒 6 幀播放，不代表裝置速度。","0.4.30","0.4.31",[(f"第 {i+1} 幀",f"old/{key}-{i:02}",f"final/{key}-{i:02}") for i in [1,3,8,11,13,15]])
+        for label,file in [('新版',key),('舊版','old-'+key)]:
+            body+=f'<h2>{title}　／　{label}</h2><video controls playsinline preload="metadata" style="width:100%" src="{data(root/(file+".mp4"),"video/mp4")}"></video>'
+    strip("實際操作","觸控模擬下從示範園搭乘飛椅。百人管理畫面使用合成存檔。",[("上座","rides/board5"),("搭乘","rides/seat5"),("管理","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0430" in sys.argv:
     root=Path("docs/evidence/v0430")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.30　／　潮汐飛椅滿載轉乘</p><p>先看上樓第 7 幀，拖動滑桿看入口如何分成兩列。下樓第 10 幀可以比對平台轉身。兩版使用相同鏡位和時鐘，第一席保留給前方視角，其餘依動線調整。</p></header>"""
     for title,key in [('上樓','enter'),('下樓','exit')]:

@@ -1,3 +1,4 @@
+import { dwell } from "./station.ts";
 import { landing, treadHeight, treadRadius, trestle } from "./dock.ts";
 import { promenade } from "./promenade.ts";
 import { maple, mapleHeight } from "./maple.ts";
@@ -978,7 +979,116 @@ function shipBearings(g: T.Group, boat: T.Group) {
     }
   }
 }
-function seat(g, c, x, y, z) {
+// Local +X points along the seat. Keep the pivot at the original
+// rotor bearing and return both stays behind the backrest above head height.
+export const swingStay = { half: 0.185, back: -0.56, radius: 0.048 };
+function tideSuspension(p: T.Group) {
+  const steel = 0xa9babb;
+  const { half, back, radius } = swingStay;
+  bar(p, navy, [0, 0, -0.39], [0, 0, 0.39], 0.068);
+  for (const side of [-1, 1]) {
+    const z = side * half,
+      tip = side * 0.38;
+    bar(p, steel, [0, 0, tip], [0, -3.34, tip], 0.034);
+    const arc = new T.CubicBezierCurve3(
+      new V(0, -3.34, tip),
+      new V(0, -3.7, tip),
+      new V(back, -3.64, z),
+      new V(back, -4.02, z),
+    );
+    const elbow = mesh(p, new T.TubeGeometry(arc, 10, radius, 10), navy);
+    elbow.userData.distant = new T.TubeGeometry(arc, 6, radius, 6);
+    bar(p, steel, [back, -4.02, z], [back, -5.97, z], radius);
+    for (const [x, y, d] of [
+      [0, -0.16, tip],
+      [0, -3.34, tip],
+      [back, -4.02, z],
+    ]) {
+      drum(p, navy, x, y, d, 0.061, 0.17, 0.061, 10);
+      drum(p, gold, x, y + 0.05, d, 0.066, 0.035, 0.066, 10);
+    }
+    // The two saddles transfer the load to the shell and the pan.
+    for (const y of [-5.4, -5.94]) {
+      bar(p, navy, [back, y, z], [-0.39, y, z], 0.083);
+      drum(p, gold, back, y, z, 0.064, 0.18, 0.064, 10);
+      bar(
+        p,
+        steel,
+        [back - 0.095, y, z],
+        [back - 0.065, y, z],
+        0.034,
+      ).userData.nearOnly = true;
+    }
+    bar(p, gold, [0, 0, tip - 0.087], [0, 0, tip + 0.087], 0.096);
+    bar(
+      p,
+      steel,
+      [0, 0, tip + side * 0.085],
+      [0, 0, tip + side * 0.112],
+      0.055,
+    ).userData.nearOnly = true;
+  }
+  bar(p, navy, [back, -4.13, -half], [back, -4.13, half], 0.043);
+  bar(p, gold, [-0.16, 0, 0], [0.16, 0, 0], 0.103);
+}
+// A cantilever slides through the inboard bearing. The long tail
+// parks toward the hub, keeping the outer side clear for boarding.
+function tideBar(g: T.Group) {
+  const { y, z } = grip;
+  bar(g, gold, [-0.42, y, z], [0.59, y, z], grip.radius);
+  for (const s of [-1, 1]) {
+    const x = s * grip.side;
+    bar(g, navy, [x - 0.073, y, z], [x + 0.073, y, z], 0.052);
+    for (const d of [-1, 1]) {
+      const end = x + d * 0.073;
+      bar(
+        g,
+        steelTint,
+        [end - 0.006, y, z],
+        [end + 0.006, y, z],
+        0.053,
+      ).userData.nearOnly = true;
+    }
+  }
+  bar(g, steelTint, [-0.437, y, z], [-0.406, y, z], 0.058);
+  bar(g, navy, [0.568, y, z], [0.618, y, z], 0.073);
+}
+const steelTint = 0xa9babb;
+function tideTrim(g: T.Group) {
+  const { y, z } = grip;
+  // Forged socket, split trim rings and the fixed inboard side panel.
+  const x = 0.438;
+  box(g, navy, x, 0.16, 0.016, 0.092, 0.327, 0.795);
+  bar(g, navy, [x, 0.11, 0.21], [x, y, z], 0.074);
+  bar(g, navy, [0.371, y, z], [0.518, y, z], 0.084);
+  for (const a of [0.371, 0.507])
+    bar(g, gold, [a, y, z], [a + 0.012, y, z], 0.085);
+  // Rolled front edge and low outer sill, flush with the seat pan.
+  bar(g, navy, [-0.367, -0.012, 0.213], [0.376, -0.012, 0.213], 0.042);
+  bar(g, navy, [-0.39, -0.022, -0.41], [-0.39, -0.022, 0.19], 0.061);
+  bar(g, gold, [-0.434, -0.023, -0.376], [-0.434, -0.023, 0.146], 0.014);
+  for (const u of [-0.32, 0.105])
+    bar(
+      g,
+      steelTint,
+      [-0.457, -0.022, u],
+      [-0.441, -0.022, u],
+      0.025,
+    ).userData.nearOnly = true;
+  // The welt follows the rolled top of the shell.
+  const piping = new T.CatmullRomCurve3([
+    new V(-0.38, 0.22, -0.329),
+    new V(-0.38, 0.669, -0.378),
+    new V(-0.32, 0.77, -0.403),
+    new V(0, 0.78, -0.406),
+    new V(0.32, 0.77, -0.403),
+    new V(0.38, 0.669, -0.378),
+    new V(0.38, 0.22, -0.329),
+  ]);
+  mesh(g, new T.TubeGeometry(piping, 22, 0.018, 6), cream).userData.nearOnly =
+    true;
+}
+function seat(g, c, x, y, z, tide = false) {
   const shell = new T.Shape();
   shell.moveTo(-0.43, -0.11);
   shell.lineTo(0.173, -0.11);
@@ -998,6 +1108,7 @@ function seat(g, c, x, y, z) {
     .translate(0, 0, -0.35)
     .rotateY(-Math.PI / 2);
   mesh(g, geo, c, x, y, z);
+  if (tide) return tideTrim(g);
   for (let d of [-1, 1]) {
     bar(
       g,
@@ -1212,7 +1323,7 @@ export function model(b: Building) {
   root.position.set(b.x, 0, b.z);
   root.rotation.y = b.a;
   let seats: T.Group[] = [],
-    tick = (t: number) => {},
+    tick = (t: number, acc = 0) => {},
     duration = b.cycle;
   const eye = (o, x, y, z, angle = Math.PI) => {
     let e = group(o, x, y, z);
@@ -1295,6 +1406,7 @@ export function model(b: Building) {
         for (let f of k === 5 ? [0.82] : [0.82, 0.77, 0.44])
           ring(g, gold, r * f, 0.31, 0.05).rotation.x = Math.PI / 2;
       }
+      const fences: T.Mesh[] = [];
       for (let i = 0; i < 4; i++) {
         let edge = group(g);
         edge.rotation.y = (i * Math.PI) / 2;
@@ -1323,6 +1435,28 @@ export function model(b: Building) {
           if (d === 1) burgee(edge, r, i % 2 ? coral : mint);
         }
         batch(edge, true);
+        if (k === 5) {
+          // Keep each fence's original static geometry and LOD for
+          // inspection, but submit all four sides with one material.
+          edge.updateMatrix();
+          const fence = edge.children[0] as T.Mesh;
+          fence.geometry.applyMatrix4(edge.matrix);
+          fence.geometry.userData.detail.applyMatrix4(edge.matrix);
+          fences.push(fence);
+          g.remove(edge);
+        }
+      }
+      if (fences.length) {
+        const runs = fences.map((m) => m.geometry);
+        const near = mergeGeometries(runs, true);
+        near.userData.detail = mergeGeometries(
+          runs.map((m) => m.userData.detail),
+          true,
+        );
+        const rails = new T.Mesh(near, solid);
+        rails.name = "tide-fences";
+        rails.castShadow = rails.receiveShadow = rails.userData.keep = true;
+        g.add(rails);
       }
     }
     if (k <= 6) {
@@ -1773,24 +1907,11 @@ export function model(b: Building) {
       },
       false,
     );
-    if (k === 5)
-      copies(
-        "suspension",
-        arms,
-        (p) => {
-          bar(p, navy, [0, 0, -0.38], [0, 0, 0.38], 0.068);
-          bar(p, gold, [-0.16, 0, 0], [0.16, 0, 0], 0.103);
-          for (const z of [-0.38, 0.38]) {
-            bar(p, 0xa9babb, [0, 0, z], [0, -6, z], 0.034);
-            for (const y of [-0.16, -5.79]) {
-              drum(p, navy, 0, y, z, 0.061, 0.29, 0.061, 8);
-              drum(p, gold, 0, y + 0.09, z, 0.066, 0.048, 0.066, 8);
-            }
-            bar(p, gold, [0, 0.0, z - 0.087], [0, 0, z + 0.087], 0.096);
-          }
-        },
-        true,
-      );
+    const sliders = k === 5 ? chairs.map((c) => group(c)) : [];
+    if (k === 5) {
+      copies("suspension", arms, tideSuspension, true);
+      copies("tide-bar", sliders, tideBar, true);
+    }
     for (let i = 0; i < palette.length; i++) {
       const anchors = (k === 3 ? arms : chairs).filter(
         (_, index) => index % palette.length === i,
@@ -1800,7 +1921,7 @@ export function model(b: Building) {
         anchors,
         (p) => {
           if (k === 3) galloper(p, i);
-          else seat(p, palette[i], 0, 0, 0);
+          else seat(p, palette[i], 0, 0, 0, true);
         },
         true,
       );
@@ -1808,7 +1929,18 @@ export function model(b: Building) {
     const relative = new T.Matrix4();
     let initialized = false;
     batch(rot, true);
-    tick = (t) => {
+    tick = (t, acc = 0) => {
+      if (k === 5) {
+        const stop = dwell(b),
+          remaining = b.clock - acc;
+        const gap = Math.max(remaining - stop - b.cycle, stop - remaining);
+        const slide = stop
+          ? T.MathUtils.smoothstep(gap, 0, 0.32)
+          : b.clock || b.test || t > 0
+            ? 0
+            : 1;
+        for (const carrier of sliders) carrier.position.x = 0.82 * slide;
+      }
       let a = (t * tau) / duration;
       rot.rotation.y = 3 * (a - Math.sin(a));
       arms.forEach((p, i) => {

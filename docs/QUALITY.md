@@ -1,3 +1,50 @@
+# 0.4.31 · 飛椅吊架與滑動護桿 · 2026-12-25
+
+art/coast04，基準 2ca813c。Node 24.22.3。npm test 69 項通過，0 失敗或跳過。npm run build 成功，主 JS 777.60 kB 仍有分包警告。部署 ZIP 與 dist 比對成功。證據在 docs/evidence/v0431。
+
+## 重現
+
+將 2ca813c 解到 OLD，使用同一鎖檔依賴。從新版執行下列工具，兩版本 Vite 各綁定本機 5441 和 5443。
+
+```sh
+node tools/yoke.mjs "$OLD" 3
+node tools/yoke.mjs "$OLD" 18
+node tools/yoke.mjs "$PWD" 3
+node tools/yoke.mjs "$PWD" 18
+node tools/fence-diff.mjs "$OLD"
+node tools/lanes.mjs "$PWD"
+node tools/steps.mjs
+node tools/hold.mjs "$OLD"
+node tools/transfer-check.mjs "$OLD"
+node tools/stair-scan.mjs "$PWD" --full
+node tools/stair-scan.mjs "$PWD"
+python tools/flight-film.py http://127.0.0.1:5441 /tmp/old-seat --close
+python tools/flight-film.py http://127.0.0.1:5443 /tmp/new-seat --close
+RIDES=5 PARK_URL=http://127.0.0.1:5443 RIDE_DIR=/tmp/rides python tools/rides.py
+python tools/offline.py ../Dreamscape-0.4.31.html
+python tools/measure.py ../Dreamscape-0.4.31.html /tmp/bench431
+python tools/sunline.py ../Dreamscape-0.4.31-gallery.html --0431
+```
+
+## 實例頂點與動作
+
+滿載十二席，以進度的 1/300 為間隔，固定步行時鐘 9，取平台半徑 4.85 m 內的上車與三種出口離場姿勢。每個距離每版 6631 筆，按姿勢計算是否有任何乘客頂點進入吊桿圓柱或小腿及鞋頂點進入座墊內部測試盒。外層裝飾、三角形內部、背包對椅背、動態手指對護桿仍未完整覆蓋。
+
+|檢查|0.4.30|0.4.31|
+|---|---:|---:|
+|3 m 吊桿|2689|0|
+|18 m 吊桿|2481|0|
+|3 m 座墊內盒|1630|0|
+|18 m 座墊內盒|1587|0|
+
+最初只後移吊桿仍有鄰座碰撞。改走外圈，提前轉身、收步並繞過座墊。首輪加快轉身造成每 0.001 進度最大轉角 0.05071 rad，超過 0.05，修正後 0.02349 rad。重新掃描乘客最近中心距離 0.53146 m，滿載及單人共 25164 個踏階姿勢無鞋底穿入超過 5 mm。握把檢查為閉合位置。另檢查遠近景 12 席護桿開啟、半程、起轉及停止時位置。
+
+四面固定圍欄合批後，舊測試依賴四個場景物件，後續樓梯射線又因選到圍欄而失敗。保留 first-test.log 和 second-test.log。改為逐段檢查四個索引區間、近遠景界限、端帽、旗幟高度和還原，樓梯測試排除圍欄。另將原版及新版三種出口近遠景逐索引比較，材質和顏色相同，位置及法線最大差 2.63e-8。共用出口模型批次 14 → 12，近景三角形 44238 → 67422，遠景 19324 → 25084。需再降低新增幾何成本。
+
+704 × 420 固定時鐘、12 人共用入口，32 組鏡頭與時間一致，已檢查全部縮圖與部分放大畫面。影片為 6 fps 取樣播放。另用 844 × 500 觸控模擬開園、選取、搭乘飛椅、確認鏡頭移動、回到管理通過。舊存檔回歸沿用同一存檔格式的自動測試，未重做上輪瀏覽器舊檔測試。
+
+離線版省電管理場景，Chromium SwiftShader 844 × 390，124–130 人，15.25 秒共 20 幀，1.31 fps，P95 900 ms。未達 30 fps，iPhone 實機待驗證。390 × 844 圖冊觸控檢查通過，72 張圖片可解碼，13 組切換、比較控制、影片起播、頁寬皆正常。
+
 # 0.4.30 · 飛椅滿載轉乘 · 2026-12-25
 
 art/coast04 基準 34e7843。Node 24.22.3。npm test 68 項通過，0 失敗或跳過，含旋轉 90 度的站台、兩列乘客中心間距、髖踝距離和舊行程切換。npm run build 成功，主 JS 775.05 kB，仍有分包警告。dist 與部署 ZIP 已逐檔核對。證據在 docs/evidence/v0430。

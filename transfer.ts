@@ -145,8 +145,9 @@ export function transition(
   // file needs extra clearance around the front passenger's turn.
   const fanTurn = paired
     ? ((turnAngle +
+        (entering && index >= 8 ? side * (row === 5 ? 0.39 : 0.19) : 0) +
         (!entering && rank > 0 && side < 0 && b.exitOffset === -4
-          ? -0.44
+          ? -0.48
           : 0)) *
         0.13) /
       0.085
@@ -200,13 +201,13 @@ export function transition(
         railAngle(gateAngle, fanTurn, stepAt(distance)) +
         (turnAngle - 0.085 * fanTurn) *
           arc *
-          (paired ? (index === 0 && entering ? arc : 1) : arc * (2 - arc));
-      const radius =
-        distance -
-        (paired && (index === 0 || (!entering && Math.abs(turnAngle) < 0.2))
-          ? 0.74
-          : 0.34) *
-          arc;
+          (paired
+            ? index === 0 && entering
+              ? Math.pow(arc, 0.65)
+              : 1
+            : arc * (2 - arc));
+      // A concentric walking lane clears the backs of adjacent chairs.
+      const radius = distance;
       return p.set(
         Math.sin(angle) * radius,
         0.35 + 0.01 * (1 - across),
@@ -297,9 +298,29 @@ export function transition(
       };
   }
   const blend = MathUtils.smoothstep(t, 0.85, 1);
-  walk.lerp(seat, blend);
+  if (b.k === 5) {
+    // Centre the hips before the moving restraint reaches the outer grip.
+    // Keep the slower turn and seated pitch independent of lateral travel.
+    const y = MathUtils.lerp(walk.y, seat.y, blend);
+    walk.lerp(seat, MathUtils.smoothstep(t, 0.85, 0.971));
+    // Step around the leading edge before lowering onto the pan.
+    const stride =
+      0.39 *
+      Math.sin(Math.PI * MathUtils.clamp((t - 0.847) / 0.128, 0, 1)) ** 2;
+    walk.x += stride * Math.cos(seatAngle);
+    walk.z -= stride * Math.sin(seatAngle);
+    walk.y = y;
+  } else walk.lerp(seat, blend);
   actor.position.copy(toWorld(walk, b));
   actor.rotation.set(0, b.a + facing + (entering ? 0 : Math.PI), 0);
-  actor.quaternion.slerp(turn, blend);
-  return { pose: t <= 0 ? "queue" : t >= 1 ? "ride" : "walk", blend, stairs };
+  actor.quaternion.slerp(
+    turn,
+    b.k === 5 ? MathUtils.smoothstep(t, 0.75, 0.875) : blend,
+  );
+  return {
+    pose: t <= 0 ? "queue" : t >= 1 ? "ride" : "walk",
+    blend,
+    stairs,
+    stepScale: b.k === 5 ? 1 - MathUtils.smoothstep(t, 0.735, 0.845) : 1,
+  };
 }

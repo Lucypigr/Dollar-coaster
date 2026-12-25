@@ -616,6 +616,44 @@ test("aerial posts keep a full-height cap and all rail runs keep their close mes
   const { model } = await import("../art.ts");
   for (let k = 1; k <= 6; k++) {
     const view = model(make(k, 0, 0));
+    if (k === 5) {
+      // Four independent index ranges now share one draw. Compare every
+      // side in local space at both LODs, including the cap and pennant.
+      const rail = view.root.getObjectByName("tide-fences");
+      const near = rail.geometry;
+      function sides(geo) {
+        assert.equal(geo.groups.length, 4);
+        let total = 0;
+        const ranges = geo.groups.map(({ start, count }, i) => {
+          assert.equal(start, total);
+          total += count;
+          const bounds = new T.Box3();
+          for (let n = start; n < start + count; n++) {
+            const p = new T.Vector3().fromBufferAttribute(
+              geo.attributes.position,
+              geo.index.getX(n),
+            );
+            bounds.expandByPoint(
+              p.applyAxisAngle(new T.Vector3(0, 1, 0), (-i * Math.PI) / 2),
+            );
+          }
+          assert(bounds.max.y > 4.3 && bounds.min.x < -9 && bounds.max.x > 9);
+          return { bounds, count };
+        });
+        assert.equal(total, geo.index.count);
+        return ranges;
+      }
+      const high = sides(near);
+      view.detail(90);
+      sides(rail.geometry).forEach(({ bounds, count }, i) => {
+        assert(count < high[i].count);
+        for (const side of ["min", "max"])
+          assert(bounds[side].distanceTo(high[i].bounds[side]) < 0.1);
+      });
+      view.detail(10);
+      assert.equal(rail.geometry, near);
+      continue;
+    }
     const edges = view.root.children[0].children
       .filter(
         (m) =>
@@ -2025,7 +2063,10 @@ test("swing landing LOD preserves each tread and brass lip through zoom hysteres
     { treadHeight, treadRadius } = await import("../dock.ts");
   const ride = model(make(5, 0, 0)),
     frame = ride.root.children[0].children.find(
-      (o) => o.isMesh && o.geometry.attributes.position.count > 1000,
+      (o) =>
+        o.isMesh &&
+        o.name !== "tide-fences" &&
+        o.geometry.attributes.position.count > 1000,
     );
   ride.root.updateMatrixWorld(true);
   const near = frame.geometry;
@@ -2265,4 +2306,60 @@ test("an old flying-chair trip keeps its seat order until the next dispatch", as
     order().sort((a, b) => a - b),
     Array.from({ length: 12 }, (_, i) => i),
   );
+});
+test("Tide sliding restraints clear the boarding side, then lock before rotation at both detail levels", async () => {
+  const { model, swingStay } = await import("../art.ts");
+  const { grip } = await import("../grip.ts");
+  const b = make(5, 8, 4, Math.PI / 2),
+    v = model(b);
+  b.batch = 12;
+  const bar = v.root.getObjectByName("tide-bar"),
+    stays = v.root.getObjectByName("suspension"),
+    mat = new T.Matrix4();
+  assert.equal(bar.count, 12);
+  for (const lod of [3, 80]) {
+    v.detail(lod);
+    for (const d of [-1, 1]) {
+      const vertices = stays.geometry.attributes.position;
+      let count = 0;
+      for (let j = 0; j < vertices.count; j++) {
+        const y = vertices.getY(j);
+        if (Math.abs(y + 4.02) > 0.001 && Math.abs(y + 5.97) > 0.001) continue;
+        const dx = vertices.getX(j) - swingStay.back,
+          dz = vertices.getZ(j) - d * swingStay.half;
+        if (Math.abs(Math.hypot(dx, dz) - swingStay.radius) < 0.001) count++;
+      }
+      assert(count >= 12);
+    }
+    for (const [remaining, slide] of [
+      [36, 0.82],
+      [30.16, 0.41],
+      [30, 0],
+      [19, 0],
+      [6, 0],
+      [5.84, 0.41],
+      [4, 0.82],
+    ]) {
+      b.clock = remaining + 0.02;
+      v.tick(Math.min(24, Math.max(0, 30 - remaining)), 0.02);
+      v.root.updateMatrixWorld(true);
+      v.seats.forEach((eye, i) => {
+        bar.getMatrixAt(i, mat);
+        mat.premultiply(bar.parent.matrixWorld);
+        for (const d of [-1, 1]) {
+          const tip = new T.Vector3(d * grip.side, grip.y, grip.z);
+          assert(
+            tip
+              .clone()
+              .applyMatrix4(mat)
+              .distanceTo(
+                tip
+                  .add(new T.Vector3(slide, 0, 0))
+                  .applyMatrix4(eye.parent.matrixWorld),
+              ) < 1e-5,
+          );
+        }
+      });
+    }
+  }
 });

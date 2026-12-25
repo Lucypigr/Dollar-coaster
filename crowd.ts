@@ -596,6 +596,7 @@ export function createCrowd(scene: T.Scene) {
       identity?: object,
       service = 0,
       stairs?: Flight,
+      stepScale = 1,
     ) {
       const o = outfits[index % 5],
         sitting = blend;
@@ -603,6 +604,7 @@ export function createCrowd(scene: T.Scene) {
         state === "walk"
           ? Math.sin(time * 8.9 + index * 1.73) * (1 - blend)
           : 0;
+      walk *= stepScale;
       if (stairs)
         walk = T.MathUtils.lerp(
           walk,

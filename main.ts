@@ -975,7 +975,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.30",
+    "夢境樂園 · 0.4.31",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1346,7 +1346,7 @@ function frame(now) {
   for (let b of park.items) {
     let v = views.get(b.id);
     if (!v) continue;
-    v.tick(ridePhase(b, acc));
+    v.tick(ridePhase(b, acc), acc);
   }
   const places = new Map();
   for (const b of park.items) {
@@ -1385,6 +1385,7 @@ function frame(now) {
     dummy.position.set(p.x, 0.11, p.z);
     dummy.rotation.set(0, p.yaw || 0, 0);
     dummy.scale.setScalar(1);
+    let stepScale = 1;
     let stairs: ReturnType<typeof transition>["stairs"];
     let pose = p.state,
       blend: number | undefined;
@@ -1418,6 +1419,7 @@ function frame(now) {
           pose = movement.pose;
           blend = movement.blend;
           stairs = movement.stairs;
+          stepScale = movement.stepScale;
         }
       }
     } else if (p.state === "queue" && b) {
@@ -1444,6 +1446,7 @@ function frame(now) {
         ? (ridePhase(b, acc) / b.cycle - (p.seat ?? 0) * 0.075) / 0.85
         : 0,
       stairs,
+      stepScale,
     );
   });
   crowd.finish(cam);
@@ -1465,7 +1468,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.30",
+        version: "0.4.31",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

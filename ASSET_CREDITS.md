@@ -131,3 +131,7 @@ timber.ts 的 paint、timberModel 為本專案原創修訂，沿用四象限圖�
 ### 0.4.30 飛椅雙列上車與離場
 
 專案原創轉乘路徑與排序，使用既有乘客、服裝、吊椅與站台。母版保存在 transfer.ts，tools/flight-film.py 擷取固定時鐘的 Chromium 畫面，FFmpeg 輸出無聲 MP4。無新增外部音樂、動捕、模型或費用。
+
+### 0.4.31 潮汐飛椅後置吊架、滑動護桿及座椅包邊
+
+本專案原創 Three.js 模型與轉乘路徑，沿用遊戲內金屬、琺瑯和配色。art.ts 保留模型與動畫母版，transfer.ts 及 crowd.ts 控制步幅和轉身。Chromium 遊戲畫布擷取，FFmpeg 無聲編碼。無外部新增素材、費用或署名要求。

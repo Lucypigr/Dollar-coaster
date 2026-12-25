@@ -1,0 +1,6 @@
+{"offset":-4,"dist":3,"n":43620,"max":2.6270449543733098e-8,"before":{"batches":14,"tris":46274},"after":{"batches":12,"tris":69458}}
+{"offset":-4,"dist":80,"n":15804,"max":2.6270449543733098e-8,"before":{"batches":14,"tris":19556},"after":{"batches":12,"tris":25316}}
+{"offset":0,"dist":3,"n":44928,"max":2.6270449543733098e-8,"before":{"batches":14,"tris":44238},"after":{"batches":12,"tris":67422}}
+{"offset":0,"dist":80,"n":16248,"max":2.6270449543733098e-8,"before":{"batches":14,"tris":19324},"after":{"batches":12,"tris":25084}}
+{"offset":4,"dist":3,"n":43620,"max":2.6270449543733098e-8,"before":{"batches":14,"tris":46274},"after":{"batches":12,"tris":69458}}
+{"offset":4,"dist":80,"n":15804,"max":2.6270449543733098e-8,"before":{"batches":14,"tris":19556},"after":{"batches":12,"tris":25316}}
