@@ -377,3 +377,9 @@ npm test 104 項全數通過，npm run build 成功，主 JS 仍超過 500 kB。
 工程基準 3023f74 保留 0.4.54 的道路編輯改善、0.4.55 的相連花磚預覽，新增固定鏡頭下的重複擺設背面篩選。104 項本機測試通過，建置與模型預算檢查成功。主 JS 超過 500 kB。正式站驗證腳本 280aab8 核對 revision.txt、9 個檔案 SHA-256，再以 Chrome 159 觸控模擬開園、音效和選單版本，HTTP 200，頁面錯誤 0。Actions 提示部分第三方動作使用 Node 20 宣告，平台已改用 Node 24 執行。
 
 Blender 4.3.2 隔離重製的石拱門、間接光貼圖與 HDR 三檔雜湊完全相同。日暮夜三組開關與四組幾何對照見 docs/evidence/v0456。固定 120 人日間主畫面三角形 238504 → 228954，兩組像素一致，尚未證明幀率提升。SwiftShader 軟體渲染 126–131 人平均 1.35 FPS。硬體 GPU、iPhone 實機、全園 Q4 主觀美術待驗收。觸控模擬已核對搖桿放開與取消。下一步檢查設施動態和人群節奏。美術保護見 AGENTS.md 與 docs/ART_BASELINE.md。
+
+## 2026-12-26 · 0.4.58 正式發布與基準封存
+
+承接使用者於 iPhone 認可的 0.4.56。保留 0.4.54 與歷次成果。僅調整 main.ts 和 resolution.ts 的遠景取樣與選單，維持預設畫質、玩法及存檔。AGENTS.md 強制保護模型、共用材質、固定拱門間接光烘焙與視覺規格，新增設施須達到或高於基準。詳見 art/stable 的 docs/ART_BASELINE.md、docs/QUALITY.md 和 docs/evidence/v0458。
+
+Node 24 執行 npm test（105/105）、npm run build、node tools/budget.mjs 和 sha256sum -c docs/ART_0456.sha256（51/51）通過。[工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51827338706)與 [Pages 發布 af08299](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51827587197) 成功。[正式站驗證 75cc2cf](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51827667381) 通過九檔雜湊、開園、音訊操作與版本檢查。清晰模式可能增加耗電，未做新版本實機測速。本次目標至此結束，未啟動後續里程碑。

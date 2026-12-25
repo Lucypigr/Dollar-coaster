@@ -1,0 +1,10 @@
+default {'buffer': [844, 390], 'shadow': 1024, 'mode': '管理', 'wide': False, 'error': 0}
+clear {'buffer': [1055, 487], 'shadow': 1024, 'mode': '管理', 'wide': True, 'error': 0}
+near {'buffer': [844, 390], 'shadow': 1024, 'mode': '管理', 'wide': False, 'error': 0}
+far {'buffer': [1055, 487], 'shadow': 1024, 'mode': '管理', 'wide': True, 'error': 0}
+walk {'buffer': [844, 390], 'shadow': 1024, 'mode': '漫遊', 'wide': False, 'error': 0}
+return {'buffer': [1055, 487], 'shadow': 1024, 'mode': '管理', 'wide': True, 'error': 0}
+portrait {'buffer': [487, 1055], 'shadow': 1024, 'mode': '管理', 'wide': True, 'error': 0}
+standard {'buffer': [390, 844], 'shadow': 1024, 'mode': '管理', 'wide': False, 'error': 0}
+high {'buffer': [643, 1392], 'shadow': 2048, 'mode': '管理', 'wide': False, 'error': 0}
+restore {'buffer': [390, 844], 'shadow': 1024, 'mode': '管理', 'wide': False, 'error': 0}
