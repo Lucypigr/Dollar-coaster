@@ -3,7 +3,7 @@ from pathlib import Path
 import json,subprocess,sys
 from playwright.sync_api import sync_playwright
 
-fixture=subprocess.check_output(["node","tools/fixture.mjs"])
+fixture=subprocess.check_output(["node","tools/orchard.mjs" if "--orchard" in sys.argv else "tools/fixture.mjs"])
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path="/usr/bin/chromium",args=["--enable-unsafe-swiftshader","--use-angle=swiftshader"])
     p=browser.new_page(viewport={"width":844,"height":390},is_mobile=True,has_touch=True)
@@ -39,7 +39,13 @@ with sync_playwright() as pw:
     p.locator("#menu").tap()
     p.locator("#file").set_input_files({"name":"crowd.json","mimeType":"application/json","buffer":fixture})
     p.wait_for_function('debugPark().park.people.length>=100')
-    if "--avenue" in sys.argv:
+    if "--orchard" in sys.argv:
+        p.evaluate("""()=>{
+         const {views,cam,park}=debugPark(),v=views.values().next().value,detail=v.detail
+         if(park.items.filter(b=>b.k===11).length!==97)throw Error('wrong fixture')
+         v.detail=()=>{cam.position.set(14,1.74,38);cam.lookAt(16,2,23);detail(cam.position.distanceTo(v.root.position))}
+        }""")
+    elif "--avenue" in sys.argv:
         p.evaluate("""()=>{
          const {views,cam}=debugPark(),v=views.values().next().value,detail=v.detail
          v.detail=()=>{cam.position.set(0,1.74,44);cam.lookAt(0,3,30);detail(cam.position.distanceTo(v.root.position))}

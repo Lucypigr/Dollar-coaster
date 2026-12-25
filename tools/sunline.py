@@ -37,7 +37,29 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0413" in sys.argv:
+if "--0414" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0414")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.14 美術候選　／　林蔭步道</p>
+    <p>這次用 97 棵楓樹檢查鏡頭外的繪製成本。第一組圖表比較主畫面提交的三角形總數。太陽陰影另行計算。拖動下方滑桿可檢查原有樹影與輪廓。</p></header>"""
+    titles=dict(overhead="俯視",lane="入口",cross="林間",under="仰視",reverse="轉身",dusk="黃昏",night="夜晚")
+    old,new=[json.loads((root/n/'trace.json').read_text()) for n in ('old','final')]
+    peak=max(x['triangles'] for x in old)
+    body+='<h2>七個視角的三角形數</h2><p>米色代表 0.4.13，青綠色代表 0.4.14。</p>'
+    for x,y in zip(old,new,strict=True):
+        name=x['name']
+        a,b=x['triangles'],y['triangles']
+        body+=f'<article style="margin:1.4em 0"><b>{titles[name]}</b>　{a:,} → {b:,}　少 {100*(1-b/a):.1f}%'
+        for n,tint in [(a,'#ffda93'),(b,'#65d9bc')]:
+            body+=f'<div style="margin-top:5px;height:8px;border-radius:2px;background:{tint};width:{n/peak*100:.2f}%"></div>'
+        body+='</article>'
+    pair("濃蔭下的步道","固定位置及時間，隱藏遊客以便比較樹影。","0.4.13","0.4.14",[(titles[n],"old/"+n,"final/"+n) for n in ('lane','cross','under','reverse','overhead')])
+    pair("傍晚與夜間","比較主畫面和樹冠下方地表。","0.4.13","0.4.14",[(titles[n],"old/"+n,"final/"+n) for n in ('dusk','night')])
+    strip("觸控建造","從新局建造並轉向，移動、拆除、復原後重讀存檔。",[("種植","placed"),("移動","moved"),("拆除","removed"),("復原","restored"),("讀檔","loaded")])
+    strip("百人管理畫面","原始百人範例，Chromium 軟體渲染。",[("0.4.13","../v0413/bench"),("0.4.14","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0413" in sys.argv:
     root=Path("docs/evidence/v0413")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.13 美術候選　／　樹影之下</p>
     <p>沿步道走到楓樹下，向左拉看新版。前兩組為相同位置的遊戲實拍，視線高度為 1.74 公尺。請留意分枝與葉柄銜接、葉背透光和遠景樹形。</p></header>"""

@@ -1395,3 +1395,107 @@ test("folded leaves stay attached to wind-deformed twigs and only the tips are f
     }
   }
 });
+
+test("screen batches keep full sun casters, paired colors and stable order across camera reversals", async () => {
+  const { screenLists } = await import("../visibility.ts");
+  const camera = new T.PerspectiveCamera(54, 1.7, 0.06, 560);
+  const mesh = new T.InstancedMesh(
+    new T.BoxGeometry(1, 1, 1),
+    new T.MeshBasicMaterial(),
+    100,
+  );
+  const entries = [];
+  for (let i = 0; i < 100; i++) {
+    const m = new T.Matrix4()
+      .makeRotationY(i * 0.29)
+      .scale(new T.Vector3(1 + (i % 3) * 0.25, 1, 1))
+      .setPosition(
+        ((i % 10) - 5) * 4,
+        (i % 3) - 1,
+        (Math.floor(i / 10) - 5) * 4,
+      );
+    mesh.setMatrixAt(i, m);
+    mesh.setColorAt(i, new T.Color(i, 0, 0));
+    entries.push(Array.from(new Float32Array(m.elements)));
+  }
+  const ci = screenLists();
+  ci.add(mesh);
+  for (let step = 0; step < 24; step++) {
+    camera.rotation.y = (step * Math.PI) / 12;
+    ci.update(camera);
+    const v = mesh.instanceMatrix.version;
+    ci.update(camera);
+    assert.equal(mesh.instanceMatrix.version, v);
+    const frustum = new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(
+        camera.projectionMatrix,
+        camera.matrixWorldInverse,
+      ),
+    );
+    const ids = [];
+    for (let i = 0; i < mesh.count; i++) {
+      const id = mesh.instanceColor.getX(i);
+      ids.push(id);
+      assert.deepEqual(
+        Array.from(mesh.instanceMatrix.array.slice(i * 16, i * 16 + 16)),
+        entries[id],
+      );
+    }
+    assert.equal(new Set(ids).size, 100);
+    mesh.onBeforeRender();
+    assert.ok(mesh.count < 100 && mesh.count > 0);
+    const visible = ids.slice(0, mesh.count);
+    assert.deepEqual(
+      visible,
+      [...visible].sort((a, b) => a - b),
+    );
+    entries.forEach((arr, id) => {
+      const m = new T.Matrix4().fromArray(arr);
+      const pos = mesh.geometry.attributes.position;
+      for (let k = 0; k < pos.count; k++) {
+        if (
+          frustum.containsPoint(
+            new T.Vector3().fromBufferAttribute(pos, k).applyMatrix4(m),
+          )
+        )
+          assert.ok(visible.includes(id));
+      }
+    });
+    mesh.onAfterRender();
+    assert.equal(mesh.count, 100);
+  }
+});
+
+test("camera compaction observes fresh LOD transforms and the animated foliage envelope", async () => {
+  const { screenLists } = await import("../visibility.ts");
+  const { canopyDetails } = await import("../canopy.ts");
+  const cam = new T.PerspectiveCamera(49, 1.7, 0.06, 560);
+  cam.position.y = 1.74;
+  const fine = canopyDetails([make(11, 0, -6), make(11, 0, 6)]);
+  const ci = screenLists();
+  ci.add(fine);
+  const { position, flex } = fine.geometry.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const ball = fine.geometry.boundingSphere;
+    const r = new T.Vector3()
+      .fromBufferAttribute(position, i)
+      .distanceTo(ball.center);
+    assert.ok(r + flex.getX(i) * 0.04 <= ball.radius);
+    assert.ok(ball.containsPoint(new T.Vector3()));
+  }
+  for (const z of [0, 8, -7, 0]) {
+    cam.position.z = z;
+    fine.userData.update(cam.position);
+    ci.update(cam);
+    const count = fine.count;
+    assert.equal(count, z === 0 ? 36 : 18);
+    fine.onBeforeRender();
+    if (z === 0) {
+      assert.equal(fine.count, 18);
+      for (let i = 0; i < 18; i++)
+        assert.ok(fine.instanceMatrix.array[16 * i + 14] < 0);
+    }
+    fine.onAfterRender();
+    assert.equal(fine.count, count);
+  }
+});

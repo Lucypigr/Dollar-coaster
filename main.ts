@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { createSpacing } from "./spacing.ts";
 import * as T from "three";
+import { screenLists } from "./visibility.ts";
 import { mapleHeight } from "./maple.ts";
 import { flatGrid, sculpt } from "./ground.ts";
 import { sward, pasture } from "./meadow.ts";
@@ -304,10 +305,12 @@ function light() {
   bulbs.visible = pools.visible = phase > 0;
   $("#sun").textContent = ["☀", "◒", "☾"][phase];
 }
+const treeBatches = screenLists();
 let canopyMesh: T.InstancedMesh | null = null;
 function rebuild() {
   edges(park.items);
   grass.invalidate();
+  treeBatches.clear();
   if (canopyMesh) {
     scene.remove(canopyMesh);
     canopyMesh.traverse((m: any) => {
@@ -321,6 +324,10 @@ function rebuild() {
     scene,
     park.items.filter((b) => b.k === 11),
   );
+  if (canopyMesh)
+    canopyMesh.traverse((m: any) => {
+      if (m.isInstancedMesh) treeBatches.add(m);
+    });
   for (let v of views.values()) {
     scene.remove(v.root);
     v.root.traverse((m: any) => {
@@ -368,6 +375,10 @@ function rebuild() {
         if (k === 11 || k === 12 || k === 13) {
           const { far, refresh } = fixtureLOD(inst, k === 12 ? 27 : 18);
           inst.userData.refresh = refresh;
+          if (k === 11) {
+            treeBatches.add(inst);
+            treeBatches.add(far);
+          }
           scene.add(far);
           batches.push(far);
         }
@@ -972,7 +983,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.13",
+    "夢境樂園 · 0.4.14",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1435,6 +1446,7 @@ function frame(now) {
   clock.value = park.time + acc;
   grass.draw(cam, park.items);
   canopyMesh?.userData.update(cam.position);
+  treeBatches.update(cam);
   if (ghost && draft?.k === 11)
     ghost.children.forEach((m) => m.userData.update?.(cam.position));
   renderer.render(scene, cam);
@@ -1444,7 +1456,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.13",
+        version: "0.4.14",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

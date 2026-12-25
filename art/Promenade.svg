@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="870" viewBox="0 0 1440 870">
+<title>Sunline • Promenade elevations • Original design study</title>
+<defs>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#dce9dc"/><stop offset="1" stop-color="#fff4d8"/></linearGradient>
+ <linearGradient id="ice" x2="0" y2="1"><stop stop-color="#fff6d9"/><stop offset=".4" stop-color="#ffa095"/><stop offset="1" stop-color="#c8534d"/></linearGradient>
+ <linearGradient id="glass" x2=".5" y2="1"><stop stop-color="#49656b"/><stop offset=".45" stop-color="#193e46"/><stop offset=".46" stop-color="#0d303c"/><stop offset="1" stop-color="#35616a"/></linearGradient>
+ <pattern id="board" width="22" height="14" patternUnits="userSpaceOnUse"><rect width="22" height="14" fill="#d8604a"/><path d="M0 0H22" stroke="#873934" stroke-width="3"/><path d="M0 2H22" stroke="#f38a66"/></pattern>
+ <pattern id="tile" width="16" height="32" patternUnits="userSpaceOnUse"><rect width="16" height="32" fill="#66ac96"/><path d="M0 0H16V32" fill="none" stroke="#c2d4ac" stroke-width="2"/></pattern>
+ <pattern id="waffle" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#d18646"/><path d="M0 0L16 16M0 16L16 0" stroke="#f8c074" stroke-width="3"/></pattern>
+ <pattern id="louvre" width="6" height="11" patternUnits="userSpaceOnUse"><rect width="6" height="11" fill="#176666"/><path d="M0 0H6" stroke="#082f3b" stroke-width="5"/><path d="M0 4H6" stroke="#58a493"/></pattern>
+ <g id="post">
+  <path d="M-18 0H18V365H-18Z" fill="#feeac2"/>
+  <path d="M6 0H18V365H6" fill="#e8bf8c"/>
+  <path d="M-21 0H21V22H-21ZM-21 288H21V369H-21Z" fill="#123c45"/>
+  <path d="M-21 17H21M-21 296H21M-20 357H20" stroke="#dc9c49" stroke-width="5"/>
+  <circle cy="45" r="6" fill="#cc8c3e"/>
+ </g>
+ <g id="roof">
+  <path d="M-234 0Q-122 -20 -70 -68H70Q122 -20 234 0Z" fill="#216370"/>
+  <path d="M-227 0L-67 -66M-124 0L-40 -66M-40 0L-12 -66M40 0L12 -66M124 0L40 -66M227 0L67 -66" fill="none" stroke="#438b89" stroke-width="5"/>
+  <path d="M-239 -6H239V16H-239ZM-78 -74H78V-62H-78Z" fill="#123c45"/>
+  <path d="M-239 -6H239M-78 -74H78" stroke="#e7a743" stroke-width="5"/>
+  <path d="M-216 16H216V41H-216Z" fill="#f5d7a1"/>
+  <path d="M-202 42H202L165 75H-202Z" fill="#5a362e" opacity=".27"/>
+ </g>
+ <g id="door">
+  <path d="M-68 310V94A68 54 0 0 1 68 94V310Z" fill="#0e373d" stroke="#ffebbd" stroke-width="12"/>
+  <path d="M-55 92A55 42 0 0 1 55 92Z" fill="url(#glass)"/>
+  <path d="M0 94V50M0 94L-39 63M0 94L39 63M-55 94H55" stroke="#efb962" stroke-width="4"/>
+  <rect x="-54" y="103" width="108" height="197" fill="#388b82"/>
+  <rect x="-42" y="115" width="84" height="86" fill="url(#louvre)"/>
+  <rect x="-41" y="219" width="82" height="60" stroke="#196365" stroke-width="4" fill="none"/>
+  <path d="M36 191V224M-50 291H50" stroke="#eab75c" stroke-width="6"/>
+ </g>
+ <g id="scallop"><path d="M0 0H40L44 46V55Q22 80 0 55Z" fill="currentColor"/><path d="M0 46H44V55Q22 80 0 55Z" fill="#753927" opacity=".2"/></g>
+ <g id="tray"><path d="M0 0Q-3 -21 18 -19Q27 -34 38 -19Q53 -24 56 0Z" fill="currentColor"/><path d="M-2 0H58L50 14H5Z" fill="#c3d7c9"/><path d="M-2 0H58" stroke="#ffefd2" stroke-width="4"/></g>
+</defs>
+<rect width="1440" height="870" fill="url(#paper)"/>
+<g fill="#123c45" font-family="DejaVu Sans">
+<text x="70" y="70" font-size="21" letter-spacing="6">DREAMSCAPE PARKS    /    SUNLINE</text>
+<text x="68" y="143" font-size="64" font-family="DejaVu Serif">The promenade</text>
+<text x="1368" y="74" font-size="18" letter-spacing="3" text-anchor="end">ELEVATION STUDY  •  02</text>
+<path d="M72 178H298M468 178H1368" stroke="#60918b"/>
+<path d="M50 717H1390" stroke="#8e7957" stroke-width="4"/>
+<g transform="translate(383 342)">
+ <rect x="-203" width="406" height="370" fill="url(#board)"/>
+ <use href="#roof"/><use href="#post" x="-194" y="4"/><use href="#post" x="194" y="4"/>
+ <rect x="-164" y="98" width="328" height="166" rx="7" fill="url(#glass)" stroke="#ffe5ae" stroke-width="10"/>
+ <path d="M-90 102V227M90 102V227" stroke="#c4ac72" stroke-width="5"/>
+ <g transform="translate(-151 240)"><use href="#tray" color="#e67a74"/><use href="#tray" x="61" color="#f2b54d"/><use href="#tray" x="122" color="#b6d88e"/><use href="#tray" x="183" color="#925f46"/><use href="#tray" x="244" color="#fff2cc"/></g>
+ <path d="M-165 252V212L-147 200H147L165 212V252Z" stroke="#b7d9c3" stroke-width="4" fill="#a6fff7" fill-opacity=".13"/>
+ <path d="M-179 256H179V272H-179" fill="#ffe7bc"/>
+ <path d="M-165 275H165V366H-165Z" fill="#ab4037"/><path d="M-152 285H152V355H-152Z" fill="url(#board)" stroke="#ffcb70" stroke-width="4"/>
+ <g transform="translate(-180 70)">
+  <use href="#scallop" color="#fff3cd"/><use href="#scallop" x="40" color="#da5140"/><use href="#scallop" x="80" color="#fff3cd"/><use href="#scallop" x="120" color="#da5140"/><use href="#scallop" x="160" color="#fff3cd"/><use href="#scallop" x="200" color="#da5140"/><use href="#scallop" x="240" color="#fff3cd"/><use href="#scallop" x="280" color="#da5140"/><use href="#scallop" x="320" color="#fff3cd"/>
+ </g>
+ <rect x="-136" y="23" width="272" height="53" rx="19" stroke="#e3b363" stroke-width="5" fill="#123c45"/>
+ <text y="59" font-family="DejaVu Serif" font-size="27" fill="#ffe1a6" text-anchor="middle" letter-spacing="5">GELATO</text>
+ <path d="M-42 -115H42L9 -70H-9Z" fill="url(#waffle)" stroke="#ba7233" stroke-width="3"/>
+ <path d="M-50 -114Q-53 -127 -42 -131C-44 -181 39 -183 41 -131Q54 -126 50 -114Z" fill="url(#ice)" stroke="#c85751" stroke-width="3"/>
+</g>
+<g transform="translate(1057 342)">
+ <rect x="-203" width="406" height="370" fill="url(#tile)"/>
+ <use href="#roof"/><use href="#post" x="-194" y="4"/><use href="#post" x="194" y="4"/>
+ <use href="#door" x="-87" y="60"/><use href="#door" x="87" y="60"/>
+ <rect x="-116" y="26" width="232" height="54" rx="24" stroke="#e8af54" stroke-width="5" fill="#123c45"/>
+ <text y="63" font-size="30" fill="#ffdf94" letter-spacing="7" text-anchor="middle">W C</text>
+ <path d="M-128 -7L-70 -59H70L128 -7Z" fill="#418c84"/>
+ <path d="M-75 -74V-105H75V-74" fill="url(#louvre)" stroke="#153c41" stroke-width="5"/>
+ <path d="M-96 -106L0 -143L96 -106Z" fill="#1b616a" stroke="#133b43" stroke-width="5"/>
+ <circle cy="-144" r="8" fill="#eab355"/>
+</g>
+<g font-size="21" text-anchor="middle" letter-spacing="3"><text x="383" y="774">07   /   GELATO KIOSK</text><text x="1057" y="774">08   /   GARDEN PAVILION</text></g>
+<g font-size="17" text-anchor="middle" fill="#376464"><text x="383" y="815">Striped canvas  ·  Curved glass  ·  Cedar boards</text><text x="1057" y="815">Fanlight  ·  Glazed tile  ·  Brass hardware</text></g>
+</g></svg>

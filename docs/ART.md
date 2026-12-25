@@ -117,3 +117,9 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 
 ## 樹影之下 · 0.4.13 候選
 保留 canopy.ts 的折葉、主脈與側脈、透光及同步深度動畫。近景細枝需與 maple.ts 的主枝和側枝末端同軸銜接，葉柄根部的風動位移跟隨枝段。grove.ts 的內層保留分枝貼圖，檢查旋轉時的平面感、上下層分離與輪廓突變。由 tools/range.py 的 --canopy 及 --gust 重建固定機位與時間取樣；tools/frame-profile.py 加上 --avenue 可在百人園區檢查入口步道負載。回退基準 de091b7。不得把外層立體葉片當作內層近景全部驗收。
+
+## 林蔭步道 · 0.4.14 候選
+保留 0.4.13 樹冠、分枝與光影母版。視野剔除須涵蓋風動範圍，不得讓鏡頭外的樹影突然消失。固定畫面驗證以 tools/orchard.mjs 的 97 棵樹測試存檔為基礎，使用 tools/range.py 輸出目錄 測試站 --orchard 分別寫入 old 與 final，執行 python tools/orchard-proof.py 證據目錄。檢查俯視、步道、林下、轉身及日夜畫面，分開核對太陽和相機提交數。多人運作負載另用 tools/frame-profile.py 測試站 輸出.json --orchard。回退基準 0bc0819。
+
+### 後續建築研究
+[冰果屋及花園洗手間立面](../art/Promenade.svg) 為後續原創設計參考，未納入本版 3D 驗收。保留海藍琺瑯、暖白柱身與黃銅鑲邊。冰果屋查核櫃面與三名顧客的淨空，洗手間查核門框、百葉和半圓玻璃氣窗的層次。兩者沿用 4 m 基地、定價與既有操作。

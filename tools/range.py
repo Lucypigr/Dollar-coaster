@@ -1,6 +1,6 @@
 """Fixed cameras including the upper wheel cabin and a coast seam."""
 from pathlib import Path
-import json,sys,base64
+import json,sys,base64,subprocess
 from playwright.sync_api import sync_playwright
 out=Path(sys.argv[1])
 out.mkdir(exist_ok=True,parents=True)
@@ -16,6 +16,25 @@ with sync_playwright() as pw:
  })""")
  p.goto(sys.argv[2],wait_until='networkidle')
  p.wait_for_function('debugPark().stone.lightMap.image?.width===1024')
+ if '--orchard' in sys.argv:
+  fixture=subprocess.check_output(['node','tools/orchard.mjs'])
+  p.locator('#menu').tap()
+  p.locator('#file').set_input_files({'name':'grove.json','mimeType':'application/json','buffer':fixture})
+  p.wait_for_function('debugPark().park.items.filter(b=>b.k===11).length===97')
+  p.evaluate("""()=>{
+   const {renderer,cam}=debugPark(),base=renderer.renderBufferDirect;
+   window.audit={};
+   renderer.renderBufferDirect=function(camera,scene,g,m,obj,group){
+    if(obj.isInstancedMesh){
+     const name=obj.name==='Maple branchlets'?'tips':obj.material.bumpScale===.023?'wood':obj.children.some(c=>c.name==='Maple branchlets')?'core':null;
+     if(name){
+      const key=(camera===cam?'eye':'sun')+name
+      audit[key]=(audit[key]||0)+obj.count*g.index.count/3
+     }
+    }
+    return base.apply(this,arguments)
+   }
+  }""")
  p.evaluate("""async()=>{
   const {cam,park,net,views}=debugPark(),first=views.values().next().value,refresh=first.detail
   park.people.length=0;park.open=false;park.time=9
@@ -37,8 +56,9 @@ with sync_playwright() as pw:
     const {renderer}=debugPark(),draw=renderer.render
     let count=0
     renderer.render=function(scene,camera){
-      draw.call(this,scene,camera)
+      window.audit={};draw.call(this,scene,camera)
       if(camera!==cam||++count<1)return
+      window.frameAudit={...audit,camera:[...cam.matrixWorld.elements],calls:this.info.render.calls,triangles:this.info.render.triangles}
       this.render=draw
       this.getContext().finish()
       resolve(this.domElement.toDataURL("image/jpeg",.95))
@@ -91,15 +111,24 @@ with sync_playwright() as pw:
    ('night',[6,1.74,39,8,2.71,36,1])]
  if '--gust' in sys.argv:
   views=[('gust'+str(i),[9.98,1.74,36.39,9.35,3.37,36,0]) for i in range(5)]
+ if '--orchard' in sys.argv:
+  views=[
+   ('overhead',[-30,63,68,0,4,24,0]),
+   ('lane',[0,1.74,42,0,2,25,0]),
+   ('cross',[14,1.74,38,16,2,23,0]),
+   ('under',[9.2,1.74,36.9,9,4,37,0]),
+   ('reverse',[14,1.74,38,12,2,53,0]),
+   ('dusk',[14,1.74,38,16,2,23,1]),
+   ('night',[14,1.74,38,16,2,23,1])]
  for name,n in views:
   if '--wind' in sys.argv or '--gust' in sys.argv:
    p.evaluate('(i)=>debugPark().park.time=9+i*.35',len(frames))
-  if len(sys.argv)>3 and '--meadow' not in sys.argv and '--wind' not in sys.argv and '--stride' not in sys.argv and '--maple' not in sys.argv and '--gust' not in sys.argv and '--canopy' not in sys.argv and name not in sys.argv[3:]: continue
+  if len(sys.argv)>3 and '--meadow' not in sys.argv and '--wind' not in sys.argv and '--stride' not in sys.argv and '--maple' not in sys.argv and '--gust' not in sys.argv and '--canopy' not in sys.argv and '--orchard' not in sys.argv and name not in sys.argv[3:]: continue
   p.evaluate("n=>shot(n)",n)
   # Read pixels in the same animation frame, before the WebGL buffer clears.
   img=p.evaluate("snap()")
   (out/(name+'.jpg')).write_bytes(base64.b64decode(img.split(',')[1]))
-  frames.append(dict(name=name,**p.evaluate('()=>{const {cam,park}=debugPark();return {camera:cam.matrixWorld.elements,calls:debugPark().renderer.info.render.calls,triangles:debugPark().renderer.info.render.triangles}}')))
+  frames.append(dict(name=name,**p.evaluate("window.frameAudit")))
   print(name,flush=True)
  assert not errors,errors
  (out/'trace.json').write_text(json.dumps(frames))
