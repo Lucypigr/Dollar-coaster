@@ -1,3 +1,9 @@
+## 2026-12-26 · 夢境樂園 0.5.2 已發布
+
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 art/stable 5bbd151](https://github.com/Lucypigr/Dollar-coaster/commit/5bbd151) · [驗證證據](https://github.com/Lucypigr/Dollar-coaster/tree/art/stable/docs/evidence/v052) · [脫軌與疏散短片](https://github.com/Lucypigr/Dollar-coaster/blob/5bbd151/docs/evidence/v052/incident-mobile/incident.mp4)
+
+[工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51846746762) 121/121 與建置通過。[main 部署 50186e9](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51846910120) 及 [正式站驗證 3d8c38d](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51846977394) 成功。HTTP 200、revision.txt 及九檔 SHA-256 正確。Chrome 159 觸控模擬開園、音訊按鈕、沙盒雙灣交錯、兩模式互切及試車起始儀表成功，安全 100、刺激 56、舒適 65，頁面錯誤為零。後續文件與證據提交不改動成品。
+
 # 2026-12-26 · 0.5.2 雙模式星環工坊
 
 從 65d4283 接續。經營新局鋪一格步道，(0,20) 星環飛車 → 自由軌道工坊 → 從月台開始 → 起伏 → 放置這段 → 環形 → 放置這段 → 自動接軌。可在專業編輯調整範圍、看熱圖，確認後親乘試車與營業。風險演示使用雷霆俯衝在專業模式把第 6 點煞車改滑行，先試車再明確同意營運。建議更新或回復前保留原存檔 JSON。

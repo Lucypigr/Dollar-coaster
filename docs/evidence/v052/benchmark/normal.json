@@ -1,0 +1,82 @@
+[
+  {
+    "mode": "live",
+    "view": [
+      -0.32,
+      0.61,
+      104,
+      0
+    ],
+    "ms": 788,
+    "submit": 9.400000005960464,
+    "event": null,
+    "guests": 139,
+    "triangles": 219972,
+    "calls": 97,
+    "error": 0
+  },
+  {
+    "mode": "live",
+    "view": [
+      -0.32,
+      0.61,
+      104,
+      0
+    ],
+    "ms": 799.3000000044703,
+    "submit": 5.899999998509884,
+    "event": null,
+    "guests": 139,
+    "triangles": 219972,
+    "calls": 97,
+    "error": 0
+  },
+  {
+    "mode": "live",
+    "view": [
+      -0.32,
+      0.61,
+      104,
+      0
+    ],
+    "ms": 956.7999999970198,
+    "submit": 6,
+    "event": null,
+    "guests": 139,
+    "triangles": 219972,
+    "calls": 97,
+    "error": 0
+  },
+  {
+    "mode": "live",
+    "view": [
+      -0.32,
+      0.61,
+      104,
+      0
+    ],
+    "ms": 897.6000000014901,
+    "submit": 5.799999997019768,
+    "event": null,
+    "guests": 139,
+    "triangles": 219972,
+    "calls": 97,
+    "error": 0
+  },
+  {
+    "mode": "live",
+    "view": [
+      -0.32,
+      0.61,
+      104,
+      0
+    ],
+    "ms": 1084,
+    "submit": 4.799999997019768,
+    "event": null,
+    "guests": 139,
+    "triangles": 219972,
+    "calls": 97,
+    "error": 0
+  }
+]

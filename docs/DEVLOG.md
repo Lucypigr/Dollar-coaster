@@ -416,3 +416,8 @@ Chromium 156 觸控模擬種子 7 正常回站 8 人，種子 6 第 8 段脫軌�
 pieces.ts、sketch.ts、main.ts 共用節點，新增八模組、即時預覽、接軌、區間平滑與動力、負荷熱圖、恐懼及低負荷時間。flight.ts 將滑行重力與馬達上限分離。sim.ts 失速沿軌回退鎖止，舊事故沿用原始取樣。第一人稱加入有限幅度的慣性偏移，傷者依座位落地與疏散。沿用原模型、音效、光照及營運流程，NT$0。
 
 自動測試 121/121。手機模擬完成雙模式建造與營運。雷霆俯衝取消煞車的峰值由 3.415 G 增至 3.603 G。舊 14 m 急停案例現在預測脫軌，改以 13 m 驗急停，另以舊 14 m 事故驗跨版保存。種子 11 正常回站 8 人，種子 10 脫軌、傷 4 人、賠 $1184、聲望 74。重讀無重複扣款，疏散、維修、改軌、重開成功。見 docs/evidence/v052。
+## 2026-12-26 · 夢境樂園 0.5.2 已發布
+
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 art/stable 5bbd151](https://github.com/Lucypigr/Dollar-coaster/commit/5bbd151) · [驗證證據](https://github.com/Lucypigr/Dollar-coaster/tree/art/stable/docs/evidence/v052) · [脫軌與疏散短片](https://github.com/Lucypigr/Dollar-coaster/blob/5bbd151/docs/evidence/v052/incident-mobile/incident.mp4)
+
+[工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51846746762) 121/121 與建置通過。[main 部署 50186e9](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51846910120) 及 [正式站驗證 3d8c38d](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51846977394) 成功。HTTP 200、revision.txt 及九檔 SHA-256 正確。Chrome 159 觸控模擬開園、音訊按鈕、沙盒雙灣交錯、兩模式互切及試車起始儀表成功，安全 100、刺激 56、舒適 65，頁面錯誤為零。後續文件與證據提交不改動成品。
