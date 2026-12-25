@@ -41,6 +41,7 @@ def strip(title,note,items):
 if "--0456" in sys.argv:
     root=Path("docs/evidence/v0456")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.56　／　晴灣島・固定鏡頭繪製</p><p>120 名遊客，四種視角。比較同一畫面中啟用與停用重複物件背面剔除的差異。這次的目標是保留相同畫面，同時減少送出的三角形。</p></header>"""
+    pair('石拱門間接光','同一鏡位只切換第二組 UV 的間接光強度。注意柱頭下緣和拱圈內側，夜間差異較小。','關閉','開啟',[(t,'gi/'+k+'-off.png','gi/'+k+'-on.png') for t,k in [('白天','day'),('黃昏','dusk'),('夜間','night')]])
     pair('固定鏡頭','滑動分界檢查細小欄杆、路燈、店面與座椅。','完整索引','略過所有實例都背對鏡頭的面',[(label,name+'-old.png',name+'-new.png') for label,name in [('近景','close'),('全園','park'),('黃昏','dusk'),('夜間','night')]])
     strip('本機部署包','一般操作與活動人群量測。',[('園內','inside'),('入口','first'),('直向','portrait'),('開園','live-park'),('選單','live-menu'),('效能','bench')])
     body+="<h2>以下為 0.4 歷史畫面</h2>"
