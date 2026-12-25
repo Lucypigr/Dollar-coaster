@@ -44,61 +44,111 @@ export function edges(items: Building[]) {
   pen.restore();
   borders.needsUpdate = true;
 }
+// Short curved sprays along the outside of the build bounds. A single
+// alpha-tested foliage draw replaces the old sharp grass triangles.
 export function understory(scene: T.Scene) {
   let seed = 887;
   const rng = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   };
-  const vertices = [],
-    colors = [];
-  for (let i = 0; i < 460; i++) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 384;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.lineCap = "round";
+  for (let j = 0; j < 74; j++) {
+    const x0 = 192 + (rng() - 0.5) * 152,
+      s = (rng() - 0.5) * 2;
+    const height = (1 - 0.53 * Math.abs(s)) * (136 + 189 * rng());
+    const span = s * (54 + rng() * 66);
+    const phase = rng() * Math.PI * 2;
+    const shoot = (t: number) => [
+      x0 + span * t * t + 4 * Math.sin(t * 8 + phase),
+      376 - height * t,
+    ];
+    ctx.beginPath();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#5c6729";
+    for (let k = 0; k <= 16; k++) {
+      const [x, y] = shoot(k / 16);
+      ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    for (let k = 0; k < 20; k++) {
+      const t = 0.08 + 0.044 * k,
+        [x, y] = shoot(t),
+        side = k % 2 === 0 ? 1 : -1;
+      const length = (11 + 12 * rng()) * (1.4 - 0.68 * t);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(s * t + side * (0.51 + rng() * 0.88));
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(
+        -0.4 * length,
+        -0.6 * length,
+        -0.12 * length,
+        -0.74 * length,
+        2,
+        -length,
+      );
+      ctx.quadraticCurveTo(length * 0.47, -length * 0.38, 0, 0);
+      ctx.fillStyle =
+        "hsl(" +
+        (99 - 19 * t + rng() * 16) +
+        ",39%," +
+        (21 + t * 17 + rng() * 10 + height * 0.018) +
+        "%)";
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  const map = new T.CanvasTexture(canvas);
+  map.colorSpace = T.SRGBColorSpace;
+  const mat = new T.MeshLambertMaterial({
+    map,
+    alphaTest: 0.41,
+    side: T.DoubleSide,
+  });
+  // Leaf faces share an upward-biased normal. Flipping it on the back
+  // of every spray leaves black wedges looking out from inside the park.
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <normal_fragment_begin>",
+      "#include <normal_fragment_begin>\n normal=normalize(mat3(viewMatrix)*vec3(0.,1.,0.)+normal*.18);",
+    );
+  };
+  const geo = new T.PlaneGeometry(1, 1, 2, 2).translate(0, 0.45, 0);
+  const pos = geo.attributes.position,
+    norm = geo.attributes.normal;
+  for (let i = 0; i < pos.count; i++) {
+    pos.setZ(i, -0.58 * pos.getY(i) ** 2 - 0.16 * pos.getX(i) ** 2);
+    norm.setXYZ(i, 0, 0.957, 0.29);
+  }
+  const count = 362,
+    mesh = new T.InstancedMesh(geo, mat, count * 2);
+  const o = new T.Object3D();
+  for (let i = 0; i < count; i++) {
     const a = i * 2.4,
       r =
         65 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) +
-        rng() * 15;
+        rng() * 11;
     const x = Math.cos(a) * r,
       z = Math.sin(a) * r,
-      scale = 0.35 + rng() * 0.92;
-    for (let k = 0; k < 13; k++) {
-      const u = k * 2.4,
-        dx = Math.sin(u),
-        dz = Math.cos(u);
-      const s = scale * (0.6 + rng() * 0.7),
-        w = 0.23 * s,
-        h = (1.23 + rng()) * s;
-      vertices.push(
-        x - w * dz,
-        -0.1,
-        z + w * dx,
-        x + w * dz,
-        -0.1,
-        z - w * dx,
-        x + s * dx,
-        h,
-        z + s * dz,
-      );
-      const tint = new T.Color(k % 3 ? 0x487a42 : 0x618c42);
-      colors.push(
-        0.013,
-        0.053,
-        0.021,
-        0.023,
-        0.082,
-        0.041,
-        tint.r,
-        tint.g,
-        tint.b,
-      );
+      h = 0.92 + rng() ** 2 * 2.14;
+    const tint = new T.Color().setRGB(
+      0.66 + rng() * 0.66,
+      0.81 + rng() * 0.35,
+      0.58 + rng() * 0.45,
+    );
+    for (let j = 0; j < 2; j++) {
+      o.position.set(x, -0.15, z);
+      o.rotation.set(0.14 + rng() * 0.45, a + 1.57 + j * 1.53, 0, "YXZ");
+      o.scale.set(1.76 + h * 0.71, h, 0.83 * h);
+      o.updateMatrix();
+      mesh.setMatrixAt(i * 2 + j, o.matrix);
+      mesh.setColorAt(i * 2 + j, tint);
     }
   }
-  const geo = new T.BufferGeometry();
-  geo.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
-  geo.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-  geo.computeVertexNormals();
-  const m = new T.Mesh(
-    geo,
-    new T.MeshLambertMaterial({ side: T.DoubleSide, vertexColors: true }),
-  );
-  scene.add(m);
+  scene.add(mesh);
 }

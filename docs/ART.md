@@ -49,3 +49,19 @@ python tools/sunline.py ../Dreamscape-0.4.1-gallery.html --041
 ```
 
 對照頁使用已存入 docs/evidence/v041 的圖，與先前的 v04 圖片分開。替換素材時另存新版本，保留兩組證據。
+
+## 海岸車站與林帶 · 0.4.2
+
+- 保留 929e13e 的旋轉設施為幾何與運動基準。支架隨轉盤保持固定，懸索跟隨擺臂，載具依塗裝共用網格。任何新批次都要驗證材質參數、索引、法線、各座位相機與旋轉一周的世界座標。
+- 比較站體時從步道面向入口，觀察拱撐與柱頭、扶手接點、屋脊百葉、分流動線、吊燈與欄柱燈點。固定鏡頭只供檢查。玩家搭乘必須從示範園選取，不可拿定位鏡頭當作搭乘證據。
+- 外圍林帶只用於建造範圍外。樹形、色調、密度和落地位置要在地面與俯視皆能辨認。檢查側視線條與背面發黑。不要將遠景植被用在可建造的楓樹上。
+
+比較前版時，先把 929e13e 和候選分別解壓至兩個隔離目錄，安裝鎖定版本的依賴，並分別啟動各版的 Vite。以下 previous 是已準備的前版目錄。新的測試輸出應保存在獨立目錄，對照頁讀取已提交的 evidence/v042。
+
+```sh
+node tools/rotors.mjs ../previous
+python tools/midway.py /tmp/previous-station http://127.0.0.1:5192
+python tools/midway.py /tmp/new-station http://127.0.0.1:5193
+PARK_URL=http://127.0.0.1:5193 RIDES=1,3,5 python tools/rides.py
+python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
+```

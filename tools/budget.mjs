@@ -19,5 +19,5 @@ for (let k = 0; k < types.length; k++) {
     draws++;
   });
   const copies = park.items.filter((b) => b.k === k).length;
-  console.log(types[k][0], copies, triangles, triangles * copies, far * copies);
+  console.log(types[k][0], copies, triangles, triangles * copies, far * copies, draws);
 }

@@ -37,7 +37,18 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--041" in sys.argv:
+if "--042" in sys.argv:
+    root=Path("docs/evidence/v042")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.2 美術候選　／　海岸車站與林帶</p>
+    <p>將金色分隔線向左移可看完整新版。固定鏡頭比較使用遊戲內實景，園區時間暫停、遊客清空，連續拍攝三種光照。下方另有實際搭乘及百人場景。</p></header>"""
+    pair("A　星環飛車月台","比較屋脊、弧形支撐、樓梯止滑條、扶手、照明位置和乘車動線。","0.4.1","0.4.2",[(t,"before/"+n,"after/"+n) for t,n in [("白天","station"),("黃昏","dusk"),("夜景","night")]])
+    pair("B　園界與管理視角","遠景使用八種原創樹形。全景檢查同一個無遊客視角，繪製呼叫由 147 降至 104。","0.4.1","0.4.2",[(t,"before/"+n,"after/"+n) for t,n in [("林帶","ridge"),("全景","park")]])
+    pair("C　林下植被","第一輪調整樹冠後，仍可見整排尖形草叢。第二輪改為彎曲葉簇，再調整背面受光與側視輪廓。","第一輪","第二輪",[("樹冠","trial/ridge","after/ridge"),("林下受光","trial/dark","after/ridge")])
+    strip("D　玩家搭乘","示範園中由觸控選取設施進入搭乘。此組攝於林帶最終受光調整之前。",[("星環飛車","seat1"),("月桂木馬","seat3"),("潮汐飛椅","seat5")])
+    strip("E　百人測試","同一起始存檔、844 × 390 管理視角。SwiftShader 為雲端軟體渲染。",[("0.4.1","../v041/reviewbench41"),("0.4.2","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--041" in sys.argv:
     root=Path("docs/evidence/v041")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.1 美術候選　／　月桂木馬與遊客服飾</p>
     <p>拖曳金色分隔線，向左看新版，向右看舊版。前三張使用遊戲內的檢查鏡頭固定時間、遊客位置和構圖，便於檢視接縫及乘坐姿勢。實際遊玩流程另列在下方。</p></header>"""

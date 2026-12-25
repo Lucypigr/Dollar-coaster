@@ -1,0 +1,42 @@
+{
+  "park": {
+    "guests": 0,
+    "frame": 32,
+    "calls": 104,
+    "triangles": 241964,
+    "points": 0,
+    "lines": 0
+  },
+  "ridge": {
+    "guests": 0,
+    "frame": 38,
+    "calls": 19,
+    "triangles": 91792,
+    "points": 0,
+    "lines": 0
+  },
+  "station": {
+    "guests": 0,
+    "frame": 44,
+    "calls": 26,
+    "triangles": 189328,
+    "points": 0,
+    "lines": 0
+  },
+  "dusk": {
+    "guests": 0,
+    "frame": 55,
+    "calls": 29,
+    "triangles": 191032,
+    "points": 555,
+    "lines": 0
+  },
+  "night": {
+    "guests": 0,
+    "frame": 65,
+    "calls": 29,
+    "triangles": 191032,
+    "points": 555,
+    "lines": 0
+  }
+}

@@ -450,6 +450,121 @@ function railPost(g, x, z) {
   ]);
   drum(g, gold, x, 1.16, z, 0.085, 0.06, 0.08, 10);
 }
+// Raised platform with iron spandrels. Keep the central approach open and
+// the underside of the truss above the car envelope at the station.
+function pavilion(g: T.Group) {
+  const bronze = 0xc99643,
+    iron = 0x174658,
+    cedar = 0x944c24;
+  box(g, cream, 0, 1, 18.5, 14, 2, 2.5);
+  for (let j = 0; j < 9; j++) {
+    const y = 1.98 - j * 0.19,
+      z = 19.82 + j * 0.186;
+    box(g, cedar, 0, y / 2, z, 11, y, 0.2);
+    box(g, j % 2 ? 0xdc9d61 : 0xd19862, 0, y, z, 11.06, 0.042, 0.215);
+    box(
+      g,
+      bronze,
+      0,
+      y - 0.012,
+      z + 0.112,
+      10.96,
+      0.025,
+      0.014,
+    ).userData.nearOnly = true;
+  }
+  for (const side of [-1, 1]) {
+    const x = 6.16 * side;
+    box(g, iron, x, 1.08, 19.77, 1.18, 1.62, 0.12);
+    for (const s of [-1, 1])
+      box(g, bronze, x + s * 0.47, 1.1, 19.84, 0.038, 1.39, 0.04);
+    for (const y of [0.41, 1.79])
+      box(g, bronze, x, y, 19.84, 0.94, 0.047, 0.04);
+    const medallion = ring(g, bronze, 0.29, 1.1, 0.034, 19.87);
+    medallion.position.x = x;
+    box(g, cream, x, 1.1, 19.89, 0.24, 0.24, 0.064).rotation.z = Math.PI / 4;
+    lathe(g, iron, x, 1.99, 19.34, [
+      [0.34, 0],
+      [0.34, 0.17],
+      [0.24, 0.24],
+      [0.22, 0.62],
+      [0.144, 0.79],
+      [0.123, 2.32],
+      [0.21, 2.55],
+      [0.32, 2.65],
+      [0.32, 2.76],
+    ]);
+    for (const [y, r] of [
+      [2.2, 0.32],
+      [2.64, 0.218],
+      [4.43, 0.21],
+      [4.65, 0.34],
+    ])
+      drum(g, bronze, x, y, 19.34, r, 0.065, r, 14);
+    for (const z of [19.34, 19.49]) {
+      const curve = new T.QuadraticBezierCurve3(
+        new V(x, 3.03, z),
+        new V(x - side * 0.21, 4.56, z),
+        new V(side * 3.54, 4.76, z),
+      );
+      mesh(g, new T.TubeGeometry(curve, 14, 0.075, 7), iron);
+      for (let i = 1; i < 7; i++) {
+        const q = curve.getPointAt(i / 8);
+        bar(g, bronze, q.toArray(), [q.x, 4.78, z], 0.026);
+      }
+    }
+    bar(g, iron, [x, 3.49, 19.34], [x, 5.53, 16.62], 0.087);
+    bar(g, iron, [x, 5.0, 14.06], [x, 5.0, 19.97], 0.1);
+    for (let j = 0; j <= 8; j += 2) {
+      const y = 1.98 - j * 0.19,
+        z = 19.82 + j * 0.186;
+      drum(g, iron, side * 5.33, y + 0.456, z, 0.041, 0.94, 0.041, 8);
+      drum(g, bronze, side * 5.33, y + 0.87, z, 0.069, 0.09, 0.069, 8);
+    }
+    bar(
+      g,
+      bronze,
+      [side * 5.33, 2.94, 19.79],
+      [side * 5.33, 1.34, 21.35],
+      0.055,
+    );
+    for (const y of [4.75, 5.05])
+      box(g, bronze, 0, y, 17 + side * 3, 15.23, 0.052, 0.134);
+    box(g, iron, 0, 4.9, 17 + side * 3, 15, 0.27, 0.12);
+    box(g, mint, 0, 5.45, 17 + side * 1.45, 15, 0.24, 3.2).rotation.x =
+      side * 0.26;
+    for (let j = -7; j <= 7; j++) {
+      bar(g, bronze, [j, 5.96, 17], [j, 5.19, 17 + side * 3], 0.032);
+      if (Math.abs(j) > 2)
+        box(
+          g,
+          cream,
+          j,
+          4.9,
+          17 + side * 3.08,
+          0.107,
+          0.107,
+          0.055,
+        ).rotation.z = 0.785;
+    }
+  }
+  // Glazed ridge ventilator with articulated timber louvers.
+  box(g, iron, 0, 6.08, 17, 11, 0.42, 1.14);
+  for (let x = -5.25; x <= 5.25; x += 0.5)
+    box(g, cedar, x, 6.08, 17.58, 0.106, 0.4, 0.132).rotation.y = 0.27;
+  box(g, mint, 0, 6.35, 17, 11.45, 0.15, 1.58);
+  box(g, bronze, 0, 6.395, 17.82, 11.48, 0.048, 0.05);
+  for (let i = -7; i <= 7; i++)
+    bar(g, iron, [i, 5.04, 14.08], [i, 5.04, 19.93], 0.062);
+  for (let x of [-4.1, 4.1]) {
+    drum(g, iron, x, 4.57, 19.54, 0.042, 0.43, 0.042, 8);
+    drum(g, bronze, x, 4.36, 19.54, 0.235, 0.135, 0.089, 12);
+    ball(g, 0xffdd88, x, 4.272, 19.54, 0.138, 0.18, 0.138);
+  }
+  box(g, iron, 0, 5.03, 20.15, 5.04, 0.91, 0.13);
+  enamel(g, "PLATFORM   •   01", 0, 5.03, 20.226, 5);
+}
+
 function seat(g, c, x, y, z) {
   const shell = new T.Shape();
   shell.moveTo(-0.43, -0.11);
@@ -756,28 +871,7 @@ export function model(b: Building) {
         }
       }
     }
-    box(g, cream, 0, 1, 18.5, 14, 2, 2.5);
-    for (let j = 0; j < 9; j++) {
-      const height = 1.98 - j * 0.19;
-      box(
-        g,
-        j % 2 ? 0xc58652 : 0xdc9d61,
-        0,
-        height / 2,
-        19.82 + j * 0.186,
-        11,
-        height,
-        0.2,
-      );
-    }
-    for (let i of [-6, 0, 6]) drum(g, coral, i, 3.5, 19, 0.13, 3.4);
-    for (let i of [-1, 1])
-      box(g, mint, 0, 5.45, 17 + i * 1.45, 15, 0.24, 3.2).rotation.x = i * 0.26;
-    enamel(g, "SKYLINE   •   01", 0, 5.01, 20.08, 5);
-    for (let i = -7; i <= 7; i++) {
-      bar(g, gold, [i, 5.92, 17], [i, 5.1, 19.99], 0.045);
-      bar(g, navy, [i, 5.04, 14.08], [i, 5.04, 19.93], 0.062);
-    }
+    pavilion(g);
     for (let j = 0; j < 4; j++) {
       let car = group(g);
       box(car, coral, 0, 0.38, 0, 1.98, 0.5, 2.1);
@@ -966,36 +1060,95 @@ export function model(b: Building) {
         0.094,
       );
     }
-    let arms = [];
+    // A beam follows the rotor, the suspension swings, and each eye
+    // remains a real child of its seat. Share only identical paint and shape.
+    const arms: T.Group[] = [],
+      instances: {
+        mesh: T.InstancedMesh;
+        anchors: T.Group[];
+        dynamic: boolean;
+      }[] = [];
+    function copies(
+      name: string,
+      anchors: T.Group[],
+      build: (source: T.Group) => void,
+      dynamic: boolean,
+    ) {
+      const source = new T.Group();
+      build(source);
+      batch(source, true);
+      const original = source.children[0] as T.Mesh;
+      const inst = new T.InstancedMesh(
+        original.geometry,
+        solid,
+        anchors.length,
+      );
+      inst.name = name;
+      inst.castShadow = inst.receiveShadow = inst.userData.keep = true;
+      if (dynamic) {
+        inst.instanceMatrix.setUsage(T.DynamicDrawUsage);
+        inst.boundingSphere = new T.Sphere(new V(0, h * 0.5, 0), 12);
+      }
+      rot.add(inst);
+      instances.push({ mesh: inst, anchors, dynamic });
+    }
+    const frames: T.Group[] = [],
+      chairs: T.Group[] = [];
     for (let i = 0; i < n; i++) {
-      let a = (i * tau) / n,
-        o = group(rot);
-      o.rotation.y = a;
-      let p = group(o, 0, h - 0.83, 3.5);
-      arms.push(p);
-      if (k === 3) {
-        const pole = -0.476;
-        drum(o, gold, pole, 2.46, 3.5, 0.044, 3.46);
-        drum(o, navy, pole, 0.827, 3.5, 0.092, 0.153);
-        // Each radial beam follows its own seat frame. The decorative flutes
-        // on the stationary drum have a different count from the moving poles.
-        bar(o, navy, [0, h - 0.56, 0], [pole, h - 0.82, 3.5], 0.11);
-        drum(o, gold, pole, h - 0.88, 3.5, 0.132, 0.154, 0.14, 12);
-        drum(o, navy, pole, h - 1, 3.5, 0.076, 0.1, 0.121, 12);
-        galloper(p, i);
-        eye(p, 0, 1.39, 0, -Math.PI / 2);
-      } else {
-        bar(o, navy, [0, h - 0.56, 0], [0, h - 0.82, 3.89], 0.11);
-        for (let z of [-0.38, 0.38]) bar(p, navy, [0, 0, z], [0, -6, z], 0.036);
-        let chair = group(p, 0, -6);
+      const frame = group(rot);
+      frame.rotation.y = (i * tau) / n;
+      frames.push(frame);
+      const arm = group(frame, 0, h - 0.83, 3.5);
+      arms.push(arm);
+      if (k === 3) eye(arm, 0, 1.39, 0, -Math.PI / 2);
+      else {
+        const chair = group(arm, 0, -6);
         chair.rotation.y = Math.PI / 2;
-        seat(chair, palette[i % 5], 0, 0, 0);
-        batch(chair, true);
+        chairs.push(chair);
         eye(chair, 0, 1.04, 0);
       }
-      batch(o, true);
-      batch(p, true);
     }
+    copies(
+      "rotor-frame",
+      frames,
+      (o) => {
+        if (k === 3) {
+          const pole = -0.476;
+          drum(o, gold, pole, 2.46, 3.5, 0.044, 3.46);
+          drum(o, navy, pole, 0.827, 3.5, 0.092, 0.153);
+          bar(o, navy, [0, h - 0.56, 0], [pole, h - 0.82, 3.5], 0.11);
+          drum(o, gold, pole, h - 0.88, 3.5, 0.132, 0.154, 0.14, 12);
+          drum(o, navy, pole, h - 1, 3.5, 0.076, 0.1, 0.121, 12);
+        } else bar(o, navy, [0, h - 0.56, 0], [0, h - 0.82, 3.89], 0.11);
+      },
+      false,
+    );
+    if (k === 5)
+      copies(
+        "suspension",
+        arms,
+        (p) => {
+          for (const z of [-0.38, 0.38])
+            bar(p, navy, [0, 0, z], [0, -6, z], 0.036);
+        },
+        true,
+      );
+    for (let i = 0; i < palette.length; i++) {
+      const anchors = (k === 3 ? arms : chairs).filter(
+        (_, index) => index % palette.length === i,
+      );
+      copies(
+        "carriage-" + i,
+        anchors,
+        (p) => {
+          if (k === 3) galloper(p, i);
+          else seat(p, palette[i], 0, 0, 0);
+        },
+        true,
+      );
+    }
+    const relative = new T.Matrix4();
+    let initialized = false;
     batch(rot, true);
     tick = (t) => {
       let a = (t * tau) / duration;
@@ -1004,6 +1157,23 @@ export function model(b: Building) {
         if (k === 3) p.position.y = 1.92 + 0.28 * Math.sin(6 * a + i);
         else p.rotation.x = -0.44 * (1 - Math.cos(a));
       });
+      for (const { mesh, anchors, dynamic } of instances) {
+        if (!dynamic && initialized) continue;
+        for (let i = 0; i < anchors.length; i++) {
+          relative.identity();
+          for (
+            let node: T.Object3D = anchors[i];
+            node !== rot;
+            node = node.parent
+          ) {
+            node.updateMatrix();
+            relative.premultiply(node.matrix);
+          }
+          mesh.setMatrixAt(i, relative);
+        }
+        mesh.instanceMatrix.needsUpdate = true;
+      }
+      initialized = true;
     };
   }
   if (k === 4) {

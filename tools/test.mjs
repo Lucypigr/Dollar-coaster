@@ -466,11 +466,11 @@ test("Laurel gallopers clear the platform through the cycle and support poles re
   const ride = model(make(3, 0, 0));
   for (const distance of [10, 80]) {
     ride.detail(distance);
-    const bounds = ride.seats.map((seat) => {
-      const horse = seat.parent,
-        frame = horse.parent;
-      const sculpture = horse.children.find((o) => o.material === solid);
-      const fitting = frame.children.find((o) => o.material === solid);
+    const bounds = ride.seats.map((seat, index) => {
+      const horse = seat.parent;
+      const sculpture = ride.root.getObjectByName("carriage-" + (index % 5));
+      const fitting = ride.root.getObjectByName("rotor-frame");
+      assert.equal(fitting.material, solid);
       const post = new Box3(),
         point = new Vector3(),
         positions = fitting.geometry.attributes.position;
@@ -499,8 +499,10 @@ test("Laurel and Tide overhead beams reach from the hub to each moving support",
       ride.detail(distance);
       for (const eye of ride.seats) {
         const frame = k === 3 ? eye.parent.parent : eye.parent.parent.parent;
-        const beam = frame.children.find((o) => o.material === solid);
+        const beam = ride.root.getObjectByName("rotor-frame");
         assert.ok(beam, "the arm must rotate in its seat frame");
+        assert.equal(beam.material, solid);
+        assert.equal(beam.parent, frame.parent);
         const points = beam.geometry.attributes.position;
         let hub = false,
           tip = false;
@@ -518,6 +520,44 @@ test("Laurel and Tide overhead beams reach from the hub to each moving support",
         }
         assert.ok(hub && tip, "disconnected carousel support");
       }
+    }
+  }
+});
+
+test("instanced supports, swinging cables and cars follow every seat across a complete cycle", async () => {
+  const { model } = await import("../art.ts");
+  const { Matrix4 } = await import("three");
+  for (const k of [3, 5]) {
+    const ride = model(make(k, 9, 21)),
+      frame = ride.root.getObjectByName("rotor-frame");
+    assert.equal(frame.count, ride.seats.length);
+    let calls = 0;
+    ride.root.traverse((o) => {
+      if (o.isMesh) calls++;
+    });
+    assert.ok(calls <= (k === 3 ? 13 : 14));
+    const actual = new Matrix4();
+    function matches(mesh, i, anchor) {
+      mesh.getMatrixAt(i, actual);
+      actual.premultiply(mesh.parent.matrixWorld);
+      const e = anchor.matrixWorld.elements;
+      assert.ok(actual.elements.every((x, j) => Math.abs(x - e[j]) < 0.00001));
+    }
+    for (let t = 0; t <= 120; t++) {
+      ride.detail(t % 2 ? 10 : 90);
+      ride.tick((t * ride.duration) / 120);
+      ride.root.updateMatrixWorld(true);
+      ride.seats.forEach((eye, i) => {
+        const carriage = eye.parent,
+          arm = k === 3 ? carriage : carriage.parent;
+        matches(frame, i, arm.parent);
+        if (k === 5) matches(ride.root.getObjectByName("suspension"), i, arm);
+        matches(
+          ride.root.getObjectByName("carriage-" + (i % 5)),
+          Math.floor(i / 5),
+          carriage,
+        );
+      });
     }
   }
 });

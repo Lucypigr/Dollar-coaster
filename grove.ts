@@ -60,59 +60,124 @@ function spray() {
   return mat;
 }
 const leaves = spray();
-// The outer ridge is outside the build and walk bounds. Paint two distinct
-// tree profiles at load time and face their primary axes towards the midway.
+// Four profiles per species share an atlas and one instanced draw. The
+// background cards never enter the buildable park or replace walkable trees.
 function ridge(forest, scene, evergreen) {
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 640;
-  const c = canvas.getContext("2d"),
+  canvas.width = 1024;
+  canvas.height = 1280;
+  const c = canvas.getContext("2d", { willReadFrequently: true }),
     rng = randomStream(evergreen ? 881 : 702);
-  c.strokeStyle = "#452f23";
-  c.lineCap = "round";
-  function stroke(x, y, dx, dy, r) {
-    c.lineWidth = r;
+  for (let variant = 0; variant < 4; variant++) {
+    c.save();
+    c.translate((variant % 2) * 512, Math.floor(variant / 2) * 640);
     c.beginPath();
-    c.moveTo(x, y);
-    c.lineTo(dx, dy);
-    c.stroke();
-  }
-  for (let i = 0; i < 8; i++)
-    stroke(256, 632 - 71 * i, 256, 561 - 71 * i, 21 - i * 2);
-  for (let i = 0; i < 115; i++) {
-    const t = i / 115,
-      a = i * 2.4;
-    const rad = evergreen
-      ? (215 - 177 * t) * (0.62 + 0.38 * rng())
-      : (124 + 70 * Math.sin(Math.PI * t) - 91 * t ** 6) *
-        (0.55 + 0.45 * rng());
-    const start = evergreen ? 510 - 445 * t : 441 - t * 302;
-    const bx = 256 + Math.cos(a) * rad,
-      by = start + (evergreen ? 24 : -73) + rng() * 24;
-    stroke(256, start, bx, by, Math.max(1, 6 - 4 * t));
-    for (let j = 0; j < 8; j++) {
-      const px = evergreen ? bx + ((256 - bx) * j) / 9 : bx + rng() * 65 - 33;
-      const py = evergreen ? by - (24 * j) / 8 : by + rng() * 74 - 37;
-      const hue = (evergreen ? 149 : 108) - t * 22 + rng() * 16;
-      const light = 23 + 19 * t + rng() * 6 - 4 * Math.sin(a);
-      for (let k = 0; k < 17; k++) {
-        const dx = rng() * 54 - 27,
-          dy = rng() * 52 - 26;
-        c.fillStyle =
-          "hsl(" + hue + ",39%," + (light - dy * 0.24 + rng() * 8) + "%)";
-        c.beginPath();
-        c.ellipse(
-          px + dx,
-          py + dy,
-          evergreen ? 5 : 10,
-          evergreen ? 17 : 12,
-          Math.cos(a) * 0.85,
-          0,
-          Math.PI * 2,
-        );
-        c.fill();
+    c.rect(5, 4, 502, 631);
+    c.clip();
+    c.lineCap = "round";
+    function line(x, y, u, v, w, color) {
+      c.strokeStyle = color;
+      c.lineWidth = w;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(u, v);
+      c.stroke();
+    }
+    function tuft(x, y, scale, hue, brightness) {
+      // Broken silhouette, dark undersides and small sunlit leaf edges.
+      for (let layer = 0; layer < 3; layer++) {
+        for (let i = 0; i < 32; i++) {
+          const a = rng() * Math.PI * 2,
+            r = Math.sqrt(rng()) * scale * (1 - layer * 0.16);
+          const dx = r * Math.sin(a),
+            dy = r * Math.cos(a) * 0.74;
+          const l = brightness + layer * 6 - dy * 0.13 + rng() * 7;
+          c.fillStyle =
+            "hsl(" +
+            (hue - layer * 4 + rng() * 6) +
+            ", " +
+            (30 + layer * 5) +
+            "%, " +
+            l +
+            "%)";
+          c.beginPath();
+          c.ellipse(
+            x + dx,
+            y + dy - layer * scale * 0.17,
+            0.07 * scale + 1,
+            scale * (0.13 + rng() * 0.2),
+            evergreen ? dx * 0.047 : rng() * 3,
+            0,
+            2 * Math.PI,
+          );
+          c.fill();
+        }
       }
     }
+    const lean = variant % 2 ? 22 : -18;
+    const axis = (t) => 256 + lean * t + Math.sin(t * 6 + variant) * t * 9;
+    const bark = "#594838";
+    for (let j = 0; j < (evergreen ? 20 : 16); j++) {
+      const t = j / 20;
+      line(
+        axis(t),
+        629 - t * 565,
+        axis(t + 0.05),
+        629 - (t + 0.05) * 565,
+        20 - 18 * t,
+        bark,
+      );
+    }
+    if (evergreen) {
+      for (let j = 0; j < 29; j++) {
+        const t = j / 29,
+          y = 530 - 459 * t,
+          x = axis((629 - y) / 565);
+        for (const d of [-1, 1]) {
+          const length =
+            (165 + variant * 9) * (1 - t * 0.94) * (0.63 + rng() * 0.4);
+          const rise = length * (0.11 + rng() * 0.48);
+          line(x, y, x + d * length, y + rise, 5 - t * 4, bark);
+          for (let k = 5; k >= 0; k--) {
+            const u = k / 5;
+            tuft(
+              x + u * d * length,
+              y + u * rise + (rng() - 0.5) * 23,
+              15 + (1 - t) * 24,
+              147 - variant * 6,
+              17 + t * 12 - u * 2,
+            );
+          }
+        }
+      }
+      tuft(axis(1), 55, 21, 119, 32);
+    } else {
+      const canopy = [];
+      for (let j = 0; j < 21; j++) {
+        const t = j / 21,
+          x = axis(0.36 + t * 0.42),
+          y = 430 - t * 257;
+        const u =
+          x + (j % 2 ? 1 : -1) * (35 + rng() * 116) * Math.sqrt(1 - t * 0.8);
+        const v = y - 57 - rng() * 72;
+        line(x, y, u, v, 9 - 6 * t, bark);
+        for (let k = 0; k < 4; k++) {
+          const bx = u + rng() * 54 - 27,
+            by = Math.max(80, v - rng() * 40);
+          line(u, v, bx, by, 3, bark);
+          canopy.push({ bx, by, t });
+        }
+      }
+      for (const { bx, by, t } of canopy)
+        tuft(
+          bx,
+          by,
+          33 + rng() * 26,
+          104 - variant * 6,
+          21 + t * 19 + rng() * 6,
+        );
+    }
+    c.restore();
   }
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
@@ -122,30 +187,50 @@ function ridge(forest, scene, evergreen) {
     side: T.DoubleSide,
   });
   material.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      "#include <normal_fragment_begin>",
-      "#include <normal_fragment_begin>\n normal=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));",
-    );
+    s.vertexShader =
+      "varying float branchCoverage; attribute vec2 patchOrigin;\n" +
+      s.vertexShader.replace(
+        "#include <uv_vertex>",
+        "#include <uv_vertex>\nvMapUv=patchOrigin+vMapUv*.5;\n vec2 eyeXZ=cameraPosition.xz-instanceMatrix[3].xz;\n float facing=abs(dot(normalize(eyeXZ),instanceMatrix[2].xz));\n branchCoverage=smoothstep(.1,.59,facing);",
+      );
+    s.fragmentShader =
+      "varying float branchCoverage;\n" +
+      s.fragmentShader
+        .replace(
+          "#include <alphatest_fragment>",
+          "diffuseColor.a *= branchCoverage;\n#include <alphatest_fragment>",
+        )
+        .replace(
+          "#include <normal_fragment_begin>",
+          "#include <normal_fragment_begin>\n normal=normalize(mat3(viewMatrix)*vec3(0.,1.,0.));",
+        );
   };
   const geo = new T.PlaneGeometry(1, 1).translate(0, 0.5, 0);
+  const uv = new T.InstancedBufferAttribute(
+    new Float32Array(forest.length * 4),
+    2,
+  );
+  geo.setAttribute("patchOrigin", uv);
   const m = new T.InstancedMesh(geo, material, forest.length * 2);
   const obj = new T.Object3D();
   forest.forEach((b, i) => {
-    const wide = (evergreen ? 0.49 : 0.78) * b.size;
+    const wide = (evergreen ? 0.55 : 0.86) * b.size * (0.8 + rng() * 0.41);
+    const phi = b.a - Math.PI / 4 + (rng() - 0.5) * 0.37,
+      tint = 0.83 + rng() * 0.28;
+    const paint = new T.Color().setRGB(
+      tint * (0.84 + rng() * 0.45),
+      tint,
+      tint * (0.83 + rng() * 0.37),
+    );
     for (let j = 0; j < 2; j++) {
-      obj.position.set(b.x, -0.34, b.z);
-      obj.rotation.set(0.02, b.a + Math.PI + (j ? -0.84 : 0.62), 0, "YXZ");
+      const v = (b.id + j) % 4;
+      uv.setXY(2 * i + j, (v % 2) * 0.5, Math.floor(v / 2) * 0.5);
+      obj.position.set(b.x, -0.45, b.z);
+      obj.rotation.set(0, phi + (j * Math.PI) / 2, 0);
       obj.scale.set(wide, b.size, 1);
       obj.updateMatrix();
       m.setMatrixAt(i * 2 + j, obj.matrix);
-      m.setColorAt(
-        i * 2 + j,
-        new T.Color().setRGB(
-          0.7 + rng() * 0.4,
-          0.78 + rng() * 0.32,
-          0.74 + rng() * 0.38,
-        ),
-      );
+      m.setColorAt(i * 2 + j, paint);
     }
   });
   scene.add(m);

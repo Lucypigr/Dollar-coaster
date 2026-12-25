@@ -277,6 +277,7 @@ function highlights() {
         );
       }
     if (b.k === 1) {
+      for (const x of [-4.1, 4.1]) add(x, 4.24, 19.69);
       let track = rail(b.points, b.bend);
       for (let i = 0; i < 80; i++) {
         let p = track.curve.getPointAt(i / 80);
@@ -286,8 +287,11 @@ function highlights() {
     if (b.k === 6)
       for (let i = 0; i < 20; i++)
         for (let x of [-1, 1]) add(x * (6 - i * 0.3), i * 0.55, 3.3, ice);
-    for (let i = -r + 1; i < r; i += 2)
-      if (Math.abs(i) > 1.7) add(i, 1.28, r - 0.45);
+    if (b.k <= 6)
+      for (const d of [-1, 1]) {
+        const opening = d * b.exitOffset > 0 ? 5.38 : 2.1;
+        for (let j = opening; j < r; j += 2.16) add(d * j, 1.22, r - 0.45);
+      }
   }
   bulbs.geometry.dispose();
   bulbs.geometry = new T.BufferGeometry();
@@ -976,7 +980,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.1",
+    "夢境樂園 · 0.4.2",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1440,7 +1444,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.1",
+        version: "0.4.2",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",
