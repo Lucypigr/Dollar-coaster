@@ -37,7 +37,18 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--043" in sys.argv:
+if "--044" in sys.argv:
+    root=Path("docs/evidence/v044")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.4 美術候選　／　海岸花園</p>
+    <p>向左拖動分隔線看新版。固定相機、暫停示範園並清空遊客，844 × 500。下方另附玩家版百人量測畫面。</p></header>"""
+    pair("A　街景與植栽","比較花瓣、葉片、花心及沿街燈具。夜間使用燈罩本身發光，金屬保留環境反射。","0.4.3","0.4.4",[(t,"before/"+n,"final/"+n) for t,n in [("花圃","border"),("燈具","lamps"),("夕陽","dusk"),("夜景","night"),("俯視","park")]])
+    pair("B　花園細節切換","比較按高度與按距離選擇細節。近處保留完整模型，遠處減少花瓣細節。","第一輪","距離分組",[(t,"after/"+n,"final/"+n) for t,n in [("步行","border"),("街景","lamps"),("夜景","night")]])
+    pair("C　列車前後間距","首輪實景。僅縮短座椅外側前後懸伸量，保留座位、輪距與運轉週期。","0.4.3","0.4.4 第一輪",[(t,"../v043/after/"+n,"train/"+n) for t,n in [("彎道","turn"),("車頭","bow"),("椅背","rear"),("輪組","wheel")]])
+    strip("D　夜間星燈","從中央步道左側移動星燈，拆除後連續復原兩次。可核對原位置、地面光斑及周邊明暗。",[(t,"relocate/"+n) for t,n in [("原位","placed"),("移動","moved"),("拆除","removed"),("復原","restored")]])
+    strip("E　觸控與管理","Chromium 軟體渲染。手機尺寸不等於實機。",[("實際搭乘","seat1"),("百人測試","bench")])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--043" in sys.argv:
     root=Path("docs/evidence/v043")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.3 美術候選　／　星環飛車</p>
     <p>向左拉看完整新版。四個角度均在 Chromium 844 × 500 暫停示範園、清空遊客後固定車廂相對鏡頭。車尾視角是檢查鏡頭，實際搭乘見下方。</p></header>"""

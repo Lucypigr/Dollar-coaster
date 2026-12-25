@@ -76,3 +76,51 @@ export function release(m: T.Mesh) {
   near.userData.detail?.dispose();
   near.dispose();
 }
+
+// Partition repeated fixtures by camera distance. Keep an immutable transform
+// table: reclassifying an instance must never lose its original placement.
+export function fixtureLOD(near: T.InstancedMesh, radius: number) {
+  const far = new T.InstancedMesh(
+    near.geometry.userData.detail,
+    near.material,
+    near.count,
+  );
+  far.castShadow = near.castShadow;
+  far.receiveShadow = near.receiveShadow;
+  const matrices = near.instanceMatrix.array.slice(),
+    n = near.count,
+    distant = new Uint8Array(n);
+  let fresh = true;
+  function refresh(camera: T.Vector3) {
+    let dirty = fresh;
+    for (let i = 0; i < n; i++) {
+      const o = i * 16 + 12,
+        dx = camera.x - matrices[o],
+        dy = camera.y - matrices[o + 1],
+        dz = camera.z - matrices[o + 2];
+      const next = Number(
+        dx * dx + dy * dy + dz * dz > (radius + (distant[i] ? 0 : 4)) ** 2,
+      );
+      if (next !== distant[i]) {
+        distant[i] = next;
+        dirty = true;
+      }
+    }
+    if (!dirty) return;
+    fresh = false;
+    near.count = far.count = 0;
+    for (let i = 0; i < n; i++) {
+      const target = distant[i] ? far : near;
+      target.instanceMatrix.array.set(
+        matrices.subarray(16 * i, 16 * i + 16),
+        16 * target.count++,
+      );
+    }
+    for (const mesh of [near, far]) {
+      mesh.visible = mesh.count > 0;
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+  }
+  return { far, refresh };
+}

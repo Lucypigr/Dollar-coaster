@@ -1,3 +1,7 @@
+# 晴灣島 0.4.4 本機候選
+
+art/coast04 接續 98c4170。海岸花園改造、距離分組、列車端部淨空及欄杆遠景已整合。先看 docs/QUALITY.md、docs/ART.md、docs/evidence/v044。以 python tools/sunline.py ../Dreamscape-0.4.4-gallery.html --044 重建互動對照。存檔仍 v1。俯視近遠細節、真機 30 FPS、所有自訂曲線連續淨空、遊客手部、六設施完整回歸與最終審美尚待驗收。優先處理街燈近景負擔與持握接觸，保留目前對照證據。先前公開限制仍適用，0.3 正式站未變。
+
 # 晴灣島 0.4.3 本機候選
 
 art/coast04 從 05b27e8 接續。星環飛車車殼與輪組已接入，見 docs/QUALITY.md、docs/evidence/v043。python tools/sunline.py ../Dreamscape-0.4.3-gallery.html --043 重建比較頁。下一步優先評估遠距輪架負擔及自訂軌道淨空，改善頭枕、椅背和手部，保留座位及運轉週期。尚欠全園回歸、iPhone 實機 30 FPS 與使用者美術確認。原公開限制不變。

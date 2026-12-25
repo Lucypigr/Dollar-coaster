@@ -33,3 +33,7 @@ loft.ts、art.ts 的 galloper 和 floret、crowd.ts 的服裝截面與乘坐姿�
 ### 0.4.3 · 海岸列車
 
 本專案原創程式模型，母版 art.ts 的 coach、carrier，配合既有 loft.ts、finishes.ts 與 Three.js。包含車身曲線、徽飾、頭燈、椅背及輪架。無新增第三方素材、音樂、生成服務或額外授權義務。製作與驗證見 docs/ART.md。
+
+### 0.4.4 · 海岸花園
+
+本專案原創花瓣、葉片、燈帽、燈罩及欄杆遠景剖面。art.ts 保存建模參數，finishes.ts 保存燈罩發光材質，lod.ts 負責實例分組。以既有 Three.js 和 Vite 建置，未取得新第三方資產或使用付費工具。保留 98c4170 母版及文件所列原授權。

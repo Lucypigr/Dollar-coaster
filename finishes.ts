@@ -81,6 +81,7 @@ const timber = new Set([
   0xdc9d61, 0x653422, 0xca7951, 0x814729,
 ]);
 export function finish(hex: number) {
+  if (hex === 0xffedc9) return [0, 0.23, 0]; // Opal glass
   if (hex === 0x68a853) return [0, 0.91, 1];
   if (hex === 0xe5b58d || hex === 0xffd6a2) return [0, 0.88, 2];
   if (hex === 0x15a7b0 || hex === 0x319799) return [0.21, 0.15, 3];
@@ -121,7 +122,10 @@ export function surfaces() {
  metalnessFactor=coat.x;
  if(phase>.5){
    float power=phase>1.5?.48:.1;
-   if(coat.x>.7 && coat.y>.24)totalEmissiveRadiance+=power*vec3(1.,.38,.08);
+   if(coat.x<.01 && coat.y<.25){
+     float band=.76+.24*cos((localPos.y-4.21)*6.);
+     totalEmissiveRadiance+=power*band*vec3(5.8,3.25,1.16);
+   }
    if(coat.z>2.5)totalEmissiveRadiance+=power*vec3(.014,.32,.43);
  }
  vec2 uvp=localPos.xz;

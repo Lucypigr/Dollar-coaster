@@ -72,7 +72,9 @@ function combine(parts: any[], far: boolean) {
   const meshes = [];
   for (const m of parts) {
     if (far ? m.userData.nearOnly : m.userData.farOnly) continue;
-    const original = far ? simplify(m.geometry) : m.geometry;
+    const original = far
+      ? (m.userData.distant ?? simplify(m.geometry))
+      : m.geometry;
     const a = original.clone();
     if (!a.index)
       a.setIndex(
@@ -296,6 +298,38 @@ function floret() {
   g.computeVertexNormals();
   return g;
 }
+// A closed lenticular leaf and a cupped, ruffled corolla with an underside.
+// Radii follow the local Z axis. Paired faces allow single-sided park materials.
+function blade(rows: number[][]) {
+  const pos = [],
+    idx = [];
+  for (const [z, w, y, fold] of rows) {
+    const n = pos.length / 3;
+    pos.push(-w, y, z, 0, y + fold, z, w, y, z, 0, y - 0.009, z);
+    if (!n) continue;
+    for (let j = 0; j < 4; j++) {
+      const a = n + j,
+        b = n + ((j + 1) % 4);
+      idx.push(a - 4, a, b, b, b - 4, a - 4);
+    }
+  }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
+const petalForm = blade([
+  [0.008, 0.011, 0, 0.006],
+  [0.093, 0.068, 0.025, 0.011],
+  [0.146, 0.064, 0.061, 0.019],
+  [0.181, 0.002, 0.076, 0.001],
+]);
+const leafForm = blade([
+  [0, 0.002, 0, 0.001],
+  [0.168, 0.084, 0.118, 0.037],
+  [0.309, 0.001, 0.122, 0.001],
+]);
 const bloom = floret();
 // Ring profiles sweep a common axis. Cloth falls in a catenary between ribs.
 function canopy(g, y, r, c) {
@@ -438,8 +472,18 @@ function burgee(edge: T.Group, r: number, color: number) {
   }
 }
 
+const postSilhouette = new T.LatheGeometry(
+  [
+    [0.12, 0],
+    [0.07, 0.22],
+    [0.055, 0.82],
+    [0.099, 0.94],
+    [0.045, 1],
+  ].map(([x, y]) => new T.Vector2(x, y)),
+  5,
+);
 function railPost(g, x, z) {
-  lathe(g, navy, x, 0.2, z, [
+  const post = lathe(g, navy, x, 0.2, z, [
     [0.12, 0],
     [0.12, 0.15],
     [0.07, 0.23],
@@ -448,7 +492,9 @@ function railPost(g, x, z) {
     [0.1, 0.93],
     [0.045, 1],
   ]);
-  drum(g, gold, x, 1.16, z, 0.085, 0.06, 0.08, 10);
+  // At aerial scale the turned coves are subpixel. Keep flared foot and cap.
+  post.userData.distant = postSilhouette;
+  drum(g, gold, x, 1.16, z, 0.085, 0.06, 0.08, 10).userData.nearOnly = true;
 }
 // Raised platform with iron spandrels. Keep the central approach open and
 // the underside of the truss above the car envelope at the station.
@@ -735,8 +781,8 @@ function carrier(g: T.Group) {
       return m;
     };
     wheel(0.65, 0.285, 0.16, 0.159, 0x27323c, 20);
-    wheel(0.735, 0.285, 0.118, 0.025, steel);
-    wheel(0.755, 0.285, 0.083, 0.034, navy);
+    wheel(0.735, 0.285, 0.118, 0.025, steel).userData.nearOnly = true;
+    wheel(0.755, 0.285, 0.083, 0.055, navy);
     wheel(0.792, 0.285, 0.052, 0.065, gold, 8).userData.nearOnly = true;
     bar(rig, steel, [s * 0.821, 0.285, 0], [s * 0.821, 0.52, 0], 0.058);
     bar(rig, navy, [s * 0.82, 0.405, 0], [s * 0.45, 0.507, 0], 0.055);
@@ -1049,6 +1095,17 @@ export function model(b: Building) {
         eye(car, x, 1.84, 0);
       }
       batch(car, true);
+      // Pull in both overhangs outside the seat pan, keeping the wheelbase and camera unchanged.
+      const skin = (car.children.find((m) => m instanceof T.Mesh) as T.Mesh)
+        .geometry;
+      for (const geo of [skin, skin.userData.detail]) {
+        const a = geo.attributes.position;
+        for (let i = 0; i < a.count; i++) {
+          const z = a.getZ(i);
+          a.setZ(i, z - Math.sign(z) * Math.max(0, Math.abs(z) - 0.55) * 0.38);
+        }
+        geo.computeVertexNormals();
+      }
       let prev = tick;
       tick = (t) => {
         prev(t);
@@ -1605,19 +1662,72 @@ export function model(b: Building) {
     ]);
     for (let y of [0.22, 0.82, 3.47])
       drum(g, gold, 0, y, 0, y === 0.22 ? 0.3 : 0.18, 0.064);
+    // Enamel crown with a brass drip edge, six cage ribs and opaline shade.
+    lathe(g, navy, 0, 3.52, 0, [
+      [0.19, 0],
+      [0.24, 0.08],
+      [0.34, 0.135],
+      [0.405, 0.235],
+      [0.4, 0.276],
+      [0.325, 0.3],
+    ]);
+    drum(g, gold, 0, 3.78, 0, 0.422, 0.046, 0.421, 20);
+    lathe(g, 0xffedc9, 0, 3.78, 0, [
+      [0.29, 0],
+      [0.326, 0.056],
+      [0.346, 0.16],
+      [0.412, 0.72],
+      [0.421, 0.833],
+      [0.392, 0.92],
+    ]);
+    drum(g, gold, 0, 4.643, 0, 0.49, 0.042, 0.495, 24);
+    lathe(g, navy, 0, 4.655, 0, [
+      [0.53, 0],
+      [0.543, 0.048],
+      [0.5, 0.096],
+      [0.398, 0.12],
+      [0.214, 0.238],
+      [0.125, 0.312],
+      [0.115, 0.38],
+      [0, 0.38],
+    ]);
+    drum(g, gold, 0, 5.023, 0, 0.13, 0.045, 0.104, 12);
+    lathe(g, navy, 0, 5.038, 0, [
+      [0.057, 0],
+      [0.098, 0.062],
+      [0.07, 0.121],
+      [0, 0.238],
+    ]);
     for (let i = 0; i < 6; i++) {
-      let a = (i * tau) / 6;
+      const a = (i * tau) / 6,
+        x = Math.sin(a),
+        z = Math.cos(a);
       bar(
         g,
         navy,
-        [0.36 * Math.sin(a), 3.74, 0.36 * Math.cos(a)],
-        [0.46 * Math.sin(a), 4.69, 0.46 * Math.cos(a)],
-        0.029,
+        [x * 0.372, 3.784, z * 0.372],
+        [x * 0.46, 4.66, z * 0.46],
+        0.024,
       );
+      const fin = mesh(
+        g,
+        new T.TorusGeometry(0.094, 0.014, 4, 12),
+        gold,
+        x * 0.412,
+        4.343,
+        z * 0.412,
+      );
+      fin.rotation.set(-0.1, a, 0, "YXZ");
+      fin.scale.y = 1.56;
+      fin.userData.nearOnly = true;
+      bar(
+        g,
+        gold,
+        [x * 0.43, 4.474, z * 0.43],
+        [x * 0.455, 4.655, z * 0.455],
+        0.014,
+      ).userData.nearOnly = true;
     }
-    drum(g, gold, 0, 3.7, 0, 0.35, 0.38, 0.49);
-    ball(g, cream, 0, 4.2, 0, 0.43, 0.66, 0.43);
-    drum(g, navy, 0, 4.86, 0, 0.54, 0.47, 0.04);
   }
   if (k === 13) {
     drum(g, cream, 0, 0.22, 0, 1.61, 0.44);
@@ -1635,32 +1745,58 @@ export function model(b: Building) {
       const flower = mesh(g, bloom, flowerColor, x, y, z);
       flower.rotation.y = a;
       flower.userData.farOnly = true;
+      const scale = 0.84 + 0.19 * Math.cos(i * 1.47);
+      flower.scale.setScalar(scale);
       for (let j = 0; j < 5; j++) {
         const t = (j * tau) / 5 + a;
-        const leaf = mesh(
-          g,
-          new T.OctahedronGeometry(1),
-          j % 2 ? 0x538936 : 0x246041,
-          x + 0.1 * Math.sin(t),
-          0.61,
-          z + 0.1 * Math.cos(t),
-        );
-        leaf.userData.nearOnly = j % 2 === 1;
-        leaf.rotation.set(-0.56, t, 0, "YXZ");
-        leaf.scale.set(0.103, 0.052, 0.266);
-        const petal = mesh(
-          g,
-          new T.OctahedronGeometry(1),
-          flowerColor,
-          x + 0.081 * Math.sin(t),
-          y,
-          z + 0.081 * Math.cos(t),
-        );
+        if (j < 3) {
+          const leaf = mesh(
+            g,
+            leafForm,
+            j % 2 ? 0x538936 : 0x246041,
+            x,
+            0.47 + j * 0.053,
+            z,
+          );
+          leaf.rotation.set(
+            -0.29 + 0.22 * Math.cos(i + j),
+            a + j * 2.4,
+            0,
+            "YXZ",
+          );
+          leaf.scale.setScalar(1 + 0.14 * Math.cos(i));
+          leaf.userData.distant = new T.OctahedronGeometry(1)
+            .scale(0.077, 0.047, 0.157)
+            .translate(0, 0.075, 0.15);
+          leaf.userData.nearOnly = j === 1;
+        }
+        const petal = mesh(g, petalForm, flowerColor, x, y, z);
         petal.userData.nearOnly = true;
-        petal.rotation.set(-0.38, t, 0, "YXZ");
-        petal.scale.set(0.079, 0.046, 0.108);
+        petal.rotation.set(0.17 * Math.sin(i + j * 0.41), t, 0, "YXZ");
+        petal.scale.setScalar(scale);
       }
-      drum(g, gold, x, y + 0.032, z, 0.061, 0.05, 0.044, 6);
+      drum(
+        g,
+        0xf6af32,
+        x,
+        y + 0.021,
+        z,
+        0.055,
+        0.043,
+        0.039,
+        8,
+      ).userData.nearOnly = true;
+      drum(
+        g,
+        0xf6af32,
+        x,
+        y + 0.016,
+        z,
+        0.051,
+        0.034,
+        0.041,
+        5,
+      ).userData.farOnly = true;
     }
   }
   batch(g, true);

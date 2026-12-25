@@ -69,3 +69,9 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 ## 0.4.3 海岸列車
 
 母版為 art.ts 的 coach、carrier 及 loft.ts。保留 05b27e8 的原始模型與 evidence/v043/before。車頭用奶油白導流罩接朱紅車側，金屬腰線繞過鼻端。禁止將輪架焊在車身中央切線。重新製作後執行 tools/coast.py <輸出目錄> <本機開發網址>，核對 bow、turn、wheel、rear 的相機矩陣及畫面。輪軸需在車站接縫及彎道保持貼軌。模型的離散截面須另看畫面，數值檢查無法保證視覺無縫。以 tools/rides.py 驗證真正的搭乘按鈕及返回。
+
+## 0.4.4 海岸花園
+
+母版 art.ts 的 blade、petalForm、leafForm、railPost、coach 和星燈剖面。淺色燈罩應在琺瑯框與黃銅環之內，金屬部件不可整片發光。日間保留乳白玻璃與溫暖石材色差。花葉與莖連接、花冠向上彎曲，避開同高度與整齊重複。高空可省略小於像素的柱腳凹槽，必須保留柱帽輪廓、通道、旗幟及欄杆間距。
+
+從 98c4170 與候選分別啟動獨立開發站。用 python tools/garden.py <輸出目錄> <開發網址> 還原五個視角，對照 docs/evidence/v044。用 python tools/lamp.py <輸出目錄> <開發網址> 驗證夜間移動、拆除和復原。列車改動執行 node tools/clearance.mjs 及 node tools/axles.mjs <前版目錄>，並檢視實際車間距。前版可用 --report 輸出既有投影重疊供比較，候選必須使用預設斷言。

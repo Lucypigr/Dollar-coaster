@@ -611,3 +611,85 @@ test("coaster tread geometry follows both rails over the loop, including the sta
     }
   }
 });
+
+test("aerial posts keep a full-height cap and all rail runs keep their close mesh", async () => {
+  const { model } = await import("../art.ts");
+  for (let k = 1; k <= 6; k++) {
+    const view = model(make(k, 0, 0));
+    const edges = view.root.children[0].children
+      .filter(
+        (m) =>
+          m.isGroup &&
+          m.children.length === 1 &&
+          m.children[0].geometry?.userData.detail &&
+          Math.abs(m.position.y) < 1e-5,
+      )
+      .slice(0, 4);
+    assert.equal(edges.length, 4);
+    const mesh = edges.map((g) => g.children[0]);
+    const primary = mesh.map((m) => m.geometry);
+    view.detail(90);
+    for (const [i, m] of mesh.entries()) {
+      assert.ok(m.geometry.index.count < primary[i].index.count);
+      m.geometry.computeBoundingBox();
+      primary[i].computeBoundingBox();
+      for (const side of ["min", "max"])
+        assert.ok(
+          m.geometry.boundingBox[side].distanceTo(
+            primary[i].boundingBox[side],
+          ) < 0.1,
+        );
+    }
+    view.detail(10);
+    assert.deepEqual(
+      mesh.map((m) => m.geometry),
+      primary,
+    );
+  }
+});
+test("lamps and flowers switch detail independently, preserve matrices, hide empty batches and avoid threshold flicker", async () => {
+  const { fixtureLOD } = await import("../lod.ts");
+  const { InstancedMesh, Matrix4, Vector3 } = await import("three");
+  const { model } = await import("../art.ts");
+  for (const k of [12, 13]) {
+    const src = model(make(k, 0, 0)).root.children[0].children.find(
+      (m) => m.isMesh,
+    );
+    const near = new InstancedMesh(src.geometry, src.material, 3);
+    const source = [0, 20, 45].map((x) =>
+      new Matrix4().makeRotationY(0.7).setPosition(x, 0, 0),
+    );
+    source.forEach((m, i) => near.setMatrixAt(i, m));
+    const { far, refresh } = fixtureLOD(near, 18);
+    const m = new Matrix4();
+    for (const [x, expected] of [
+      [-40, []],
+      [0, [0]],
+      [3, [0, 20]],
+      [0, [0, 20]],
+      [46, [45]],
+      [90, []],
+    ]) {
+      refresh(new Vector3(x, 0, 0));
+      for (const batch of [near, far]) {
+        const rows = source.filter(
+          (mt) => expected.includes(mt.elements[12]) === (batch === near),
+        );
+        assert.equal(batch.count, rows.length);
+        assert.equal(batch.visible, rows.length > 0);
+        rows.forEach((r, i) => {
+          batch.getMatrixAt(i, m);
+          assert.deepEqual(
+            m.elements,
+            Array.from(new Float32Array(r.elements)),
+          );
+          assert.ok(
+            batch.boundingSphere.containsPoint(
+              new Vector3().setFromMatrixPosition(m),
+            ),
+          );
+        });
+      }
+    }
+  }
+});

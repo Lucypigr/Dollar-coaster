@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import * as T from "three";
-import { release } from "./lod.ts";
+import { release, fixtureLOD } from "./lod.ts";
 import { enamel } from "./sign.ts";
 import { borders, edges, understory } from "./verge.ts";
 import { limestone, clock, phaseIndex, turf, horizon } from "./finishes.ts";
@@ -181,12 +181,6 @@ grid.position.y = 0.14;
 scene.add(grid);
 const cache = new Map(),
   batches = [];
-const lamps = new T.InstancedMesh(
-  new T.SphereGeometry(0.47, 10, 8),
-  new T.MeshBasicMaterial({ color: 0xffec94 }),
-  2500,
-);
-scene.add(lamps);
 // Each fixture is local to its attraction. Rebuilding the park drops old light positions.
 const glow = document.createElement("canvas");
 glow.width = glow.height = 64;
@@ -248,7 +242,7 @@ function highlights() {
       add(0, 4.2, 0);
       pools.setMatrixAt(
         pools.count++,
-        new T.Matrix4().makeTranslation(b.x, 0.115, b.z),
+        new T.Matrix4().makeTranslation(b.x, b.h + 0.115, b.z),
       );
       continue;
     }
@@ -313,7 +307,7 @@ function light() {
   stone.lightMapIntensity = location.search.includes("nobake")
     ? 0
     : [2, 1.4, 0.15][phase];
-  lamps.visible = bulbs.visible = pools.visible = phase > 0;
+  bulbs.visible = pools.visible = phase > 0;
   $("#sun").textContent = ["☀", "◒", "☾"][phase];
 }
 let canopyMesh: T.InstancedMesh | null = null;
@@ -341,7 +335,6 @@ function rebuild() {
     m.dispose();
   }
   batches.length = 0;
-  lamps.count = 0;
   net = roads(park);
   for (let k = 0; k < types.length; k++) {
     let list = park.items.filter((b) => b.k === k);
@@ -371,12 +364,13 @@ function rebuild() {
           o.rotation.y = b.a;
           o.updateMatrix();
           inst.setMatrixAt(i, o.matrix.multiply(src.matrix));
-          if (k === 12) {
-            o.position.y += 4.25;
-            o.updateMatrix();
-            lamps.setMatrixAt(lamps.count++, o.matrix);
-          }
         });
+        if (k === 12 || k === 13) {
+          const { far, refresh } = fixtureLOD(inst, k === 12 ? 27 : 18);
+          inst.userData.refresh = refresh;
+          scene.add(far);
+          batches.push(far);
+        }
       }
     } else
       for (let b of list) {
@@ -385,8 +379,6 @@ function rebuild() {
         views.set(b.id, view);
       }
   }
-  lamps.instanceMatrix.needsUpdate = true;
-  lamps.computeBoundingSphere();
   highlights();
 }
 const crowd = createCrowd(scene);
@@ -980,7 +972,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.3",
+    "夢境樂園 · 0.4.4",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1362,6 +1354,10 @@ function frame(now) {
   for (const view of views.values())
     view.detail(cam.position.distanceTo(view.root.position));
   for (const m of batches) {
+    if (m.userData.refresh) {
+      m.userData.refresh(cam.position);
+      continue;
+    }
     const primary = (m.userData.primary ??= m.geometry);
     if (primary.userData.detail) {
       // Repeated furniture can share one detail mesh at high aerial altitude.
@@ -1444,7 +1440,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.3",
+        version: "0.4.4",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",
