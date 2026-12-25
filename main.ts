@@ -132,7 +132,7 @@ function landscape() {
 }
 landscape();
 const scenery = group(scene);
-coast(scene);
+const updateRidge = coast(scene);
 understory(scene);
 horizon(scene);
 for (let x of [-1, 1]) {
@@ -970,7 +970,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.18",
+    "夢境樂園 · 0.4.19",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1437,6 +1437,7 @@ function frame(now) {
   grass.draw(cam, park.items);
   canopyMesh?.userData.update(cam.position);
   treeBatches.update(cam);
+  updateRidge(cam);
   if (ghost && draft?.k === 11)
     ghost.children.forEach((m) => m.userData.update?.(cam.position));
   renderer.render(scene, cam);
@@ -1446,7 +1447,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.18",
+        version: "0.4.19",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

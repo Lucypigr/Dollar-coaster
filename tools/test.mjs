@@ -1722,3 +1722,90 @@ test("street occluders track elevated, rotated and deleted shops and skip distan
   assert.equal(lights[offset(1, 7) + 3], 1);
   assert.ok(blocks.every((v) => !v));
 });
+test("ridge culling keeps sunken silhouettes, tint and atlas ownership through turns", async () => {
+  const { ridgeBatch } = await import("../visibility.ts");
+  const g = new T.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+    count = 162;
+  const atlas = new T.InstancedBufferAttribute(new Float32Array(count * 2), 2);
+  g.setAttribute("patchOrigin", atlas);
+  const m = new T.InstancedMesh(g, new T.MeshLambertMaterial(), count);
+  const obj = new T.Object3D(),
+    source = [];
+  for (let i = 0; i < count; i++) {
+    const phi = (2 * Math.PI * i) / count;
+    obj.position.set(85 * Math.cos(phi), i % 20, 85 * Math.sin(phi));
+    obj.rotation.y = phi * 3.27;
+    obj.scale.set(5 + (i % 7), 7 + (i % 11), 1);
+    obj.updateMatrix();
+    m.setMatrixAt(i, obj.matrix);
+    m.setColorAt(i, new T.Color(i + 1, 1, 1));
+    atlas.setXY(i, (i % 2) / 2, i % 3 === 0 ? 0.5 : 0);
+    const a = new T.Matrix4();
+    m.getMatrixAt(i, a);
+    source.push(a);
+  }
+  const update = ridgeBatch(m),
+    cam = new T.PerspectiveCamera(49, 844 / 500, 0.06, 560);
+  const clip = new T.Matrix4(),
+    frustum = new T.Frustum();
+  let reduced = 0,
+    empty = 0;
+  for (let j = 0; j < 49; j++) {
+    const a = (j * Math.PI) / 12,
+      r = [0, 74, 92, 137][j % 4];
+    cam.position.set(r * Math.sin(a), [1.74, 4, 6, 34][j % 4], r * Math.cos(a));
+    cam.lookAt(
+      j === 48
+        ? new T.Vector3(0, 100, 0)
+        : new T.Vector3(16 * Math.cos(a), 4, 17 * Math.sin(a)),
+    );
+    cam.updateMatrixWorld();
+    clip.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(clip);
+    update(clip, frustum, cam.position);
+    const version = m.instanceMatrix.version;
+    update(clip, frustum, cam.position);
+    assert.equal(m.instanceMatrix.version, version);
+    assert.equal(m.visible, m.count > 0);
+    if (!m.count) empty++;
+    const seen = new Set();
+    for (let k = 0; k < m.count; k++) {
+      const i = m.instanceColor.getX(k) - 1;
+      assert.ok(i >= 0 && i < count && !seen.has(i));
+      seen.add(i);
+      const mat = new T.Matrix4();
+      m.getMatrixAt(k, mat);
+      assert.ok(mat.equals(source[i]));
+      assert.equal(atlas.getX(k), (i % 2) / 2);
+      assert.equal(atlas.getY(k), i % 3 === 0 ? 0.5 : 0);
+    }
+    for (let i = 0; i < count; i++) {
+      if (seen.has(i)) continue;
+      const e = source[i].elements,
+        x = e[12],
+        z = e[14],
+        dx = cam.position.x - x,
+        dz = cam.position.z - z;
+      const facing =
+        Math.abs(dx * e[8] + dz * e[10]) / Math.max(Math.hypot(dx, dz), 0.001);
+      if (T.MathUtils.smoothstep(facing, 0.1, 0.59) < 0.42) continue;
+      const cut =
+        T.MathUtils.smoothstep((dx * x + dz * z) / Math.hypot(x, z), -10, -1) *
+        T.MathUtils.smoothstep(cam.position.y, 3, 8);
+      const corners = Array.from({ length: 4 }, (_, n) =>
+        new T.Vector3(
+          (n % 2) - 0.5,
+          (n >> 1) - cut * (1.1 + Math.max(0, e[13]) / e[5]),
+          0,
+        ).applyMatrix4(source[i]),
+      );
+      assert.ok(
+        frustum.planes.some((p) =>
+          corners.every((v) => p.distanceToPoint(v) < 0),
+        ),
+      );
+      reduced++;
+    }
+  }
+  assert.ok(reduced > 0 && empty > 0);
+});

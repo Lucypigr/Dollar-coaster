@@ -37,7 +37,24 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0418" in sys.argv:
+if "--0419" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0419")
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.19 美術候選　／　林帶與風動</p>
+    <p>97 棵楓樹測試園區。暫停並移除遊客，比較兩版同一相機。下方選擇機位，拖曳滑桿可檢查樹梢、山坡與步道投影。所有比較均取自實際遊戲。</p></header>"""
+    names=dict(crest='山脊',edge='園界',slope='側坡',rim='仰望枝葉',overhead='俯視',lane='入口',cross='林間',under='樹下',reverse='回望',dusk='黃昏',night='夜間')
+    info=json.loads((root/"coverage.json").read_text())
+    body+='<h2>遠山林帶的繪製量</h2><p>每個機位原本送出 2,800 片。綠色顯示現在送出的比例。覆蓋量按畫面裁切後的面積估算，重疊處重複計數，尚未扣除深度遮擋及透明部分，無法直接換算為幀率。</p>'
+    for row in info['rows']:
+        n=row['drawn']
+        body+=f'<label><span>{names[row["name"]]}　{n:,} 片</span><span>覆蓋 {row["before"]/10000:.1f} → {row["after"]/10000:.1f} 萬</span></label><div style="background:#30484c"><div style="height:8px;background:#61c7a4;width:{n/28:.3f}%"></div></div>'
+    pair("同一畫面，兩版比較","固定畫面的 JPEG 解碼後逐像素一致。","0.4.18","0.4.19",[(names[n],"old/"+n,"final/"+n) for n in ["edge","crest","slope","rim","overhead","lane","cross","under","reverse","dusk","night"]])
+    strip("近景風動","示範園楓樹的五個連續時間取樣，間隔 0.35 秒。",[("%0.2f 秒"%(i*.35),"breeze/gust%d"%i) for i in range(5)])
+    strip("觸控造景","從經營新局放置、旋轉、抬高與移動楓樹，再拆除、復原並重新讀檔。",[(t,n) for t,n in [('放置','placed'),('移動','moved'),('拆除','removed'),('復原','restored'),('重讀','loaded')]])
+    strip("百人園區","844 × 390 省電模式，Chromium 軟體渲染。上版取自 0.4.18 的量測。",[('上版白天','../v0418/bench'),('本版白天','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0418" in sys.argv:
     import json
     root=Path("docs/evidence/v0418")
     body=body.split('<p>0.4 美術')[0]+"""<p>0.4.18 美術候選　／　牆角的光</p>

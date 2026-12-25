@@ -1,3 +1,4 @@
+import { ridgeBatch } from "./visibility.ts";
 import { canopyDetails } from "./canopy.ts";
 import { mapleFork, mapleHeight } from "./maple.ts";
 import * as T from "three";
@@ -289,6 +290,7 @@ function ridge(forest, scene, evergreen) {
     }
   });
   scene.add(m);
+  return ridgeBatch(m);
 }
 export function crowns(scene: T.Scene, trees: any[]) {
   const count = 24;
@@ -360,14 +362,22 @@ export function coast(scene: T.Scene) {
   range.renderOrder = 2;
   cullRange(range);
   scene.add(range);
-  ridge(
+  const broad = ridge(
     forest.filter((b) => b.id % 3 === 0),
     scene,
     false,
   );
-  ridge(
+  const fir = ridge(
     forest.filter((b) => b.id % 3 !== 0),
     scene,
     true,
   );
+  const clip = new T.Matrix4(),
+    frustum = new T.Frustum();
+  return (camera: T.Camera) => {
+    clip.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    frustum.setFromProjectionMatrix(clip);
+    broad(clip, frustum, camera.position);
+    fir(clip, frustum, camera.position);
+  };
 }

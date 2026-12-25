@@ -84,3 +84,6 @@ lantern.ts 的燈位資料、分區運算與直接光著色器，finishes.ts 的
 
 ### 屋簷與側巷 0.4.18
 lantern.ts 使用專案自製的牆體和屋簷遮擋體，幾何尺寸參考 promenade.ts 原創建築母版。tools/arcade.mjs 使用園區內既有模型建立對照場景，無新增外部素材與費用。
+
+### 晴灣林帶 0.4.19
+沿用 grove.ts 的 1024 × 1280 原創闊葉與針葉圖集、楓樹及草叢。visibility.ts 分批排除不可見樹片，未替換或縮小圖集。tools/leaf-area.mjs 的投影面積分析使用專案資料與既有 Three.js，無新增外部資產或費用。

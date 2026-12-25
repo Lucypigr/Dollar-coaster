@@ -1,0 +1,16 @@
+crest 5600 2262 0 None
+edge 5600 566 585 None
+slope 5600 1936 0 None
+rim 5600 0 0 None
+overhead 5600 730 0 None
+lane 5600 1644 585 None
+cross 5600 1632 2700 None
+under 5600 0 0 None
+reverse 5600 852 20115 None
+dusk 5600 1632 2700 None
+night 5600 1632 2700 None
+gust0 matches
+gust1 matches
+gust2 matches
+gust3 matches
+gust4 matches

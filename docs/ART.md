@@ -152,3 +152,10 @@ python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042
 片段著色器以房屋局部座標測試光線線段和兩個定向盒的相交深度。牆身及屋簷各一個盒子，依 promenade.ts 的位置略為內縮以減少自身表面變暗。碰到稜角時用相交長度平滑過渡。這是直接光遮擋近似，無額外陰影攝影機。柱子、窗洞、斜屋面、樹木、遊客、設施及地形沒有獨立的星燈遮擋體。保留太陽陰影、入口 GI、IBL、壁燈及展示櫃受光。
 
 使用 tools/arcade.py 輸出目錄 開發站網址 拍攝兩燈、移除路燈和白天機位，再加 --single 拍攝僅保留後牆星燈的對照。兩個版本分別輸出至 old、final。執行 python tools/arcade-proof.py docs/evidence/v0418 檢查機位及區域差異。審圖使用 python tools/sunline.py ../Dreamscape-0.4.18-gallery.html --0418。保留側巷、門前與櫃面四倍局部視圖，勿拉高亮度或變更對照區域。
+
+## 遠山林帶 0.4.19
+
+- grove.ts 的兩組遠山林帶共 1,400 棵樹，每棵兩片。visibility.ts 的 ridgeBatch 只適用於靜態、垂直、無太陽投影的遠景實例。保留沿海相機退讓、順序、位置、樹色與 patchOrigin 的一對一關係。近景楓樹仍用 screenBatch，完整保留陰影實例。
+- 以樹片水平軸和高度計算六個裁切平面的可見範圍，預留 2 cm。側視角餘弦小於 0.30 時，branchCoverage 最高約 0.365，小於材質 alphaTest 0.42。修改材質時須同步核對門檻。相機矩陣不變時略過重算，只有可見清單有差異的區段才更新實例屬性。
+- 以 python tools/range.py 輸出目錄 開發站網址 --orchard --foliage 分別生成 old、final，另以 --gust 生成 old-wind、breeze。python tools/leaf-proof.py docs/evidence/v0419 核對圖像、草叢、陰影和風動時序。基準 efdcae6。
+- python tools/leaf-source.py 舊版開發站網址 /tmp/forest.json 擷取完整圖集覆蓋率、投影和實例矩陣。node tools/leaf-area.mjs /tmp/forest.json docs/evidence/v0419 在 Node 重播候選相機，核對提交數和齊次裁切後的投影面積。保留每個圖集四個變體的非零像素邊界聯集，不以全圖平均透明度直接裁切。面積估算不代表 GPU 計時。

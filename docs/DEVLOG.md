@@ -123,3 +123,7 @@ Lucypigr/Dollar-coaster · art/coast04 · 基準 3e29262。lantern.ts 分區直�
 ## 2026-12-25 · 晴灣島 0.4.18 本機美術候選
 
 Lucypigr/Dollar-coaster · art/coast04 · 基準 29b8534。lantern.ts 新增冰果屋與洗手間對星燈的定向盒遮擋。52 項自動化測試、建置、移燈與存讀通過。雙燈後牆對照有四個像素各差一個通道等級。SwiftShader 夜間 1.22 FPS，白天 1.22 FPS。詳見 docs/evidence/v0418 和 docs/QUALITY.md。其餘遮擋物、iPhone、全園回歸與主觀美術待驗。未推送或部署，額外費用 NT$0。
+
+## 2026-12-25 · 晴灣島 0.4.19 本機美術候選
+
+Lucypigr/Dollar-coaster · art/coast04 · 基準 efdcae6。grove.ts、visibility.ts 與 main.ts 提前排除不可見的遠山樹片，保留原圖集與楓樹陰影。園界機位由 2,800 片降至 283 片，估算投影面積減少約 3.3%。53 項自動化測試、建置、11 組靜態與 5 組風動比較、觸控造景存讀通過。SwiftShader 白天 1.31 FPS。詳見 docs/evidence/v0419。手機、全園及主觀美術驗收待辦。未推送或部署，額外費用 NT$0。

@@ -26,7 +26,9 @@ with sync_playwright() as pw:
    window.audit={};
    renderer.renderBufferDirect=function(camera,scene,g,m,obj,group){
     if(obj.isInstancedMesh){
-     const name=obj.name==='Maple branchlets'?'tips':obj.material.bumpScale===.023?'wood':obj.children.some(c=>c.name==='Maple branchlets')?'core':null;
+     let name=obj.name==='Maple branchlets'?'tips':obj.material.bumpScale===.023?'wood':obj.children.some(c=>c.name==='Maple branchlets')?'core':null;
+     if(g.attributes.patchOrigin)name='ridge'
+     if(m.isMeshLambertMaterial&&!m.map&&obj.instanceMatrix.count===4500)name='grass'
      if(name){
       const key=(camera===cam?'eye':'sun')+name
       audit[key]=(audit[key]||0)+obj.count*g.index.count/3
@@ -52,7 +54,8 @@ with sync_playwright() as pw:
       refresh(cam.position.distanceTo(first.root.position))
     }
   }
-  window.snap=()=>new Promise(resolve=>{
+  window.snap=()=>new Promise((resolve,reject)=>{
+    const guard=setTimeout(()=>reject(new Error("no rendered camera frame")),30000)
     const {renderer}=debugPark(),draw=renderer.render
     let count=0
     renderer.render=function(scene,camera){
@@ -61,6 +64,7 @@ with sync_playwright() as pw:
       window.frameAudit={...audit,camera:[...cam.matrixWorld.elements],calls:this.info.render.calls,triangles:this.info.render.triangles}
       this.render=draw
       this.getContext().finish()
+      clearTimeout(guard)
       resolve(this.domElement.toDataURL("image/jpeg",.95))
     }
   })
@@ -120,6 +124,9 @@ with sync_playwright() as pw:
    ('reverse',[14,1.74,38,12,2,53,0]),
    ('dusk',[14,1.74,38,16,2,23,1]),
    ('night',[14,1.74,38,16,2,23,1])]
+ if '--foliage' in sys.argv:
+  assert '--orchard' in sys.argv
+  views=[('crest',[-35,52,101,0,4,26,0]),('edge',[0,2.1,60,0,4,93,0]),('slope',[83,22,8,0,1,3,0]),('rim',[8.9,1.74,36.95,8,4,36,0])]+views
  if '--shops' in sys.argv:
   views=[
    ('gelato',[-6.1,1.74,34.6,-8,2.32,28,0]),
