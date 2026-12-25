@@ -216,3 +216,10 @@ aside button {
     max-width: 92vw;
   }
 }
+
+/* Leave the centre of the walkway clear while the free-roam stick is visible. */
+body:has(#pad:not([hidden])) footer {
+  left: auto;
+  right: var(--right);
+  transform: none;
+}

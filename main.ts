@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { arrival } from "./arrival.ts";
 import { entrance } from "./entrance.ts";
 import { staticCaster, stationaryView } from "./shadow-faces.ts";
 import { sunCache } from "./sun-cache.ts";
@@ -7,7 +8,7 @@ import { createSpacing } from "./spacing.ts";
 import * as T from "three";
 import { screenLists } from "./visibility.ts";
 import { mapleHeight } from "./maple.ts";
-import { flatGrid, sculpt } from "./ground.ts";
+import { flatGrid, sculpt, soilLevel } from "./ground.ts";
 import { sward, pasture } from "./meadow.ts";
 import { releaseModel, fixtureLOD } from "./lod.ts";
 import { enamel } from "./sign.ts";
@@ -38,7 +39,7 @@ import {
   trackShape,
   Building,
 } from "./sim.ts";
-import { auroraLights, model, box, ball, batch, group, solid } from "./art.ts";
+import { auroraLights, model, box, ball, solid } from "./art.ts";
 const $ = (id) => document.querySelector<HTMLElement>(id)!,
   canvas = document.querySelector("canvas"),
   panel = $("aside"),
@@ -130,30 +131,19 @@ const lawn = flatGrid();
 const ground = new T.Mesh(lawn, turf(borders, sward()));
 ground.receiveShadow = true;
 scene.add(ground);
-function height(x, z) {
-  let h = 0;
-  for (let id in park.land) {
-    let [a, b] = id.split(",").map(Number);
-    h += park.land[id] * Math.max(0, 1 - Math.hypot(x - a * 4, z - b * 4) / 6);
-  }
-  return h;
-}
+const fitArrival = arrival(scene);
 const grass = pasture(scene, lawn);
 function landscape() {
   sculpt(lawn, park.land);
+  fitArrival(lawn);
   grass.invalidate();
 }
 landscape();
-const scenery = group(scene);
 const gl = renderer.getContext();
 const updateRidge = coast(scene, gl.getParameter(gl.SAMPLES) > 1);
 understory(scene);
 horizon(scene);
 const boundary = entrance(scene);
-box(scenery, 0xffd6a2, 0, 0.035, 55, 4, 0.07, 10);
-for (const side of [-1, 1])
-  box(scenery, 0xffb232, side * 2, 0.06, 55, 0.095, 0.12, 10);
-batch(scenery);
 const grid = new T.GridHelper(124, 31, 0xefffff, 0xdaead2);
 grid.position.y = 0.14;
 scene.add(grid);
@@ -960,7 +950,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.4.51",
+    "夢境樂園 · 0.4.52",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。",
   );
   row(
@@ -1303,7 +1293,7 @@ function camera(dt) {
       )
     )
       pos.copy(v);
-    pos.y = height(pos.x, pos.z) + 1.74;
+    pos.y = soilLevel(lawn, pos.x, pos.z) + 1.74;
     cam.position.copy(pos);
     cam.rotation.set(tilt, look, 0, "YXZ");
   } else {
@@ -1456,7 +1446,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.4.51",
+        version: "0.4.52",
         width: canvas.width,
         height: canvas.height,
         quality: low ? "省電" : "高",

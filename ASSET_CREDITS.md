@@ -206,3 +206,7 @@ stair.ts 的輪艙腳步曲線與 transfer.ts 的直梯定位為本專案原創�
 ### 0.4.51 · 星紋門廊
 
 專案原創模型與著色器，來源為 entrance.ts 的 bay、fan、ceramic。使用 Three.js 幾何和園區既有 noise、surfaces、litByStreet、fixtureLOD。沿用原有石拱門、烘焙貼圖和人行道。沒有新增外部素材、授權義務或付費服務。
+
+### 0.4.52 · 羅盤步道
+
+專案原創。arrival.ts 保存石材剖面、羅盤與幾何嵌邊的繪製程式，沿用專案 finishes.ts 的 noise 與種子產生器、lantern.ts 的照明。使用瀏覽器 Canvas 及 Three.js。沒有新增外部素材或費用。

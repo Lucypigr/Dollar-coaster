@@ -38,7 +38,24 @@ def strip(title,note,items):
         hide=" hidden" if i else ""
         body+=f'<img src="{jpg(name)}" alt="{label}"{hide}>'
     body+='</section>'
-if "--0451" in sys.argv:
+if "--0452" in sys.argv:
+    import json
+    root=Path("docs/evidence/v0452")
+    old,new=[json.loads((root/k/'poses.json').read_text()) for k in ('before','after')]
+    assert len(old)==len(new)==10
+    for a,b in zip(old,new):
+        assert all(a[k]==b[k] for k in ['name','cam','time'])
+    body=body.split('<p>0.4 美術')[0]+"""<p>0.4.52　／　晴灣島・羅盤步道</p><p>從入口沿著星紋嵌邊走向石拱門。選擇鏡位後拖動分界，左側為 0.4.51，右側為 0.4.52。</p></header>"""
+    for title,note,items in [
+        ('步道近景','比較中央的八角羅盤、兩側路緣和園內步道接縫。',[('鋪面','step'),('路緣','edge'),('接縫','joint'),('俯視','plan')]),
+        ('地形改動','兩組合成存檔分別將步道外端升高四公尺或下挖兩公尺。',[('升高','rise'),('下挖','cut')]),
+        ('穿過拱門','在白天、黃昏及夜間觀察入口。',[('入口','entry'),('回望','return'),('黃昏','dusk'),('夜晚','night')])]:
+        pair(title,note,'0.4.51','0.4.52',[(t,'before/'+k+'.png','after/'+k+'.png') for t,k in items])
+    pair('漫遊視線','拖動分界比較自由漫遊的返回按鍵位置。','置中','右下角',[('入口','centred','first')])
+    strip('本機部署包','直向與橫向觸控、穿越拱門與管理模式量測。',[('園內','inside'),('直向','portrait'),('開園','live-park'),('選單','live-menu'),('效能','bench')])
+    body+="<h2>以下為 0.4 歷史畫面</h2>"
+    root=Path("docs/evidence/v04")
+elif "--0451" in sys.argv:
     import json
     root=Path("docs/evidence/v0451")
     old,new=[json.loads((root/k/'poses.json').read_text()) for k in ('before','after')]

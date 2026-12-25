@@ -17,6 +17,12 @@ export function edges(items: Building[]) {
   pen.save();
   pen.translate(512, 512);
   pen.scale(unit, unit);
+  // The permanent approach lies outside the editable road tile list.
+  for (let i = 4; i > 0; i--) {
+    pen.lineWidth = 0.16 * i;
+    pen.strokeStyle = "rgba(255,0,0,.22)";
+    pen.strokeRect(-2, 50, 4, 10);
+  }
   for (const b of items) {
     pen.save();
     pen.translate(b.x, b.z);

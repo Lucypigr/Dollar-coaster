@@ -1,0 +1,2 @@
+127.0.0.1 - - [25/Dec/2026 17:17:40] "GET /Dreamscape-0.4.52.html HTTP/1.1" 200 -
+{'version': '0.4.52', 'width': 844, 'height': 390, 'quality': '省電', 'mode': '管理', 'speed': 1, 'phase': 0, 'buildings': 125, 'frames': 19, 'durationMs': 15532.7, 'fps': 1.22, 'p95Ms': 1050, 'worstMs': 1050, 'minGuests': 122, 'maxGuests': 126, 'firstFrameMs': 8030, 'calls': 99, 'triangles': 238936, 'jsHeapBytes': 60373684}

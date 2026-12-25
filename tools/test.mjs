@@ -3301,3 +3301,50 @@ test("promenade bays meet the limestone arch on both sides and keep a clear open
     }
   }
 });
+
+import { causeway } from "../arrival.ts";
+test("approach follows the actual ground triangles after sculpt, load and flatten", () => {
+  const lawn = flatGrid(),
+    { geometry, fit } = causeway();
+  const path = new T.Mesh(geometry),
+    soil = new T.Mesh(lawn);
+  const down = new T.Vector3(0, -1, 0);
+  const ray = new T.Raycaster();
+  const zlist = [
+    50.001, 50.02, 50.25, 51.05, 51.853, 52.045, 53.8, 54.2, 55.26, 56.29,
+    57.997, 58.02, 59.45, 59.999,
+  ];
+  let baseline;
+  for (const land of [
+    {},
+    { "0,15": 4 },
+    { "0,15": -2 },
+    { "1,14": 4, "-1,14": -2, "0,15": 3 },
+    {},
+  ]) {
+    sculpt(lawn, land);
+    fit(lawn);
+    if (!baseline) baseline = geometry.attributes.position.array.slice();
+    for (const x of [
+      -1.99, -1.9, -1.8, -1.769, -0.7, 0.017, 0.63, 1.6, 1.793, 1.875, 1.984,
+    ]) {
+      const u = Math.abs(x),
+        expected =
+          0.094 +
+          Math.min(1, Math.max(0, (u - 1.786) / 0.026)) * 0.024 -
+          Math.max(0, u - 1.978);
+      for (const z of zlist) {
+        ray.set(new T.Vector3(x, 30, z), down);
+        const top = ray.intersectObject(path)[0],
+          bottom = ray.intersectObject(soil)[0];
+        assert.ok(
+          top &&
+            bottom &&
+            Math.abs(top.point.y - bottom.point.y - expected) < 0.00001,
+          JSON.stringify([x, z, land, top?.point.y, bottom?.point.y]),
+        );
+      }
+    }
+  }
+  assert.deepEqual(geometry.attributes.position.array, baseline);
+});

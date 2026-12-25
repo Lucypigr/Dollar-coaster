@@ -1,3 +1,14 @@
+## 0.4.52 羅盤步道 · 2026-12-26
+
+基準 9a71e49。兩版 Vite 使用 python tools/arrival-review.py URL OUT 取 844×500 的同時鐘影像。docs/evidence/v0452 的 before、after 各十張，poses.json 中名稱、時刻與相機矩陣逐組一致。升高、下挖使用遊戲檔案匯入流程，讀入示範園的合成副本，land 的 0,15 分別設為 4、-2。舊版升高會蓋住入口，低窪時步道懸空。trial 的側邊 UV 拉長，最終展開側邊並補上十圈深藍釉磚。每組增加 140 個三角形，主畫面繪製次數不變。極端地形會產生陡坡，未改動地形編輯規則。
+
+npm test 共 100 項通過。新增案例對比鋪面和地面實際網格交點，在平地、升高、下挖、混合、復原五個狀態各檢查 154 個位置，復原後核對全部頂點。npm run build 成功。重建圖庫使用 python tools/sunline.py gallery.html --0452。python tools/measure.py ../Dreamscape-0.4.52.html OUT/bench 量測獨立檔管理模式。iPhone 記憶體與熱降頻尚無實測。
+
+python tools/terrain-play.py OUT URL 於 844×500 觸控模擬，經由地形和鋪路介面升高、存檔、整平、鋪路、復原並重載，讀回兩格高度與兩塊道路。見 terrain.log。十個固定無介面畫面及地形測試完成後僅調整漫遊返回鍵 CSS。調整前 first 原圖保留為 centred.jpg。最終本機站點另測 390×844 直向與 844×390 橫向的按鍵範圍和搖桿位置，從「漫遊」用 W 穿過拱門再點擊「返回管理」。未驗證 iOS 實際瀏海和手勢區。
+圖庫以 390×844 觸控模擬驗證 72 張圖片、15 組切換與分界控制。部署後的操作檢查可在輸出目錄以 python <專案>/tools/arrival-play.py URL 重現。
+
+觸控開園、漫遊、穿過拱門與返回通過。自由漫遊時將返回鍵移至右下角以免遮住羅盤。Chromium 156、SwiftShader、844×390 觸控模擬，省電管理模式 122–126 人，15532.7 ms 取樣 19 幀，平均 1.22 FPS，P95 1050 ms。未達 30 FPS，iPhone 實機待測。
+
 ## 0.4.51 入口圍牆與燈柱 · 2026-12-26
 
 基準 13e18ce。兩版分別啟動 Vite，以新版工具 python tools/entrance-review.py URL OUT 取得 docs/evidence/v0451 的 before、after。試作 trial 中星紋過密、遠景燈座缺失，修正後重拍。844×500、固定時鐘，核對八組 poses.json 的 time、cam、name 和渲染圖。門內外、柱側、正面、沿牆、遠景及黃昏與夜間皆有取樣。屬於靜態鏡位，未對移動時的細微跳動作出驗收結論。
