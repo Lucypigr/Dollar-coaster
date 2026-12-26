@@ -1,0 +1,402 @@
+[
+ {
+  "time": 0.2,
+  "action": "",
+  "intent": "丟回收物",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   366.82428807819724,
+   159.9371046119347
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 0.4,
+  "action": "",
+  "intent": "丟回收物",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   362.83646955281597,
+   163.31795148798847
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 0.6,
+  "action": "",
+  "intent": "丟回收物",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   358.411934471491,
+   167.0690438490075
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 0.8,
+  "action": "",
+  "intent": "丟回收物",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   365.30130376861746,
+   170.88402246064703
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 1,
+  "action": "",
+  "intent": "丟回收物",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   372.95871208812895,
+   175.1243016066222
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 1.2,
+  "action": "",
+  "intent": "丟回收物",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   381.5201745466565,
+   179.86519946751358
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 1.4,
+  "action": "",
+  "intent": "丟回收物",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   391.155837703676,
+   185.20093446263553
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 1.6,
+  "action": "",
+  "intent": "丟回收物",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   402.0814022824859,
+   191.25095056579778
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 1.8,
+  "action": "",
+  "intent": "丟回收物",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   414.5744623594009,
+   198.16896510846973
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 2,
+  "action": "",
+  "intent": "丟回收物",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   428.99842059360276,
+   206.15621180485658
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 2.2,
+  "action": "toss",
+  "intent": "丟回收物",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "空杯放這邊。",
+  "people": 1,
+  "xy": [
+   428.99842059360276,
+   206.15621180485658
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 2.4,
+  "action": "toss",
+  "intent": "丟回收物",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "空杯放這邊。",
+  "people": 1,
+  "xy": [
+   428.99842059360276,
+   206.15621180485658
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 2.6,
+  "action": "toss",
+  "intent": "丟回收物",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "空杯放這邊。",
+  "people": 1,
+  "xy": [
+   428.99842059360276,
+   206.15621180485658
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 2.8,
+  "action": "toss",
+  "intent": "丟回收物",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "空杯放這邊。",
+  "people": 1,
+  "xy": [
+   428.99842059360276,
+   206.15621180485658
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 3,
+  "action": "toss",
+  "intent": "丟回收物",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "空杯放這邊。",
+  "people": 1,
+  "xy": [
+   428.99842059360276,
+   206.15621180485658
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 3.2,
+  "action": "toss",
+  "intent": "丟回收物",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "空杯放這邊。",
+  "people": 1,
+  "xy": [
+   428.99842059360276,
+   206.15621180485658
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 3.4,
+  "action": "toss",
+  "intent": "丟回收物",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "空杯放這邊。",
+  "people": 1,
+  "xy": [
+   428.99842059360276,
+   206.15621180485658
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 3.6,
+  "action": "toss",
+  "intent": "丟回收物",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "空杯放這邊。",
+  "people": 1,
+  "xy": [
+   428.99842059360276,
+   206.15621180485658
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 3.8,
+  "action": "toss",
+  "intent": "丟回收物",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "空杯放這邊。",
+  "people": 1,
+  "xy": [
+   428.99842059360276,
+   206.15621180485658
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 4,
+  "action": "",
+  "intent": "丟回收物",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "空杯放這邊。",
+  "people": 1,
+  "xy": [
+   428.99842059360276,
+   206.15621180485658
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 4.2,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   409.7435236248381,
+   198.77588164573146
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 4.4,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   392.88254461700086,
+   192.3131313082053
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 4.6,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   377.99516646895296,
+   186.6068548158109
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 4.8,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   364.7540290992324,
+   181.5315762708573
+  ],
+  "draws": 14,
+  "gl": 0
+ },
+ {
+  "time": 5,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   367.61090164438167,
+   176.17964296156185
+  ],
+  "draws": 14,
+  "gl": 0
+ }
+]

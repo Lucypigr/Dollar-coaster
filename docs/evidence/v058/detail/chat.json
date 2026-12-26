@@ -1,0 +1,242 @@
+[
+ {
+  "time": 0.4,
+  "action": "talk",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.079264819263,
+   207.4062448969412
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 0.8,
+  "action": "talk",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.079264819263,
+   207.4062448969412
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 1.2,
+  "action": "talk",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.079264819263,
+   207.4062448969412
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 1.6,
+  "action": "talk",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.079264819263,
+   207.4062448969412
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 2,
+  "action": "talk",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.079264819263,
+   207.4062448969412
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 2.4,
+  "action": "talk",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.079264819263,
+   207.4062448969412
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 2.8,
+  "action": "talk",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.079264819263,
+   207.4062448969412
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 3.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.079264819263,
+   207.4062448969412
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 3.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.07926481926313,
+   207.4062448969413
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.07926481926313,
+   207.40624489694127
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 4.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.07926481926313,
+   207.4062448969412
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 4.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.07926481926313,
+   207.4062448969412
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 5.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.079264819263,
+   207.4062448969413
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 5.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.07926481926313,
+   207.40624489694127
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "一起去玩嗎？",
+  "people": 2,
+  "xy": [
+   375.07926481926313,
+   207.4062448969412
+  ],
+  "draws": 17,
+  "gl": 0
+ }
+]

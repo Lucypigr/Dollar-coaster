@@ -1,0 +1,3 @@
+{"start":{"sec":0,"left":19,"right":0,"line":true},"four":{"sec":4,"left":15,"right":0,"line":true},"last":{"sec":60,"left":15,"right":0,"line":true},"seconds":60,"longest":30,"through":13,"median":8.8,"p95":10.600000000000001}
+{"start":{"sec":0,"left":19,"right":0,"line":true},"four":{"sec":4,"left":12,"right":10,"line":false},"last":{"sec":60,"left":5,"right":3,"line":false},"seconds":0.8,"longest":0.8,"through":80,"median":6.4,"p95":7.4}
+{"start":{"sec":0,"left":19,"right":0,"line":true},"four":{"sec":4,"left":12,"right":11,"line":false},"last":{"sec":60,"left":5,"right":5,"line":false},"seconds":0.8,"longest":0.8,"through":78,"median":6.4,"p95":7.6000000000000005}

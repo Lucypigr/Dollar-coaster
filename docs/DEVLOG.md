@@ -492,3 +492,7 @@ npm test 133/133、建置、手機觸控模擬、舊檔、同鏡頭對照和售�
 延續 art/stable f2ac6a0。開園在入口十字路口觀察分流，點遊客看需求、同行、會合與回收，點「漫遊」近看步態。fields.ts、flow.ts 共用擁擠與速度加權勢場。brain.ts、life.ts 處理家庭朋友、行程、路肩觀景和回收，crowd.ts、main.ts 依位移調整步態及漫遊碰撞。保留 v1、既有設施、正式美術與光照。NT$0。
 
 同檔 52 人零排隊，4 秒後入口左 12 右 11。120 秒低位移樣本 4/31924 → 2/32961，完成服務 168 → 155。100、155 及模擬 220 人測試閉園後皆離園。仍有個別路口等候與服務量下降。153 項測試通過，正式建置成功。請依 art/stable 的 docs/evidence/v058/README.md 重現，先查內角與等候區，不擴大美術修改。新版 iPhone 與硬體 GPU 尚待驗收。
+
+[正式遊戲](https://lucypigr.github.io/Dollar-coaster/) · [連續 65 秒 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.8-park.mp4) · [拍照](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.8-photo.mp4) · [投杯](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.8-toss.mp4)
+
+[工程 97fabd8](https://github.com/Lucypigr/Dollar-coaster/commit/97fabd833e606b4d4e3b8f8baff827fdd0e78065) [回歸通過](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51996180539)。[部署 8ff26b1](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51996682712)，[線上驗證 57f58f0](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51996758929) 核對 30 個 SHA-256、HTTP 200、0.5.8、Chrome 159 觸控開園、自由軌道雙模式、親乘及三段 MP4 解碼，無頁面錯誤。0.4.58 舊檔與損壞資料保護通過。影片第 44 秒進入漫遊，3 fps 取樣，實際錄影時間軸 1 倍速。近距離仍有背影遮擋。
