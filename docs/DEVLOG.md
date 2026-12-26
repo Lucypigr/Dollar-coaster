@@ -457,3 +457,13 @@ flight.ts 將卡坡和局部負荷分開。sim.ts 與 dynamics.ts 移除按分�
 接續 art/stable fe5370b。沙盒在 (0,20) 建星環飛車，進自由軌道工坊選「長灣縱走」與「車站與配色」，第 4 段可試短接軌或 8 m 缺口。經營及舊園從建造圖鑑免費擴建。保留 v1 讀取與 0.5.4 雙模式、物理和警告後營運。新檔向舊版回退前請用原檔備份。
 
 npm test 133/133、建置、手機觸控模擬、舊檔、同鏡頭對照和售票事故回歸通過。[步驟、MP4 與量測](evidence/v055/README.md)。發布前已核對 dist 雜湊，硬體 GPU、iPhone 仍待實機。後續影片直接交付 MP4，維持 NT$0。
+
+## 2026-12-26 · 夢境樂園 0.5.5 已發布
+
+[正式試玩](https://lucypigr.github.io/Dollar-coaster/) · [工程 3c2573b](https://github.com/Lucypigr/Dollar-coaster/commit/3c2573b0b73ba609bc69108bf2fd7f8d0b4ada98) · [Pages 5a5feb8](https://github.com/Lucypigr/Dollar-coaster/commit/5a5feb86f8bc32026ec5046fc2c95de9d241c823)
+
+沙盒新局擴至 180 × 180 m。舊園可免費擴建。月台放在 (0,20)，從自由軌道工坊選「長灣縱走」。可改閘口、四組雙色與出段推進，專業模式可設定缺口。試車先看警告，再自行決定是否營運。已驗證短缺口接續、長缺口碰撞、售票、事故讀檔與維修。保留既有 v1 資料，新版存檔請勿交給舊版程式覆寫。
+
+[工程回歸](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51920508703) 133/133 與建置通過。[部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51920632160) 完成。[正式站檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51920715659) 核對 13 檔 SHA-256、HTTP 200、Chrome 159 觸控雙模式、親乘入口、三支 MP4 解碼播放，無頁面錯誤。檢查提交 eb2929d 不改遊戲。舊版 120 人園區、4 個視角及 298 物件擴建場景證據保存在 art/stable 的 docs/evidence/v055。實機與硬體 GPU 待測，費用 NT$0。本階段結束。
+
+直接播放 [長線縮時](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.5-long.mp4) · [斷軌前排](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.5-gap.mp4) · [載客脫軌](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.5-impact.mp4)
