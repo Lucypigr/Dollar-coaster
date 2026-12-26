@@ -43,3 +43,11 @@ Node 24 執行 npm test（105/105）、npm run build、node tools/budget.mjs 和
 [正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 art/stable 5bbd151](https://github.com/Lucypigr/Dollar-coaster/commit/5bbd151) · [驗證證據](https://github.com/Lucypigr/Dollar-coaster/tree/art/stable/docs/evidence/v052) · [脫軌與疏散短片](https://github.com/Lucypigr/Dollar-coaster/blob/5bbd151/docs/evidence/v052/incident-mobile/incident.mp4)
 
 [工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51846746762) 121/121 與建置通過。[main 部署 50186e9](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51846910120) 及 [正式站驗證 3d8c38d](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51846977394) 成功。HTTP 200、revision.txt 及九檔 SHA-256 正確。Chrome 159 觸控模擬開園、音訊按鈕、沙盒雙灣交錯、兩模式互切及試車起始儀表成功，安全 100、刺激 56、舒適 65，頁面錯誤為零。後續文件與證據提交不改動成品。
+
+## 2026-12-26 · 0.5.3 專業模式即時 3D 軌道已發布
+
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 5b6b5f9](https://github.com/Lucypigr/Dollar-coaster/commit/5b6b5f9) · [施工截圖](https://github.com/Lucypigr/Dollar-coaster/tree/5b6b5f9/docs/evidence/v053/work) · [觸控錄影](https://github.com/Lucypigr/Dollar-coaster/blob/5b6b5f9/docs/evidence/v053/work/touch.mp4)
+
+[工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897172917) 124/124 及建置成功。[main 部署 6976e08](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897347839) 與 [正式驗證 11acba4](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897425860) 成功。正式站 revision.txt、九檔 SHA-256、手機尺寸 Chrome 觸控放置、雙模式與親乘試車通過。後續日誌提交不改變網站產物。
+
+封裝版已重載沙盒。0.4.58 舊檔匯入與讀回保留 125 個物件和 120 位遊客，拒絕異常月台後原檔仍完整。
