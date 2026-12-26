@@ -428,3 +428,11 @@ pieces.ts、sketch.ts、main.ts 共用節點，新增八模組、即時預覽、
 art.ts 共用 trackAssembly，flight.ts 支援開放曲線，construction.ts 快取施工段與材質。main.ts 和 sketch.ts 負責觸控選段、風險和舊模型還原。閉合前預警屬幾何估算，閉合後使用正式物理及全線支架。保留 0.5.2 危險營運確認和事故後果。
 
 本機 npm test 124/124、npm run build 通過。手機尺寸觸控、桌面、雙模式、危險營運與維修、固定四鏡位及施工效能見 [證據](https://github.com/Lucypigr/Dollar-coaster/tree/art/stable/docs/evidence/v053)。軟體渲染錄影經時間壓縮。未測本版硬體 GPU 或 iPhone，保留現有畫質及效能預算。無下一階段開發。
+
+## 2026-12-26 · 0.5.3 專業模式即時 3D 軌道已發布
+
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 5b6b5f9](https://github.com/Lucypigr/Dollar-coaster/commit/5b6b5f9) · [施工截圖](https://github.com/Lucypigr/Dollar-coaster/tree/5b6b5f9/docs/evidence/v053/work) · [觸控錄影](https://github.com/Lucypigr/Dollar-coaster/blob/5b6b5f9/docs/evidence/v053/work/touch.mp4)
+
+[工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897172917) 124/124 及建置成功。[main 部署 6976e08](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897347839) 與 [正式驗證 11acba4](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897425860) 成功。正式站 revision.txt、九檔 SHA-256、手機尺寸 Chrome 觸控放置、雙模式與親乘試車通過。後續日誌提交不改變網站產物。
+
+封裝版已重載沙盒。0.4.58 舊檔匯入與讀回保留 125 個物件和 120 位遊客，拒絕異常月台後原檔仍完整。
