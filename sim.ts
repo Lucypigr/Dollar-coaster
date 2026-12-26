@@ -201,6 +201,7 @@ export function make(k, x, z, a = 0) {
     ...(k === 5 ? { paired: true } : {}),
     clock: 0,
     earned: 0,
+    recycled: 0,
     test: 0,
     ready: k !== 1,
     exitOffset: 0,

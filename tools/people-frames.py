@@ -39,7 +39,7 @@ with sync_playwright() as pw:
    s=json.loads((source/(name+'.json')).read_text())
    if name=='big':s=s[0]
    page.evaluate('([s,d])=>sceneForCost(s,d)',[json.dumps(s),29 if flow else 190 if name=='big' else 104])
-   rows=[page.evaluate('drawCost()') for _ in range(7)][2:]
+   rows=[page.evaluate('drawCost()') for _ in range(14 if flow else 7)][2:]
    assert all(not r["error"] and (r["people"]==len(s["people"]) if flow else r["people"]>=100) for r in rows)
    print(version,name,{k:round(statistics.median(r[k] for r in rows),2) for k in rows[0]})
    page.screenshot(path=out/(version+'-'+name+'.jpg'))

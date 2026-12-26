@@ -1,5 +1,11 @@
 # Dollar-coaster
 
+## 0.5.8 遊客大腦與路口人流
+
+[正式試玩](https://lucypigr.github.io/Dollar-coaster/) · [65 秒俯視與漫遊 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.8-park.mp4) · [驗收與限制](docs/evidence/v058/README.md)
+
+從入口步道看分流，點遊客查看同行與需求，點「漫遊」看近距離動作。
+
 ## 0.5.7 人群通行
 
 [正式試玩](https://lucypigr.github.io/Dollar-coaster/) · [手機直式 MP4 對照](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.7-compare.mp4) · [人流驗收](docs/evidence/v057/README.md)

@@ -28,6 +28,12 @@ export function describe(p: any) {
       "　如廁 " +
       fmt(p.bladder),
     "預算 $" + Math.floor(p.money) + " · " + tastes[p.style ?? 0],
+    (p.partyKind && p.friend
+      ? p.partyKind + "同行 · 會合 " + (p.reunions || 0)
+      : "散客") +
+      " · 觀景 " +
+      (p.views || 0) +
+      (p.waste ? " · 待回收 " + p.waste : ""),
     "偏好 " +
       (types[p.fav]?.[0] ?? "散步") +
       (p.friend ? " · 朋友 #" + p.friend : ""),
@@ -44,7 +50,9 @@ export function guestView() {
   const hits: { p: any; x: number; y: number; r: number }[] = [];
   const point = new T.Vector3(),
     heard = new WeakMap<object, number>();
-  let used = 0,
+  let local = 0,
+    nearby = 0,
+    used = 0,
     ctx: AudioContext,
     quiet = 0;
   function vocal(p: any, dist: number) {
@@ -66,7 +74,7 @@ export function guestView() {
     )
       return;
     heard.set(p, ctx.currentTime + 4);
-    quiet = ctx.currentTime + 1.2;
+    quiet = ctx.currentTime + Math.max(0.84, 1.6 - local * 0.038);
     for (let i = 0; i < (fear ? 1 : 2); i++) {
       const t = ctx.currentTime + i * 0.18,
         len = sick ? 0.22 : fear ? 0.35 : 0.136;
@@ -98,6 +106,8 @@ export function guestView() {
       void ctx.resume();
     },
     reset() {
+      local = nearby;
+      nearby = 0;
       hits.length = 0;
       used = 0;
     },
@@ -129,6 +139,7 @@ export function guestView() {
         y = (1 - point.y) * innerHeight * 0.5;
       const r = Math.min(36, Math.max(12, (innerHeight * 0.5) / dist));
       hits.push({ p, x, y, r });
+      if (dist <= 22) nearby++;
       if (!p.speech || dist > 22) return;
       if (sound) vocal(p, dist);
       if (used >= bubbles.length || x < 72 || x > innerWidth - 72) return;

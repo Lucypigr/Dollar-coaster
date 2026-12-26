@@ -1,3 +1,12 @@
+import {
+  parties,
+  companion,
+  interest,
+  surroundings,
+  chooseSite,
+  reserve,
+  clearSite,
+} from "./brain.ts";
 import { gates } from "./options.ts";
 // Individual needs use simulation seconds. Decisions happen on arrival, an urgent
 // interruption or an expired plan. No render-frame or network dependencies.
@@ -62,6 +71,7 @@ export function finishVisit(s: Park, b: Building, p: any, opinion: number) {
       s.cash += cost;
     }
     if (b.k === 7) {
+      p.waste = (p.waste || 0) + 1;
       const drink = p.intent === "買飲料";
       if (drink) {
         p.thirst = 0;
@@ -97,6 +107,21 @@ export function finishVisit(s: Park, b: Building, p: any, opinion: number) {
     } else if (opinion >= 0)
       sayTo(p, e.thrill > 40 ? "太過癮了！" : "還想再坐一次！", "cheer");
     else sayTo(p, "下次換別的吧。", "sigh");
+    const patience = 26 + p.tolerance * 0.58;
+    opinion -= Math.min(12, Math.max(0, (p.wait || 0) - patience) * 0.25);
+    if (!freeTrack(b))
+      opinion += Math.max(
+        -10,
+        Math.min(
+          6,
+          (p.fav === b.k ? 5 : 1) -
+            (e.afraid ? 6 : 0) -
+            (b.price - types[b.k][3]) * 0.55,
+        ),
+      );
+    p.lastTime = s.time;
+    p.nextRide =
+      p.style === 1 ? 2 : p.style === 0 ? 1 : 1 + ((p.uid + p.visits) % 6);
     p.memory[b.id] = opinion;
   }
   p.happy = clamp(p.happy + 8 + opinion);
@@ -152,6 +177,7 @@ function turn(p: any, angle: number, dt: number) {
     (p.yaw || 0) + Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * 6);
 }
 function cancel(p: any) {
+  clearSite(p);
   p.state = "choose";
   p.target = 0;
   p.pause = 0;
@@ -233,10 +259,31 @@ export function live(
       a = o.a + (freeTrack(o) && o.gates ? gates[o.gates[0]].a : 0);
     shoulders.set(paths.get(key(x, z))?.at(-1), [Math.sin(a), Math.cos(a)]);
   }
+  const sites = surroundings(net, s);
+  const busy = new Set<number>(),
+    objects = new Map(s.items.map((o) => [o.id, o]));
   const available = new Set(open);
   for (const p of people) {
     identity(s, p);
     friends.set(p.uid, p);
+    if (p.focusId) {
+      const target = objects.get(p.focusId);
+      if (
+        !target ||
+        !sites.some(
+          (t) =>
+            t.object === target &&
+            t.tile.id === p.stopId &&
+            t.x === p.edge?.[0] &&
+            t.z === p.edge?.[1],
+        )
+      )
+        cancel(p);
+      else busy.add(p.stopId);
+    }
+    p.fromYaw = p.yaw || 0;
+    p.fromX = p.x;
+    p.fromZ = p.z;
     const b = byId.get(p.target);
     tickNeeds(p, b, s, dt);
     if (p.state === "ride") continue;
@@ -258,20 +305,12 @@ export function live(
       sum.z += p.vz || 0;
       currents.set(tile, sum);
     }
-    if (!p.flow) {
-      if (p.state === "walk" && p.path?.length) {
-        const [x, z] = p.target && b ? port(b) : p.path.at(-1);
-        const path = plan(net, p, [x, z], load, currents, shoulders);
-        if (path) p.path = path;
-        else cancel(p);
-      }
-      p.flow = 1;
-    }
     const h = hash(p.x, p.z),
       bucket = bins.get(h) ?? [];
     bucket.push(p);
     bins.set(h, bucket);
   }
+  const groups = parties(s);
   for (const list of group.values())
     list
       .sort((a, b) => b.wait - a.wait || a.uid - b.uid)
@@ -296,9 +335,46 @@ export function live(
     if (p.state === "ride") continue;
     if (p.exited === s.time) continue;
     const friend = friends.get(p.friend);
+    const mate = companion(p, groups.get(p.party), friend);
+    if (p.party && mate) {
+      const far = Math.hypot(p.x - mate.x, p.z - mate.z);
+      if (far > 9) p.apart = true;
+      if (p.apart && far < 2.8) {
+        p.apart = false;
+        p.reunions = (p.reunions || 0) + 1;
+        if (!p.speech) sayTo(p, "在這裡！一起走。", "talk", 1.6);
+      }
+    }
+    // Reconsult the shared field at staggered intervals, not per frame.
+    if (
+      p.state === "walk" &&
+      (!p.flow || (p.path.length > 3 && s.time >= (p.recheck ?? 0)))
+    ) {
+      const dest = p.target ? port(byId.get(p.target)) : p.path.at(-1);
+      const path = plan(net, p, dest, load, currents, shoulders, s.time);
+      if (path) p.path = path;
+      else cancel(p);
+      p.recheck = s.time + 3 + (p.uid % 13) * 0.23;
+    }
+    p.flow = 1;
     if (p.pause > 0) {
       p.progressAt = undefined;
       p.pause = Math.max(0, p.pause - dt);
+      if (p.focusId) {
+        const o = objects.get(p.focusId);
+        turn(p, Math.atan2(o.x - p.x, o.z - p.z), dt * 0.42);
+        if (!p.pause) {
+          if (p.disposing && p.waste) {
+            o.recycled = (o.recycled || 0) + p.waste;
+            p.waste = 0;
+            p.happy = clamp(p.happy + 2);
+          } else if (!p.disposing) {
+            p.views = (p.views || 0) + 1;
+            p.happy = clamp(p.happy + 3);
+          }
+          clearSite(p);
+        }
+      }
       if (p.action === "talk" && friend)
         turn(p, Math.atan2(friend.x - p.x, friend.z - p.z), dt);
       continue;
@@ -335,6 +411,7 @@ export function live(
         p.x = nearest.x + clamp(p.x - nearest.x + 1.46, 2.92) - 1.46;
         p.z = nearest.z + clamp(p.z - nearest.z + 1.46, 2.92) - 1.46;
       }
+      clearSite(p);
       let best = -8,
         dest = [0, 48];
       p.target = 0;
@@ -344,6 +421,7 @@ export function live(
         s.open &&
         s.time - p.entered < 340 &&
         p.visits < 8 &&
+        (p.happy > 20 || p.visits === 0) &&
         (p.sick < 45 || open.some((o) => o.k === 9)) &&
         p.tired < 149 &&
         p.hunger < 158 &&
@@ -367,6 +445,7 @@ export function live(
               ) || 0) - 4,
             ) *
               1.8 +
+            interest(p, o, mate, s.time) +
             Math.random() * 9 +
             (friend?.target === o.id && friend.state !== "ride" ? 12 : 0);
           if (score > best) {
@@ -375,7 +454,11 @@ export function live(
             p.target = o.id;
           }
         }
-        if (
+        const site = chooseSite(p, sites, busy, load, s);
+        if (site) {
+          dest = reserve(p, site);
+          busy.add(site.tile.id);
+        } else if (
           destinations.length > 3 &&
           (!p.target ||
             (p.style === 2 &&
@@ -426,12 +509,13 @@ export function live(
           : p.stroll
             ? "去那邊看看。"
             : "今天先回家吧。";
-      const route = plan(net, p, dest, load, currents, shoulders);
+      const route = plan(net, p, dest, load, currents, shoulders, s.time);
       if (!route) {
         p.state = "out";
         continue;
       }
       p.path = route;
+      p.recheck = s.time + 3 + (p.uid % 13) * 0.23;
       p.state = "walk";
       p.wait = 0;
     }
@@ -462,6 +546,28 @@ export function live(
         cancel(p);
         continue;
       }
+      if (
+        p.party &&
+        mate &&
+        p.target &&
+        mate.target === p.target &&
+        mate.state === "walk" &&
+        s.open &&
+        !p.pause &&
+        shoulder(net, p) &&
+        s.time > (p.waitAgain || 0) &&
+        p.path.length + 1 < mate.path.length &&
+        Math.max(p.bladder, p.thirst) < 80
+      ) {
+        const gap = Math.hypot(p.x - mate.x, p.z - mate.z);
+        if (gap > 4 && gap < 11) {
+          p.pause = 1.8;
+          p.waitAgain = s.time + 24;
+          turn(p, Math.atan2(mate.x - p.x, mate.z - p.z), dt);
+          sayTo(p, "等你一起去！", "wave", 1.8);
+          continue;
+        }
+      }
       if (p.cool === 0 && s.open && (p.stroll || b) && shoulder(net, p)) {
         nearby(p, (q) => {
           if (
@@ -481,7 +587,8 @@ export function live(
           if (
             d < 0.87 ||
             d > 1.55 ||
-            ((p.uid + q.uid) % 5 !== 0 && p.friend !== q.uid)
+            ((p.uid + q.uid) % 5 !== 0 && p.friend !== q.uid) ||
+            ((p.party || q.party) && p.party !== q.party)
           )
             return;
           p.friend = q.uid;
@@ -524,6 +631,35 @@ export function live(
       if (!p.path.length) {
         if (p.stroll) {
           p.state = "choose";
+          if (p.focusId) {
+            const obj = objects.get(p.focusId);
+            p.stroll = false;
+            p.disposing = obj.k === 10;
+            p.viewed = obj.id;
+            p.viewAfter = s.time + 38 + (p.uid % 17);
+            p.pause = p.disposing ? 1.6 : 2.6 + (p.uid % 3);
+            const running = obj.k <= 6 && obj.clock > 0 && !obj.incident;
+            const act = p.disposing
+              ? "toss"
+              : running
+                ? "watch"
+                : obj.k >= 11
+                  ? "photo"
+                  : "look";
+            sayTo(
+              p,
+              p.disposing
+                ? "空杯放這邊。"
+                : running
+                  ? "哇，轉得好快！"
+                  : act === "photo"
+                    ? "拍一張留念。"
+                    : "從這裡看好美。",
+              act,
+              p.pause,
+            );
+            continue;
+          }
           p.pause = 2 + (p.uid % 4);
           p.stroll = false;
           sayTo(p, "這裡風景真好！", "look", p.pause);
@@ -547,14 +683,26 @@ export function live(
       }
       continue;
     }
-    let speed = p.pace * (p.sick > 24 ? 0.68 : 1);
+    let speed = p.pace * (p.sick > 24 ? 0.68 : p.tired > 100 ? 0.82 : 1);
+    if (
+      mate &&
+      p.party &&
+      p.target &&
+      mate.target === p.target &&
+      mate.state === "walk"
+    ) {
+      const along =
+        ((mate.x - p.x) * dx) / (d || 1) + ((mate.z - p.z) * dz) / (d || 1);
+      if (Math.hypot(mate.x - p.x, mate.z - p.z) < 7)
+        speed *= 1 + Math.max(-0.21, Math.min(0.2, along * 0.13));
+    }
     if (
       friend?.state === "walk" &&
       friend.target === p.target &&
       p.target &&
       Math.hypot(friend.x - p.x, friend.z - p.z) < 4
     )
-      speed = (speed + friend.pace) * 0.5;
+      speed = speed * 0.78 + friend.pace * 0.22;
     const stride = Math.min(speed * dt, d),
       ux = dx / (d || 1),
       uz = dz / (d || 1);
@@ -625,5 +773,18 @@ export function live(
           shift(q, q.x - x, q.z - z);
         });
       }
+  for (const p of people) {
+    if (p.state === "walk" || p.state === "queue") {
+      const distance = Math.hypot(p.x - p.fromX, p.z - p.fromZ);
+      p.stride = Math.min(0.62, distance);
+      p.odometer = (p.odometer || 0) + p.stride;
+      p.motion =
+        (p.motion || 0) * 0.33 + 0.67 * Math.min(1, p.stride / (dt * 1.7));
+      if (p.state === "queue" && !p.speech && p.wait < 0.4)
+        sayTo(p, "好期待！", "eager", 1.4);
+    } else {
+      p.stride = p.motion = 0;
+    }
+  }
   s.people = people.filter((p) => p.state !== "out");
 }

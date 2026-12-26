@@ -2210,6 +2210,24 @@ function validate(s) {
       if (
         !Number.isSafeInteger(p.uid) ||
         p.uid < 1 ||
+        [
+          p.party,
+          p.odometer,
+          p.stride,
+          p.motion,
+          p.fromYaw,
+          p.focusId,
+          p.waste,
+          p.viewAfter,
+          p.recheck,
+          p.reunions,
+          p.views,
+        ].some((x) => x != null && !Number.isFinite(x)) ||
+        (p.edge != null &&
+          (!Array.isArray(p.edge) ||
+            p.edge.length !== 2 ||
+            !p.edge.every(Number.isFinite) ||
+            !p.focusId)) ||
         ![
           p.thirst,
           p.bladder,
@@ -2342,7 +2360,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.5.7",
+    "夢境樂園 · 0.5.8",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -2628,7 +2646,9 @@ function hud() {
           "　耗損 " +
           Math.floor(b.age / 1.8) +
           "%"
-        : "位置 " + b.x + " / " + b.z;
+        : b.k === 10
+          ? "已回收 " + (b.recycled || 0) + " 件"
+          : "位置 " + b.x + " / " + b.z;
 }
 const pointers = new Map(),
   ray = new T.Raycaster(),
@@ -2838,6 +2858,38 @@ function camera(dt) {
       .applyAxisAngle(new T.Vector3(0, 1, 0), look)
       .multiplyScalar(dt * 6)
       .add(pos);
+    // Resolve camera motion against the same interpolated feet as crowd.draw.
+    // Substep large touch deltas so a slow frame cannot skip a pedestrian.
+    const feet = [];
+    for (const guest of park.people) {
+      if (
+        guest.state === "ride" ||
+        Math.abs(guest.x - pos.x) > 3 ||
+        Math.abs(guest.z - pos.z) > 3
+      )
+        continue;
+      feet.push(
+        guest.flow && (guest.state === "walk" || guest.state === "queue")
+          ? spacing.sample(guest, speed ? acc : 0.2, park.time)
+          : guest,
+      );
+    }
+    const dx = v.x - pos.x,
+      dz = v.z - pos.z;
+    const slices = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.16));
+    v.copy(pos);
+    for (let slice = 0; slice < slices; slice++) {
+      v.x += dx / slices;
+      v.z += dz / slices;
+      for (const foot of feet) {
+        const x = v.x - foot.x,
+          z = v.z - foot.z;
+        const r = Math.hypot(x, z);
+        if (r >= 0.62) continue;
+        v.x = foot.x + (r > 1e-6 ? x / r : 1) * 0.62;
+        v.z = foot.z + (r > 1e-6 ? z / r : 0) * 0.62;
+      }
+    }
     if (
       !(Math.abs(v.z - 51) < 0.65 && Math.abs(v.x) > 2.25) &&
       Math.max(Math.abs(v.x), Math.abs(v.z)) < (park.expanded ? 89 : 61) &&
@@ -3095,6 +3147,8 @@ function frame(now) {
       if (feet) dummy.position.set(feet.x, 0.11, feet.z);
     }
     if (p.flow && (p.state === "walk" || p.state === "queue")) {
+      if (speed && p.fromYaw != null)
+        dummy.rotation.y = T.MathUtils.lerp(p.fromYaw, p.yaw || 0, acc / 0.2);
       const feet = spacing.sample(p, speed ? acc : 0.2, park.time);
       dummy.position.set(feet.x, 0.11, feet.z);
     }
@@ -3117,6 +3171,8 @@ function frame(now) {
         : 0,
       stairs,
       stepScale,
+      speed ? acc / 0.2 : 1,
+      p.disposing ? park.items.find((o) => o.id === p.focusId) : undefined,
     );
   });
   crowd.finish(cam);
@@ -3144,7 +3200,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.5.7",
+        version: "0.5.8",
         width: canvas.width,
         height: canvas.height,
         quality: low

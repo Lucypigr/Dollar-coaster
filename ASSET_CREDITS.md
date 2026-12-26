@@ -223,3 +223,7 @@ stair.ts 的輪艙腳步曲線與 transfer.ts 的直梯定位為本專案原創�
 ### 0.5.6 遊客生活
 
 crowd.ts 的嘴部、手持飲料與冰品、非血腥微粒、表情動作，expressions.ts 的短促合成反應聲及 life.ts 對話為專案原創，沿用既有網格及 Web Audio。無額外模型、音檔或付費服務。合輯字幕以系統 Noto Sans CJK Bold（Google / Adobe，SIL OFL 1.1，https://github.com/notofonts/noto-cjk ）繪製，未分發字型檔。
+
+### 0.5.8 · 2026-12-27
+
+crowd.ts 新增原創手機機身、鏡頭、螢幕與手臂姿態，重用既有角色、飲料杯和實例材質。expressions.ts 延用 Web Audio 即時合成短音。未引入外部素材、音樂、模型、程式碼或額外授權，費用 NT$0。

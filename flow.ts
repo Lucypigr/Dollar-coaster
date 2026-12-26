@@ -1,3 +1,4 @@
+import { field } from "./fields.ts";
 // The road network owns topology. Only route requests pay for congestion-aware search.
 import { key, roads, type Building } from "./sim.ts";
 type Net = ReturnType<typeof roads>;
@@ -35,33 +36,39 @@ export function plan(
   load: Map<Tile, number>,
   currents: Map<Tile, { x: number; z: number }>,
   shoulders = new Map<Tile, number[]>(),
+  now = 0,
 ) {
   const end = net.reach.get(key(dest[0], dest[1]))?.at(-1),
     start = net.reach.get(key(p.x, p.z))?.at(-1);
   if (!start || !end) return;
-  const distance = net.find(end.x, end.z);
-  const cost = new Map([[start, 0]]),
-    parent = new Map<Tile, Tile>();
-  const todo = [{ tile: start, f: 0 }];
-  while (todo.length) {
-    const a = todo.pop()!.tile;
-    if (a === end) break;
-    for (const b of net.links.get(a)) {
-      const density = load.get(b) || 0;
-      const g = cost.get(a) + 1 + Math.max(0, density - 1) * 0.32;
-      if (g >= (cost.get(b) ?? Infinity)) continue;
-      cost.set(b, g);
-      parent.set(b, a);
-      const f = g + distance.get(key(b.x, b.z)).length - 1;
-      let i = todo.length;
-      while (i && todo[i - 1].f < f) i--;
-      todo.splice(i, 0, { tile: b, f });
+  const shared = field(net, end, load, currents, now);
+  if (!shared.potential.has(start)) return;
+  // Read a strictly descending gradient. At a fork pick a low-cost alternative
+  // when the currently preferred cell has filled since the field was built.
+  const route = [start];
+  let tile = start;
+  while (tile !== end) {
+    let next = shared.down.get(tile);
+    if (!next) return;
+    if (net.links.get(tile).length > 2) {
+      const limit = shared.potential.get(tile);
+      let best = Infinity;
+      for (const other of net.links.get(tile)) {
+        const value = shared.potential.get(other);
+        if (value >= limit) continue;
+        const price =
+          value +
+          0.3 * (load.get(other) || 0) +
+          (((p.uid ?? 0) * 0.618 + other.id * 0.387) % 1) * 0.32;
+        if (price < best) {
+          best = price;
+          next = other;
+        }
+      }
     }
+    tile = next;
+    route.push(tile);
   }
-  if (!cost.has(end)) return;
-  const route: Tile[] = [];
-  for (let t = end; t; t = parent.get(t)) route.push(t);
-  route.reverse();
   // Aim across the shared edge, never back at the tile just entered.
   const path: number[][] = [];
   const lane = p.lane * 1.46;
@@ -101,6 +108,10 @@ export function plan(
   let x = end.x,
     z = end.z;
   if (p.stroll) {
+    if (p.edge) {
+      path.push(p.edge);
+      return path;
+    }
     // Stop off the through lane, beside an exposed edge.
     for (let i = 0; i < 4; i++) {
       const angle = (p.uid + i) * Math.PI * 0.5,

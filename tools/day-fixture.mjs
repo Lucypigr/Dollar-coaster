@@ -49,6 +49,11 @@ export function scene(name) {
     p.style = 0;
     p.tolerance = name === "sick" ? 27 : 62;
     if (name === "sick") p.sick = 20;
+  } else if (name === "photo" || name === "toss") {
+    put(name === "photo" ? 13 : 10, 4, 32);
+    const p = person(0, 36);
+    p.style = 2;
+    p.waste = name === "toss" ? 1 : 0;
   } else if (name === "food") {
     put(7, 4, 32);
     const p = person(0, 36),

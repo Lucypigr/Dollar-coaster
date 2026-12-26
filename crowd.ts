@@ -561,6 +561,12 @@ export function createCrowd(scene: T.Scene) {
     meshes.push(m);
     return m;
   };
+  const phone = prop((g) => {
+    box(g, 0x193643, 0, 0, 0, 0.183, 0.102, 0.022);
+    box(g, 0x89d9cd, 0, 0, -0.012, 0.162, 0.083, 0.004);
+    ball(g, 0xeabe67, 0.057, 0.017, 0.012, 0.024, 0.024, 0.009);
+    ball(g, 0x113344, 0.057, 0.017, 0.02, 0.016, 0.016, 0.008);
+  });
   const cone = prop((g) => {
     drum(g, 0xc17b39, 0, 0, 0, 0.014, 0.18, 0.063, 14);
     for (let i = 1; i <= 4; i++)
@@ -620,6 +626,8 @@ export function createCrowd(scene: T.Scene) {
       service = 0,
       stairs?: Flight,
       stepScale = 1,
+      fraction = 1,
+      bin?: { x: number; z: number },
     ) {
       const o = outfits[index % 5],
         sitting = blend;
@@ -627,6 +635,19 @@ export function createCrowd(scene: T.Scene) {
         state === "walk"
           ? Math.sin(time * 8.9 + index * 1.73) * (1 - blend)
           : 0;
+      const guest = identity as any;
+      if (
+        guest?.flow &&
+        !rideKind &&
+        (state === "walk" || state === "queue") &&
+        guest.odometer != null
+      ) {
+        const distance = guest.odometer - (guest.stride || 0) * (1 - fraction);
+        walk =
+          Math.sin(
+            distance * (4.25 + 0.08 * (guest.uid % 5)) + guest.uid * 2.4,
+          ) * (guest.motion || 0);
+      }
       walk *= stepScale;
       if (stairs)
         walk = T.MathUtils.lerp(
@@ -667,7 +688,7 @@ export function createCrowd(scene: T.Scene) {
         proxy.setMatrixAt(proxy.count++, upright);
         return;
       }
-      const guest = identity as any;
+
       const act = guest?.action,
         phase = time * 5 + (guest?.uid ?? 0),
         wave = Math.sin(phase);
@@ -684,10 +705,18 @@ export function createCrowd(scene: T.Scene) {
               : act === "smile"
                 ? 0.036 * wave
                 : 0;
-      if (lean || act === "look") {
+      if (lean || act === "look" || act === "watch" || act === "eager") {
         upperBody.multiply(joint.matrix.makeTranslation(0, hipPivot, 0));
-        upperBody.multiply(joint.matrix.makeRotationX(lean));
-        if (act === "look")
+        upperBody.multiply(
+          joint.matrix.makeRotationX(
+            act === "watch"
+              ? -0.11
+              : act === "eager"
+                ? -0.05 + 0.04 * wave
+                : lean,
+          ),
+        );
+        if (act === "look" || act === "watch")
           upperBody.multiply(
             joint.matrix.makeRotationY(0.57 * Math.sin(phase * 0.4)),
           );
@@ -716,7 +745,57 @@ export function createCrowd(scene: T.Scene) {
       const torso = part(o.body);
       torso.setMatrixAt(torso.count++, upperBody);
       for (const d of [-1, 1]) {
-        if (state === "shop" && d === 1 && guest?.uid && service > 0.28) {
+        if (
+          !hasGrip &&
+          (act === "photo" || (d === 1 && (act === "watch" || act === "toss")))
+        ) {
+          const photo = act === "photo",
+            toss = act === "toss";
+          const u = T.MathUtils.clamp((1.6 - guest.pause - 0.45) / 1.11, 0, 1);
+          add(
+            part(o.upper),
+            upperBody,
+            grip.side * d,
+            shoulder,
+            0,
+            photo ? -1.15 : toss ? -0.38 - u : -1.69 + 0.09 * wave,
+            -0.18 * d,
+          );
+          knee.copy(world);
+          const hand = part(d < 0 ? left : right);
+          hand.setColorAt(hand.count, skinTones[index % 5]);
+          add(
+            hand,
+            knee,
+            0,
+            -upperLength,
+            0,
+            photo ? -1.29 : toss ? -0.85 : -0.2,
+            -0.22 * d,
+          );
+          if (photo && d === 1) add(phone, upperBody, 0, 1.41, 0.439, 0);
+          if (toss && bin && u < 1) {
+            // The release point is actor-local. Land above the actual 1.34 m rim,
+            // even when the guest stopped short of the reserved edge.
+            const dx = bin.x - actor.position.x,
+              dz = bin.z - actor.position.z;
+            const cos = Math.cos(actor.rotation.y),
+              sin = Math.sin(actor.rotation.y);
+            add(
+              cup,
+              upperBody,
+              0.16 * (1 - u) + (dx * cos - dz * sin) * u,
+              0.91 + 0.41 * u + 3.38 * u * (1 - u),
+              0.39 * (1 - u) + (dx * sin + dz * cos) * u,
+              u * 2 * Math.PI,
+            );
+          }
+        } else if (
+          state === "shop" &&
+          d === 1 &&
+          guest?.uid &&
+          service > 0.28
+        ) {
           // Bring the held cone or straw to the mouth with a bent elbow.
           const lift =
             T.MathUtils.smoothstep(service, 0.3, 0.52) *
@@ -746,12 +825,12 @@ export function createCrowd(scene: T.Scene) {
           );
         } else if (
           !hasGrip &&
-          ((act === "talk" && d === 1) ||
+          (((act === "talk" || act === "wave") && d === 1) ||
             act === "cheer" ||
             act === "dizzy" ||
             heave)
         ) {
-          const up = act === "talk" || act === "cheer";
+          const up = act === "wave" || act === "talk" || act === "cheer";
           add(
             part(o.upper),
             upperBody,

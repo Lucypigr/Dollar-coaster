@@ -1,4 +1,5 @@
 import "./life-test.mjs";
+import "./brain-test.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fresh, make, rail, loop, conflict, roads, step } from "../sim.ts";
