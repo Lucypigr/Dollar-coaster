@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         page.locator("aside").wait_for()
         menu = page.locator("aside").inner_text()
         print("營業中", menu.splitlines()[0])
-        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.5.4"
+        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.5.5"
         page.screenshot(path="live-version.jpg")
         def tap(label):
             page.get_by_text(label, exact=True).tap()
@@ -33,6 +33,8 @@ with sync_playwright() as pw:
         tap("星環飛車 $5200")
         page.touchscreen.tap(400, 158)
         tap("自由軌道工坊")
+        assert page.get_by_text("長灣縱走", exact=True).is_visible()
+        assert page.get_by_text("車站與配色", exact=True).is_visible()
         tap("雙灣交錯")
         assert "可試車" in page.locator("aside p").inner_text()
         before = page.locator("aside p").inner_text()
@@ -56,6 +58,15 @@ with sync_playwright() as pw:
         tap("↩ 返回管理")
         page.locator("#menu").tap()
         assert not errors, errors
+        # Check the first decoded frame on the public URLs, independently of game assets.
+        player = browser.new_page()
+        for clip in ("long","gap","impact"):
+            src = page.url + "video/Dreamscape-0.5.5-" + clip + ".mp4"
+            player.set_content(f'<video muted playsinline autoplay src="{src}"></video>')
+            player.wait_for_function("document.querySelector('video').currentTime > 0", timeout=20000)
+            info = player.locator("video").evaluate("v=>[v.videoWidth,v.videoHeight,v.duration]")
+            print("MP4", src, info)
+            assert info[:2] == [844,390] and info[2]>0
     finally:
         print("Page errors", errors)
         page.screenshot(path="live-menu.jpg")
