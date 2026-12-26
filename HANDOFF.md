@@ -1,3 +1,9 @@
+## 2026-12-26 · 夢境樂園 0.5.4 假人試車已發布
+
+[試玩](https://lucypigr.github.io/Dollar-coaster/) · [工程 1f35a05](https://github.com/Lucypigr/Dollar-coaster/commit/1f35a05) · [五段錄影及實測](https://github.com/Lucypigr/Dollar-coaster/tree/1f35a05/docs/evidence/v054) · [第一人稱事故](https://github.com/Lucypigr/Dollar-coaster/blob/1f35a05/docs/evidence/v054/movies/release-cab.mp4)
+
+[工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906481652) 127/127 與建置成功。[main 部署 115a1d3](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906644348) 及 [正式驗證 252cd67](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906750178) 成功。正式站版本、10 檔 SHA-256、Chrome 觸控放置、雙模式切換及進入親乘試車通過。完整事故與到站測試見本機 Chromium 證據。舊檔保留 125 個物件、120 人，損壞匯入未覆寫。後續交接提交未變動網站。
+
 ## 2026-12-26 · 0.5.4 假人試車與列車事故
 
 工程基準 art/stable 2b93146、main 336dabb，延續 0.5.3 的即時建造、雙模式與存檔。星環飛車完成自訂軌道後，按「開始試車 → 觀察列車」查看假人，或選「親乘試車」。乘坐中可返回管理。翻覆停止後可重試。從 (0,20) 經營新局用起伏、環形、自動接軌驗證正常完乘。危險路線仍須試車並確認營運。

@@ -446,3 +446,9 @@ flight.ts 將卡坡和局部負荷分開。sim.ts 與 dynamics.ts 移除按分�
 本機 Node 24 測試 127/127、建置成功，Chromium 觸控錄影與 [完整證據](https://github.com/Lucypigr/Dollar-coaster/tree/art/stable/docs/evidence/v054) 已保存。依 Notion 第 11 章與碰撞代理條目評估後採用 Apache-2.0 Rapier JS/WASM 0.19.3，鎖檔固定，網站和單檔含授權，無新增費用。Vite 目標 ES2022，打包 JS gzip 約 1.12 MB。保留 0.5.3 美術與 GI。
 
 未收到原始起伏存檔，重現的是同類失速誤判。碰撞代理和傷害分級限於遊戲用途，假人由座椅約束，未實作兩列車互撞。未驗證 iPhone、硬體 GPU 或真機音訊。驗收設備時優先看初次載入與首次脫軌的尖峰，勿以軟體渲染估算真機速度。
+
+## 2026-12-26 · 夢境樂園 0.5.4 假人試車已發布
+
+[試玩](https://lucypigr.github.io/Dollar-coaster/) · [工程 1f35a05](https://github.com/Lucypigr/Dollar-coaster/commit/1f35a05) · [五段錄影及實測](https://github.com/Lucypigr/Dollar-coaster/tree/1f35a05/docs/evidence/v054) · [第一人稱事故](https://github.com/Lucypigr/Dollar-coaster/blob/1f35a05/docs/evidence/v054/movies/release-cab.mp4)
+
+[工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906481652) 127/127 與建置成功。[main 部署 115a1d3](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906644348) 及 [正式驗證 252cd67](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906750178) 成功。正式站版本、10 檔 SHA-256、Chrome 觸控放置、雙模式切換及進入親乘試車通過。完整事故與到站測試見本機 Chromium 證據。舊檔保留 125 個物件、120 人，損壞匯入未覆寫。後續交接提交未變動網站。
