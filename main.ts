@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import { gates, paints, validOptions } from "./options.ts";
+import { marathon } from "./flight.ts";
 import { connect, presets, pieceError, type Piece } from "./pieces.ts";
 import { alarmFX } from "./incident.ts";
 import {
@@ -169,11 +171,40 @@ function landscape() {
 }
 landscape();
 const gl = renderer.getContext();
-const updateRidge = coast(scene, gl.getParameter(gl.SAMPLES) > 1);
-understory(scene);
+const landscapes = new Map<
+  boolean,
+  { group: T.Scene; draw: ReturnType<typeof coast> }
+>();
+function updateRidge(camera: T.Camera) {
+  const extent = park.expanded ? 110 : 80;
+  if (sun.shadow.camera.right !== extent) {
+    Object.assign(sun.shadow.camera, {
+      left: -extent,
+      right: extent,
+      top: extent,
+      bottom: -extent,
+    });
+    sun.shadow.camera.updateProjectionMatrix();
+  }
+  let active = landscapes.get(park.expanded);
+  if (!active) {
+    const group = new T.Scene();
+    active = {
+      group,
+      draw: coast(group, gl.getParameter(gl.SAMPLES) > 1, park.expanded),
+    };
+    understory(group, park.expanded);
+    scene.add(group);
+    landscapes.set(park.expanded, active);
+  }
+  for (const item of landscapes.values()) item.group.visible = item === active;
+  active.draw(camera);
+}
 horizon(scene);
 const boundary = entrance(scene);
 const grid = new T.GridHelper(124, 31, 0xefffff, 0xdaead2);
+const smallGrid = grid.geometry,
+  bigGrid = new T.GridHelper(180, 45, 0xefffff, 0xdaead2).geometry;
 grid.position.y = 0.14;
 scene.add(grid);
 const roadSource = model(make(0, 0, 0)).root.children[0].children[0] as T.Mesh;
@@ -252,6 +283,11 @@ function highlights() {
       for (const x of [-4.1, 4.1]) add(x, 4.24, 19.69);
       let track = rail(b.points, b.bend);
       for (let i = 0; i < 80; i++) {
+        if (
+          "holes" in track &&
+          track.holes.some((h) => i / 80 >= h.start && i / 80 < h.end)
+        )
+          continue;
         let p = track.curve.getPointAt(i / 80);
         add(p.x, p.y - 0.55, p.z, i % 3 ? ice : amber);
       }
@@ -476,14 +512,18 @@ function preview() {
     if (invalid()) return;
     draft.piers = survey(park, draft, types).piers;
   }
-  ghost = model(draft).root;
+  const proposal = model(draft);
+  if (freeTrack(draft)) proposal.tick(0);
+  ghost = proposal.root;
   scene.add(ghost);
   if (draft.k === 11) {
     const tree = crowns(scene, [draft]);
     if (tree) ghost.attach(tree);
   }
   if (draft.k > 0 && draft.k <= 9) {
-    for (const exit of draft.exitOffset ? [false, true] : [false]) {
+    for (const exit of draft.gates || draft.exitOffset
+      ? [false, true]
+      : [false]) {
       const [x, z] = port(draft, exit);
       const local = ghost.worldToLocal(new T.Vector3(x, 0.26, z));
       box(
@@ -554,6 +594,7 @@ function snapshot() {
 }
 let following = 0;
 function reset() {
+  customizing = false;
   following = 0;
   sketch?.layer.remove();
   sketch = null;
@@ -641,6 +682,25 @@ function dock() {
 function catalog() {
   reset();
   show("建造圖鑑", "選擇後點選地面。橙色方塊需要接上入口步道。");
+  if (!park.expanded)
+    row(
+      button("免費擴建至 180 m × 180 m", () => {
+        snapshot();
+        park.expanded = true;
+        update();
+        catalog();
+      }),
+    );
+  else
+    row(
+      button("擴建全景", () => {
+        reset();
+        focus.set(0, 0, 0);
+        dist = 238;
+        pitch = 1.24;
+        yaw = 0;
+      }),
+    );
   for (let i = 0; i < types.length; i += 2)
     row(
       ...types
@@ -720,7 +780,7 @@ function fitTrack() {
         (e.simple || e.manual ? 1.25 : 1.7),
     ),
     e.simple || e.manual ? 72 : 38,
-    180,
+    park.expanded ? 360 : 180,
   );
   focus.copy(
     e.world([
@@ -732,6 +792,122 @@ function fitTrack() {
   );
   camera(0);
   cam.updateMatrixWorld();
+}
+let customizing = false;
+function customize(b: Building) {
+  const saved = sketch,
+    initial = [b.gates, b.paint];
+  saved?.layer.remove();
+  sketch = null;
+  customizing = true;
+  focus
+    .set(5, 1, 18)
+    .applyAxisAngle(new T.Vector3(0, 1, 0), b.a)
+    .add(new T.Vector3(b.x, b.h, b.z));
+  yaw = b.a + 0.2;
+  pitch = 0.8;
+  dist = 32;
+  function done() {
+    customizing = false;
+    sketch = saved;
+    if (saved) {
+      canvas.after(saved.layer);
+      fitTrack();
+    }
+    buildPanel();
+    panel.scrollTop = 0;
+  }
+  function draw(part = 0) {
+    preview();
+    show("車站與配色", invalid() || net.missing(b) || "兩側步道已接通");
+    row(
+      button("復原客製", () => {
+        [b.gates, b.paint] = initial;
+        draw();
+      }),
+      button("完成客製", done, "primary"),
+    );
+    for (const side of [0, 1]) {
+      row(
+        side ? "出口" : "入口",
+        ...gates.map((g, k) =>
+          button(
+            g.name,
+            () => {
+              const next = b.gates?.slice() ?? [1, b.exitOffset === -4 ? 0 : 2];
+              if (next[1 - side] === k) next[1 - side] = next[side];
+              next[side] = k;
+              b.gates = next;
+              draw(part);
+            },
+            b.gates?.[side] === k ? "picked" : "",
+          ),
+        ),
+      );
+    }
+    row(
+      ...["原色", "海藍", "莓果"].map((name, i) =>
+        button(name, () => {
+          b.paint = i ? paints[i].slice() : null;
+          draw(part);
+        }),
+      ),
+    );
+    row(
+      ...["鐵軌", "支柱", "車廂", "月台"].map((name, i) =>
+        button(name, () => draw(i), i === part ? "picked" : ""),
+      ),
+    );
+    let queued = false;
+    row(
+      ...["主色", "副色"].map((name, j) => {
+        const input = document.createElement("input"),
+          label = document.createElement("label"),
+          i = part * 2 + j;
+        input.type = "color";
+        input.setAttribute("aria-label", name);
+        input.style.cssText = "width:68px;height:38px;vertical-align:middle";
+        input.value =
+          "#" + (b.paint ?? paints[0])[i].toString(16).padStart(6, "0");
+        input.oninput = () => {
+          b.paint = (b.paint ?? paints[0]).slice();
+          b.paint[i] = parseInt(input.value.slice(1), 16);
+          if (!queued) {
+            queued = true;
+            requestAnimationFrame(() => {
+              queued = false;
+              if (customizing && draft === b) preview();
+            });
+          }
+        };
+        label.append(name, input);
+        return label;
+      }),
+    );
+  }
+  draw();
+  panel.scrollTop = 0;
+}
+function slider(
+  name: string,
+  value: number,
+  min: number,
+  max: number,
+  unit: string,
+  change: (x: number) => void,
+) {
+  const label = document.createElement("span"),
+    r = document.createElement("input");
+  r.type = "range";
+  r.min = String(min);
+  r.max = String(max);
+  r.value = String(value);
+  r.setAttribute("aria-label", name);
+  const show = () => (label.textContent = name + " " + r.value + unit);
+  show();
+  r.oninput = show;
+  r.onchange = () => change(+r.value);
+  row(label, r);
 }
 function studio(b: Building) {
   if (!sketch) {
@@ -782,7 +958,7 @@ function studio(b: Building) {
   show(
     "星環工坊 · " +
       (old ? "修改" : "建造") +
-      (e.closed ? " $" + price : " · " + n.length + "/80 點"),
+      (e.closed ? " $" + price : " · " + n.length + "/160 點"),
     [
       e.note,
       msg || (badge && "預估 · " + badge),
@@ -846,6 +1022,85 @@ function studio(b: Building) {
       fitTrack();
     }),
   );
+  if (e.closed) {
+    row(
+      button("車站與配色", () => customize(b)),
+      ...(park.expanded
+        ? [
+            act("長灣縱走", () => {
+              e.load(marathon());
+              fitTrack();
+            }),
+          ]
+        : []),
+    );
+    const i = Math.max(2, Math.min(n.length - 1, e.index)),
+      a = n[i];
+    if (a) {
+      const set = (target: number) =>
+        e.change(() => {
+          const anchor =
+            !e.simple && e.anchor >= 2 && e.anchor < n.length ? e.anchor : i;
+          for (let j = Math.min(anchor, i); j <= Math.max(anchor, i); j++) {
+            if (target > 0) n[j][4] = 2;
+            if (target) n[j][6] = target;
+            else n[j].length = 6;
+          }
+        });
+      const actual = f.samples.filter((s) => s.segment === i).at(-1);
+      if (!e.simple)
+        row(
+          Math.round(f.length) +
+            " m · " +
+            Math.round(f.time) +
+            " 秒 · " +
+            Math.round(f.maxSpeed * 3.6) +
+            " km/h 峰值",
+        );
+      slider("區段", i + 1, 3, n.length, "", (x) => {
+        e.index = x - 1;
+        studio(b);
+      });
+      row(
+        "第 " +
+          (i + 1) +
+          " 段 · " +
+          (a[6] < 0 ? "斷軌" : drives[a[4]]) +
+          (actual && !(a[6] < 0)
+            ? " · 末速 " + Math.round(actual.speed * 3.6) + " km/h"
+            : ""),
+      );
+      row(
+        ...[10, 18, 28].map((v, k) =>
+          act(["緩推", "標準推進", "強推"][k], () => set(v)),
+        ),
+      );
+      if (!e.simple) {
+        slider("推進目標", a[6] > 0 ? a[6] : 18, 8, 32, " m/s", (x) => {
+          set(x);
+          studio(b);
+        });
+        if (a[6] < 0) {
+          slider("缺口上限", -a[6], 1, 18, " m", (x) => {
+            set(-x);
+            studio(b);
+          });
+          const h = f.holes.find((h) => h.i === i);
+          row(
+            "實際缺口 " +
+              (h ? ((h.end - h.start) * f.length).toFixed(1) : 0) +
+              " m",
+            act("補回鐵軌", () => set(0)),
+          );
+        } else
+          row(
+            act("建立斷軌", () => set(-8)),
+            "有墜落風險，請先試車",
+          );
+        if (e.anchor >= 2) row("調整套用到多選區間內各段");
+      }
+    }
+  }
   const templates = () =>
     row(
       ...names.map((name, i) =>
@@ -902,7 +1157,8 @@ function studio(b: Building) {
         for (const v of next.slice(n.length)) {
           const p = e.world(v);
           if (
-            Math.max(Math.abs(p.x), Math.abs(p.z)) > 60.3 ||
+            Math.max(Math.abs(p.x), Math.abs(p.z)) >
+              (park.expanded ? 88.3 : 60.3) ||
             (Math.abs(p.x) < 6 && p.z > 48)
           )
             return "超出園界或擋住入口，請縮短或轉向";
@@ -994,6 +1250,11 @@ function studio(b: Building) {
           ),
         ),
       );
+      if (e.options[4] === 2)
+        slider("推進目標", e.options[5] ?? 18, 8, 32, " m/s", (x) => {
+          e.options[5] = x;
+          studio(b);
+        });
       row(act("看全線", fitTrack));
       if (!e.simple)
         row(
@@ -1116,7 +1377,7 @@ function studio(b: Building) {
           });
         }),
         act("插入", () => {
-          if (n.length >= 80) return say("已到 80 點");
+          if (n.length >= 160) return say("已到 160 點");
           if (!e.closed && i === n.length - 1) return e.extend(0, 0);
           const a = f
             ? f.curve.getPoint((i + 0.5) / n.length).toArray()
@@ -1382,7 +1643,8 @@ function buildPanel() {
         buildPanel();
       }),
     );
-  if (b.k >= 1 && b.k <= 6)
+  if (freeTrack(b)) row(button("車站與配色", () => customize(b)));
+  if (!b.gates && b.k >= 1 && b.k <= 6)
     row(
       button(
         "出口 · " +
@@ -1709,16 +1971,19 @@ function validate(s) {
     ![s.time, s.staff, s.income, s.cost].every(Number.isFinite) ||
     typeof s.open !== "boolean" ||
     typeof s.free !== "boolean" ||
-    Object.keys(s.land).length > 961 ||
+    Object.keys(s.land).length > (s.expanded ? 2025 : 961) ||
     Object.entries(s.land).some(
       ([k, v]) =>
         !/^[-]?\d+,[-]?\d+$/.test(k) ||
+        k.split(",").some((c) => Math.abs(+c) > (s.expanded ? 22 : 15)) ||
         !Number.isFinite(v) ||
         Number(v) < -2 ||
         Number(v) > 4,
     )
   )
     throw Error();
+  s.expanded ??= false;
+  if (typeof s.expanded !== "boolean") throw Error();
   s.reputation ??= 100;
   if (!Number.isFinite(s.reputation) || s.reputation < 0 || s.reputation > 100)
     throw Error();
@@ -1740,6 +2005,8 @@ function validate(s) {
         !Number.isFinite(b.z)
       )
         throw Error();
+      b.landings ??= 0;
+      if (!Number.isSafeInteger(b.landings) || b.landings < 0) throw Error();
       b.piers = [];
       b.reactions ??= 0;
       b.sentiment ??= 0;
@@ -1816,6 +2083,8 @@ function validate(s) {
     }
   let ids = new Set();
   for (let b of s.items) {
+    if (!validOptions(b) || ((b.paint || b.gates) && !freeTrack(b)))
+      throw Error();
     if (b.exitOffset === undefined) b.exitOffset = 0;
     if (
       ![0, 4, -4].includes(b.exitOffset) ||
@@ -1990,7 +2259,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.5.4",
+    "夢境樂園 · 0.5.5",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -2167,11 +2436,15 @@ function hud() {
   )?.incident;
   if (event)
     $("#hint").textContent =
-      (event.trial ? "假人試車" : "停運") +
+      (event.trial
+        ? "假人試車"
+        : event.reason === "斷軌飛行" && event.stopped == null
+          ? "營運中"
+          : "停運") +
       " · 第 " +
       event.segment +
       " 段 " +
-      event.kind +
+      (event.reason === "斷軌飛行" ? "斷軌飛行" : event.kind) +
       (event.stopped != null
         ? " · 已停止"
         : event.hit != null
@@ -2275,11 +2548,12 @@ const pointers = new Map(),
   keys = new Set(),
   stick = new T.Vector2();
 function tap(x, z) {
+  if (customizing) return;
   if (terrain) {
     x = Math.round(x / 4) * 4;
     z = Math.round(z / 4) * 4;
     if (
-      Math.max(Math.abs(x), Math.abs(z)) > 60 ||
+      Math.max(Math.abs(x), Math.abs(z)) > (park.expanded ? 88 : 60) ||
       park.items.some((b) =>
         freeTrack(b)
           ? obstructs(b, { ...b, x, z, k: 1 }, 6)
@@ -2346,7 +2620,7 @@ canvas.onpointermove = (e) => {
     dist = T.MathUtils.clamp(
       (dist * Math.hypot(a, b)) / Math.max(1, Math.hypot(a + dx, b + dy)),
       10,
-      180,
+      park.expanded ? 360 : 180,
     );
     yaw += Math.atan2(b + dy, a + dx) - Math.atan2(b, a);
     pitch = T.MathUtils.clamp(pitch + dy * 0.003, 0.15, 1.52);
@@ -2358,7 +2632,8 @@ canvas.onpointermove = (e) => {
     let f = dist / innerHeight;
     focus.x -= f * (dx * Math.cos(yaw) + dy * Math.sin(yaw));
     focus.z -= f * (-dx * Math.sin(yaw) + dy * Math.cos(yaw));
-    focus.clampScalar(-62, 62);
+    const edge = park.expanded ? 90 : 62;
+    focus.clampScalar(-edge, edge);
   }
   p.x = e.clientX;
   p.y = e.clientY;
@@ -2404,7 +2679,11 @@ canvas.onpointerup = (e) => {
   if (pt) tap(pt.x, pt.z);
 };
 canvas.onwheel = (e) => {
-  dist = T.MathUtils.clamp(dist * Math.exp(e.deltaY * 0.001), 10, 180);
+  dist = T.MathUtils.clamp(
+    dist * Math.exp(e.deltaY * 0.001),
+    10,
+    park.expanded ? 360 : 180,
+  );
 };
 let pad = $("#pad");
 pad.onpointerdown = (e) => pad.setPointerCapture(e.pointerId);
@@ -2472,7 +2751,7 @@ function camera(dt) {
       .add(pos);
     if (
       !(Math.abs(v.z - 51) < 0.65 && Math.abs(v.x) > 2.25) &&
-      Math.max(Math.abs(v.x), Math.abs(v.z)) < 61 &&
+      Math.max(Math.abs(v.x), Math.abs(v.z)) < (park.expanded ? 89 : 61) &&
       !park.items.some(
         (b) =>
           b.k &&
@@ -2731,6 +3010,7 @@ function frame(now) {
     ghost.children.forEach((m) => m.userData.update?.(cam.position));
   cam.updateMatrixWorld();
   for (const view of views.values()) view.prepareCabins?.(cam);
+  if (grid.visible) grid.geometry = park.expanded ? bigGrid : smallGrid;
   renderer.render(scene, cam);
   sketch?.draw();
   if (!firstFrameMs) firstFrameMs = Math.round(performance.now());
@@ -2739,7 +3019,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.5.4",
+        version: "0.5.5",
         width: canvas.width,
         height: canvas.height,
         quality: low

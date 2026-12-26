@@ -3,13 +3,13 @@ import type { Building } from "./sim.ts";
 
 // Each 2 m tile owns a compact list of nearby direct emitters. Build on edits,
 // never per camera frame. Use texelFetch for exact IDs and coordinates.
-export const cells = 64,
+export const cells = 96,
   capacity = 12,
   stride = capacity * 8;
 type Source = Pick<Building, "k" | "a" | "x" | "z" | "h">;
-// The game limits the map to 124 m square and each module occupies at
+// The game limits the map to 180 m square and each module occupies at
 // least 4 m square. Two texels per shop store an oriented wall and eave.
-export const slots = 1024;
+export const slots = 2048;
 export function enclosures() {
   const data = new Float32Array(slots * 8);
   const texture = new T.DataTexture(data, slots, 2, T.RGBAFormat, T.FloatType);
@@ -70,8 +70,9 @@ export function lampGrid() {
   const values = new Float32Array(cells * cells * stride);
   const texture = new T.DataTexture(
     values,
-    cells * capacity * 2,
-    cells,
+    // Fold rows to stay below the WebGL2 minimum texture size of 2048.
+    cells * capacity,
+    cells * 2,
     T.RGBAFormat,
     T.FloatType,
   );
@@ -108,11 +109,11 @@ export function lampGrid() {
         const x = b.x + cz * u + sx * v,
           z = b.z + cz * v - sx * u;
         const cell = (a: number) =>
-          Math.max(0, Math.min(cells - 1, Math.floor(a * 0.5 + 32)));
+          Math.max(0, Math.min(cells - 1, Math.floor(a * 0.5 + cells / 2)));
         for (let j = cell(z - r); j <= cell(z + r); j++)
           for (let i = cell(x - r); i <= cell(x + r); i++) {
-            const dx = Math.max(0, Math.abs(i * 2 - 63 - x) - 1),
-              dz = Math.max(0, Math.abs(j * 2 - 63 - z) - 1);
+            const dx = Math.max(0, Math.abs(i * 2 - (cells - 1) - x) - 1),
+              dz = Math.max(0, Math.abs(j * 2 - (cells - 1) - z) - 1);
             const d2 = dx * dx + dz * dz;
             if (d2 >= r * r) continue;
             const start = (i + j * cells) * capacity;
@@ -128,7 +129,11 @@ export function lampGrid() {
             if (keys[index] >= score) continue;
             keys[index] = score;
             const ids = candidates.length
-              ? blockers.tile(candidates, 2 * i - 63 - x, 2 * j - 63 - z)
+              ? blockers.tile(
+                  candidates,
+                  2 * i - (cells - 1) - x,
+                  2 * j - (cells - 1) - z,
+                )
               : null;
             if (ids && ids[0]) {
               values.set([x, y + b.h, z, 4], 8 * index);
@@ -186,7 +191,7 @@ float transmission(vec4 packedIds, vec3 source,vec3 ray,float len){
  float blocked=0.;
  for(int j=0;j<8;j++){
    int pairCode=int(packedIds[j/2]);
-   int id=(j%2==0)?(pairCode&1023):(pairCode>>10);
+   int id=(j%2==0)?(pairCode&2047):(pairCode>>11);
    if(id==0)break;
    vec3 center=texelFetch(shopBounds,ivec2(id,0),0).xyz;
    vec4 axis=texelFetch(shopBounds,ivec2(id,1),0);
@@ -207,12 +212,12 @@ float transmission(vec4 packedIds, vec3 source,vec3 ray,float len){
       s.fragmentShader.replace(
         "#include <lights_fragment_end>",
         `#include <lights_fragment_end>
-   if(lampPhase>.5&&lampWorld.y<6.5&&max(abs(lampWorld.x),abs(lampWorld.z))<64.){
-    ivec2 tile=ivec2(lampWorld.xz*.5+32.);
+   if(lampPhase>.5&&lampWorld.y<6.5&&max(abs(lampWorld.x),abs(lampWorld.z))<96.){
+    ivec2 tile=ivec2(lampWorld.xz*.5+48.);
     vec3 illumination=vec3(0.);
     vec3 nLamp=normal*mat3(viewMatrix);
     for(int i=0;i<${capacity};i++){
-      ivec2 addr=ivec2(tile.x*${capacity * 2}+i*2,tile.y);
+      ivec2 addr=ivec2((tile.x%48)*${capacity * 2}+i*2,tile.y*2+tile.x/48);
       vec4 lightPos=texelFetch(lampCells,addr,0);
       if(lightPos.w==0.)break;
       bool streetLamp=lightPos.w==1.||lightPos.w==4.;

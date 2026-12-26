@@ -145,7 +145,7 @@ export function scatter(
         z = (b + seed(a + 932, b + 51) * 0.93) * 0.26;
       if (
         Math.hypot(x - cx, z - cz) > 11 ||
-        Math.max(Math.abs(x), Math.abs(z)) > 65
+        Math.max(Math.abs(x), Math.abs(z)) > 93
       )
         continue;
       const patch =
@@ -235,7 +235,7 @@ export function pasture(scene: T.Scene, grid: T.PlaneGeometry) {
   }
   function draw(camera: T.Camera, items: Building[]) {
     const p = camera.position;
-    mesh.visible = p.y < 14 && Math.max(Math.abs(p.x), Math.abs(p.z)) < 75;
+    mesh.visible = p.y < 14 && Math.max(Math.abs(p.x), Math.abs(p.z)) < 102;
     if (!mesh.visible) return;
     if (Math.hypot(cx - p.x, cz - p.z) > 1.45) {
       cx = p.x;

@@ -52,7 +52,7 @@ export function edges(items: Building[]) {
 }
 // Short curved sprays along the outside of the build bounds. A single
 // alpha-tested foliage draw replaces the old sharp grass triangles.
-export function understory(scene: T.Scene) {
+export function understory(scene: T.Scene, expanded = false) {
   let seed = 887;
   const rng = () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -137,7 +137,8 @@ export function understory(scene: T.Scene) {
   for (let i = 0; i < count; i++) {
     const a = i * 2.4,
       r =
-        65 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) +
+        (expanded ? 94 : 65) /
+          Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) +
         rng() * 11;
     const x = Math.cos(a) * r,
       z = Math.sin(a) * r,

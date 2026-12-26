@@ -14,15 +14,18 @@ export function validNodes(a: number[][]) {
   return (
     Array.isArray(a) &&
     a.length >= 6 &&
-    a.length <= 80 &&
+    a.length <= 160 &&
     a.every(
       (p, i) =>
         Array.isArray(p) &&
-        p.length === 6 &&
+        (p.length === 6 ||
+          (i >= 2 &&
+            p.length === 7 &&
+            ((p[6] >= 8 && p[6] <= 32) || (p[6] <= -1 && p[6] >= -18)))) &&
         p.every(Number.isFinite) &&
         (i >= 2 || p.every((x, j) => x === station[i][j])) &&
-        Math.abs(p[0]) <= 124 &&
-        Math.abs(p[2]) <= 124 &&
+        Math.abs(p[0]) <= 180 &&
+        Math.abs(p[2]) <= 180 &&
         p[1] >= 1.4 &&
         p[1] <= 42 &&
         Math.abs(p[3]) <= 55 &&
@@ -212,14 +215,61 @@ export function rating(h: Hazard | null) {
   };
 }
 const clamp = (x: number, m = 100) => Math.max(0, Math.min(m, x));
+// Optional field 7 belongs to this outgoing span: target m/s or negative missing metres.
+export function gaps(nodes: number[][], curve: Route) {
+  const lengths = curve.getLengths(),
+    total = curve.getLength();
+  return nodes.flatMap((p, i) => {
+    if (!(p[6] < 0) || i >= curve.spans) return [];
+    const start = lengths[i * 100],
+      end = Math.min(lengths[(i + 1) * 100], start - p[6]);
+    return [{ i, start: start / total, end: end / total }];
+  });
+}
+export function marathon() {
+  const out = structuredClone(station);
+  function add(x: number, z: number, bank = 0) {
+    const h =
+      2 + 5 * Math.sin(Math.PI * Math.min(1, Math.abs(z - 16) / 120)) ** 2;
+    out.push([x, h, z, bank, 1, 0.5]);
+  }
+  function arc(x: number, z: number, a: number, turn: number) {
+    const count = Math.round((Math.abs(turn) * 8) / Math.PI);
+    for (let i = 1; i <= count; i++) {
+      const angle = a + (turn * i) / count;
+      add(
+        x + 13 * Math.cos(angle),
+        z + 13 * Math.sin(angle),
+        Math.sign(turn) * 12,
+      );
+    }
+  }
+  for (let i = 1; i <= 5; i++) add(7 + 9 * i, 16);
+  arc(52, 3, Math.PI / 2, -Math.PI / 2);
+  for (let k = 0; k < 6; k++) {
+    const x = 65 - 26 * k,
+      sign = k % 2 ? 1 : -1;
+    const top = -89,
+      bottom = k === 0 || k === 5 ? 3 : -14;
+    const start = k % 2 ? top : bottom,
+      end = k % 2 ? bottom : top;
+    for (let i = 1; i <= 9; i++) add(x, start + ((end - start) * i) / 9);
+    if (k < 5) arc(x - 13, end, 0, sign * Math.PI);
+  }
+  arc(-52, 3, Math.PI, -Math.PI / 2);
+  for (let i = 1; i <= 4; i++) add(-52 + 9 * i, 16);
+  out.at(-1)[4] = 3;
+  return out;
+}
 export function flight(nodes: number[][]) {
   const curve = new Route(nodes),
     length = curve.getLength(),
     start = 10 / length,
-    n = Math.min(1400, Math.max(100, Math.ceil(length / 0.55))),
+    n = Math.min(2200, Math.max(100, Math.ceil(length / 0.55))),
     ds = length / n;
   const param = (u: number) => curve.getUtoTmapping(u, 0) * nodes.length;
   const roll = (u: number) => bankAt(nodes, param(u));
+  const holes = gaps(nodes, curve);
   const samples = Array.from({ length: n }, (_, i) => {
     const u = (start + i / n) % 1,
       segment = Math.floor(param(u)) % nodes.length;
@@ -228,6 +278,8 @@ export function flight(nodes: number[][]) {
       p: curve.getPointAt(u),
       segment,
       bank: roll(u),
+      gap: holes.some((h) => u >= h.start && u < h.end),
+      target: nodes[segment][6] > 0 ? nodes[segment][6] : 18,
       drive: nodes[segment][4],
       speed: 0,
       longitudinal: 0,
@@ -252,8 +304,8 @@ export function flight(nodes: number[][]) {
       error = "第 " + (samples[i].segment + 1) + " 段 · " + msg;
     }
   }
-  if (length < 55 || length > 550 || !validNodes(nodes))
-    fail(0, "檢查節點或全長 55–550m");
+  if (length < 55 || length > 1100 || !validNodes(nodes))
+    fail(0, "檢查節點或全長 55–1100m");
   const tangents = samples.map(({ p }, i) =>
     samples[(i + 1) % n].p.clone().sub(p),
   );
@@ -331,12 +383,14 @@ export function flight(nodes: number[][]) {
     const energy = v * v - 19.62 * d.y - (0.42 + 0.004 * v * v) * dsActual;
     const traction = motor
       ? Math.min(
-          s.drive === 1 ? 36 : 324,
-          v * v + (s.drive === 2 ? 12 : 8) * dsActual,
+          s.drive === 1 ? 36 : s.target * s.target,
+          v * v + (s.drive === 2 ? (s.target * 2) / 3 : 8) * dsActual,
         )
       : 0;
     const next = Math.min(limits[i + 1], Math.sqrt(Math.max(energy, traction)));
     s.longitudinal = (next * next - v * v) / (2 * Math.max(dsActual, 1e-6));
+    if (s.gap && !samples[(i + n - 1) % n].gap)
+      flag(i, "脫軌", 96, "前方斷軌，可能墜落，請縮短缺口或補軌");
     if (i < n - 1 && next < 0.35)
       flag(i, "失速", 36, "可能失速卡在坡道，請在上坡前加提升鏈");
     speed.push(next);
@@ -412,6 +466,7 @@ export function flight(nodes: number[][]) {
   );
   const risk = dangers.reduce<Hazard | null>(worse, null);
   return {
+    holes,
     risk,
     diagnostics,
     seconds,
@@ -495,7 +550,11 @@ export function quote(b: Building, old?: Building) {
     (b.x !== old.x || b.z !== old.z || b.a !== old.a || b.h !== old.h ? 120 : 0)
   );
 }
-export function review(b: Building, p: { fav: number; lane?: number }) {
+export function review(
+  b: Building,
+  p: { fav: number; lane?: number },
+  advertised = false,
+) {
   const f = profile(b.points),
     goal = p.fav === 1 ? 80 : 25 + ((p.lane ?? 0) + 1) * 18;
   return Math.round(
@@ -503,7 +562,16 @@ export function review(b: Building, p: { fav: number; lane?: number }) {
       f.comfort * 0.09 -
       Math.abs(goal - f.thrill) * 0.43 -
       f.nausea * 0.14 -
-      Math.max(0, f.fear - goal) * 0.08,
+      Math.max(0, f.fear - goal) * 0.08 +
+      (advertised
+        ? 0
+        : ((goal - 52) / 28) *
+            (Math.min(
+              10,
+              f.maxSpeed * 0.45 + f.range * 0.22 + f.airtime * 0.55,
+            ) -
+              6) -
+          (b.hazard?.severity ?? 0) * (goal > 65 ? 0.06 : 0.22)),
   );
 }
 const world = (b: Building, p: V) =>
@@ -524,7 +592,10 @@ export function survey(
   s: Park,
   b: Building,
   types: [string, number, ...unknown[]][],
-  open?: { length: number; samples: { u: number; p: V; segment: number }[] },
+  open?: {
+    length: number;
+    samples: { u: number; p: V; segment: number; gap?: boolean }[];
+  },
 ) {
   const run = open ?? profile(b.points),
     piers: Pier[] = [],
@@ -545,7 +616,9 @@ export function survey(
   const pts = run.samples.map(({ p }) => world(b, p));
   const tracks = others.filter(freeTrack).map((o) => ({
     o,
-    pts: profile(o.points).samples.map(({ p }) => world(o, p)),
+    pts: profile(o.points)
+      .samples.filter((s) => !s.gap)
+      .map(({ p }) => world(o, p)),
     posts: (o.piers || []).map((q) =>
       world(o, profile(o.points).curve.getPointAt(q.u)),
     ),
@@ -555,7 +628,7 @@ export function survey(
     for (let z = 14; z <= 22; z++) {
       const p = world(b, new V(x, 0, z));
       if (
-        Math.max(Math.abs(p.x), Math.abs(p.z)) > 62 ||
+        Math.max(Math.abs(p.x), Math.abs(p.z)) > (s.expanded ? 90 : 62) ||
         Math.abs(ground(p.x, p.z)) > 0.03
       )
         return fail(0, "車站需園內平地");
@@ -584,12 +657,12 @@ export function survey(
     const { x, y, z } = pts[i],
       height = ground(x, z);
     if (
-      Math.max(Math.abs(x), Math.abs(z)) > 60.3 ||
+      Math.max(Math.abs(x), Math.abs(z)) > (s.expanded ? 88.3 : 60.3) ||
       (Math.abs(x) < 6 && z > 48)
     )
       return fail(i, "拉回園內並避開大門");
     if (y - height < 1.35) strike(i, "軌道太低，請抬高或整地");
-    let post = y - height >= 1.35;
+    let post = y - height >= 1.35 && !run.samples[i].gap;
     for (const o of fixed) {
       const gap =
         Math.max(Math.abs(x - o.x), Math.abs(z - o.z)) - types[o.k][1] * 2;
@@ -651,6 +724,7 @@ export function obstructs(o: Building, b: Building, r: number) {
       Math.max(Math.abs(b.x - p.x), Math.abs(b.z - p.z)) < r + m;
   return (
     f.samples.some((s) => {
+      if (s.gap) return false;
       const q = world(o, s.p);
       return (
         near(q, 1.7) &&
@@ -714,6 +788,7 @@ export function smoothTrack(nodes: number[][]) {
       p[3] * 0.8,
       p[4],
       0.5,
+      ...p.slice(6),
     ];
   });
 }

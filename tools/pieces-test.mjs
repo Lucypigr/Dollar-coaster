@@ -45,7 +45,7 @@ test("pieces preview no mutations, preserve platform, close safely and carry the
     pieceError(appendPiece(station, "提升", [14, 0, 41, 0, 1])),
     /高度/,
   );
-  assert.match(pieceError(Array(81).fill(station[0])), /80/);
+  assert.match(pieceError(Array(161).fill(station[0])), /160/);
 });
 test("rotated presets keep their station and reject an outward platform beyond land", () => {
   for (const [x, z] of [

@@ -474,9 +474,10 @@ export function crowns(scene: T.Scene, trees: any[]) {
   scene.add(mesh);
   return mesh;
 }
-export function coast(scene: T.Scene, coverage: boolean) {
+export function coast(scene: T.Scene, coverage: boolean, expanded = false) {
   const mesh = relief();
-  const forest = woodland(mesh);
+  if (expanded) mesh.scale(1.43, 1, 1.43);
+  const forest = woodland(mesh, expanded);
   const range = new T.Mesh(mesh, crags());
   range.renderOrder = 2;
   cullRange(range);

@@ -1,3 +1,4 @@
+import { gates } from "./options.ts";
 import { profile as trialProfile } from "./flight.ts";
 import { transform } from "./dynamics.ts";
 import { freeTrack } from "./flight.ts";
@@ -131,7 +132,7 @@ function combine(parts: any[], far: boolean) {
       params[i] = Math.round(values[0] * 255);
       params[i + 1] = Math.round(values[1] * 255);
       params[i + 2] = values[2] * 85;
-      m.material.color.toArray(colors, i);
+      (m.userData.paint ?? m.material.color).toArray(colors, i);
       if (tint) {
         const intensity = tint.getX(i / 3);
         for (let j = 0; j < 3; j++) colors[i + j] *= intensity;
@@ -2475,6 +2476,42 @@ export type ConstructionSpan = {
   roll: (u: number) => number;
   segment: (u: number) => number;
 };
+// Preserve original finish attributes while changing only the diffuse tint.
+function tint(
+  g: T.Group,
+  first: number,
+  b: Building,
+  index: number,
+  primary: number,
+  secondary: number,
+) {
+  if (!b.paint) return;
+  for (const child of g.children.slice(first)) {
+    if (!(child instanceof T.Mesh) || !child.material.color) continue;
+    const hex = child.material.color.getHex();
+    if (hex === primary || hex === secondary)
+      child.userData.paint = new T.Color(
+        b.paint[index + (hex === secondary ? 1 : 0)],
+      );
+  }
+}
+class WindowCurve extends T.Curve<T.Vector3> {
+  path: T.Curve<T.Vector3>;
+  lo: number;
+  hi: number;
+  constructor(path: T.Curve<T.Vector3>, lo: number, hi: number) {
+    super();
+    this.path = path;
+    this.lo = lo;
+    this.hi = hi;
+  }
+  getPoint(t: number, v = new V()) {
+    return this.path.getPointAt(this.lo + (this.hi - this.lo) * t, v);
+  }
+  getPointAt(t: number, v = new V()) {
+    return this.getPoint(t, v);
+  }
+}
 // Shared by the train, the finished ride and bounded construction spans.
 export function trackAssembly(
   g: T.Group,
@@ -2493,6 +2530,47 @@ export function trackAssembly(
     if (bank) side.applyAxisAngle(d, bank);
     return { p, d, side, bank };
   };
+  if (custom) {
+    const idx = (u: number) =>
+      "segment" in track
+        ? track.segment(u)
+        : Math.floor(track.curve.getUtoTmapping(u, 0) * b.points.length) %
+          b.points.length;
+    const span = "segment" in track ? b.points[idx(0)]?.[6] : 0;
+    const holes =
+      "holes" in track
+        ? track.holes
+        : span < 0 && !(track.curve instanceof WindowCurve)
+          ? [{ start: 0, end: Math.min(1, -span / track.length) }]
+          : [];
+    if (holes.length) {
+      let lo = 0;
+      for (const cut of [...holes, { start: 1, end: 1 }]) {
+        const hi = cut.start;
+        if ((hi - lo) * track.length > 0.08) {
+          const begin = lo,
+            map = (t: number) => begin + (hi - begin) * t;
+          const piers = (b.piers ?? [])
+            .filter((p) => p.u >= begin && p.u < hi)
+            .map((p) => ({ ...p, u: (p.u - begin) / (hi - begin) }));
+          trackAssembly(
+            g,
+            { ...b, piers },
+            {
+              curve: new WindowCurve(track.curve, begin, hi),
+              length: (hi - begin) * track.length,
+              roll: (t) => track.roll(map(t)),
+              segment: (t) => idx(map(t)),
+            },
+            false,
+          );
+        }
+        lo = cut.end;
+      }
+      return { pose, custom };
+    }
+  }
+  const railStart = g.children.length;
   for (let side of [-1, 1]) {
     let pts = Array.from(
       { length: custom ? count + (closed ? 0 : 1) : 180 },
@@ -2559,6 +2637,8 @@ export function trackAssembly(
       }
     }
   }
+  tint(g, railStart, b, 0, coral, navy);
+  const postStart = g.children.length;
   const piers = custom
     ? (b.piers ?? [])
     : Array.from({ length: 20 }, (_, i) => ({ u: i / 20, base: 0 }));
@@ -2593,6 +2673,7 @@ export function trackAssembly(
     }
   }
 
+  tint(g, postStart, b, 2, mint, navy);
   return { pose, custom };
 }
 export function model(b: Building, platformOnly = false) {
@@ -2755,7 +2836,30 @@ export function model(b: Building, platformOnly = false) {
         }
       }
     }
-    if (k <= 6) {
+    if (k === 1 && b.gates) {
+      for (const exit of [false, true]) {
+        const o = gates[b.gates[+exit]],
+          dir = o.a ? Math.sign(o.x) : 0;
+        const gate = group(g, o.x - dir * 3.1, 0, o.a ? o.z : 22);
+        gate.rotation.y = o.a;
+        threshold(gate, 0, 0, exit, false);
+        for (const side of [-1, 1])
+          stationRail(gate, side * 1.04, 0, exit ? blue : mint);
+        const reach = o.a ? 1.1 : 0.18;
+        if (o.a || b.h)
+          box(
+            gate,
+            cream,
+            0,
+            0.08 - b.h / 2,
+            reach / 2,
+            2.36,
+            0.16,
+            Math.hypot(reach, b.h),
+          ).rotation.x = Math.atan2(b.h, reach);
+        batch(gate, true);
+      }
+    } else if (k <= 6) {
       const label = [
         "",
         "SKYLINE",
@@ -2813,10 +2917,10 @@ export function model(b: Building, platformOnly = false) {
         }
       }
     }
-    if (k !== 7 && k !== 8)
+    if (k !== 7 && k !== 8 && !(k === 1 && b.gates))
       for (let i of [-1, 0, 1])
         stationRail(g, i * 2 * stile.shared, r, i === 1 ? blue : mint);
-    if (b.h)
+    if (b.h && !b.gates)
       box(g, cream, 0, -b.h / 2, r, 3, 0.15, 2).rotation.x = Math.atan(b.h / 2);
   }
   if (!k) {
@@ -2824,7 +2928,9 @@ export function model(b: Building, platformOnly = false) {
   }
   if (k === 1) {
     if (platformOnly) {
+      const start = g.children.length;
       pavilion(g);
+      tint(g, start, b, 6, mint, 0xc99643);
       batch(g);
       return {
         root,
@@ -2838,7 +2944,9 @@ export function model(b: Building, platformOnly = false) {
     const track = rail(b.points, b.bend);
     duration = track.time;
     const { pose, custom } = trackAssembly(g, b, track);
+    const start = g.children.length;
     pavilion(g);
+    tint(g, start, b, 6, mint, 0xc99643);
     const axle = carrier(g),
       frame = new T.Object3D(),
       length = track.curve.getLength();
@@ -2847,6 +2955,7 @@ export function model(b: Building, platformOnly = false) {
     const mould = new T.Group();
     coach(mould);
     for (const x of [-0.46, 0.46]) seat(mould, navy, x, 0.77, 0);
+    tint(mould, 0, b, 4, coral, navy);
     batch(mould, true);
     const body = mould.children[0] as T.Mesh;
     for (const geo of [body.geometry, body.geometry.userData.detail]) {

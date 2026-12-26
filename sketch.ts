@@ -186,7 +186,7 @@ export class Sketch {
         this.change(() => (this.closed = true));
         return;
       }
-      if (this.nodes.length >= 80) return;
+      if (this.nodes.length >= 160) return;
       const p = this.local(x, y, this.nodes.at(-1)[1]);
       if (p)
         this.change(() => {
@@ -207,7 +207,7 @@ export class Sketch {
     }
   }
   extend(turn: number, rise: number, bank = 0) {
-    if (this.nodes.length >= 80) return;
+    if (this.nodes.length >= 160) return;
     const i = this.closed ? this.index : this.nodes.length - 1,
       a = this.nodes[i - 1],
       b = this.nodes[i];
@@ -361,6 +361,7 @@ export class Sketch {
       for (const width of [8, 4])
         path.forEach((p, i) => {
           const s = f.samples[i];
+          if (s.gap || f.samples[(i + 1) % path.length].gap) return;
           line(
             p,
             path[(i + 1) % path.length],

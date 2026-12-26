@@ -52,12 +52,12 @@ with sync_playwright() as pw:
  page.wait_for_function("window.editProbe && debugPark().stone.lightMap.image?.width===1024")
 
  if "incident" in sys.argv:
-  pair=json.loads(subprocess.check_output(["node","tools/risk-park.mjs"],input=fixture.encode()))
+  pair=json.loads(subprocess.check_output(["node","tools/expanded-cost.mjs" if "expanded" in sys.argv else "tools/risk-park.mjs"],input=fixture.encode()))
   for name,source in zip(["normal","incident"],pair):
    assert page.evaluate('s=>editProbe(s)',json.dumps(source))>0
    rows=[]
    for i in range(8):
-    row=page.evaluate("shot=>drawBatch('live',[-.32,.61,104,0],shot)",i==7)
+    row=page.evaluate("([shot,d])=>drawBatch('live',[-.32,.61,d,0],shot)",[i==7,190 if "expanded" in sys.argv else 104])
     assert row['guests']>=100 and not row['error'] and not errors,errors
     assert row["event"]==("脫軌" if name=="incident" else None)
     png=row.pop("png")

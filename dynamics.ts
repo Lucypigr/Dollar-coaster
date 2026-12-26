@@ -45,6 +45,32 @@ function scenery(s: Park, b: Building, types: any[]) {
     const f = profile(o.points),
       a = f.samples;
     for (let i = 0; i < a.length; i += 2) {
+      if (f.holes.length) {
+        // Split the collision proxies at both lips, including the wrap at u=1.
+        let start = a[i].u,
+          end = start + Math.min(2, a.length - i) / a.length;
+        const rail = (l: number, r: number) => {
+          if (r <= l + 1e-7) return;
+          const p = pose(f, l).p,
+            t = pose(f, r).p,
+            q = pose(f, (l + r) / 2).q;
+          const h = new V(0.82, 0.22, p.distanceTo(t) / 2);
+          blocks.push({
+            p: world(offset(p.lerp(t, 0.5), q, 0, -0.16, 0)),
+            h,
+            q: turn.clone().multiply(q),
+            name: "鐵軌",
+            own: o === b ? i : undefined,
+          });
+        };
+        for (const h of f.holes) {
+          if (h.end <= start || h.start >= end) continue;
+          rail(start, h.start);
+          start = h.end;
+        }
+        rail(start, end);
+        continue;
+      }
       const p = a[i].p.clone(),
         end = a[(i + Math.min(2, a.length - i)) % a.length].p;
       const q = pose(f, a[(i + 1) % a.length].u).q;
@@ -193,6 +219,7 @@ export function guide(
     b.peakLoad = Math.max(b.peakLoad ?? 0, a.g);
     if (i > 0 && a.speed < 0.01 && i < n - 1)
       return { index: i, kind: "失速" as const, reason: "動能不足" };
+    if (a.gap) return { index: i, kind: "脫軌" as const, reason: "斷軌飛行" };
     const obstacle = strike(s, b, types, f, i);
     if (obstacle) return { index: i, kind: "撞擊" as const, reason: obstacle };
     // Overload impulse in the retaining wheels relaxes under normal rolling.
@@ -217,6 +244,50 @@ class Wreck {
   quiet = 0;
   time = 0;
   changes: V[][] = [];
+  // The train remains fully dynamic until even the rear bogie has crossed.
+  // Test the actual Rapier transforms against the receiving rail after contact.
+  catchIndex(f: Route, e: Incident) {
+    if (e.reason !== "斷軌飛行" || !e.hit || Math.max(...e.loads) >= 3) return;
+    let lead = -1;
+    const ds = f.length / f.samples.length;
+    for (let j = 0; j < 4; j++) {
+      const r = this.bodies[j * 5],
+        p = vec(r.translation()),
+        v = vec(r.linvel());
+      let nearest = -1,
+        d = 0.45;
+      const center = j ? lead - (j * 2.48) / ds : e.index;
+      const end = Math.min(
+        f.samples.length,
+        center + (j ? 4 : Math.ceil(((e.speed + 4) * this.time) / ds) + 2),
+      );
+      for (
+        let i = Math.max(e.index + 1, Math.floor(center) - 3);
+        i < end;
+        i++
+      ) {
+        const a = f.samples[i],
+          dist = p.distanceTo(a.p);
+        if (dist < d) {
+          d = dist;
+          nearest = i;
+        }
+      }
+      if (nearest < 0) return;
+      const a = f.samples[nearest],
+        t = pose(f, a.u);
+      if (
+        a.gap ||
+        f.samples[nearest - 1].gap ||
+        v.dot(t.d) < 3 ||
+        v.distanceTo(t.d.multiplyScalar(a.speed)) > 2.5 ||
+        quat(r.rotation()).angleTo(t.q) > 0.24
+      )
+        return;
+      if (!j) lead = nearest;
+    }
+    return lead;
+  }
   constructor(s: Park, b: Building, types: any[], ev: Incident) {
     const w = this.world,
       f = profile(b.points);
@@ -229,7 +300,7 @@ class Wreck {
         R.ColliderDesc.cuboid(x, y, z)
           .setTranslation(o.p.x, o.p.y, o.p.z)
           .setRotation(o.q)
-          .setFriction(0.6),
+          .setFriction(o.name === "鐵軌" && ev.reason === "斷軌飛行" ? 0 : 0.6),
       );
     }
     if (!Object.keys(s.land).length)
@@ -270,18 +341,24 @@ class Wreck {
             .setLinvel(vel.x, vel.y, vel.z)
             .setAngvel(spin)
             .setCcdEnabled(true)
-            .setLinearDamping(0.18)
+            .setLinearDamping(ev.reason === "斷軌飛行" ? 0.04 : 0.18)
             .setAngularDamping(1.25),
         );
         w.createCollider(
-          shape.setMass(mass).setFriction(0.64).setRestitution(0.08),
+          shape
+            .setMass(mass)
+            .setFriction(ev.reason === "斷軌飛行" ? 0.04 : 0.64)
+            .setRestitution(0.08),
           r,
         );
         return r;
       }
       const car = body(
         p,
-        R.ColliderDesc.cuboid(0.96, 0.65, 1.04)
+        (ev.reason === "斷軌飛行"
+          ? R.ColliderDesc.roundCuboid(0.78, 0.47, 0.86, 0.18)
+          : R.ColliderDesc.cuboid(0.96, 0.65, 1.04)
+        )
           .setTranslation(0, 0.87, 0)
           .setCollisionGroups(0x20003),
         420,
@@ -390,10 +467,12 @@ export function integrate(s: Park, b: Building, types: any[], dt: number) {
   }
   w.run(e, e.elapsed + dt);
   e.frames = w.frames;
-  if (w.quiet > 0.45) {
+  const caught = w.catchIndex(profile(b.points), e);
+  if (caught != null || w.quiet > 0.45) {
     e.stopped = e.elapsed + dt;
     w.world.free();
     sessions.delete(e);
+    return caught;
   }
 }
 export function transform(e: Incident, j: number, acc: number) {

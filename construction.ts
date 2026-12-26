@@ -41,7 +41,7 @@ export function openSurvey(park: Park, b: Building) {
   for (let j = 1; j < points.length; j++)
     if (curve.pts[j].distanceTo(curve.pts[j - 1]) < 0.12)
       issue = "相鄰接點重疊，請拉開";
-  if (length > 550) issue = "路線超過 550 公尺";
+  if (length > 1100) issue = "路線超過 1100 公尺";
   for (let i = 1; i < count && !warning; i++) {
     const { p, segment } = samples[i],
       q = samples[i + 1].p;

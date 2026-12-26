@@ -1,0 +1,18 @@
+using deprecated parameters for the initialization function; pass a single object instead
+using deprecated parameters for the initialization function; pass a single object instead
+{
+  gap: false,
+  items: 298,
+  people: 130,
+  medianMs: 0.38142500000003565,
+  maxMs: 3.1084999999999354
+}
+{
+  gap: true,
+  items: 298,
+  people: 130,
+  medianMs: 10.21428800000001,
+  maxMs: 55.29469900000004
+}
+normal {'guests': 130, 'ms': 1348.800000000745, 'submit': 10.599999999627471, 'calls': 195, 'triangles': 566122}
+incident {'guests': 130, 'ms': 1489.7999999988824, 'submit': 6.899999998509884, 'calls': 196, 'triangles': 565891}

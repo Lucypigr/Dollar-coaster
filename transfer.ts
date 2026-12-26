@@ -1,3 +1,4 @@
+import { gates } from "./options.ts";
 import {
   stepLevel,
   towerQ,
@@ -58,6 +59,20 @@ export function queuePosition(p: Vector3, b: Building, j: number) {
         z > 6 ? 0.11 - b.h : 0.32,
         z,
       ),
+      b,
+    );
+  }
+  if (b.k === 1 && b.gates) {
+    const g = gates[b.gates[0]];
+    return toWorld(
+      p
+        .set(
+          (j % 2 ? 1 : -1) * 0.34,
+          0.11 - b.h,
+          Math.floor(j / 2) * 0.64 - 0.86,
+        )
+        .applyAxisAngle(up, g.a)
+        .add(platform.set(g.x, 0, g.z)),
       b,
     );
   }
@@ -214,6 +229,35 @@ export function transition(
   const approachQ = (u: number) =>
     distanceAt(tower!, u * duration + (entering ? index * 0.08 : 0));
   function path(p: Vector3, u: number) {
+    if (b.k === 1 && b.gates) {
+      const g = gates[b.gates[entering ? 0 : 1]];
+      const lane = side * 0.32;
+      const edge = g.a
+        ? new Vector3(Math.sign(g.x) * 8.45, 0.3, g.z - Math.sign(g.x) * lane)
+        : new Vector3(g.x + lane, 0.3, 21.84);
+      const foot = new Vector3(
+        g.a ? Math.sign(g.x) * 4.85 : g.x + lane,
+        0.37,
+        21.37,
+      );
+      if (u < 0.24) return p.copy(road).lerp(edge, u / 0.24);
+      if (u < 0.42) return p.copy(edge).lerp(foot, (u - 0.24) / 0.18);
+      if (u < 0.65)
+        return p
+          .copy(foot)
+          .lerp(platform.set(foot.x, 2, 19.7), (u - 0.42) / 0.23);
+      if (u < 0.82)
+        return p.set(
+          MathUtils.lerp(foot.x, seat.x, (u - 0.65) / 0.17),
+          2,
+          MathUtils.lerp(19.7, 18.35, (u - 0.65) / 0.17),
+        );
+      return p.set(
+        seat.x,
+        2,
+        MathUtils.lerp(18.35, seat.z, Math.min(1, (u - 0.82) / 0.14)),
+      );
+    }
     // The entry path is shared. Each exit has a separate curved approach
     // that joins the live straight lane before the first rail post.
     const departure =

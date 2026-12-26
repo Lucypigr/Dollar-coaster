@@ -26,6 +26,7 @@ export function appendPiece(nodes: number[][], kind: Piece, options: number[]) {
   if (points.length === 2) points.push([8.5, 2, 16, 0, drive, 0.5]);
   const origin = points.at(-1);
   origin[4] = drive;
+  if (drive === 2 && options[5]) origin[6] = options[5];
   for (let i = 1; i <= steps; i++) {
     const u = i / steps,
       a = heading + turn * u;
@@ -43,6 +44,7 @@ export function appendPiece(nodes: number[][], kind: Piece, options: number[]) {
       bank,
       wave && u >= 0.5 ? 0 : drive,
       0.5,
+      ...(drive === 2 && options[5] ? [options[5]] : []),
     ]);
   }
   return points;
@@ -83,13 +85,13 @@ export function connect(nodes: number[][]) {
       if (Math.hypot(q[0] - p[0], q[2] - p[2]) > 2) out.push([...p, 0, 3, 0.5]);
     }
   }
-  return out.length >= 6 && out.length <= 80 ? out : null;
+  return out.length >= 6 && out.length <= 160 ? out : null;
 }
 export function pieceError(points: number[][]) {
-  if (points.length > 80) return "超過 80 點，請縮短或復原";
+  if (points.length > 160) return "超過 160 點，請縮短或復原";
   if (points.some((p) => p[1] < 1.4 || p[1] > 42))
     return "高度需在 1.4 至 42 公尺";
-  if (points.some((p) => Math.abs(p[0]) > 124 || Math.abs(p[2]) > 124))
+  if (points.some((p) => Math.abs(p[0]) > 180 || Math.abs(p[2]) > 180))
     return "超出可編輯範圍";
   return "";
 }

@@ -1679,7 +1679,7 @@ test("fixture light tiles follow rotated raised walls and are cleared after edit
   const { texture, rebuild } = lampGrid(),
     data = texture.image.data;
   const index = (x, z) =>
-    (Math.floor(z * 0.5 + 32) * cells + Math.floor(x * 0.5 + 32)) * stride;
+    (Math.floor(z * 0.5 + cells / 2) * cells + Math.floor(x * 0.5 + cells / 2)) * stride;
   const b = make(7, 0, 0);
   b.a = Math.PI / 2;
   b.h = 0.75;
@@ -1712,7 +1712,9 @@ test("fixture light tiles follow rotated raised walls and are cleared after edit
   for (let z = -60; z <= 60; z += 4)
     for (let x = -60; x <= 60; x += 4) lamps.push(make(12, x, z));
   rebuild(lamps);
-  assert.equal(texture.image.width, capacity * 2 * cells);
+  assert.equal(texture.image.width, capacity * cells);
+  assert.equal(texture.image.height, 2 * cells);
+  assert.ok(texture.image.width <= 2048);
   assert.ok(data.every(Number.isFinite));
   for (let i = 0; i < data.length; i += stride) {
     let end = false;
@@ -1745,7 +1747,7 @@ test("street occluders track elevated, rotated and deleted shops and skip distan
     wc = make(8, 4, 4, Math.PI / 2);
   wc.h = 0.25;
   const offset = (x, z) =>
-    (Math.floor(z * 0.5 + 32) * cells + Math.floor(x * 0.5 + 32)) * stride;
+    (Math.floor(z * 0.5 + cells / 2) * cells + Math.floor(x * 0.5 + cells / 2)) * stride;
   const ids = (x, z) => {
     const o = offset(x, z);
     assert.equal(lights[o + 3], 4);
@@ -3538,3 +3540,4 @@ import "./risk-test.mjs";
 import "./pieces-test.mjs";
 import "./construction-test.mjs";
 import "./physics-test.mjs";
+import "./park55-test.mjs";

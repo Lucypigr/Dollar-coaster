@@ -88,7 +88,7 @@ export function relief() {
 
 // Seed directly on the mesh triangles. A second evaluation of the continuous
 // height function would float above or sink below the rendered surface.
-export function woodland(g: T.BufferGeometry) {
+export function woodland(g: T.BufferGeometry, expanded = false) {
   const p = g.attributes.position,
     idx = g.index!,
     rng = randomStream(3921);
@@ -97,8 +97,9 @@ export function woodland(g: T.BufferGeometry) {
     const a = i * 2.4,
       s = Math.sin(a),
       c = Math.cos(a);
-    const inner = 68 / Math.max(Math.abs(s), Math.abs(c));
-    const r = inner + rng() * Math.max(2, Math.min(26, 97 - inner));
+    const inner = (expanded ? 96 : 68) / Math.max(Math.abs(s), Math.abs(c));
+    const r =
+      inner + rng() * Math.max(2, Math.min(26, (expanded ? 128 : 97) - inner));
     trees.push({
       id: i,
       a,

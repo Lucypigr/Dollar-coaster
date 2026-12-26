@@ -1,3 +1,9 @@
+## 2026-12-26 · 0.5.5 大型自由飛車
+
+接續 art/stable fe5370b。沙盒在 (0,20) 建星環飛車，進自由軌道工坊選「長灣縱走」與「車站與配色」，第 4 段可試短接軌或 8 m 缺口。經營及舊園從建造圖鑑免費擴建。保留 v1 讀取與 0.5.4 雙模式、物理和警告後營運。新檔向舊版回退前請用原檔備份。
+
+npm test 133/133、建置、手機觸控模擬、舊檔、同鏡頭對照和售票事故回歸通過。[步驟、MP4 與量測](docs/evidence/v055/README.md)。發布前已核對 dist 雜湊，硬體 GPU、iPhone 仍待實機。後續影片直接交付 MP4，維持 NT$0。
+
 ## 2026-12-26 · 夢境樂園 0.5.4 假人試車已發布
 
 [試玩](https://lucypigr.github.io/Dollar-coaster/) · [工程 1f35a05](https://github.com/Lucypigr/Dollar-coaster/commit/1f35a05) · [五段錄影及實測](https://github.com/Lucypigr/Dollar-coaster/tree/1f35a05/docs/evidence/v054) · [第一人稱事故](https://github.com/Lucypigr/Dollar-coaster/blob/1f35a05/docs/evidence/v054/movies/release-cab.mp4)

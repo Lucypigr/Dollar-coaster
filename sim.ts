@@ -1,3 +1,4 @@
+import { gates, validOptions } from "./options.ts";
 import {
   guide,
   integrate,
@@ -17,7 +18,7 @@ import {
   worse,
   type Hazard,
 } from "./flight.ts";
-import { span, runningTime, passenger, rotations } from "./station.ts";
+import { dwell, span, runningTime, passenger, rotations } from "./station.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
 export const types = [
   ["花磚步道", 1, 20],
@@ -176,7 +177,9 @@ export function rail(points: number[][], bend = 0.5) {
 export const key = (x, z) => Math.round(x / 4) + "," + Math.round(z / 4);
 export function port(b, exit = false) {
   let d = (types[b.k][1] + 1) * 2;
-  const shift = exit ? (b.exitOffset ?? 0) : 0;
+  const gate = freeTrack(b) && b.gates ? gates[b.gates[+exit]] : null;
+  if (gate) d = gate.z;
+  const shift = gate ? gate.x : exit ? (b.exitOffset ?? 0) : 0;
   return [
     b.x + Math.sin(b.a) * d + Math.cos(b.a) * shift,
     b.z + Math.cos(b.a) * d - Math.sin(b.a) * shift,
@@ -200,6 +203,8 @@ export function make(k, x, z, a = 0) {
     test: 0,
     ready: k !== 1,
     exitOffset: 0,
+    gates: null as number[] | null,
+    paint: null as number[] | null,
     hazard: null as Hazard | null,
     incident: null as Incident | null,
     lastIncident: null as Incident | null,
@@ -208,6 +213,7 @@ export function make(k, x, z, a = 0) {
     pending: false,
     strain: 0,
     peakLoad: 0,
+    landings: 0,
     trialReport: "",
     piers: undefined as Pier[],
     reactions: 0,
@@ -221,6 +227,7 @@ export type Building = ReturnType<typeof make>;
 export function fresh(demo = false, free = false) {
   const s = {
     version: 1,
+    expanded: free,
     reputation: 100,
     free,
     cash: 10000,
@@ -278,7 +285,41 @@ export function fresh(demo = false, free = false) {
 }
 export type Park = ReturnType<typeof fresh>;
 export function conflict(s: Park, b: Building, loading = false) {
+  if (
+    b.k &&
+    s.items.some(
+      (o) =>
+        o.id !== b.id &&
+        o.gates &&
+        [false, true].some((exit) => {
+          const [x, z] = port(o, exit);
+          return freeTrack(b)
+            ? validNodes(b.points) && obstructs(b, { ...o, k: 0, x, z }, 2)
+            : Math.max(Math.abs(x - b.x), Math.abs(z - b.z)) <
+                types[b.k][1] * 2 + 1.99;
+        }),
+    )
+  )
+    return "請保留出入口步道";
   if (freeTrack(b)) {
+    if (!validOptions(b)) return "請選擇不同的出入口";
+    if (b.gates)
+      for (const exit of [false, true]) {
+        const [x, z] = port(b, exit);
+        if (
+          Math.max(Math.abs(x), Math.abs(z)) > (s.expanded ? 88 : 60) ||
+          s.items.some(
+            (o) =>
+              o.id !== b.id &&
+              o.k &&
+              (freeTrack(o)
+                ? obstructs(o, { ...b, k: 0, x, z }, 2)
+                : Math.max(Math.abs(o.x - x), Math.abs(o.z - z)) <
+                  types[o.k][1] * 2 + 1.99),
+          )
+        )
+          return "出入口需要空地或步道";
+      }
     if (!validNodes(b.points)) return "請閉合軌道並檢查節點";
     const f = profile(b.points);
     if (f.error) return f.error;
@@ -290,8 +331,8 @@ export function conflict(s: Park, b: Building, loading = false) {
   }
   let r = types[b.k][1] * 2;
   if (
-    Math.abs(b.x) + r > 62 ||
-    Math.abs(b.z) + r > 62 ||
+    Math.abs(b.x) + r > (s.expanded ? 90 : 62) ||
+    Math.abs(b.z) + r > (s.expanded ? 90 : 62) ||
     (b.z + r > 50 && Math.abs(b.x) < r + 4)
   )
     return "超出園界或擋住大門";
@@ -435,6 +476,7 @@ export function startTrial(b: Building) {
   b.ready = b.accepted = b.tested = false;
   b.peakLoad = 0;
   b.strain = 0;
+  b.landings = 0;
   b.trialReport = "";
   b.lastIncident = null;
   invalidate(b);
@@ -461,11 +503,12 @@ function emergency(s: Park, b: Building, dt: number) {
       loads: Array(8).fill(0),
     };
     b.ready = b.accepted = b.pending = false;
-    for (const p of s.people)
-      if (p.target === b.id && p.state !== "ride") {
-        p.target = 0;
-        p.state = "choose";
-      }
+    if (detected.reason !== "斷軌飛行")
+      for (const p of s.people)
+        if (p.target === b.id && p.state !== "ride") {
+          p.target = 0;
+          p.state = "choose";
+        }
   }
   const e = b.incident;
   if (!e.loads) {
@@ -479,7 +522,20 @@ function emergency(s: Park, b: Building, dt: number) {
     e.reverse = (e.reverse ?? 0) + Math.max(0, 9.81 * d.y - 0.21) * dt;
     e.rollback = Math.min(2, (e.rollback ?? 0) + e.reverse * dt);
     if (e.rollback >= 2 || e.reverse === 0) e.stopped ??= e.elapsed + dt;
-  } else integrate(s, b, types, dt);
+  } else {
+    const caught = integrate(s, b, types, dt);
+    if (caught != null) {
+      b.landings = (b.landings ?? 0) + 1;
+      if (e.trial) b.test = b.cycle - f.seconds[caught];
+      else {
+        b.ready = b.accepted = true;
+        b.clock = span(b) - dwell(b) - f.seconds[caught];
+      }
+      b.strain = 0;
+      b.incident = null;
+      return true;
+    }
+  }
   e.elapsed += dt;
   if (e.stopped == null) return true;
   if (!e.settled) {
@@ -527,11 +583,13 @@ function emergency(s: Park, b: Building, dt: number) {
         .map((k) => k + " " + grades.filter((g) => g === k).length)
         .join("、") +
       "。" +
-      (e.kind === "失速"
-        ? "上坡前加提升鏈"
-        : e.kind === "撞擊"
-          ? "拉開交叉軌道或提高淨空"
-          : "拉大彎道半徑或提早減速");
+      (e.reason === "斷軌飛行"
+        ? "縮短缺口或補回鐵軌"
+        : e.kind === "失速"
+          ? "上坡前加提升鏈"
+          : e.kind === "撞擊"
+            ? "拉開交叉軌道或提高淨空"
+            : "拉大彎道半徑或提早減速");
   }
   if (e.trial && e.frames) e.frames = [e.frames.at(-1)];
   else delete e.frames;
@@ -566,6 +624,7 @@ function dispatch(s: Park, b: Building, manual: boolean) {
     if (b.k === 5) b.paired = true;
     b.batch = b.k <= 6 ? occupied : 0;
     b.clock = span(b);
+    b.landings = 0;
     b.peakLoad = 0;
     b.strain = 0;
     b.pending = false;
@@ -651,6 +710,7 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
       if (!b.test) {
         if (freeTrack(b))
           b.trialReport =
+            (b.landings ? "成功接軌 " + b.landings + " 次 · " : "") +
             "實測 · 全程到站，8 具假人無傷 · 峰值 " +
             (b.peakLoad ?? 0).toFixed(2) +
             " G";
@@ -728,7 +788,9 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
             o.fix ||
             o.age >= 180 ||
             o.price > p.money ||
-            (o.id === p.last && shops.length > 1)
+            (o.id === p.last &&
+              shops.length > 1 &&
+              (!freeTrack(o) || review(o, p) < 6 || p.happy < 65))
           )
             continue;
           let n = people.filter((v) => v.target === o.id).length;
@@ -738,7 +800,15 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
               : o.k >= 8
                 ? p.tired - 30
                 : 36 +
-                  (freeTrack(o) ? review(o, p) : 0) +
+                  (freeTrack(o)
+                    ? review(
+                        o,
+                        p,
+                        !o.reactions &&
+                          !profile(o.points).holes.length &&
+                          !o.points.some((n) => n[6]),
+                      )
+                    : 0) +
                   o.price * 0.1 +
                   (p.fav === o.k ? 20 : 0)) -
             o.price -
