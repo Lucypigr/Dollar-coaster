@@ -51,3 +51,9 @@ Node 24 執行 npm test（105/105）、npm run build、node tools/budget.mjs 和
 [工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897172917) 124/124 及建置成功。[main 部署 6976e08](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897347839) 與 [正式驗證 11acba4](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897425860) 成功。正式站 revision.txt、九檔 SHA-256、手機尺寸 Chrome 觸控放置、雙模式與親乘試車通過。後續日誌提交不改變網站產物。
 
 封裝版已重載沙盒。0.4.58 舊檔匯入與讀回保留 125 個物件和 120 位遊客，拒絕異常月台後原檔仍完整。
+
+## 2026-12-26 · 夢境樂園 0.5.4 假人試車已發布
+
+[試玩](https://lucypigr.github.io/Dollar-coaster/) · [工程 1f35a05](https://github.com/Lucypigr/Dollar-coaster/commit/1f35a05) · [五段錄影及實測](https://github.com/Lucypigr/Dollar-coaster/tree/1f35a05/docs/evidence/v054) · [第一人稱事故](https://github.com/Lucypigr/Dollar-coaster/blob/1f35a05/docs/evidence/v054/movies/release-cab.mp4)
+
+[工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906481652) 127/127 與建置成功。[main 部署 115a1d3](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906644348) 及 [正式驗證 252cd67](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906750178) 成功。正式站版本、10 檔 SHA-256、Chrome 觸控放置、雙模式切換及進入親乘試車通過。完整事故與到站測試見本機 Chromium 證據。舊檔保留 125 個物件、120 人，損壞匯入未覆寫。後續交接提交未變動網站。
