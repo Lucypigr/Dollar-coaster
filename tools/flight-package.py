@@ -20,12 +20,16 @@ with tempfile.TemporaryDirectory() as root,sync_playwright() as pw:
  try:
   assert p.goto(f"http://127.0.0.1:{srv.server_port}/Dollar-coaster/",wait_until="networkidle").status==200
   p.locator("#menu").tap();print(p.locator('h2').inner_text(),b.version)
-  assert "0.5.2" in p.locator('h2').inner_text()
+  assert "0.5.3" in p.locator('h2').inner_text()
   hit("沙盒新局");hit("建立");p.wait_for_timeout(3500)
   hit("＋ 建造");hit("星環飛車 $5200");p.touchscreen.tap(400,158)
   hit("自由軌道工坊");hit("雙灣交錯")
   assert "$0" in p.locator('h2').inner_text()
   assert "可試車" in p.locator("aside p").inner_text()
+  hit('專業編輯');hit('從月台開始');hit('放置這段');hit('彎道')
+  assert '可放置' in p.locator('#buildState').inner_text()
+  p.screenshot(path=out/'building.jpg')
+  hit('雙灣交錯');hit('逐段建造')
   p.screenshot(path=out/'crossing.jpg')
   hit('確認');hit('親乘試車')
   for i in range(3):

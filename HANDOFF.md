@@ -1,3 +1,11 @@
+## 2026-12-26 · 0.5.3 專業編輯即時 3D 施工
+
+基準 art/stable f65cfd9、main d0d17bc，沿用 Three.js 0.180.0 和原存檔。從「星環飛車 → 自由軌道工坊 → 專業編輯 → 從月台開始」進入。點選模組、調整滑桿、放置後繼續延伸，點實體軌道修改。「起伏 → 環形 → 自動接軌」可在經營新局 (0,20) 重現試車。施工、確認和取消共用原節點資料，未增加存檔欄位或付費服務。
+
+art.ts 共用 trackAssembly，flight.ts 支援開放曲線，construction.ts 快取施工段與材質。main.ts 和 sketch.ts 負責觸控選段、風險和舊模型還原。閉合前預警屬幾何估算，閉合後使用正式物理及全線支架。保留 0.5.2 危險營運確認和事故後果。
+
+本機 npm test 124/124、npm run build 通過。手機尺寸觸控、桌面、雙模式、危險營運與維修、固定四鏡位及施工效能見 [證據](https://github.com/Lucypigr/Dollar-coaster/tree/art/stable/docs/evidence/v053)。軟體渲染錄影經時間壓縮。未測本版硬體 GPU 或 iPhone，保留現有畫質及效能預算。無下一階段開發。
+
 ## 2026-12-26 · 夢境樂園 0.5.2 已發布
 
 [正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 art/stable 5bbd151](https://github.com/Lucypigr/Dollar-coaster/commit/5bbd151) · [驗證證據](https://github.com/Lucypigr/Dollar-coaster/tree/art/stable/docs/evidence/v052) · [脫軌與疏散短片](https://github.com/Lucypigr/Dollar-coaster/blob/5bbd151/docs/evidence/v052/incident-mobile/incident.mp4)

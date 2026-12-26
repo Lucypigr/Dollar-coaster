@@ -10,6 +10,7 @@ import {
   permission,
 } from "./sim.ts";
 import { worse, rating, fitting, smoothTrack } from "./flight.ts";
+import { Construction } from "./construction.ts";
 import { Sketch } from "./sketch.ts";
 import {
   design,
@@ -400,7 +401,51 @@ const localUp = new T.Vector3(0, 1, 0);
 let marker = new T.Box3Helper(new T.Box3(), 0xffdd44);
 scene.add(marker);
 let ghost = null;
+let works: Construction = null,
+  hiddenRide: T.Object3D = null,
+  redraw = 0;
+function clearWorks() {
+  if (redraw) cancelAnimationFrame(redraw);
+  redraw = 0;
+  works?.dispose();
+  works = null;
+  if (hiddenRide) hiddenRide.visible = true;
+  hiddenRide = null;
+}
+function updateWorks() {
+  if (!sketch || sketch.simple || !works) return;
+  works.update(park, draft, sketch.closed ? null : sketch.plan());
+  sketch.samples = works.samples;
+  const status = panel.querySelector("#buildState");
+  if (status) {
+    status.textContent = works.issue
+      ? "不可放置 · " + works.issue
+      : works.warning
+        ? "注意 · " + works.warning
+        : sketch.closed
+          ? "可試車"
+          : "青色可放置 · 接軌後驗速";
+    status.className = works.issue
+      ? "danger"
+      : works.warning
+        ? "caution"
+        : "possible";
+  }
+}
+function liveWorks() {
+  if (!redraw && works)
+    redraw = requestAnimationFrame(() => {
+      redraw = 0;
+      updateWorks();
+    });
+}
+
 function preview() {
+  if (!sketch || sketch.simple) clearWorks();
+  if (draft?.k === 1 && draft.id && !hiddenRide) {
+    hiddenRide = views.get(draft.id)?.root;
+    if (hiddenRide) hiddenRide.visible = false;
+  }
   if (ghost) {
     scene.remove(ghost);
     releaseModel(ghost);
@@ -417,7 +462,16 @@ function preview() {
     previewingRoad = false;
   }
   if (!draft || draft.k === 0) return;
-  if (sketch) return;
+  if (sketch) {
+    if (!sketch.simple) {
+      if (!works) {
+        works = new Construction(draft);
+        scene.add(works.root);
+      }
+      updateWorks();
+    }
+    return;
+  }
   if (freeTrack(draft)) {
     if (invalid()) return;
     draft.piers = survey(park, draft, types).piers;
@@ -649,28 +703,31 @@ function report(b: Building) {
 function fitTrack() {
   const e = sketch,
     box = new T.Box3();
-  for (const [x, y, z] of e.simple && !e.closed ? e.plan() : e.nodes)
+  for (const [x, y, z] of !e.closed ? e.plan() : e.nodes)
     box.expandByPoint(new T.Vector3(x, y, z));
   const mid = box.getCenter(new T.Vector3()),
     size = box.getSize(new T.Vector3());
   const vertical = innerWidth <= 560;
-  pitch = 1.19;
-  yaw = e.b.a;
+  pitch = e.simple || e.manual ? 1.19 : 0.65;
+  yaw = e.b.a + (e.simple || e.manual ? 0 : 0.34);
   dist = T.MathUtils.clamp(
     Math.max(
-      72,
+      e.simple || e.manual ? 72 : 38,
       (size.z + 0.45 * size.y + 8) *
+        (e.simple || e.manual ? 1 : 0.86) *
         (vertical ? 2.25 : innerHeight < 500 ? 1.94 : 1.66),
-      (((size.x + 9) * innerHeight) / innerWidth) * 1.25,
+      (((size.x + 9) * innerHeight) / innerWidth) *
+        (e.simple || e.manual ? 1.25 : 1.7),
     ),
-    72,
+    e.simple || e.manual ? 72 : 38,
     180,
   );
   focus.copy(
     e.world([
-      mid.x + (vertical ? 0 : dist * 0.14),
+      mid.x + (vertical ? 0 : dist * (e.simple || e.manual ? 0.14 : 0.22)),
       mid.y,
-      mid.z + (vertical ? dist * 0.165 : 0),
+      mid.z +
+        (vertical ? dist * 0.165 : e.simple || e.manual ? 0 : -dist * 0.07),
     ]),
   );
   camera(0);
@@ -690,7 +747,8 @@ function studio(b: Building) {
   const e = sketch,
     n = e.nodes,
     old = park.items.find((o) => o.id === b.id);
-  const scroll = panel.scrollTop;
+  const scroll = e.top ? 0 : panel.scrollTop;
+  e.top = false;
   expires = 0;
   preview();
   marker.visible = false;
@@ -740,17 +798,32 @@ function studio(b: Building) {
   if (danger && !msg)
     panel.querySelector("p").className =
       danger.severity >= 30 ? "danger" : "caution";
+  if (!e.simple) {
+    const status = panel.querySelector("p");
+    if (!e.closed) {
+      status.id = "buildState";
+      updateWorks();
+    } else if (!msg && !danger) status.className = "possible";
+  }
   const act = (label: string, fn: () => void) =>
     button(label, () => {
       fn();
       if (sketch) studio(b);
     });
-  row(
-    button("取消", reset),
-    act("↶", () => e.undo()),
-    act("↷", () => e.undo(true)),
-    button("確認", commit, "primary"),
-  );
+  const toolbar = () =>
+    row(
+      button("取消", reset),
+      act("↶", () => {
+        e.undo();
+        if (!e.simple) fitTrack();
+      }),
+      act("↷", () => {
+        e.undo(true);
+        if (!e.simple) fitTrack();
+      }),
+      button("確認", commit, "primary"),
+    );
+  if (e.simple || e.closed) toolbar();
   const tab = (label: string, on: boolean, fn: () => void) =>
     button(
       label,
@@ -765,22 +838,41 @@ function studio(b: Building) {
     tab("逐段建造", e.simple, () => {
       e.simple = true;
       e.vertical = false;
+      fitTrack();
     }),
     tab("專業編輯", !e.simple, () => {
       e.simple = false;
+      e.manual = false;
+      fitTrack();
     }),
   );
-  row(
-    ...names.map((name, i) =>
-      act(name, () => {
-        const option = fitting(park, b, types, i);
-        e.load(option.points);
-        e.note = option.note;
+  const templates = () =>
+    row(
+      ...names.map((name, i) =>
+        act(name, () => {
+          const option = fitting(park, b, types, i);
+          e.load(option.points);
+          e.note = option.note;
+          fitTrack();
+        }),
+      ),
+    );
+  if (e.simple) templates();
+  if (!e.simple && !e.closed) {
+    row(
+      tab("下一段", !e.edit, () => {
+        e.edit = false;
+        e.manual = false;
         fitTrack();
       }),
-    ),
-  );
-  if (e.simple) {
+      tab("修改已放置", e.edit, () => {
+        e.edit = true;
+        e.manual = false;
+        if (n.length > 2) e.index = Math.max(2, e.index);
+      }),
+    );
+  }
+  if (e.simple || (!e.closed && !e.edit && !e.manual)) {
     if (e.closed) {
       row("選模板直接試玩，或從月台開始。橙色提示負荷，紅色可定位。");
       row(
@@ -819,8 +911,9 @@ function studio(b: Building) {
       }
       row(
         act("放置這段", () => {
+          updateWorks(); // Flush any pending slider input before validating this exact piece.
           const next = e.plan(),
-            issue = checkPiece(next);
+            issue = checkPiece(next) || works?.issue;
           if (issue) return say(issue);
           e.change(() => {
             b.points = next;
@@ -833,10 +926,12 @@ function studio(b: Building) {
           if (!points || !validNodes(points))
             return say("請先放置一段並預留接軌空間");
           e.load(points);
+          e.top = true;
           fitTrack();
         }),
       );
-      row("金色預覽。選模組再放置，自動接軌會補回程、提升鏈或煞車。");
+      if (e.simple)
+        row("金色預覽。選模組再放置，自動接軌會補回程、提升鏈或煞車。");
       row(
         ...Object.keys(presets).map((kind: Piece) =>
           button(
@@ -853,6 +948,7 @@ function studio(b: Building) {
       );
       const tip = document.createElement("span");
       function update() {
+        liveWorks();
         const [length, turn] = e.options;
         tip.textContent =
           checkPiece(e.plan()) ||
@@ -899,6 +995,20 @@ function studio(b: Building) {
         ),
       );
       row(act("看全線", fitTrack));
+      if (!e.simple)
+        row(
+          act("近看末端", () => {
+            focus.copy(e.world(n.at(-1)));
+            dist = 26;
+            pitch = 0.46;
+          }),
+          act("節點工具", () => {
+            e.edit = true;
+            e.manual = true;
+            e.top = true;
+          }),
+        );
+
       update();
     }
     if (e.bad >= 0)
@@ -912,12 +1022,36 @@ function studio(b: Building) {
         }),
       );
   } else {
+    if (e.closed)
+      row(
+        act("從月台開始", () => {
+          e.change(() => {
+            b.points = structuredClone(station);
+            e.index = 1;
+            e.closed = false;
+          });
+          e.edit = false;
+          e.manual = false;
+          e.kind = "直行";
+          e.options = [...presets.直行];
+          e.top = true;
+          fitTrack();
+        }),
+        act("近看選段", () => {
+          focus.copy(e.world(e.selected));
+          dist = 24;
+          pitch = 0.48;
+        }),
+      );
     row(
       act("從車站畫", () =>
         e.change(() => {
           b.points = structuredClone(station);
           e.closed = false;
           e.index = 1;
+          e.manual = true;
+          e.edit = true;
+          fitTrack();
         }),
       ),
       act(e.closed ? "延伸末端" : "閉合回站", () => {
@@ -925,6 +1059,11 @@ function studio(b: Building) {
           return say("至少再加 " + (6 - n.length) + " 點");
         e.change(() => {
           e.closed = !e.closed;
+          if (!e.closed) {
+            e.edit = false;
+            e.manual = false;
+            fitTrack();
+          }
           e.index = n.length - 1;
         });
       }),
@@ -948,10 +1087,10 @@ function studio(b: Building) {
       }),
     );
     row(
-      e.closed
-        ? "拖曳圓點 · 橙色負荷高，藍色慢速"
-        : "點空地接續，最後點「回」或閉合",
+      act(e.handles ? "隱藏節點" : "顯示節點", () => (e.handles = !e.handles)),
+      e.manual ? "點空地接續，點「回」閉合" : "點鐵軌選取，拖曳金色接點",
     );
+
     if (e.bad >= 0)
       row(
         act("定位問題段", () => {
@@ -1034,27 +1173,50 @@ function studio(b: Building) {
             ? (Math.atan2(dx, dz) * 180) / Math.PI
             : j === 7
               ? (angle * 180) / Math.PI
-              : p[j];
+              : j === 8
+                ? run
+                : p[j];
         r.value = String(initial);
         r.ariaLabel = label;
         const original = e.snapshot();
         v.textContent = label + " " + Number(initial.toFixed(2));
-        r.oninput = () => {
+        const apply = () => {
           v.textContent = label + " " + r.value;
-        };
-        r.onchange = () => {
           const a = (Number(r.value) * Math.PI) / 180;
-          if (j === 6) {
+          if (j === 8) {
+            const heading = Math.atan2(dx, dz);
+            p[0] = prev[0] + Number(r.value) * Math.sin(heading);
+            p[2] = prev[2] + Number(r.value) * Math.cos(heading);
+          } else if (j === 6) {
             p[0] = prev[0] + run * Math.sin(a);
             p[2] = prev[2] + run * Math.cos(a);
           } else if (j === 7)
             p[1] = T.MathUtils.clamp(prev[1] + run * Math.tan(a), 1.5, 42);
           else p[j] = Number(r.value);
+          liveWorks();
+          e.draw();
+        };
+        r.oninput = apply;
+        r.onchange = () => {
+          apply();
           e.record(original);
           studio(b);
         };
         row(v, r);
       }
+      if (i > 2)
+        row(
+          act("入段 · " + drives[prev[4]], () =>
+            e.change(() => (prev[4] = (prev[4] + 1) % 4)),
+          ),
+        );
+      slider(
+        "水平長度",
+        8,
+        1,
+        Math.max(50, Math.ceil(Math.hypot(p[0] - prev[0], p[2] - prev[2]))),
+        0.25,
+      );
       slider("高度", 1, 1.5, 42, 0.25);
       row(
         ...["左轉", "右轉"].map((label, j) =>
@@ -1073,12 +1235,13 @@ function studio(b: Building) {
         act("抬高", () => e.change(() => (p[1] = Math.min(42, p[1] + 1)))),
         act("降低", () => e.change(() => (p[1] = Math.max(1.5, p[1] - 1)))),
       );
+      slider("方向°", 6, -180, 180, 1);
+      slider("入坡°", 7, -48, 48, 1);
+      slider("側傾°", 3, -55, 55, 1);
       if (e.advanced) {
-        slider("方向°", 6, -180, 180, 1);
-        slider("入坡°", 7, -48, 48, 1);
         slider("東西", 0, -100, 100, 0.25);
         slider("南北", 2, -100, 100, 0.25);
-        slider("側傾°", 3, -55, 55, 1);
+
         slider("曲線", 5, 0.15, 0.85, 0.025);
       }
     }
@@ -1092,8 +1255,8 @@ function studio(b: Building) {
       act("側傾彎", () => e.extend(-45, 1, -24)),
       act("右彎", () => e.extend(40, 0)),
     );
-    if (f && !f.error) {
-      const selected = f.samples.filter((s) => s.segment === i);
+    if (i >= 2 && (!f || !f.error)) {
+      const selected = f?.samples.filter((s) => s.segment === i);
       row(
         act(e.heat ? "關閉熱圖" : "負荷熱圖", () => (e.heat = !e.heat)),
         act(
@@ -1124,7 +1287,7 @@ function studio(b: Building) {
         );
       }
       if (e.heat) row("藍色低負荷，黃色中等，紅色高負荷");
-      if (selected.length)
+      if (selected?.length)
         row(
           "第 " +
             (i + 1) +
@@ -1134,8 +1297,12 @@ function studio(b: Building) {
             Math.max(...selected.map((s) => s.g)).toFixed(2) +
             " G",
         );
-      report(b);
+      if (f) report(b);
     }
+  }
+  if (!e.simple) {
+    if (!e.closed) toolbar();
+    templates();
   }
   const key = "dreamscape.flight.1";
   try {
@@ -1782,7 +1949,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.5.2",
+    "夢境樂園 · 0.5.3",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -1925,7 +2092,13 @@ function hud() {
           ? sketch
             ? sketch.simple
               ? "逐段建造 · 雙指縮放與旋轉"
-              : "專業編輯 · 拖曳節點或雙指轉動視角"
+              : works?.issue
+                ? "不可放置 · " + works.issue
+                : works?.warning
+                  ? "注意 · " + works.warning
+                  : sketch.closed
+                    ? "點鐵軌修改 · 雙指旋轉縮放"
+                    : "青色可放置 · 點實軌修改"
             : "點地面定位，再按確認"
           : !park.open
             ? "從大門步道接到設施入口，點「已閉園」開園"
@@ -2093,7 +2266,10 @@ canvas.onpointermove = (e) => {
     dy = e.clientY - p.y;
   p.m += Math.hypot(dx, dy);
   if (sketch?.drag?.id === e.pointerId) {
-    if (p.m > 5) sketch.move(e.clientX, e.clientY);
+    if (p.m > 5) {
+      sketch.move(e.clientX, e.clientY);
+      liveWorks();
+    }
     return;
   }
   if (mode !== "管理") {
@@ -2126,12 +2302,17 @@ canvas.onpointermove = (e) => {
 canvas.onpointercancel = (e) => {
   pointers.delete(e.pointerId);
   sketch?.release(true);
+  liveWorks();
 };
 canvas.onpointerup = (e) => {
   let p = pointers.get(e.pointerId);
   pointers.delete(e.pointerId);
   if (sketch && p) {
     if (sketch.drag) {
+      if (!sketch.manual) {
+        sketch.edit = true;
+        sketch.top = true;
+      }
       sketch.release();
       studio(draft);
     } else if (p.m <= 8) {
@@ -2179,6 +2360,7 @@ onblur = () => {
   stick.set(0, 0);
   pointers.clear();
   sketch?.release(true);
+  liveWorks();
 };
 function resize() {
   cam.aspect = innerWidth / innerHeight;
@@ -2480,7 +2662,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.5.2",
+        version: "0.5.3",
         width: canvas.width,
         height: canvas.height,
         quality: low

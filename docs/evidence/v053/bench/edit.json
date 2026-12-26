@@ -1,0 +1,62 @@
+[
+  {
+    "guests": 130,
+    "changeMs": 8.600000000093132,
+    "submitMs": 6.399999999906868,
+    "totalMs": 1007.3999999999069,
+    "rebuilt": 2,
+    "parts": 9,
+    "unchanged": true,
+    "geometries": 117,
+    "calls": 73,
+    "triangles": 172841
+  },
+  {
+    "guests": 130,
+    "changeMs": 8.100000000093132,
+    "submitMs": 8.300000000279397,
+    "totalMs": 1299.4000000003725,
+    "rebuilt": 2,
+    "parts": 9,
+    "unchanged": true,
+    "geometries": 117,
+    "calls": 73,
+    "triangles": 173057
+  },
+  {
+    "guests": 130,
+    "changeMs": 11.5,
+    "submitMs": 31.5,
+    "totalMs": 908.5,
+    "rebuilt": 2,
+    "parts": 9,
+    "unchanged": true,
+    "geometries": 117,
+    "calls": 73,
+    "triangles": 172685
+  },
+  {
+    "guests": 130,
+    "changeMs": 8.800000000279397,
+    "submitMs": 6.199999999720603,
+    "totalMs": 1116.3000000002794,
+    "rebuilt": 2,
+    "parts": 9,
+    "unchanged": true,
+    "geometries": 117,
+    "calls": 73,
+    "triangles": 172949
+  },
+  {
+    "guests": 130,
+    "changeMs": 10.299999999813735,
+    "submitMs": 9,
+    "totalMs": 880.5999999996275,
+    "rebuilt": 2,
+    "parts": 9,
+    "unchanged": true,
+    "geometries": 117,
+    "calls": 73,
+    "triangles": 173213
+  }
+]

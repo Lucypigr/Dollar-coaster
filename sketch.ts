@@ -5,6 +5,12 @@ import type { Building } from "./sim.ts";
 const up = new T.Vector3(0, 1, 0);
 export class Sketch {
   simple = true;
+  manual = false;
+  handles = false;
+  edit = false;
+  top = false;
+  samples: { segment: number; p: T.Vector3 }[] = [];
+
   kind: Piece = "環形";
   options = [...presets.環形];
   anchor = -1;
@@ -156,6 +162,25 @@ export class Sketch {
   tap(x: number, y: number) {
     if (this.simple) return;
     const i = this.nearest(x, y);
+    if (!this.manual) {
+      let best = 18,
+        hit = -1;
+      for (const sample of this.samples) {
+        if (sample.segment < 1) continue;
+        const [a, b] = this.screen(sample.p.toArray()),
+          d = Math.hypot(x - a, y - b);
+        if (d < best) {
+          hit = Math.min(this.nodes.length - 1, sample.segment + 1);
+          best = d;
+        }
+      }
+      if (hit >= 2) {
+        this.index = hit;
+        this.edit = true;
+        this.top = true;
+      }
+      return;
+    }
     if (!this.closed) {
       if (i === 0 && this.nodes.length >= 6) {
         this.change(() => (this.closed = true));
@@ -218,6 +243,9 @@ export class Sketch {
       this.cam.projectionMatrix.elements,
       this.nodes,
       this.simple,
+      this.manual,
+      this.handles,
+      this.edit,
       this.kind,
       this.options,
       this.index,
@@ -242,6 +270,43 @@ export class Sketch {
     };
     g.lineCap = "round";
     const pts = this.nodes.map((p) => this.screen(p));
+    if (!this.simple) {
+      if (this.heat && this.closed) {
+        for (const s of profile(this.nodes).samples) {
+          const [x, y] = this.screen(s.p.toArray());
+          g.fillStyle =
+            s.g > 2 ? "#ff493f" : s.g > 1.25 ? "#ffde64" : "#59dbff";
+          g.fillRect(x - 2, y - 2, 4, 4);
+        }
+      }
+      pts.forEach(([x, y], i) => {
+        if (
+          i !== this.index &&
+          !this.manual &&
+          !this.handles &&
+          !(
+            this.anchor >= 2 &&
+            i >= Math.min(this.index, this.anchor) &&
+            i <= Math.max(this.index, this.anchor)
+          )
+        )
+          return;
+        const active = i === this.index;
+        g.beginPath();
+        g.arc(x, y, active ? 9 : 6, 0, Math.PI * 2);
+        g.strokeStyle = "#153744";
+        g.lineWidth = 4;
+        g.stroke();
+        g.strokeStyle = active ? "#ffcf43" : "#fbfffa";
+        g.lineWidth = 2.5;
+        g.stroke();
+        if (i < 2 && this.manual) {
+          g.fillStyle = "#fff";
+          g.fillText(i ? "發" : "回", x - 4, y + 3);
+        }
+      });
+      return;
+    }
     if (this.simple && !this.closed) {
       const planned = this.plan(),
         curve = new Route(planned);

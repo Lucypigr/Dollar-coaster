@@ -6,6 +6,27 @@ url,folder,device=sys.argv[1:4]
 out=Path(folder);out.mkdir(exist_ok=True,parents=True)
 touch=device=='mobile'
 probe="""
+window.populate=source=>{
+ load(source); speed=0
+ const ride=park.items.find(x=>x.k===1)
+ for(let i=0;i<180 && ride.clock;i++)step(park,net)
+ return [park.people.length,ride.clock]
+}
+window.measureEdit=length=>{
+ const original=[...views.values()].map(v=>v.root)
+ const start=performance.now()
+ sketch.options[0]=length
+ updateWorks()
+ const cpu=performance.now()
+ frame(last)
+ const submit=performance.now()
+ gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))
+ return {guests:park.people.length,changeMs:cpu-start,submitMs:submit-cpu,totalMs:performance.now()-start,
+  rebuilt:works.rebuilt,parts:works.parts.size,unchanged:original.every((o,i)=>o===[...views.values()][i].root),
+  geometries:renderer.info.memory.geometries,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles}
+}
+window.sketchRef=()=>sketch;window.oldHidden=()=>[...views.values()].some(v=>!v.root.visible)
+window.workState=()=>({placed:[...works.parts.values()].filter(m=>m.group.name==="placed").length,next:[...works.parts.values()].filter(m=>m.group.name==="next").length,issue:works.issue,warning:works.warning,changed:works.rebuilt})
 window.sample=()=>({park,mode,station:[draft?.x,draft?.z],points:draft?.points,closed:sketch?.closed,issue:invalid(),index:sketch?.index})
 window.frameAt=(seconds=0)=>{
  for(let i=0;i<Math.round(seconds*5);i++)step(park,net)
@@ -39,6 +60,84 @@ with sync_playwright() as pw:
  def land(x,z):tap(*p.evaluate('a=>projectGround(a)',[x,z]))
  def state():return p.evaluate('sample()')
  try:
+  if 'bench' in sys.argv:
+   import subprocess,statistics
+   play();draw()
+   print('fixture',p.evaluate('s=>populate(s)',subprocess.check_output(['node','tools/fixture.mjs'],text=True)))
+   draw('populated');land(-24,-20);click('移動 / 編軌');click('自由軌道工坊')
+   click('專業編輯');click('海風家庭');click('延伸末端');click('直行');draw('edit')
+   samples=[p.evaluate('n=>measureEdit(n)',length) for length in (8,10,12,9,11,8,10,12)][3:]
+   (out/'edit.json').write_text(json.dumps(samples,indent=2))
+   print('median ms',{k:statistics.median(r[k] for r in samples) for k in ('changeMs','submitMs','totalMs')})
+   assert all(r['guests']>=120 and r['unchanged'] and r['rebuilt']<r['parts'] for r in samples)
+   draw('updated');sys.exit(0)
+  if 'construction' in sys.argv:
+   import base64,tempfile,subprocess
+   video=tempfile.TemporaryDirectory()
+   c=p.context.new_cdp_session(p);frames=[]
+   def capture(data):
+    c.send('Page.screencastFrameAck',{'sessionId':data['sessionId']})
+    file=Path(video.name)/('%06d.jpg'%len(frames));file.write_bytes(base64.b64decode(data['data']));frames.append(file)
+   c.on('Page.screencastFrame',capture)
+   play();draw();click('#menu');click('經營新局');click('建立');draw()
+   click('步道');land(0,44);click('確認');click('取消')
+   click('＋ 建造');click('星環飛車 $5200');land(0,20);click('自由軌道工坊');draw()
+   c.send('Page.startScreencast',{'format':'jpeg','quality':87,'everyNthFrame':1})
+   click('專業編輯');draw('closed');click('從月台開始');draw('station')
+   def check():
+    data=p.evaluate("workState()")
+    print(data,flush=True);assert data['next']>0 and data['placed']==len(state()['points'])-1 and not data['issue']
+   check()
+   click('放置這段');draw('straight');check()
+   click('彎道');draw('bend');click('放置這段');draw('banked');check()
+   click('提升');click('放置這段');draw('rise');check()
+   click('直行');p.get_by_label('升降',exact=True).fill('-4');draw('downPreview')
+   click('放置這段');draw('down')
+   assert '高度' in p.evaluate('workState().issue')
+   saved=state()['points'];click('放置這段');assert state()['points']==saved
+   click('螺旋');draw('helix');click('放置這段');draw('placedHelix')
+   assert len(state()['points'])==len(saved)+12
+   click('↶');draw('undo');assert state()['points']==saved
+   click('↷');draw('redo');assert len(state()['points'])==len(saved)+12
+   click('↶');click('直行');draw()
+   x,y=p.evaluate('nodeAt(4)');print('drag start',x,y)
+   def drag(kind,xy=None):
+    c.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=[dict(x=xy[0],y=xy[1])] if xy else []))
+   drag('touchStart',(x,y));drag('touchMove',(x-19,y-6));p.wait_for_timeout(140);draw('dragLive')
+   assert state()['points']!=saved and p.evaluate('workState().changed')>0
+   drag('touchEnd');draw('dragEnd');click('↶');assert state()['points']==saved
+   click('下一段');draw()
+   x,y=p.evaluate('()=>{const list=sketchRef().samples.filter(s=>s.segment===2);return sketchRef().screen(list[Math.floor(list.length/2)].p.toArray())}')
+   tap(x,y);draw('selection');print('picked',state()['index'])
+   assert state()['index']==3
+   click('插入');assert len(state()['points'])==len(saved)+1
+   click('刪除 5');click('↶');click('↶');assert state()['points']==saved
+   for label,value in [('水平長度','11'),('側傾°','18'),('高度','4'),('入坡°','10')]:
+    slider=p.get_by_label(label,exact=True);slider.fill(value);slider.dispatch_event('change');draw('edit'+value)
+   click('入段 · 滑行');assert state()['points'][2][4]==1
+   click('逐段建造');before=state()['points'];draw('plan');click('專業編輯');draw('back3d')
+   assert before==state()['points']
+   click('取消');assert len(state()['park']['items'])==2 and p.evaluate("!sketchRef()")
+   click('#menu');click('回到全景');draw()
+   click('＋ 建造');click('星環飛車 $5200');land(0,20);click('自由軌道工坊');click('專業編輯')
+   click('從月台開始');click('起伏');click('放置這段');click('環形');click('放置這段');draw('beforeJoin')
+   click('自動接軌');draw('joined')
+   assert not state()['issue'] and state()['closed'] and not p.evaluate('workState().next')
+   track=state()['points'];click('確認');draw('finished');assert state()['park']['items'][-1]['points']==track
+   click('移動 / 編軌');click('自由軌道工坊');click('雷霆俯衝');draw('replace')
+   assert p.evaluate('oldHidden()')
+   click('取消');draw('restored');assert not p.evaluate('oldHidden()')
+   assert state()['park']['items'][-1]['points']==track
+   click('#menu');click('回到全景');draw();land(0,38);click('親乘試車')
+   for j in range(9):draw('ride'+str(j),2.6)
+   draw('end',3);assert state()['park']['items'][-1]['ready']
+   print('trial complete',b.version)
+   def encode():
+    p.wait_for_timeout(300);c.send('Page.stopScreencast')
+    assert len(frames)>12,len(frames)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','6','-i',str(Path(video.name)/'%06d.jpg'),'-c:v','libx264','-pix_fmt','yuv420p','-movflags','faststart',str(out/'touch.mp4')],check=True)
+    print('captured',len(frames))
+   encode();sys.exit(0)
   if 'modules' in sys.argv:
    play();draw();click('#menu');click('沙盒新局');click('建立');draw()
    click('＋ 建造');click('星環飛車 $5200');land(0,20);click('自由軌道工坊');draw()

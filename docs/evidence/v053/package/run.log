@@ -1,0 +1,22 @@
+127.0.0.1 - - [26/Dec/2026 04:29:31] "GET /Dollar-coaster/ HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 04:29:31] "GET /Dollar-coaster/assets/index-D9Nj2gIx.js HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 04:29:31] "GET /Dollar-coaster/assets/index-BwiJQm2E.css HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 04:29:32] "GET /Dollar-coaster/lagoon.hdr HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 04:29:32] "GET /Dollar-coaster/arc.glb HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 04:29:37] "GET /Dollar-coaster/gi.png HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 04:29:43] "GET /Dollar-coaster/park.mp3 HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 04:29:43] "GET /Dollar-coaster/rail.mp3 HTTP/1.1" 200 -
+夢境樂園 · 0.5.3 156.0.8078.79
+試車 · 24 km/h · 1.16 G · 第 2 段
+試車 · 22 km/h · 1.10 G · 第 3 段
+試車 · 22 km/h · 1.05 G · 第 4 段
+127.0.0.1 - - [26/Dec/2026 04:30:42] "GET /Dollar-coaster/ HTTP/1.1" 304 -
+127.0.0.1 - - [26/Dec/2026 04:30:43] "GET /Dollar-coaster/assets/index-D9Nj2gIx.js HTTP/1.1" 304 -
+127.0.0.1 - - [26/Dec/2026 04:30:43] "GET /Dollar-coaster/assets/index-BwiJQm2E.css HTTP/1.1" 304 -
+127.0.0.1 - - [26/Dec/2026 04:30:44] "GET /Dollar-coaster/lagoon.hdr HTTP/1.1" 304 -
+127.0.0.1 - - [26/Dec/2026 04:30:44] "GET /Dollar-coaster/gi.png HTTP/1.1" 304 -
+127.0.0.1 - - [26/Dec/2026 04:30:44] "GET /Dollar-coaster/arc.glb HTTP/1.1" 304 -
+127.0.0.1 - - [26/Dec/2026 04:30:49] "GET /Dollar-coaster/park.mp3 HTTP/1.1" 304 -
+127.0.0.1 - - [26/Dec/2026 04:30:49] "GET /Dollar-coaster/rail.mp3 HTTP/1.1" 304 -
+sandbox, crossing, telemetry, persistence passed
+errors []

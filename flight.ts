@@ -113,17 +113,38 @@ export function design(n: number) {
     ]),
   ];
 }
+export function bankAt(nodes: number[][], w: number) {
+  const i = Math.floor(w),
+    f = w - i;
+  return (
+    ((nodes[i % nodes.length][3] +
+      (nodes[(i + 1) % nodes.length][3] - nodes[i % nodes.length][3]) *
+        f *
+        f *
+        (3 - 2 * f)) *
+      Math.PI) /
+    180
+  );
+}
 export class Route extends Curve<V> {
   pts: V[];
   tangents: V[];
-  constructor(nodes: number[][]) {
+  spans: number;
+  constructor(nodes: number[][], open = false) {
     super();
     this.pts = nodes.map(([x, y, z]) => new V(x, y, z));
     const a = this.pts;
-    this.arcLengthDivisions = a.length * 100;
+    this.spans = a.length - (open ? 1 : 0);
+    this.arcLengthDivisions = this.spans * 100;
     // Unit chord directions avoid letting a long neighbour reverse a short span.
     this.tangents = a.map((p, i) => {
       if (i < 2) return new V(1, 0, 0);
+      if (open && i === a.length - 1)
+        return p
+          .clone()
+          .sub(a[i - 1])
+          .normalize()
+          .multiplyScalar(nodes[i][5] * 2);
       const left = p.clone().sub(a[i - 1]),
         right = a[(i + 1) % a.length].clone().sub(p);
       const dl = left.length(),
@@ -138,7 +159,7 @@ export class Route extends Curve<V> {
   }
   getPoint(t: number, out = new V()) {
     const n = this.pts.length,
-      w = t * n,
+      w = t * this.spans,
       i = Math.floor(w) % n,
       j = (i + 1) % n,
       f = w - Math.floor(w),
@@ -196,20 +217,7 @@ export function flight(nodes: number[][]) {
     n = Math.min(1400, Math.max(100, Math.ceil(length / 0.55))),
     ds = length / n;
   const param = (u: number) => curve.getUtoTmapping(u, 0) * nodes.length;
-  function roll(u: number) {
-    const w = param(u),
-      i = Math.floor(w),
-      f = w - i;
-    return (
-      ((nodes[i % nodes.length][3] +
-        (nodes[(i + 1) % nodes.length][3] - nodes[i % nodes.length][3]) *
-          f *
-          f *
-          (3 - 2 * f)) *
-        Math.PI) /
-      180
-    );
-  }
+  const roll = (u: number) => bankAt(nodes, param(u));
   const samples = Array.from({ length: n }, (_, i) => {
     const u = (start + i / n) % 1,
       segment = Math.floor(param(u)) % nodes.length;
@@ -514,8 +522,9 @@ export function survey(
   s: Park,
   b: Building,
   types: [string, number, ...unknown[]][],
+  open?: { length: number; samples: { u: number; p: V; segment: number }[] },
 ) {
-  const run = profile(b.points),
+  const run = open ?? profile(b.points),
     piers: Pier[] = [],
     others = s.items.filter((o) => o.id !== b.id);
   let risk: Hazard | null = null;
@@ -568,7 +577,7 @@ export function survey(
     }
   let last = -1,
     first = -1;
-  const ds = run.length / pts.length;
+  const ds = open ? run.samples[1].u * run.length : run.length / pts.length;
   for (let i = 0; i < pts.length; i++) {
     const { x, y, z } = pts[i],
       height = ground(x, z);
@@ -607,12 +616,16 @@ export function survey(
     if (
       post &&
       (last < 0 || (i - last) * ds >= 5) &&
-      (first < 0 || (pts.length - i + first) * ds >= 4)
+      (open || first < 0 || (pts.length - i + first) * ds >= 4)
     ) {
       if (
         pts.some(
           (q, j) =>
-            Math.min(Math.abs(j - i), pts.length - Math.abs(j - i)) * ds > 4 &&
+            (open
+              ? Math.abs(j - i)
+              : Math.min(Math.abs(j - i), pts.length - Math.abs(j - i))) *
+              ds >
+              4 &&
             q.y < y &&
             Math.hypot(q.x - x, q.z - z) < 2.35,
         )
@@ -625,7 +638,7 @@ export function survey(
       last = i;
     }
   }
-  if (last < 0 || (pts.length - last + first) * ds > 15)
+  if (last < 0 || (!open && (pts.length - last + first) * ds > 15))
     strike(0, "月台附近缺少支柱空間");
   return { error: "", bad: -1, piers, risk };
 }

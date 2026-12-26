@@ -2468,7 +2468,133 @@ function auroraCarriage(pad: T.Group) {
   }
 }
 
-export function model(b: Building) {
+export type ConstructionSpan = {
+  curve: T.Curve<T.Vector3>;
+  length: number;
+  roll: (u: number) => number;
+  segment: (u: number) => number;
+};
+// Shared by the train, the finished ride and bounded construction spans.
+export function trackAssembly(
+  g: T.Group,
+  b: Building,
+  track: ReturnType<typeof rail> | ConstructionSpan,
+  closed = true,
+) {
+  const custom = "roll" in track,
+    count = custom ? Math.max(3, Math.ceil(track.length * 2.45)) : 260,
+    ties = custom ? Math.ceil(track.length / 1.05) : 100;
+  const pose = (u) => {
+    let p = track.curve.getPointAt(u),
+      d = track.curve.getTangentAt(u),
+      side = new V(d.z, 0, -d.x).normalize();
+    const bank = custom ? track.roll(u) : 0;
+    if (bank) side.applyAxisAngle(d, bank);
+    return { p, d, side, bank };
+  };
+  for (let side of [-1, 1]) {
+    let pts = Array.from(
+      { length: custom ? count + (closed ? 0 : 1) : 180 },
+      (_, i) => {
+        let q = pose(i / (custom ? count : 180));
+        return q.p.addScaledVector(q.side, 0.65 * side);
+      },
+    );
+    mesh(
+      g,
+      new T.TubeGeometry(
+        new T.CatmullRomCurve3(pts, closed),
+        count,
+        0.125,
+        8,
+        closed,
+      ),
+      coral,
+    );
+  }
+  mesh(
+    g,
+    new T.TubeGeometry(track.curve, count, 0.21, 8, closed),
+    navy,
+    0,
+    -0.34,
+  );
+  for (let i = 0; i < ties; i++) {
+    let { p, d, bank } = pose(i / ties);
+    const tie = box(g, cream, p.x, p.y - 0.14, p.z, 1.7, 0.18, 0.22);
+    tie.lookAt(
+      p
+        .clone()
+        .add(d)
+        .add(new V(0, -0.14, 0)),
+    );
+    if (bank) tie.rotateZ(bank);
+    if (custom) {
+      const j =
+        "segment" in track
+          ? track.segment(i / ties)
+          : Math.floor(
+              track.curve.getUtoTmapping(i / ties, 0) * b.points.length,
+            );
+      const drive = b.points[j][4];
+      if (drive) {
+        const strip = box(
+          g,
+          drive === 1 ? gold : drive === 2 ? mint : navy,
+          p.x,
+          p.y - 0.04,
+          p.z,
+          0.24,
+          0.11,
+          0.74,
+        );
+        strip.lookAt(
+          p
+            .clone()
+            .add(d)
+            .add(new V(0, -0.04, 0)),
+        );
+        strip.rotateZ(bank);
+      }
+    }
+  }
+  const piers = custom
+    ? (b.piers ?? [])
+    : Array.from({ length: 20 }, (_, i) => ({ u: i / 20, base: 0 }));
+  for (const { u, base } of piers) {
+    const { p, d, side } = pose(u);
+    {
+      drum(
+        g,
+        mint,
+        p.x,
+        (p.y + base) / 2,
+        p.z,
+        0.19,
+        p.y - base - 0.25,
+        0.15,
+        10,
+      );
+      drum(g, cream, p.x, base + 0.39, p.z, 0.45, 0.5);
+      drum(g, 0xa9babb, p.x, p.y - 0.52, p.z, 0.245, 0.26);
+      drum(g, navy, p.x, base + 0.66, p.z, 0.34, 0.07, 0.34, 12);
+
+      for (const sign of [-1, 1]) {
+        const shoulder = p.clone().addScaledVector(side, 0.64 * sign);
+        bar(
+          g,
+          navy,
+          [p.x, p.y - 0.98, p.z],
+          [shoulder.x, p.y - 0.16, shoulder.z],
+          0.069,
+        );
+      }
+    }
+  }
+
+  return { pose, custom };
+}
+export function model(b: Building, platformOnly = false) {
   let root = new T.Group(),
     g = group(root, 0, b.h),
     k = b.k,
@@ -2696,112 +2822,21 @@ export function model(b: Building) {
     box(g, 0xffd6a2, 0, 0.047, 0, 4, 0.094, 4);
   }
   if (k === 1) {
+    if (platformOnly) {
+      pavilion(g);
+      batch(g);
+      return {
+        root,
+        tick,
+        seats,
+        duration,
+        detail: bindLOD(root),
+        prepareCabins,
+      };
+    }
     const track = rail(b.points, b.bend);
     duration = track.time;
-    const custom = "roll" in track,
-      count = custom ? Math.ceil(track.length * 2.45) : 260,
-      ties = custom ? Math.ceil(track.length / 1.05) : 100;
-    const pose = (u) => {
-      let p = track.curve.getPointAt(u),
-        d = track.curve.getTangentAt(u),
-        side = new V(d.z, 0, -d.x).normalize();
-      const bank = custom ? track.roll(u) : 0;
-      if (bank) side.applyAxisAngle(d, bank);
-      return { p, d, side, bank };
-    };
-    for (let side of [-1, 1]) {
-      let pts = Array.from({ length: custom ? count : 180 }, (_, i) => {
-        let q = pose(i / (custom ? count : 180));
-        return q.p.addScaledVector(q.side, 0.65 * side);
-      });
-      mesh(
-        g,
-        new T.TubeGeometry(
-          new T.CatmullRomCurve3(pts, true),
-          count,
-          0.125,
-          8,
-          true,
-        ),
-        coral,
-      );
-    }
-    mesh(
-      g,
-      new T.TubeGeometry(track.curve, count, 0.21, 8, true),
-      navy,
-      0,
-      -0.34,
-    );
-    for (let i = 0; i < ties; i++) {
-      let { p, d, bank } = pose(i / ties);
-      const tie = box(g, cream, p.x, p.y - 0.14, p.z, 1.7, 0.18, 0.22);
-      tie.lookAt(
-        p
-          .clone()
-          .add(d)
-          .add(new V(0, -0.14, 0)),
-      );
-      if (bank) tie.rotateZ(bank);
-      if (custom) {
-        const j = Math.floor(
-          track.curve.getUtoTmapping(i / ties, 0) * b.points.length,
-        );
-        const drive = b.points[j][4];
-        if (drive) {
-          const strip = box(
-            g,
-            drive === 1 ? gold : drive === 2 ? mint : navy,
-            p.x,
-            p.y - 0.04,
-            p.z,
-            0.24,
-            0.11,
-            0.74,
-          );
-          strip.lookAt(
-            p
-              .clone()
-              .add(d)
-              .add(new V(0, -0.04, 0)),
-          );
-          strip.rotateZ(bank);
-        }
-      }
-    }
-    const piers = custom
-      ? (b.piers ?? [])
-      : Array.from({ length: 20 }, (_, i) => ({ u: i / 20, base: 0 }));
-    for (const { u, base } of piers) {
-      const { p, d, side } = pose(u);
-      {
-        drum(
-          g,
-          mint,
-          p.x,
-          (p.y + base) / 2,
-          p.z,
-          0.19,
-          p.y - base - 0.25,
-          0.15,
-          10,
-        );
-        drum(g, cream, p.x, base + 0.39, p.z, 0.45, 0.5);
-        drum(g, 0xa9babb, p.x, p.y - 0.52, p.z, 0.245, 0.26);
-        drum(g, navy, p.x, base + 0.66, p.z, 0.34, 0.07, 0.34, 12);
-
-        for (const sign of [-1, 1]) {
-          const shoulder = p.clone().addScaledVector(side, 0.64 * sign);
-          bar(
-            g,
-            navy,
-            [p.x, p.y - 0.98, p.z],
-            [shoulder.x, p.y - 0.16, shoulder.z],
-            0.069,
-          );
-        }
-      }
-    }
+    const { pose, custom } = trackAssembly(g, b, track);
     pavilion(g);
     const axle = carrier(g),
       frame = new T.Object3D(),
