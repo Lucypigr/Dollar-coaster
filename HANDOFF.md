@@ -4,6 +4,10 @@
 
 工程 docs/evidence/v057 保留同檔 52、100、155 人比較及錄影。預設園 52 人起跑後 60 秒，入口較擠半側平均 15.19 → 6.11 人，往園內通過路口的不同遊客 89 → 95 人。三組長測達 155 人並正常閉園。仍有短暫近距離及個別遊客等待，廣場種子 7303 最長低位移 12.4 秒後恢復。npm test 147/147，正式建置與 ZIP 操作通過。舊有 v1、素材及省電預設保留。iPhone 與硬體 GPU 仍待驗收，費用 NT$0。
 
+[正式試玩](https://lucypigr.github.io/Dollar-coaster/) · [直式對照](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.7-compare.mp4) · [第一人稱](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.7-street.mp4) · [廣場](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.7-square.mp4)
+
+工程 [8f781a6](https://github.com/Lucypigr/Dollar-coaster/commit/8f781a6a842c0d5a0e2a6fd9303b32fca987ba32) [回歸通過](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51978067275)。[部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51978249619) 為 [77c11fd](https://github.com/Lucypigr/Dollar-coaster/commit/77c11fda06afba882d9fc4f63c8370b8d69a8e16)。[線上驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51978343611) 9877c2e 通過 HTTP 200、版本 0.5.7、27 個 SHA-256、Chrome 159 觸控開園、雙模式、親乘與五支 MP4 解碼，無頁面錯誤。另驗證 0.4.58 的 120 名遊客存讀及損壞資料保護。保留真機驗收與零星受阻案例。
+
 ## 2026-12-26 · 0.5.6 遊客的一天
 
 從 01e127f 接續。開園後拉近點選遊客看需求和想法。life.ts、sim.ts 整合個人效用評分、記憶、分時決策、快取路網、局部避讓、朋友、排隊及完成服務扣款。沿用既有角色與 Web Audio，在 crowd.ts、expressions.ts、main.ts 加入餐飲、社交、乘坐及暈眩反應。保留夢境樂園 v1、雙模式、180 m 擴建與事故。參考 Notion 需求記憶、Utility AI 與群體導航，沿用現成格網，沒有新增外部模型、API 或費用。
