@@ -477,3 +477,9 @@ npm test 133/133、建置、手機觸控模擬、舊檔、同鏡頭對照和售�
 [試玩](https://lucypigr.github.io/Dollar-coaster/) · [直接看 63 秒 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.6-life.mp4) · [工程 0371648](https://github.com/Lucypigr/Dollar-coaster/commit/0371648f269ba574006264a2f359fb688fa032c2) · [正式 cde1d92](https://github.com/Lucypigr/Dollar-coaster/commit/cde1d9287ed753e9b8a26410c810d1b4d9bd8144)
 
 [工程回歸](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51969174489)、[部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51969334643)、[正式站驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51969420452) 通過。驗證提交 1a520e8，HTTP 200、22 個檔案 SHA-256、Chrome 159 觸控開園、雙模式、親乘試車與九支 MP4 開始播放，無頁面錯誤。本階段結束。
+
+## 2026-12-27 · 0.5.7 步道與廣場人流
+
+由 art/stable 200ecf6 接續。同一份 0.5.6 存檔重現 52 人、零排隊仍排長列。開園看入口至第一個十字路口，拉近點遊客或點「漫遊」觀察。flow.ts、sim.ts、life.ts 依路寬、反向人流、排隊與擁擠決定路線，輪換入園位置、提前避讓、靠邊交談，受阻改道。spacing.ts 與 main.ts 使用模擬位置插值。步道編輯保護既有遊客到出口的通路。
+
+工程 docs/evidence/v057 保留同檔 52、100、155 人比較及錄影。預設園 52 人起跑後 60 秒，入口較擠半側平均 15.19 → 6.11 人，往園內通過路口的不同遊客 89 → 95 人。三組長測達 155 人並正常閉園。仍有短暫近距離及個別遊客等待，廣場種子 7303 最長低位移 12.4 秒後恢復。npm test 147/147，正式建置與 ZIP 操作通過。舊有 v1、素材及省電預設保留。iPhone 與硬體 GPU 仍待驗收，費用 NT$0。

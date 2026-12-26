@@ -1,0 +1,6 @@
+before park52 {'ms': 447.2, 'submit': 5, 'people': 52, 'calls': 37, 'triangles': 163043, 'error': 0}
+before park100 {'ms': 422.9, 'submit': 4.6, 'people': 100, 'calls': 37, 'triangles': 164231, 'error': 0}
+before park155 {'ms': 414.6, 'submit': 3.6, 'people': 155, 'calls': 38, 'triangles': 164471, 'error': 0}
+after park52 {'ms': 449.9, 'submit': 4.7, 'people': 52, 'calls': 37, 'triangles': 163043, 'error': 0}
+after park100 {'ms': 427.9, 'submit': 5.5, 'people': 100, 'calls': 37, 'triangles': 164231, 'error': 0}
+after park155 {'ms': 454.1, 'submit': 4.6, 'people': 155, 'calls': 38, 'triangles': 164471, 'error': 0}

@@ -70,3 +70,7 @@ art.ts 為 ART_0456.sha256 唯一預期差異，保留 47b0745 作為原始程�
 ### 0.5.6 · 角色動作增量
 
 回復點 art/stable 01e127f。以 docs/evidence/v056/frames 同存檔同鏡頭及 movies 近景為對照。歷史 ART_0456 驗證列出的八個差異中，本版僅改 crowd.ts，增加共用幾何的道具、上身與手勢。art、grove、lantern、meadow、range、transfer、verge 均沿用 0.5.5。場景、烘焙貼圖、主渲染解析度及省電模式未改。保留原清單，這批錄影僅為 Chromium 行動模擬。
+
+### 0.5.7 · 步行座標
+
+從 200ecf6 接續。原始 ART_0456 清單的歷史八個差異不變，本次另有 spacing.ts 的位置插值變動。開園前尚未建立身份的舊存檔保留顯示相容。運行中的人群依權威座標顯示，沒有畫面避讓偏移。角色模型、材質、GI 貼圖、GLB、HDR、攝影機及顯示品質不變。前後對照見 docs/evidence/v057/compare.mp4。保留 0.4.56 的歷史驗收，不外推到本版 iPhone。

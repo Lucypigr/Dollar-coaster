@@ -1,0 +1,42 @@
+[
+ {
+  "ms": 440.3999999985099,
+  "submit": 3.600000001490116,
+  "people": 155,
+  "calls": 38,
+  "triangles": 164471,
+  "error": 0
+ },
+ {
+  "ms": 460,
+  "submit": 4.600000001490116,
+  "people": 155,
+  "calls": 38,
+  "triangles": 164471,
+  "error": 0
+ },
+ {
+  "ms": 414.6000000014901,
+  "submit": 3.7999999970197678,
+  "people": 155,
+  "calls": 38,
+  "triangles": 164471,
+  "error": 0
+ },
+ {
+  "ms": 405.1000000014901,
+  "submit": 3.5,
+  "people": 155,
+  "calls": 38,
+  "triangles": 164471,
+  "error": 0
+ },
+ {
+  "ms": 409.20000000298023,
+  "submit": 3.5,
+  "people": 155,
+  "calls": 38,
+  "triangles": 164471,
+  "error": 0
+ }
+]

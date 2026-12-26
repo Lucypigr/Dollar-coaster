@@ -391,6 +391,23 @@ export function roads(s: Park) {
     return paths;
   }
   let reach = find();
+  const surface = new Set<number>(),
+    links = new Map<Building, Building[]>();
+  for (const path of reach.values()) {
+    const a = path.at(-1);
+    surface.add((a.x / 4) * 1024 + a.z / 4);
+    links.set(
+      a,
+      [
+        [4, 0],
+        [-4, 0],
+        [0, 4],
+        [0, -4],
+      ]
+        .map(([x, z]) => tiles.get(key(a.x + x, a.z + z)))
+        .filter(Boolean),
+    );
+  }
   function connected(b, exit = false) {
     const [x, z] = port(b, exit);
     return reach.has(key(x, z));
@@ -402,6 +419,8 @@ export function roads(s: Park) {
     get searches() {
       return searches;
     },
+    surface,
+    links,
     stops: Array.from(reach.values(), (path) => path.at(-1)),
     reach,
     find,
@@ -691,7 +710,12 @@ export function ridePhase(b: Building, acc = 0) {
   if (b.clock) return runningTime(b, acc);
   return b.test ? Math.min(b.cycle, Math.max(0, b.cycle - b.test + acc)) : 0;
 }
-export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
+export function step(
+  s: Park,
+  net: ReturnType<typeof roads>,
+  dt = 0.2,
+  observer?: { x: number; z: number },
+) {
   s.nextGuest ??= 1;
   s.time += dt;
   const people = s.people,
@@ -702,11 +726,14 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
     Math.random() < dt * 1.6 * ((s.reputation ?? 100) / 100) &&
     shops.some((b) => net.linked(b) && b.ready)
   ) {
-    const lane = [-1.28, -0.61, 0.1, 0.84, 1.5].find((x) =>
-      people.every(
-        (q) => q.state === "ride" || Math.hypot(q.x - x, q.z - 49.32) > 0.66,
-      ),
-    );
+    const slots = [-1.48, -0.74, 0, 0.74, 1.48];
+    const lane = slots
+      .map((_, i) => slots[(s.nextGuest * 3 + i) % 5])
+      .find((x) =>
+        people.every(
+          (q) => q.state === "ride" || Math.hypot(q.x - x, q.z - 49.32) > 0.66,
+        ),
+      );
     if (lane != null)
       people.push({
         outfit: Math.floor(Math.random() * 5),
@@ -722,7 +749,7 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
         wait: 0,
         last: 0,
         visits: 0,
-        lane: Math.random() * 2 - 1,
+        lane: -lane / 1.53 + (Math.random() - 0.5) * 0.06,
       });
   }
   let workers = s.staff,
@@ -805,5 +832,5 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
   }
   s.cash -= expense;
   s.cost += expense;
-  live(s, net, shops, dt);
+  live(s, net, shops, dt, observer);
 }

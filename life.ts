@@ -1,5 +1,7 @@
+import { gates } from "./options.ts";
 // Individual needs use simulation seconds. Decisions happen on arrival, an urgent
 // interruption or an expired plan. No render-frame or network dependencies.
+import { pavement, plan, shoulder, steer } from "./flow.ts";
 import { key, port, types, roads, type Building, type Park } from "./sim.ts";
 import { profile, freeTrack, review } from "./flight.ts";
 import { passenger } from "./station.ts";
@@ -138,7 +140,10 @@ export function rank(p: any, b: Building, n: number, distance: number) {
       p.sick * (0.6 + excitement * 0.013);
   }
   return (
-    value - price - minutes * (p.style === 2 ? 0.76 : 0.52) - distance * 0.16
+    value -
+    price * (0.72 + (p.uid % 11) * 0.05) -
+    minutes * (p.style === 2 ? 0.76 : 0.52) -
+    distance * 0.16
   );
 }
 function turn(p: any, angle: number, dt: number) {
@@ -156,11 +161,12 @@ function cancel(p: any) {
 }
 function line(b: Building, i: number) {
   const [x, z] = port(b),
-    side = ((i % 3) - 1) * 0.7 - 0.47,
-    forward = -1.35 + Math.floor(i / 3) * 0.72;
+    a = b.a + (freeTrack(b) && b.gates ? gates[b.gates[0]].a : 0),
+    side = ((i % 4) - 1.5) * 0.81,
+    forward = -1.44 + Math.floor(i / 4) * 0.8;
   return [
-    x + side * Math.cos(b.a) + forward * Math.sin(b.a),
-    z + forward * Math.cos(b.a) - side * Math.sin(b.a),
+    x + side * Math.cos(a) + forward * Math.sin(a),
+    z + forward * Math.cos(a) - side * Math.sin(a),
   ];
 }
 function tickNeeds(p: any, b: Building, s: Park, dt: number) {
@@ -199,19 +205,34 @@ function tickNeeds(p: any, b: Building, s: Park, dt: number) {
   }
 }
 const hash = (x: number, z: number) =>
-  Math.floor(x / 1.6) * 1024 + Math.floor(z / 1.6);
-export function live(s: Park, net: Net, shops: Building[], dt: number) {
+  Math.floor(x / 3.2) * 1024 + Math.floor(z / 3.2);
+export function live(
+  s: Park,
+  net: Net,
+  shops: Building[],
+  dt: number,
+  observer?: { x: number; z: number },
+) {
   const people = s.people,
     byId = new Map(shops.map((b) => [b.id, b])),
     group = new Map(),
     bins = new Map<number, any[]>(),
     counts = new Map<number, number>(),
     order = new Map(),
+    arriving = new Map<number, number>(),
     friends = new Map();
+  const load = new Map<Building, number>();
+  const currents = new Map<Building, { x: number; z: number }>();
   const paths = net.reach;
   const open = shops.filter(
     (o) => net.linked(o) && o.ready && !o.fix && o.age < 180,
   );
+  const shoulders = new Map<Building, number[]>();
+  for (const o of open) {
+    const [x, z] = port(o),
+      a = o.a + (freeTrack(o) && o.gates ? gates[o.gates[0]].a : 0);
+    shoulders.set(paths.get(key(x, z))?.at(-1), [Math.sin(a), Math.cos(a)]);
+  }
   const available = new Set(open);
   for (const p of people) {
     identity(s, p);
@@ -229,6 +250,23 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
       q.push(p);
       group.set(p.target, q);
     }
+    const tile = paths.get(key(p.x, p.z))?.at(-1);
+    if (tile) load.set(tile, (load.get(tile) || 0) + 1);
+    if (tile && p.state === "walk" && !p.pause) {
+      const sum = currents.get(tile) ?? { x: 0, z: 0 };
+      sum.x += p.vx || 0;
+      sum.z += p.vz || 0;
+      currents.set(tile, sum);
+    }
+    if (!p.flow) {
+      if (p.state === "walk" && p.path?.length) {
+        const [x, z] = p.target && b ? port(b) : p.path.at(-1);
+        const path = plan(net, p, [x, z], load, currents, shoulders);
+        if (path) p.path = path;
+        else cancel(p);
+      }
+      p.flow = 1;
+    }
     const h = hash(p.x, p.z),
       bucket = bins.get(h) ?? [];
     bucket.push(p);
@@ -241,13 +279,7 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
   const destinations = net.stops;
   // Local, road-constrained separation. The next tick uses the corrected feet.
   function shift(p: any, x: number, z: number) {
-    if (
-      paths.has(key(x, z)) &&
-      paths.has(key(x + 0.23, z)) &&
-      paths.has(key(x - 0.23, z)) &&
-      paths.has(key(x, z + 0.23)) &&
-      paths.has(key(x, z - 0.23))
-    ) {
+    if (pavement(net, x, z)) {
       p.x = x;
       p.z = z;
     }
@@ -265,6 +297,7 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
     if (p.exited === s.time) continue;
     const friend = friends.get(p.friend);
     if (p.pause > 0) {
+      p.progressAt = undefined;
       p.pause = Math.max(0, p.pause - dt);
       if (p.action === "talk" && friend)
         turn(p, Math.atan2(friend.x - p.x, friend.z - p.z), dt);
@@ -285,7 +318,7 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
     if (p.state === "choose") {
       const start = paths.get(key(p.x, p.z))?.at(-1);
       if (!start) {
-        // The road may have been removed under this guest. Recover at its closest boundary.
+        // Legacy saves only. New road edits preserve a route under every visitor. Recover at its closest boundary.
         let nearest,
           dist = Infinity;
         for (const tile of destinations) {
@@ -320,13 +353,20 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
           const n = counts.get(o.id) || 0;
           if (
             o.price > p.money ||
-            n >= Math.min(15, types[o.k][4] + 5) ||
+            n >= Math.min(12, types[o.k][4] + 5) ||
             (o.id === p.avoid && p.cool > 0) ||
             (o.id === p.last && shops.length > 1 && (p.memory[o.id] ?? 0) < 6)
           )
             continue;
           const score =
-            rank(p, o, n, Math.hypot(p.x - o.x, p.z - o.z)) +
+            rank(p, o, n, Math.hypot(p.x - o.x, p.z - o.z)) -
+            Math.max(
+              0,
+              (load.get(
+                paths.get(key(...(port(o) as [number, number])))?.at(-1),
+              ) || 0) - 4,
+            ) *
+              1.8 +
             Math.random() * 9 +
             (friend?.target === o.id && friend.state !== "ride" ? 12 : 0);
           if (score > best) {
@@ -347,7 +387,13 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
         ) {
           const choices = destinations.filter((t) => {
             const d = Math.hypot(p.x - t.x, p.z - t.z);
-            return d >= 8 && d < 26 && t.z !== 48;
+            return (
+              d >= 8 &&
+              d < 26 &&
+              t.z !== 48 &&
+              net.links.get(t).length < 3 &&
+              (load.get(t) || 0) < 3
+            );
           });
           if (choices.length) {
             const spot =
@@ -380,25 +426,12 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
           : p.stroll
             ? "去那邊看看。"
             : "今天先回家吧。";
-      const route = net.find(p.x, p.z).get(key(dest[0], dest[1]));
+      const route = plan(net, p, dest, load, currents, shoulders);
       if (!route) {
         p.state = "out";
         continue;
       }
-      const lane = 0.38 + Math.abs(p.lane) * 0.93;
-      p.path = route.map((t, i) => {
-        const next = route[i + 1] ?? t,
-          prev = route[i - 1] ?? t;
-        return [
-          t.x + Math.sign(next.z - prev.z) * lane,
-          t.z - Math.sign(next.x - prev.x) * lane,
-        ];
-      });
-      if (
-        route.length > 1 &&
-        Math.hypot(p.path[0][0] - p.x, p.path[0][1] - p.z) < 1.3
-      )
-        p.path.shift();
+      p.path = route;
       p.state = "walk";
       p.wait = 0;
     }
@@ -413,7 +446,7 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
       }
       if (
         p.wait > 32 + p.tolerance * 0.6 ||
-        index >= 15 ||
+        index >= 8 ||
         (p.bladder > 95 && b.k !== 8 && p.wait > 12)
       ) {
         p.avoid = p.target;
@@ -429,12 +462,15 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
         cancel(p);
         continue;
       }
-      if (p.cool === 0 && s.open && (p.stroll || b) && p.z < 41) {
+      if (p.cool === 0 && s.open && (p.stroll || b) && shoulder(net, p)) {
         nearby(p, (q) => {
           if (
             p.pause ||
             q.pause ||
             q.state !== "walk" ||
+            !shoulder(net, q) ||
+            (p.friend && p.friend !== q.uid && friends.has(p.friend)) ||
+            (q.friend && q.friend !== p.uid && friends.has(q.friend)) ||
             q.cool > 0 ||
             p.uid > q.uid ||
             p.sick > 20 ||
@@ -461,10 +497,29 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
         if (p.pause) continue;
       }
     } else continue;
+    if (p.state === "walk") {
+      while (p.path.length > 1) {
+        const dx = goal[0] - p.x,
+          dz = goal[1] - p.z;
+        const [nx, nz] = p.path[1];
+        if (
+          Math.hypot(dx, dz) > 0.85 &&
+          (dx * (nx - goal[0]) + dz * (nz - goal[1]) > 0 ||
+            !pavement(net, (nx + p.x) / 2, (nz + p.z) / 2))
+        )
+          break;
+        p.path.shift();
+        goal = p.path[0];
+      }
+    }
     const dx = goal[0] - p.x,
       dz = goal[1] - p.z,
       d = Math.hypot(dx, dz);
-    if (d < 0.42 && p.state === "walk") {
+    if (
+      d < (p.target ? 1.02 : 0.54) &&
+      p.state === "walk" &&
+      p.path.length === 1
+    ) {
       p.path.shift();
       if (!p.path.length) {
         if (p.stroll) {
@@ -473,6 +528,17 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
           p.stroll = false;
           sayTo(p, "這裡風景真好！", "look", p.pause);
         } else if (p.target) {
+          const waiting =
+            (group.get(p.target)?.length || 0) + (arriving.get(p.target) || 0);
+          if (waiting >= 8) {
+            p.avoid = p.target;
+            p.cool = 16;
+            cancel(p);
+            sayTo(p, "這裡好擠，先去別處吧。", "sigh");
+            continue;
+          }
+          arriving.set(p.target, (arriving.get(p.target) || 0) + 1);
+          p.progressAt = undefined;
           p.state = "queue";
           p.wait = 0;
           p.grumbled = false;
@@ -492,84 +558,72 @@ export function live(s: Park, net: Net, shops: Building[], dt: number) {
     const stride = Math.min(speed * dt, d),
       ux = dx / (d || 1),
       uz = dz / (d || 1);
-    let vx = ux * stride,
-      vz = uz * stride;
+    const near = [];
+    if (observer && (observer.x - p.x) ** 2 + (observer.z - p.z) ** 2 < 10.24)
+      near.push(observer);
     nearby(p, (q) => {
-      const rx = p.x - q.x,
-        rz = p.z - q.z,
-        sep = Math.hypot(rx, rz);
-      if (sep > 1.45) return;
-      if (sep < 0.69) {
-        const push = Math.min(
-          0.25,
-          (0.7 - sep) * (q.state === "queue" ? 0.82 : 0.55),
-        );
-        vx += push * (sep ? rx / sep : p.uid > q.uid ? 1 : -1);
-        vz += push * (sep ? rz / sep : 0);
-      }
-      if (
-        p.state === "walk" &&
-        ux * rx + uz * rz < 0 &&
-        Math.abs(ux * rz - uz * rx) < 0.56
-      ) {
-        const yieldTo = q.state !== "walk" || p.uid > q.uid;
-        vx += uz * 0.105 - ux * (yieldTo ? 0.12 : 0.04);
-        vz -= ux * 0.105 + uz * (yieldTo ? 0.12 : 0.04);
-      }
+      if ((p.x - q.x) ** 2 + (p.z - q.z) ** 2 < 10.24) near.push(q);
     });
-    const scale = Math.min(1, (speed * dt) / (Math.hypot(vx, vz) || 1));
-    vx *= scale;
-    vz *= scale;
-    const x = p.x + vx,
-      z = p.z + vz;
-    const inside = (x: number, z: number) => paths.has(key(x, z));
-    if (
-      inside(x, z) &&
-      inside(x + 0.23, z) &&
-      inside(x - 0.23, z) &&
-      inside(x, z + 0.23) &&
-      inside(x, z - 0.23)
-    ) {
-      p.x = x;
-      p.z = z;
-    } else if (inside(p.x + ux * stride, p.z + uz * stride)) {
-      p.x += ux * stride;
-      p.z += uz * stride;
-    }
-    if (p.state === "queue") turn(p, b.a + Math.PI, dt);
+    const [vx, vz] = steer(net, p, near, ux, uz, stride, dt);
+    p.vx = vx;
+    p.vz = vz;
+    p.x += vx;
+    p.z += vz;
+    if (p.state === "queue")
+      turn(
+        p,
+        b.a + Math.PI + (freeTrack(b) && b.gates ? gates[b.gates[0]].a : 0),
+        dt,
+      );
     else {
-      turn(p, Math.atan2(vx, vz), dt);
+      if (vx * vx + vz * vz > 0.001) turn(p, Math.atan2(vx, vz), dt * 0.52);
       p.stalled =
         Math.hypot(goal[0] - p.x, goal[1] - p.z) > d - 0.03
           ? (p.stalled ?? 0) + dt
           : 0;
-      if (p.stalled > 2) {
-        p.lane = -p.lane * 0.63;
+      // A crowd can push a pedestrian back after steering. Check net progress
+      // across completed ticks too, including oscillation around a junction.
+      if (
+        p.progressAt == null ||
+        Math.hypot(p.x - p.progressX, p.z - p.progressZ) > 0.85
+      ) {
+        p.progressAt = s.time;
+        p.progressX = p.x;
+        p.progressZ = p.z;
+      }
+      if (p.stalled > 2 || s.time - p.progressAt > 2.6) {
+        p.progressAt = undefined;
+        p.lane = p.lane > 0 ? -0.83 : 0.83;
+        if (p.target && p.path.length < 3) {
+          p.avoid = p.target;
+          p.cool = 8;
+        }
         cancel(p);
       }
     }
   }
-  for (const p of people)
-    if (p.state === "walk" || p.state === "queue") {
-      nearby(p, (q) => {
-        if (
-          q.uid >= p.uid ||
-          q.state === "out" ||
-          p.exited === s.time ||
-          q.exited === s.time
-        )
-          return;
-        const dx = p.x - q.x,
-          dz = p.z - q.z,
-          d2 = dx * dx + dz * dz;
-        if (d2 >= 0.61 ** 2) return;
-        const d = Math.sqrt(d2),
-          push = Math.min(0.18, (0.62 - d) * 0.5),
-          x = d ? (push * dx) / d : push,
-          z = d ? (push * dz) / d : 0;
-        shift(p, p.x + x, p.z + z);
-        shift(q, q.x - x, q.z - z);
-      });
-    }
+  for (let pass = 0; pass < 2; pass++)
+    for (const p of people)
+      if (p.state === "walk" || p.state === "queue") {
+        nearby(p, (q) => {
+          if (
+            q.uid >= p.uid ||
+            q.state === "out" ||
+            p.exited === s.time ||
+            q.exited === s.time
+          )
+            return;
+          const dx = p.x - q.x,
+            dz = p.z - q.z,
+            d2 = dx * dx + dz * dz;
+          if (d2 >= 0.72 ** 2) return;
+          const d = Math.sqrt(d2),
+            push = Math.min(0.18, (0.73 - d) * 0.5),
+            x = d ? (push * dx) / d : push,
+            z = d ? (push * dz) / d : 0;
+          shift(p, p.x + x, p.z + z);
+          shift(q, q.x - x, q.z - z);
+        });
+      }
   s.people = people.filter((p) => p.state !== "out");
 }

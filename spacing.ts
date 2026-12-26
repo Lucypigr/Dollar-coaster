@@ -5,6 +5,29 @@ type Foot = Point & { time: number; tile: Building; alongZ?: boolean };
 // Visual feet follow the simulated route. Never feed corrections back into
 // ticketing, save coordinates or the tile the pathfinder starts from.
 export function createSpacing() {
+  // Live guests interpolate two confirmed physics ticks. No visual repulsion,
+  // projection toward the next waypoint or correction against the camera.
+  const previousTick = new WeakMap<object, Point & { time: number }>();
+  function remember(park: Park) {
+    for (const p of park.people) {
+      if (p.state === "ride") {
+        previousTick.delete(p);
+        continue;
+      }
+      const from = previousTick.get(p) ?? { x: 0, z: 0, time: 0 };
+      from.x = p.x;
+      from.z = p.z;
+      from.time = park.time;
+      previousTick.set(p, from);
+    }
+  }
+  function sample(p: Point, acc: number, time: number): Point {
+    const a = previousTick.get(p);
+    if (!a || Math.abs(time - a.time - 0.2) > 0.00001 || acc >= 0.2) return p;
+    const f = acc / 0.2;
+    return { x: a.x + (p.x - a.x) * f, z: a.z + (p.z - a.z) * f };
+  }
+  // Compatibility for uninitialised legacy snapshots only.
   const last = new WeakMap<object, Foot>();
   const active: Foot[] = [];
   const cells = new Map<number, Foot[]>();
@@ -22,7 +45,7 @@ export function createSpacing() {
     const time = park.time + acc;
     let moving = false;
     for (const p of park.people) {
-      if (p.state !== "walk" || !p.path?.length) {
+      if (p.uid || p.state !== "walk" || !p.path?.length) {
         last.delete(p);
         continue;
       }
@@ -134,5 +157,5 @@ export function createSpacing() {
       if (!changed) break;
     }
   }
-  return { update, leave, at: (p: object) => last.get(p) };
+  return { remember, sample, update, leave, at: (p: object) => last.get(p) };
 }

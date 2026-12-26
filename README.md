@@ -1,5 +1,11 @@
 # Dollar-coaster
 
+## 0.5.7 人群通行
+
+[正式試玩](https://lucypigr.github.io/Dollar-coaster/) · [手機直式 MP4 對照](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.7-compare.mp4) · [人流驗收](docs/evidence/v057/README.md)
+
+開園後看入口到第一個十字路口。拉近可點選遊客，選「漫遊」可從地面看雙向通行。
+
 ## 0.5.6 遊客的一天
 
 開園後拉近鏡頭點遊客，看他打算去哪裡。排隊、聊天、買點心、上洗手間、坐下休息和下車反應會隨需求改變。[直接看 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.6-life.mp4) · [驗收紀錄](docs/evidence/v056/README.md)

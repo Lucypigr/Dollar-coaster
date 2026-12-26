@@ -1544,3 +1544,7 @@ Chromium 156 SwiftShader、844×390。120 名遊客示範存檔等到列車靠�
 ### 0.5.6
 
 核對 docs/evidence/v056，重跑 npm test、npm run build、tools/day-play.py、tools/incident-play.py、tools/flight-package.py、tools/flight-v1-import.py。先以相同舊存檔跑 tools/people-cost.mjs，再用 tools/people-frames.py 比對同鏡頭。分開記錄模擬 CPU、繪製提交、同步讀回、硬體 GPU 與真機。保留入口峰值、低位移與重疊的反例。
+
+### 0.5.7
+
+以 200ecf6 的 52、100、155 人存檔驗證新舊程式。tools/flow-window.mjs 記錄 60 秒通過量與成對距離，tools/flow-long.mjs 檢查長時間滯留與閉園，tools/people-frames.py 的 --flow 模式量測相同畫面。保留 docs/evidence/v057 的原始樣本、錄影與低位移反例。三組長測、完整 npm test 和正常玩家 ZIP 操作均需另看結果。

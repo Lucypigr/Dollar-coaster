@@ -70,8 +70,8 @@ export function scene(name) {
     }
   } else if (name === "chat") {
     put(7, 12, 32);
-    const a = person(-1, 36, 1),
-      b = person(0.32, 36, 4);
+    const a = person(-5, 37.4, 1),
+      b = person(-3.68, 37.4, 4);
     a.hunger = b.hunger = 93;
   } else person(0, 40, 2);
   for (const o of s.items) assert.equal(conflict(s, o), "", name + " " + o.k);

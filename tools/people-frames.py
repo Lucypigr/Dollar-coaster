@@ -1,8 +1,9 @@
-"""Compare the same 0.5.5 saves at a stationary camera, including dynamic crowd submission."""
+"""Compare matching saves at a stationary camera, including dynamic crowd submission."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json,sys,statistics
 source,out=map(Path,sys.argv[1:3])
+flow="--flow" in sys.argv
 out.mkdir(exist_ok=True,parents=True)
 probe="""
 window.sceneForCost=(s,d)=>{
@@ -10,8 +11,10 @@ window.sceneForCost=(s,d)=>{
  let seed=830
  const random=Math.random
  Math.random=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32
- for(let i=0;i<55;i++)step(park,net)
+ if(d===29){Math.random=()=>.99;step(park,net)}
+ else for(let i=0;i<55;i++)step(park,net)
  Math.random=random;speed=0;acc=0;dist=d;yaw=-.32;pitch=.61;focus.set(0,0,0)
+ if(d===29){yaw=0;pitch=1.31;focus.z=30}
 }
 window.drawCost=()=>{
  const start=performance.now()
@@ -32,12 +35,12 @@ with sync_playwright() as pw:
   page.route('**/main.ts*',patch)
   page.goto(url,wait_until='networkidle')
   page.wait_for_function('window.drawCost && debugPark().stone.lightMap.image?.width===1024')
-  for name in ['demo','big']:
+  for name in (['park52','park100','park155'] if flow else ['demo','big']):
    s=json.loads((source/(name+'.json')).read_text())
    if name=='big':s=s[0]
-   page.evaluate('([s,d])=>sceneForCost(s,d)',[json.dumps(s),190 if name=='big' else 104])
+   page.evaluate('([s,d])=>sceneForCost(s,d)',[json.dumps(s),29 if flow else 190 if name=='big' else 104])
    rows=[page.evaluate('drawCost()') for _ in range(7)][2:]
-   assert all(not r["error"] and r["people"]>=100 for r in rows)
+   assert all(not r["error"] and (r["people"]==len(s["people"]) if flow else r["people"]>=100) for r in rows)
    print(version,name,{k:round(statistics.median(r[k] for r in rows),2) for k in rows[0]})
    page.screenshot(path=out/(version+'-'+name+'.jpg'))
    (out/(version+'-'+name+'.json')).write_text(json.dumps(rows,indent=1)+'\n')

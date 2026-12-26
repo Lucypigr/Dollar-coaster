@@ -1763,6 +1763,18 @@ function buildPanel() {
     }
   }
 }
+// Reject only edits that would take away occupied ground or isolate a live exit.
+function strandsVisitors(tile: Building, replacement?: Building) {
+  if (tile.k || !park.people.length) return false;
+  const items = park.items.filter((o) => o !== tile);
+  if (replacement) items.push(replacement);
+  const after = roads({ ...park, items });
+  return park.people.some((p) => {
+    if (p.state !== "ride") return !after.reach.has(key(p.x, p.z));
+    const ride = items.find((o) => o.id === p.target);
+    return ride && !after.connected(ride, true);
+  });
+}
 function commit() {
   if (
     draft.id &&
@@ -1772,6 +1784,8 @@ function commit() {
   if (invalid()) return say(invalid());
   const b = draft;
   const oldRide = park.items.find((o) => o.id === b.id);
+  if (oldRide && strandsVisitors(oldRide, b))
+    return say("請先保留遊客通往出口的步道");
   if (freeTrack(b)) {
     configure(park, b);
     b.tested = b.accepted = b.pending = false;
@@ -1806,7 +1820,15 @@ function commit() {
   } else inspect(b);
 }
 function reroute() {
-  for (let p of park.people) if (p.state !== "ride") p.state = "choose";
+  for (const p of park.people) {
+    if (p.state === "walk") p.flow = 0;
+    if (
+      p.target &&
+      p.state !== "ride" &&
+      !park.items.some((b) => b.id === p.target)
+    )
+      p.state = "choose";
+  }
 }
 function inspect(b) {
   reset();
@@ -1947,6 +1969,7 @@ function inspect(b) {
       }),
       button("拆除", () => {
         if (b.clock || b.test) return say("請等待本輪結束");
+        if (strandsVisitors(b)) return say("請先保留遊客通往出口的步道");
         snapshot();
         park.items = park.items.filter((o) => o !== b);
         reroute();
@@ -2319,7 +2342,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.5.6",
+    "夢境樂園 · 0.5.7",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -2893,7 +2916,8 @@ function frame(now) {
   last = now;
   acc += dt * speed;
   while (acc >= 0.2) {
-    step(park, net);
+    spacing.remember(park);
+    step(park, net, 0.2, mode === "漫遊" ? pos : undefined);
     acc -= 0.2;
   }
 
@@ -3066,9 +3090,13 @@ function frame(now) {
         queuePosition(dummy.position, b, j);
         dummy.rotation.y = b.a + Math.PI;
       }
-    } else if (p.state === "walk" && p.path?.length) {
+    } else if (!p.flow && p.state === "walk" && p.path?.length) {
       const feet = spacing.at(p);
       if (feet) dummy.position.set(feet.x, 0.11, feet.z);
+    }
+    if (p.flow && (p.state === "walk" || p.state === "queue")) {
+      const feet = spacing.sample(p, speed ? acc : 0.2, park.time);
+      dummy.position.set(feet.x, 0.11, feet.z);
     }
     if (p.pause && p.state === "walk") pose = "choose";
     if (!draft && !terrain) guests.draw(p, dummy, cam, sound && speed > 0);
@@ -3116,7 +3144,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.5.6",
+        version: "0.5.7",
         width: canvas.width,
         height: canvas.height,
         quality: low
