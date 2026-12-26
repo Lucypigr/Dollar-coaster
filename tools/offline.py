@@ -13,7 +13,7 @@ for name, mime in [('gi.png','image/png'), ('arc.glb','model/gltf-binary'),
     assert js.count('./'+name)==1
     encoded = base64.b64encode((root/name).read_bytes()).decode()
     js = js.replace('./'+name, 'data:'+mime+';base64,'+encoded)
-license_text = (root/'THREE-LICENSE.txt').read_text()
+license_text = (root/'THREE-LICENSE.txt').read_text() + (root/'RAPIER-LICENSE.txt').read_text()
 html = re.sub('<script type="module".*?</script>',lambda m:'<!--'+license_text+'--><script type="module">'+js.replace('</script','<\\/script')+'</script>',html)
 html = re.sub('<link rel="stylesheet".*?>',lambda m:'<style>'+css+'</style>',html)
 Path(sys.argv[1]).write_text(html)

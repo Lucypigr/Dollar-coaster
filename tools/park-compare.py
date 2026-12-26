@@ -59,7 +59,7 @@ with sync_playwright() as pw:
    for i in range(8):
     row=page.evaluate("shot=>drawBatch('live',[-.32,.61,104,0],shot)",i==7)
     assert row['guests']>=100 and not row['error'] and not errors,errors
-    assert row["event"]==("急停" if name=="incident" else None)
+    assert row["event"]==("脫軌" if name=="incident" else None)
     png=row.pop("png")
     if png:(out/(name+".png")).write_bytes(base64.b64decode(png))
     if i>=3:rows.append(row)

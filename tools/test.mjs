@@ -3537,3 +3537,4 @@ import "./flight-test.mjs";
 import "./risk-test.mjs";
 import "./pieces-test.mjs";
 import "./construction-test.mjs";
+import "./physics-test.mjs";

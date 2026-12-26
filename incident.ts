@@ -1,32 +1,6 @@
 import * as T from "three";
 import type { Building, Incident } from "./sim.ts";
 
-// A constrained skid in the train's local frame. The axle mounts and shells share it.
-export function upset(e: Incident, car: number, height: number, acc = 0) {
-  const t = Math.max(0, e.elapsed + acc - car * 0.095);
-  const pulse = Math.sin(Math.min(Math.PI, t * 6)) * Math.exp(-2 * t);
-  const skid = e.kind === "脫軌",
-    impact = skid || e.kind === "撞擊";
-  const force = Math.min(1, 0.24 + e.speed / 24) * (1 - 0.18 * car);
-  const slide = 1 - Math.exp(-t * 3.7);
-  const bounce = Math.max(0, t * (3.7 - 5.5 * t));
-  return {
-    x: skid ? force * slide * 2.25 : impact ? 0.42 * slide * force : 0,
-    y: skid
-      ? bounce * force -
-        Math.min(1.15, Math.max(0, height - 1.25)) *
-          T.MathUtils.smoothstep(t, 0.42, 1.1)
-      : 0,
-    z: impact
-      ? force * (slide * 0.9 + pulse * 0.32)
-      : e.kind === "失速"
-        ? -0.05 * pulse
-        : 0.14 * pulse,
-    roll: force * (skid ? -0.96 * slide : impact ? 0.28 * slide : 0.06 * pulse),
-    pitch: force * pulse * (impact ? 0.43 : 0.13),
-    yaw: force * slide * (skid ? 0.52 : impact ? -0.2 : 0),
-  };
-}
 export function alarmFX(scene: T.Scene) {
   const sparks = new T.InstancedMesh(
     new T.OctahedronGeometry(0.075),
@@ -66,15 +40,17 @@ export function alarmFX(scene: T.Scene) {
     },
     show(b: Building, seat: T.Object3D, acc: number, audio: boolean) {
       const e = b.incident;
+      if (e.hit == null) return;
+      const elapsed = e.elapsed + acc - e.hit;
       if (!heard.has(e)) {
         heard.add(e);
-        if (audio && e.elapsed < 0.5) impact(e);
+        if (audio && elapsed < 0.5) impact(e);
       }
-      if (e.kind === "失速" || e.elapsed > 1.35) return;
+      if (e.kind === "失速" || elapsed > 1.35) return;
       seat.getWorldPosition(anchor);
       anchor.y -= 1.3;
       for (let i = 0; i < 36 && sparks.count < 72; i++) {
-        const t = e.elapsed + acc - (i % 6) * 0.08;
+        const t = elapsed - (i % 6) * 0.08;
         if (t < 0 || t > 0.82) continue;
         const r = t * (1.4 + e.speed * 0.12) * (1 + (i % 3) * 0.23);
         pivot.position.copy(anchor);

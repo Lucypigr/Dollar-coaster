@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const s = JSON.parse(readFileSync(0, "utf8")),
   b = s.items.find((o) => o.k === 1);
 b.points = design(0);
-b.points[3][4] = 2;
+b.points[4][1] = 15;
 configure(s, b);
 b.cycle = profile(b.points).time;
 b.tested = true;
@@ -23,7 +23,7 @@ Math.random = () => {
   return seed / 4294967296;
 };
 const net = roads(s);
-if (board(s, net, b) || !b.batch || !b.pending) throw Error("fixture dispatch");
+if (board(s, net, b) || !b.batch || !b.clock) throw Error("fixture dispatch");
 let prev;
 for (let i = 0; i < 400; i++) {
   const snapshot = JSON.stringify(s);

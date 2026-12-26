@@ -1,4 +1,11 @@
 import {
+  guide,
+  integrate,
+  invalidate,
+  result,
+  type BodyPose,
+} from "./dynamics.ts";
+import {
   validNodes,
   freeTrack,
   profile,
@@ -199,6 +206,9 @@ export function make(k, x, z, a = 0) {
     tested: false,
     accepted: false,
     pending: false,
+    strain: 0,
+    peakLoad: 0,
+    trialReport: "",
     piers: undefined as Pier[],
     reactions: 0,
     sentiment: 0,
@@ -272,6 +282,7 @@ export function conflict(s: Park, b: Building, loading = false) {
     if (!validNodes(b.points)) return "請閉合軌道並檢查節點";
     const f = profile(b.points);
     if (f.error) return f.error;
+    invalidate(b);
     const layout = survey(s, b, types);
     if (layout.error) return layout.error;
     if (!b.id && !s.free && s.cash < quote(b)) return "預算不足";
@@ -354,6 +365,14 @@ export function queueFor(s: Park, b: Building) {
 // A player can take the front-seat view of a running cycle or initiate a
 // departure. Only simulated customers pay, once, at the actual departure.
 export type Incident = {
+  reason?: string;
+  frames?: BodyPose[][];
+  loads?: number[];
+  hit?: number;
+  stopped?: number;
+  rollback?: number;
+  reverse?: number;
+  settled?: boolean;
   kind: Hazard["kind"];
   index: number;
   time: number;
@@ -365,6 +384,7 @@ export type Incident = {
   speed: number;
 };
 export function configure(s: Park, b: Building) {
+  invalidate(b);
   const layout = survey(s, b, types);
   b.piers = layout.piers;
   b.hazard = worse(profile(b.points).risk, layout.risk);
@@ -413,79 +433,112 @@ export function approveRisk(b: Building) {
 export function startTrial(b: Building) {
   if (b.clock || b.test || b.fix || b.age >= 180 || b.incident) return false;
   b.ready = b.accepted = b.tested = false;
+  b.peakLoad = 0;
+  b.strain = 0;
+  b.trialReport = "";
+  b.lastIncident = null;
+  invalidate(b);
   b.test = b.cycle;
   return true;
 }
-export function occurrence(b: Building) {
-  const h = b.hazard;
-  if (!h || h.severity < 30) return 0;
-  return h.kind === "失速" || h.kind === "撞擊"
-    ? 1
-    : Math.min(0.9, h.severity / 125);
-}
 function emergency(s: Park, b: Building, dt: number) {
-  const h = b.hazard;
-  if ((!h && !b.incident) || (!b.test && !b.clock)) return false;
+  if (!freeTrack(b) || (!b.test && !b.clock)) return false;
+  const f = profile(b.points);
   if (!b.incident) {
-    const f = profile(b.points),
-      t = f.seconds[h.index];
-    if (!occurrence(b) || (!b.test && !b.pending) || ridePhase(b, dt) < t)
-      return false;
-    const trial = !!b.test,
-      impact = h.kind === "脫軌" || h.kind === "撞擊";
-    const ev: Incident = (b.incident = {
-      index: h.index,
-      kind: h.kind,
-      time: t,
+    const detected = guide(s, b, types, ridePhase(b), ridePhase(b, dt));
+    if (!detected) return false;
+    const index = detected.index,
+      a = f.samples[index];
+    b.incident = {
+      ...detected,
+      trial: !!b.test,
+      time: f.seconds[index],
       elapsed: 0,
-      trial,
       injured: 0,
       loss: 0,
-      segment: f.samples[h.index].segment + 1,
-      speed: f.samples[h.index].speed,
-    });
+      segment: a.segment + 1,
+      speed: a.speed,
+      loads: Array(8).fill(0),
+    };
     b.ready = b.accepted = b.pending = false;
     for (const p of s.people)
-      if (p.target === b.id) {
-        if (p.state === "ride") {
-          p.injured =
-            impact && (p.seat === 0 || Math.random() < h.severity / 200);
-          if (p.injured) ev.injured++;
+      if (p.target === b.id && p.state !== "ride") {
+        p.target = 0;
+        p.state = "choose";
+      }
+  }
+  const e = b.incident;
+  if (!e.loads) {
+    e.stopped ??= 0;
+    e.settled = true;
+  } else if (e.kind === "失速") {
+    const d = f.samples[e.index].p
+      .clone()
+      .sub(f.samples[e.index - 1].p)
+      .normalize();
+    e.reverse = (e.reverse ?? 0) + Math.max(0, 9.81 * d.y - 0.21) * dt;
+    e.rollback = Math.min(2, (e.rollback ?? 0) + e.reverse * dt);
+    if (e.rollback >= 2 || e.reverse === 0) e.stopped ??= e.elapsed + dt;
+  } else integrate(s, b, types, dt);
+  e.elapsed += dt;
+  if (e.stopped == null) return true;
+  if (!e.settled) {
+    e.settled = true;
+    if (!e.trial) {
+      for (const p of s.people)
+        if (p.target === b.id && p.state === "ride") {
+          p.injured = (e.loads[p.seat] ?? 0) >= 3;
+          if (p.injured) e.injured++;
           p.happy = Math.max(0, p.happy - (p.injured ? 65 : 30));
           p.tired = 160;
-        } else {
-          p.target = 0;
-          p.state = "choose";
         }
-      }
-    if (!trial) {
-      ev.loss = 80 + b.batch * (b.price + 30) + ev.injured * 180;
-      s.cash -= ev.loss;
-      s.cost += ev.loss;
+      e.loss = 80 + b.batch * (b.price + 30) + e.injured * 180;
+      s.cash -= e.loss;
+      s.cost += e.loss;
       s.reputation = Math.max(
         10,
-        (s.reputation ?? 100) - (impact ? 18 : 6) - ev.injured * 2,
+        (s.reputation ?? 100) - (e.hit ? 18 : 6) - e.injured * 2,
       );
       b.age = 180;
     }
   }
-  const ev = b.incident;
-  ev.elapsed += dt;
-  if (ev.elapsed >= (ev.trial ? 4 : 9)) {
-    const [x, z] = port(b, true);
-    for (const p of s.people)
-      if (p.target === b.id && p.state === "ride") {
-        p.state = "choose";
-        p.last = b.id;
-        p.x = x + p.lane * 0.7;
-        p.z = z;
-        delete p.seat;
-      }
-    b.lastIncident = ev;
-    b.incident = null;
-    b.tested = ev.trial;
-    b.batch = b.test = b.clock = 0;
+  if (e.elapsed - e.stopped < (e.trial ? 1.2 : 7)) return true;
+  const [x, z] = port(b, true);
+  for (const p of s.people)
+    if (p.target === b.id && p.state === "ride") {
+      p.state = "choose";
+      p.last = b.id;
+      p.x = x + p.lane * 0.7;
+      p.z = z;
+      delete p.seat;
+    }
+  if (e.trial && e.loads) {
+    const grades = e.loads.map(result);
+    b.trialReport =
+      "實測 · 第 " +
+      e.segment +
+      " 段 " +
+      e.kind +
+      " · " +
+      e.reason +
+      (e.hit != null ? "，發生碰撞" : "") +
+      "。假人 " +
+      [...new Set(grades)]
+        .map((k) => k + " " + grades.filter((g) => g === k).length)
+        .join("、") +
+      "。" +
+      (e.kind === "失速"
+        ? "上坡前加提升鏈"
+        : e.kind === "撞擊"
+          ? "拉開交叉軌道或提高淨空"
+          : "拉大彎道半徑或提早減速");
   }
+  if (e.trial && e.frames) e.frames = [e.frames.at(-1)];
+  else delete e.frames;
+  b.lastIncident = e;
+  b.incident = null;
+  b.tested = e.trial;
+  b.batch = b.test = b.clock = 0;
   return true;
 }
 
@@ -513,7 +566,11 @@ function dispatch(s: Park, b: Building, manual: boolean) {
     if (b.k === 5) b.paired = true;
     b.batch = b.k <= 6 ? occupied : 0;
     b.clock = span(b);
-    if (b.hazard) b.pending = Math.random() < occurrence(b);
+    b.peakLoad = 0;
+    b.strain = 0;
+    b.pending = false;
+    b.lastIncident = null;
+    invalidate(b);
   }
 }
 export function board(s: Park, net: ReturnType<typeof roads>, b: Building) {
@@ -532,21 +589,20 @@ export function board(s: Park, net: ReturnType<typeof roads>, b: Building) {
   return "";
 }
 export function ridePhase(b: Building, acc = 0) {
-  if (b.incident) {
-    const e = b.incident;
+  if (
+    b.incident ||
+    (!b.test && !b.clock && b.lastIncident?.trial && b.lastIncident.loads)
+  ) {
+    const e = b.incident ?? b.lastIncident;
     if (e.kind !== "失速") return e.time;
     const f = profile(b.points),
       i = e.index;
-    // Roll back along the same rail until the catch engages, at most 2 m.
-    const t = Math.min(1, (e.elapsed + acc) / 1.55);
-    const rise = f.samples[(i + 1) % f.samples.length].p.y - f.samples[i].p.y;
-    const retreat =
-      Math.min(
-        i,
-        Math.max(0, 9.81 * rise) * 2,
-        (2 * f.samples.length) / f.length,
-      ) *
-      (0.5 - 0.5 * Math.cos(t * Math.PI));
+    const retreat = Math.min(
+      i,
+      (Math.min(2, (e.rollback ?? 0) + (e.reverse ?? 0) * acc) *
+        f.samples.length) /
+        f.length,
+    );
     const j = Math.floor(i - retreat);
     return f.seconds[j] + (i - retreat - j) * (f.seconds[j + 1] - f.seconds[j]);
   }
@@ -593,6 +649,11 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
     if (b.test) {
       b.test = Math.max(0, b.test - dt);
       if (!b.test) {
+        if (freeTrack(b))
+          b.trialReport =
+            "實測 · 全程到站，8 具假人無傷 · 峰值 " +
+            (b.peakLoad ?? 0).toFixed(2) +
+            " G";
         b.tested = true;
         b.ready = permission(b);
       }

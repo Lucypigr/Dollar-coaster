@@ -785,7 +785,7 @@ function studio(b: Building) {
       (e.closed ? " $" + price : " · " + n.length + "/80 點"),
     [
       e.note,
-      msg || badge,
+      msg || (badge && "預估 · " + badge),
       !msg && hint,
       !msg &&
         (net.linked(b) ? "可試車" : "缺步道，仍可試車") +
@@ -1495,6 +1495,8 @@ function commit() {
     configure(park, b);
     b.tested = b.accepted = b.pending = false;
     b.lastIncident = null;
+    b.trialReport = "";
+    b.peakLoad = 0;
   }
   snapshot();
   if (freeTrack(b) && !park.free) pay(quote(b, oldRide));
@@ -1534,7 +1536,8 @@ function inspect(b) {
     const h = b.hazard,
       g = rating(h);
     row(
-      g.label +
+      "預估 · " +
+        g.label +
         " · 安全度 " +
         g.score +
         "　刺激 " +
@@ -1554,7 +1557,7 @@ function inspect(b) {
       row(
         button("風險營運", () => {
           if (!b.tested || b.test || b.fix || b.clock || b.age >= 180)
-            return say("請先完成空車測試與必要維修");
+            return say("請先完成假人試車與必要維修");
           if (b.accepted) return say("已承擔此設計風險");
           show(
             "確認冒險載客？",
@@ -1755,12 +1758,50 @@ function validate(s) {
         b[key] ??= false;
         if (typeof b[key] !== "boolean") throw Error();
       }
+      if (
+        b.strain !== undefined &&
+        (!Number.isFinite(b.strain) || b.strain < 0)
+      )
+        throw Error();
+      if (
+        b.trialReport !== undefined &&
+        (typeof b.trialReport !== "string" || b.trialReport.length > 512)
+      )
+        throw Error();
+      for (const e of [b.incident, b.lastIncident])
+        if (e) {
+          if (
+            e.loads &&
+            (!Array.isArray(e.loads) ||
+              e.loads.length !== 8 ||
+              !e.loads.every(Number.isFinite))
+          )
+            throw Error();
+          if (
+            e.frames &&
+            (!Array.isArray(e.frames) ||
+              e.frames.length > 26 ||
+              !e.frames.every(
+                (frame) =>
+                  Array.isArray(frame) &&
+                  frame.length === 20 &&
+                  frame.every(
+                    (v) =>
+                      v.p.length === 3 &&
+                      v.q.length === 4 &&
+                      v.p.every(Number.isFinite) &&
+                      v.q.every(Number.isFinite),
+                  ),
+              ))
+          )
+            throw Error();
+        }
       if (b.incident) {
         const e = b.incident;
         if (
           !Number.isFinite(e.elapsed) ||
           e.elapsed < 0 ||
-          e.elapsed > 9 ||
+          e.elapsed > 180 ||
           e.trial !== !!b.test ||
           (!e.trial && !b.clock) ||
           !Number.isFinite(e.loss) ||
@@ -1949,7 +1990,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.5.3",
+    "夢境樂園 · 0.5.4",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -2126,18 +2167,41 @@ function hud() {
   )?.incident;
   if (event)
     $("#hint").textContent =
-      (event.trial ? "空車試驗" : "停運疏散") +
+      (event.trial ? "假人試車" : "停運") +
       " · 第 " +
       event.segment +
       " 段 " +
       event.kind +
-      " · 受傷 " +
-      event.injured +
-      " 人";
+      (event.stopped != null
+        ? " · 已停止"
+        : event.hit != null
+          ? " · 碰撞中"
+          : "");
+  if (mode === "乘坐") {
+    const car = park.items.find((o) => o.id === riding);
+    if (car?.trialReport && !car.clock && !car.test) {
+      $("#hint").textContent = car.trialReport;
+      if (car.lastIncident?.trial && panel.hidden) {
+        show("假人試車報告", "遊戲模擬 · 非工程認證");
+        row(car.trialReport);
+        row(
+          button("重試", () => {
+            if (startTrial(car)) panel.hidden = true;
+          }),
+          button("返回設施", () => {
+            mode = "管理";
+            speed = paused;
+            inspect(car);
+          }),
+        );
+      }
+    }
+  }
   if (b && $("#eventReport")) {
-    const ev = b.incident || b.lastIncident;
+    const ev = b.lastIncident;
     $("#eventReport").textContent =
-      (ev
+      (b.test ? "假人試車中 · " : b.trialReport ? b.trialReport + " · " : "") +
+      (ev && !ev.trial
         ? (ev.trial ? "試車" : "事故") +
           " · " +
           ev.kind +
@@ -2428,6 +2492,13 @@ function camera(dt) {
     let seat = views.get(riding).seats[coaster ? [0, 4, 6][seatChoice] : 0];
     seat.getWorldPosition(cam.position);
     seat.getWorldQuaternion(cam.quaternion);
+    // Inverted carriages can put the seat lens inside the terrain.
+    if (coaster && (ride.incident || ride.lastIncident?.trial)) {
+      cam.position.y = Math.max(
+        cam.position.y,
+        soilLevel(lawn, cam.position.x, cam.position.z) + 0.24,
+      );
+    }
     if (coaster && stableView) {
       const e = new T.Euler().setFromQuaternion(cam.quaternion, "YXZ");
       e.z *= 0.28;
@@ -2485,6 +2556,9 @@ function frame(now) {
   for (let b of park.items) {
     let v = views.get(b.id);
     if (!v) continue;
+    if (b.k === 1)
+      v.root.userData.hideDummy =
+        mode === "乘坐" && b.id === riding ? [0, 4, 6][seatChoice] : -1;
     const live = ridePhase(b, acc);
     v.tick(live, acc);
     if (b.incident) effects.show(b, v.seats[0], acc, sound);
@@ -2561,8 +2635,11 @@ function frame(now) {
         dummy.translateY(-riderDrop(b.k));
         const crossing = passenger(b, index, acc);
         if (b.incident) {
-          const t = b.incident.elapsed + acc,
-            u = T.MathUtils.smoothstep(t - index * 0.14, 2, 7);
+          const t =
+              b.incident.stopped == null
+                ? 0
+                : b.incident.elapsed + acc - b.incident.stopped,
+            u = T.MathUtils.smoothstep(t - index * 0.14, 0, 5);
           const lean = p.injured ? 0.65 : 0.24 * Math.sin(t * 14 + index);
           dummy.rotateX(lean * (1 - u));
           dummy.rotateZ(
@@ -2662,7 +2739,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.5.3",
+        version: "0.5.4",
         width: canvas.width,
         height: canvas.height,
         quality: low

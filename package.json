@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.19.3",
     "@types/three": "0.180.0",
     "prettier": "3.6.2",
     "three": "0.180.0",

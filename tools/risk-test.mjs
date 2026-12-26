@@ -95,7 +95,7 @@ function setup(nodes) {
   assert.equal(conflict(s, b), "");
   return { s, b, net: roads(s) };
 }
-test("empty trials show a real stall, high-g stop, collision and derailment without charging or opening", () => {
+test("dummy trials distinguish a transient high-g completion, stall, impact and release without charging or opening", () => {
   const a = design(0);
   for (const p of a.slice(2)) p[4] = 0;
   const c = design(3);
@@ -108,14 +108,18 @@ test("empty trials show a real stall, high-g stop, collision and derailment with
     [a, "失速"],
     [c, "撞擊"],
     [d, "脫軌"],
-    [stop, "急停"],
+    [stop, undefined],
   ]) {
     const { s, b, net } = setup(n);
     assert.equal(approveRisk(b), false);
     assert.ok(startTrial(b));
     for (let i = 0; i < 1200 && b.test; i++) step(s, net);
     assert.equal(b.lastIncident?.kind, kind);
-    assert.equal(b.lastIncident.loss, 0);
+    if (kind) assert.equal(b.lastIncident.loss, 0);
+    else {
+      assert.match(b.trialReport, /全程到站/);
+      assert.ok(b.hazard.severity >= 30);
+    }
     assert.equal(b.ready, false);
     assert.ok(board(s, net, b));
     assert.equal(s.income, 0);
@@ -123,7 +127,7 @@ test("empty trials show a real stall, high-g stop, collision and derailment with
   }
   assert.ok(profile(d).maxSpeed > profile(design(1)).maxSpeed);
 });
-test("same track, two dispatch seeds: arrival or paid evacuation; resume cannot double charge", () => {
+test("two dispatch seeds cannot override sustained overload, paid evacuation or resume accounting", () => {
   const prev = Math.random;
   try {
     for (const key of [10, 11]) {
@@ -139,14 +143,15 @@ test("same track, two dispatch seeds: arrival or paid evacuation; resume cannot 
       assert.ok(approveRisk(b));
       s.open = true;
       for (let i = 0; i < 240 && !b.incident && !b.reactions; i++) step(s, net);
-      if (key === 11) {
-        assert.equal(b.reactions, 8);
-        assert.equal(s.reputation, 100);
-        continue;
-      }
       assert.equal(b.incident.kind, "脫軌");
-      assert.equal(b.incident.injured, 4);
-      assert.equal(s.people.filter((p) => p.injured).length, 4);
+      assert.equal(b.incident.loss, 0);
+      for (let i = 0; i < 120 && !b.incident.settled; i++) step(s, net);
+      assert.ok(b.incident.hit > 0 && b.incident.stopped > b.incident.hit);
+      assert.equal(b.incident.injured, 8);
+      assert.equal(
+        s.people.filter((p) => p.injured).length,
+        b.incident.injured,
+      );
       assert.ok(s.reputation < 100);
       const copy = JSON.parse(JSON.stringify(s)),
         r = copy.items.at(-1),

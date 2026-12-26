@@ -1,0 +1,4 @@
+using deprecated parameters for the initialization function; pass a single object instead
+using deprecated parameters for the initialization function; pass a single object instead
+normal {'guests': 141, 'ms': 795.1999999992549, 'submit': 5.7000000001862645, 'calls': 102, 'triangles': 220720}
+incident {'guests': 142, 'ms': 826.6999999992549, 'submit': 4.8999999994412065, 'calls': 103, 'triangles': 220924}

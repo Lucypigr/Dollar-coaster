@@ -1,4 +1,5 @@
-import { upset } from "./incident.ts";
+import { profile as trialProfile } from "./flight.ts";
+import { transform } from "./dynamics.ts";
 import { freeTrack } from "./flight.ts";
 import { steps, stepZ, stepLevel, front as towerFront } from "./aurora.ts";
 import { painted, strand, blanket, embroidery } from "./laurel.ts";
@@ -2856,10 +2857,88 @@ export function model(b: Building, platformOnly = false) {
       }
       geo.computeVertexNormals();
     }
+    // Create the crash-test occupants only on the first trial. Their harness
+    // stays attached to the hip, while the torso and neck share physics pivots.
+    function occupant(car: T.Group, x: number, slot: number) {
+      const base = group(car, x, 0, 0),
+        chest = group(base, 0, 1.29),
+        head = group(base, 0, 1.84);
+      const amber = 0xffae19,
+        black = 0x242738;
+      for (const sign of [-1, 1]) {
+        ball(base, black, 0.105 * sign, 0.94, 0.14, 0.095, 0.09, 0.25);
+        box(base, amber, 0.105 * sign, 0.75, 0.36, 0.14, 0.32, 0.14);
+        box(base, black, 0.105 * sign, 0.57, 0.41, 0.16, 0.12, 0.25);
+        ball(chest, amber, sign * 0.22, 0.02, 0.025, 0.08, 0.21, 0.09);
+        ball(chest, black, sign * 0.21, -0.125, 0.16, 0.078, 0.075, 0.17);
+        box(
+          chest,
+          black,
+          0.12 * sign,
+          0,
+          0.134,
+          0.051,
+          0.44,
+          0.026,
+        ).rotation.z = -sign * 0.16;
+      }
+      ball(chest, amber, 0, 0, 0, 0.212, 0.31, 0.155);
+      box(chest, black, 0, 0.28, 0, 0.13, 0.18, 0.12);
+      box(chest, cream, 0, 0, 0.158, 0.14, 0.15, 0.018);
+      ball(head, amber, 0, 0, 0, 0.178, 0.205, 0.176);
+      box(head, black, 0, 0, 0.155, 0.225, 0.062, 0.04);
+      for (const sign of [-1, 1])
+        for (const z of [-1, 1])
+          for (const y of [-1, 1])
+            box(
+              head,
+              z === y ? black : cream,
+              0.166 * sign,
+              0.044 * y,
+              0.044 * z,
+              0.026,
+              0.087,
+              0.087,
+            );
+      for (const part of [base, chest, head]) batch(part);
+      return (e: Building["incident"], acc: number, t: number) => {
+        base.visible = !!b.test && root.userData.hideDummy !== slot;
+        if (!base.visible) return;
+        const carPose = e && transform(e, Math.floor(slot / 2) * 5, acc);
+        for (const item of [chest, head]) {
+          const upper = item === head;
+          if (carPose) {
+            const m = transform(
+              e,
+              Math.floor(slot / 2) * 5 + (slot % 2) * 2 + (upper ? 2 : 1),
+              acc,
+            );
+            const inv = carPose.q.clone().invert();
+            item.position.copy(m.p).sub(carPose.p).applyQuaternion(inv);
+            item.position.x -= x;
+            item.quaternion.copy(inv).multiply(m.q);
+          } else {
+            const a = freeTrack(b) ? trialProfile(b.points) : null;
+            const sample =
+              a?.samples[
+                Math.floor(a.at(t) * a.samples.length) % a.samples.length
+              ];
+            item.position.set(0, upper ? 1.84 : 1.29, 0);
+            const flex = upper ? 0.085 : 0.045;
+            item.rotation.set(
+              (-flex * (sample?.longitudinal ?? 0)) / 6,
+              0,
+              flex * (sample?.lateral ?? 0),
+            );
+          }
+        }
+      };
+    }
     for (let j = 0; j < 4; j++) {
       const car = group(g);
       for (const x of [-0.46, 0.46]) eye(car, x, 0.77 + seatLens[1], 0);
       car.add(body.clone());
+      let occupants: ReturnType<typeof occupant>[];
       let prev = tick;
       const delta = new T.Matrix4(),
         inverse = new T.Matrix4();
@@ -2871,19 +2950,23 @@ export function model(b: Building, platformOnly = false) {
         car.quaternion.setFromUnitVectors(new V(0, 0, 1), d);
         car.rotation.set(-Math.asin(d.y), Math.atan2(d.x, d.z), bank, "YXZ");
 
-        if (b.incident) {
-          const motion = upset(b.incident, j, p.y, acc);
+        const ev =
+          b.incident ??
+          (!b.clock && !b.test && b.lastIncident?.trial
+            ? b.lastIncident
+            : null);
+        const motion = ev && transform(ev, j * 5, acc);
+        if (motion) {
           car.updateMatrix();
           inverse.copy(car.matrix).invert();
-          car.translateX(motion.x);
-          car.translateZ(motion.z);
-          car.position.y += motion.y;
-          car.rotateZ(motion.roll);
-          car.rotateX(motion.pitch);
-          car.rotateY(motion.yaw);
+          car.position.copy(motion.p);
+          car.quaternion.copy(motion.q);
           car.updateMatrix();
           delta.multiplyMatrices(car.matrix, inverse);
         }
+        if (b.test && !occupants)
+          occupants = [-0.46, 0.46].map((x, k) => occupant(car, x, j * 2 + k));
+        occupants?.forEach((update) => update(ev, acc, t));
         for (let i = 0; i < 2; i++) {
           const bogie = pose((u + 1 + (i ? 0.68 : -0.68) / length) % 1);
           frame.position.copy(bogie.p);
@@ -2894,7 +2977,7 @@ export function model(b: Building, platformOnly = false) {
             "YXZ",
           );
           frame.updateMatrix();
-          if (b.incident) frame.matrix.premultiply(delta);
+          if (motion) frame.matrix.premultiply(delta);
           axle.setMatrixAt(2 * j + i, frame.matrix);
         }
         if (j === 3) {

@@ -436,3 +436,13 @@ art.ts 共用 trackAssembly，flight.ts 支援開放曲線，construction.ts 快
 [工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897172917) 124/124 及建置成功。[main 部署 6976e08](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897347839) 與 [正式驗證 11acba4](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897425860) 成功。正式站 revision.txt、九檔 SHA-256、手機尺寸 Chrome 觸控放置、雙模式與親乘試車通過。後續日誌提交不改變網站產物。
 
 封裝版已重載沙盒。0.4.58 舊檔匯入與讀回保留 125 個物件和 120 位遊客，拒絕異常月台後原檔仍完整。
+
+## 2026-12-26 · 0.5.4 假人試車與列車事故
+
+工程基準 art/stable 2b93146、main 336dabb，延續 0.5.3 的即時建造、雙模式與存檔。星環飛車完成自訂軌道後，按「開始試車 → 觀察列車」查看假人，或選「親乘試車」。乘坐中可返回管理。翻覆停止後可重試。從 (0,20) 經營新局用起伏、環形、自動接軌驗證正常完乘。危險路線仍須試車並確認營運。
+
+flight.ts 將卡坡和局部負荷分開。sim.ts 與 dynamics.ts 移除按分數抽籤，依滑行能量、車身掃掠和導輪負荷累積交接 Rapier。art.ts、incident.ts 和 main.ts 以實際剛體驅動四車、八具受約束假人、鏡頭和撞擊提示。試車無遊客賠償。實際營運第 8 段脫軌，2 秒讀回後繼續，8.4 秒停穩，8 人受傷、賠償 $1904 一次，疏散維修改軌後恢復營業。存檔沿用 v1。載入中的新事故依已過秒數重演求解，舊版已結算事件保留原帳務。
+
+本機 Node 24 測試 127/127、建置成功，Chromium 觸控錄影與 [完整證據](https://github.com/Lucypigr/Dollar-coaster/tree/art/stable/docs/evidence/v054) 已保存。依 Notion 第 11 章與碰撞代理條目評估後採用 Apache-2.0 Rapier JS/WASM 0.19.3，鎖檔固定，網站和單檔含授權，無新增費用。Vite 目標 ES2022，打包 JS gzip 約 1.12 MB。保留 0.5.3 美術與 GI。
+
+未收到原始起伏存檔，重現的是同類失速誤判。碰撞代理和傷害分級限於遊戲用途，假人由座椅約束，未實作兩列車互撞。未驗證 iPhone、硬體 GPU 或真機音訊。驗收設備時優先看初次載入與首次脫軌的尖峰，勿以軟體渲染估算真機速度。

@@ -200,13 +200,15 @@ export function rating(h: Hazard | null) {
   return {
     score,
     label:
-      score < 35
-        ? "極度危險"
-        : score < 70
-          ? "危險"
-          : score < 95
-            ? "注意"
-            : "安全",
+      h?.kind === "失速"
+        ? "可能卡坡"
+        : score < 35
+          ? "極度危險"
+          : score < 70
+            ? "危險"
+            : score < 95
+              ? "注意"
+              : "安全",
   };
 }
 const clamp = (x: number, m = 100) => Math.max(0, Math.min(m, x));
@@ -336,7 +338,7 @@ export function flight(nodes: number[][]) {
     const next = Math.min(limits[i + 1], Math.sqrt(Math.max(energy, traction)));
     s.longitudinal = (next * next - v * v) / (2 * Math.max(dsActual, 1e-6));
     if (i < n - 1 && next < 0.35)
-      flag(i, "失速", 80, "可能失速卡在坡道，請在上坡前加提升鏈");
+      flag(i, "失速", 36, "可能失速卡在坡道，請在上坡前加提升鏈");
     speed.push(next);
     seconds.push(seconds[i] + (2 * ds) / Math.max(0.35, v + next));
     const a = d
@@ -375,8 +377,8 @@ export function flight(nodes: number[][]) {
       flag(
         i,
         load > 1.17 ? "脫軌" : "急停",
-        Math.round(clamp(42 + (load - 1) * 95, 98)),
-        "速度太快，乘客可能受傷，請在彎前煞車",
+        Math.round(clamp(30 + (load - 1) * 70, 90)),
+        "局部受力高，請平滑或提前減速",
       );
     else if (load > 0.82) flag(i, "急停", 18, "這段較顛簸，可提前煞車");
 
