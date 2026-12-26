@@ -1,0 +1,546 @@
+[
+ {
+  "time": 0.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   106.77717739088155,
+   160.60472267671386
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 1.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   147.61207282302686,
+   152.5787923173834
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 1.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   168.47405993679763,
+   154.53323127542012
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 2.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   206.42202259000067,
+   152.18468815425854
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 3,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   243.48438569524416,
+   154.66958257993772
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 3.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   280.7272840856395,
+   153.84251320210123
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 4.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   305.14245081748834,
+   155.21786365300454
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 4.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   343.74745242371534,
+   156.16999190018748
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 5.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   381.5429215826194,
+   155.54392858442276
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   417.7173927967547,
+   154.74098967190895
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 6.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   442.3534810976739,
+   153.34564012547034
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 7.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   479.82447364865686,
+   153.31634805468104
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 7.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   516.2849953550132,
+   152.69111502913827
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 8.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   540.6309300554625,
+   153.80208578662123
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 9,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   576.0804307912922,
+   151.34975834321213
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 9.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   613.8075659671925,
+   152.27588549970696
+  ],
+  "draws": 32,
+  "gl": 0
+ },
+ {
+  "time": 10.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   336.93245260894594,
+   152.8153238089832
+  ],
+  "draws": 29,
+  "gl": 0
+ },
+ {
+  "time": 10.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   360.883738500512,
+   151.85528792653002
+  ],
+  "draws": 29,
+  "gl": 0
+ },
+ {
+  "time": 11.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   398.20662231634503,
+   151.96139780442584
+  ],
+  "draws": 29,
+  "gl": 0
+ },
+ {
+  "time": 12,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   429.0576777126705,
+   148.88215117002258
+  ],
+  "draws": 29,
+  "gl": 0
+ },
+ {
+  "time": 12.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   452.9056842191299,
+   150.76894503344892
+  ],
+  "draws": 29,
+  "gl": 0
+ },
+ {
+  "time": 13.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 12,
+  "xy": [
+   476.145946353644,
+   157.94121894500617
+  ],
+  "draws": 29,
+  "gl": 0
+ },
+ {
+  "time": 13.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   486.20070557450146,
+   144.33530960023577
+  ],
+  "draws": 34,
+  "gl": 0
+ },
+ {
+  "time": 14.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   489.43703943093834,
+   139.9559640492505
+  ],
+  "draws": 33,
+  "gl": 0
+ },
+ {
+  "time": 15,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   489.43703943093834,
+   139.9559640492505
+  ],
+  "draws": 33,
+  "gl": 0
+ },
+ {
+  "time": 15.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   489.43703943093834,
+   139.9559640492505
+  ],
+  "draws": 29,
+  "gl": 0
+ },
+ {
+  "time": 16.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   489.43703943093834,
+   139.9559640492505
+  ],
+  "draws": 29,
+  "gl": 0
+ },
+ {
+  "time": 16.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   489.43703943093834,
+   139.9559640492505
+  ],
+  "draws": 29,
+  "gl": 0
+ },
+ {
+  "time": 17.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   489.43703943093834,
+   139.9559640492505
+  ],
+  "draws": 29,
+  "gl": 0
+ },
+ {
+  "time": 18,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   489.43703943093834,
+   139.9559640492505
+  ],
+  "draws": 33,
+  "gl": 0
+ },
+ {
+  "time": 18.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   489.43703943093834,
+   139.9559640492505
+  ],
+  "draws": 33,
+  "gl": 0
+ },
+ {
+  "time": 19.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   489.43703943093834,
+   139.9559640492505
+  ],
+  "draws": 33,
+  "gl": 0
+ },
+ {
+  "time": 19.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   489.43703943093834,
+   139.9559640492505
+  ],
+  "draws": 29,
+  "gl": 0
+ },
+ {
+  "time": 20.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 12,
+  "xy": [
+   489.43703943093834,
+   139.9559640492505
+  ],
+  "draws": 29,
+  "gl": 0
+ }
+]

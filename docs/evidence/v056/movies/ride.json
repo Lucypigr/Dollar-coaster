@@ -1,0 +1,930 @@
+[
+ {
+  "time": 1,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去搭乘星環飛車。",
+  "people": 1,
+  "xy": [
+   422,
+   175.63234435012146
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   422,
+   175.63234435012146
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 3,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   421.99999999999966,
+   175.63234435012154
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 4,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   421.99999999999966,
+   175.63234435012154
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 5,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   421.99999999999966,
+   175.63234435012154
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 6,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   421.99999999999966,
+   175.63234435012154
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 7,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   421.99999999999966,
+   175.63234435012154
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 8,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   421.99999999999966,
+   175.63234435012154
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 9,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   421.99999999999966,
+   175.63234435012154
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 10,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   421.99999999999966,
+   175.63234435012154
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 11,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   421.99999999999966,
+   175.63234435012154
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 12,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   421.99999999999966,
+   175.63234435012154
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 12.4,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 12.8,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 13.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 13.6,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 14,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 14.4,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 14.8,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 15.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 15.6,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 16,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 21,
+  "gl": 0
+ },
+ {
+  "time": 16.4,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 21,
+  "gl": 0
+ },
+ {
+  "time": 16.8,
+  "action": "smile",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   -364.3052167016714,
+   489.7659953770429
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 17.2,
+  "action": "smile",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   -306.99303867313375,
+   417.7500493483997
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 18.2,
+  "action": "smile",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   -319.6763276077258,
+   313.96787978299614
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 19.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   -639.5836070731849,
+   361.73578141442226
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 20.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   -1415.7543561781836,
+   551.2661673016288
+  ],
+  "draws": 18,
+  "gl": 0
+ },
+ {
+  "time": 21.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   -6220.859723633754,
+   1792.227266989206
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 22.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   5144.288052646934,
+   -1110.9660348731263
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 23.2,
+  "action": "smile",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   2148.829155370825,
+   -341.43111171309204
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 24.2,
+  "action": "smile",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   1388.2861216074593,
+   -141.92985370897148
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 25.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   1028.0373525216,
+   -45.524670858465925
+  ],
+  "draws": 16,
+  "gl": 0
+ },
+ {
+  "time": 26.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   800.8296850152822,
+   -0.9955064611775832
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 27.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   643.8703016527521,
+   13.949296064602004
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 28.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   542.5473437283136,
+   -1.4362457809361817
+  ],
+  "draws": 18,
+  "gl": 0
+ },
+ {
+  "time": 29.2,
+  "action": "smile",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   443.99034408898075,
+   -29.342497015680614
+  ],
+  "draws": 18,
+  "gl": 0
+ },
+ {
+  "time": 30.2,
+  "action": "smile",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   327.2346941731875,
+   -88.07303837694613
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 31.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   279.0060708834694,
+   -227.37563123460322
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 32.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   3292.3146094430817,
+   -4104.98062053037
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 33.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   -439.1813302906696,
+   583.8520053760848
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 33.6,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   -392.1147379900121,
+   524.71020885967
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 34,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 21,
+  "gl": 0
+ },
+ {
+  "time": 34.4,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 34.8,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 35.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 35.6,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 36,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 36.4,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 36.8,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 37.2,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 37.6,
+  "action": "",
+  "intent": "搭乘星環飛車",
+  "state": "ride",
+  "health": 0,
+  "money": 62,
+  "thought": "從這裡看好美。",
+  "people": 1,
+  "xy": [
+   242.06213531842295,
+   282.6203924087072
+  ],
+  "draws": 19,
+  "gl": 0
+ },
+ {
+  "time": 38,
+  "action": "sigh",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 62,
+  "thought": "下次換別的吧。",
+  "people": 1,
+  "xy": [
+   422,
+   175.63234435012143
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 38.4,
+  "action": "sigh",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 62,
+  "thought": "下次換別的吧。",
+  "people": 1,
+  "xy": [
+   422,
+   175.63234435012146
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 38.8,
+  "action": "sigh",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 62,
+  "thought": "下次換別的吧。",
+  "people": 1,
+  "xy": [
+   422,
+   175.63234435012149
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 39.2,
+  "action": "sigh",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 62,
+  "thought": "下次換別的吧。",
+  "people": 1,
+  "xy": [
+   422,
+   175.63234435012149
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 39.6,
+  "action": "sigh",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 62,
+  "thought": "下次換別的吧。",
+  "people": 1,
+  "xy": [
+   422,
+   175.63234435012146
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 40,
+  "action": "sigh",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 62,
+  "thought": "下次換別的吧。",
+  "people": 1,
+  "xy": [
+   421.99999999999966,
+   175.63234435012157
+  ],
+  "draws": 19,
+  "gl": 0
+ }
+]

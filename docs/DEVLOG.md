@@ -467,3 +467,9 @@ npm test 133/133、建置、手機觸控模擬、舊檔、同鏡頭對照和售�
 [工程回歸](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51920508703) 133/133 與建置通過。[部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51920632160) 完成。[正式站檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51920715659) 核對 13 檔 SHA-256、HTTP 200、Chrome 159 觸控雙模式、親乘入口、三支 MP4 解碼播放，無頁面錯誤。檢查提交 eb2929d 不改遊戲。舊版 120 人園區、4 個視角及 298 物件擴建場景證據保存在 art/stable 的 docs/evidence/v055。實機與硬體 GPU 待測，費用 NT$0。本階段結束。
 
 直接播放 [長線縮時](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.5-long.mp4) · [斷軌前排](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.5-gap.mp4) · [載客脫軌](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.5-impact.mp4)
+
+## 2026-12-26 · 0.5.6 遊客的一天
+
+從 01e127f 接續。開園後拉近點選遊客看需求和想法。life.ts、sim.ts 整合個人效用評分、記憶、分時決策、快取路網、局部避讓、朋友、排隊及完成服務扣款。沿用既有角色與 Web Audio，在 crowd.ts、expressions.ts、main.ts 加入餐飲、社交、乘坐及暈眩反應。保留夢境樂園 v1、雙模式、180 m 擴建與事故。參考 Notion 需求記憶、Utility AI 與群體導航，沿用現成格網，沒有新增外部模型、API 或費用。
+
+工程 art/stable 的 docs/evidence/v056 保存回歸、錄影及限制。npm test 141/141、建置、手機觸控模擬、付費事故復原及正式 ZIP 通過。兩園峰值 155，重疊下降，CPU 模擬成本及門口尖峰上升。SwiftShader 不能代表 iPhone，本版真機及硬體 GPU 尚待驗證。下一步依正常流程核對 Pages 發布和 MP4 解碼，不提前開發下一版。

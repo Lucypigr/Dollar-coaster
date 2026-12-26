@@ -1,0 +1,575 @@
+// Individual needs use simulation seconds. Decisions happen on arrival, an urgent
+// interruption or an expired plan. No render-frame or network dependencies.
+import { key, port, types, roads, type Building, type Park } from "./sim.ts";
+import { profile, freeTrack, review } from "./flight.ts";
+import { passenger } from "./station.ts";
+type Net = ReturnType<typeof roads>;
+const clamp = (x: number, max = 100) => Math.min(max, Math.max(0, x));
+export const tastes = ["探險派", "親子派", "慢遊派", "美食派"];
+export function identity(s: Park, p: any) {
+  if (p.uid) return;
+  s.nextGuest ??= 1;
+  p.uid = s.nextGuest++;
+  const x = (p.uid * 0.618033989 + Math.abs(p.lane ?? 0)) % 1;
+  p.style = p.fav === 1 ? 0 : 1 + Math.floor(x * 3);
+  p.thirst = 12 + x * 43;
+  p.bladder = 8 + ((p.uid * 29) % 48);
+  p.sick = 0;
+  p.tolerance = 15 + ((p.uid * 17) % 38) + (p.style === 0 ? 12 : 0);
+  p.pace = 1.58 + x * 0.76;
+  p.intent = "看地圖";
+  p.thought = "先去哪裡玩呢？";
+  p.entered = s.time;
+  p.cool = 0;
+  p.pause = 0;
+  p.memory = {};
+  p.x ??= 0;
+  p.z ??= 48;
+}
+export function sayTo(p: any, text: string, action: string, seconds = 2.4) {
+  p.thought = text;
+  p.action = action;
+  p.speech = seconds;
+}
+export function experience(b: Building, p: any) {
+  if (b.k > 6 || b.incident) return;
+  const f = freeTrack(b) ? profile(b.points) : null;
+  const thrill = f ? f.thrill : [0, 53, 12, 19, 78, 57, 66][b.k];
+  const fear = f ? f.fear : thrill * 0.84;
+  const load = f
+    ? f.nausea * 0.5 +
+      Math.max(0, (b.peakLoad || f.peak) - 1) * 11 +
+      f.maxSpeed * 0.55
+    : [0, 26, 3, 9, 29, 38, 34][b.k];
+  return { thrill, load, fear, afraid: fear > p.tolerance + 12 };
+}
+export function finishVisit(s: Park, b: Building, p: any, opinion: number) {
+  identity(s, p);
+  if (b.k >= 7) {
+    // Older v1 guests already paid at dispatch. Only a reserved order is charged here.
+    if (p.order != null) {
+      const cost = p.order;
+      delete p.order;
+      if (!s.open || cost > p.money) {
+        sayTo(p, "沒趕上服務時間。", "sigh");
+        return;
+      }
+      p.money -= cost;
+      s.income += cost;
+      b.earned += cost;
+      s.cash += cost;
+    }
+    if (b.k === 7) {
+      const drink = p.intent === "買飲料";
+      if (drink) {
+        p.thirst = 0;
+        p.bladder += 12;
+      } else p.hunger = 0;
+      sayTo(p, drink ? "啊，好清涼！" : "這球好香！", "smile");
+    } else if (b.k === 8) {
+      p.bladder = 0;
+      sayTo(p, "呼，舒服多了。", "smile");
+    } else {
+      p.tired = 0;
+      p.sick = clamp(p.sick - 48);
+      sayTo(p, "歇過腳，又有精神了！", "smile");
+    }
+  } else {
+    const e = experience(b, p);
+    p.sick = clamp(
+      p.sick +
+        Math.max(0, e.load * 1.55 - p.tolerance * 0.76) +
+        (e.afraid ? 13 : 0),
+    );
+    if (p.sick >= 56) {
+      p.pause = 4.2;
+      p.cool = 18;
+      p.intent = "下車緩一緩";
+      sayTo(p, "唔……有點反胃。", "retch", 3.6);
+      opinion -= 16;
+    } else if (p.sick >= 28) {
+      p.pause = 2.6;
+      p.intent = "扶穩休息";
+      sayTo(p, "頭有點暈，先坐一下。", "dizzy", 2.6);
+      opinion -= 6;
+    } else if (opinion >= 0)
+      sayTo(p, e.thrill > 40 ? "太過癮了！" : "還想再坐一次！", "cheer");
+    else sayTo(p, "下次換別的吧。", "sigh");
+    p.memory[b.id] = opinion;
+  }
+  p.happy = clamp(p.happy + 8 + opinion);
+}
+export function rank(p: any, b: Building, n: number, distance: number) {
+  const price = b.price,
+    minutes = (n * b.cycle) / types[b.k][4];
+  let value = 0;
+  if (b.k === 7) {
+    value =
+      Math.max(p.thirst, p.sick > 24 ? 0 : p.hunger) -
+      (p.style === 3 ? 20 : 35);
+  } else if (b.k === 8) value = p.bladder - 32;
+  else if (b.k === 9)
+    value = p.tired * 0.82 + p.sick * 1.6 - (p.style === 2 ? 20 : 38);
+  else {
+    const custom = freeTrack(b);
+    const appeal = custom
+      ? review(
+          b,
+          p,
+          !b.reactions &&
+            !profile(b.points).holes.length &&
+            !b.points.some((pt) => pt[6]),
+        )
+      : 0;
+    const excitement = experience(b, p).thrill;
+    value =
+      36 +
+      appeal +
+      price * 0.1 +
+      (p.fav === b.k ? 20 : 0) +
+      (p.style === 0
+        ? excitement * 0.19
+        : p.style === 1
+          ? 8 - Math.abs(excitement - 23) * 0.36
+          : p.style === 2
+            ? 3 - excitement * 0.18
+            : -2) +
+      (p.memory[b.id] ?? 0) * 0.6 -
+      p.sick * (0.6 + excitement * 0.013);
+  }
+  return (
+    value - price - minutes * (p.style === 2 ? 0.76 : 0.52) - distance * 0.16
+  );
+}
+function turn(p: any, angle: number, dt: number) {
+  const d = angle - (p.yaw || 0);
+  p.yaw =
+    (p.yaw || 0) + Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * 6);
+}
+function cancel(p: any) {
+  p.state = "choose";
+  p.target = 0;
+  p.pause = 0;
+  p.wait = 0;
+  p.stalled = 0;
+  p.path = [];
+}
+function line(b: Building, i: number) {
+  const [x, z] = port(b),
+    side = ((i % 3) - 1) * 0.7 - 0.47,
+    forward = -1.35 + Math.floor(i / 3) * 0.72;
+  return [
+    x + side * Math.cos(b.a) + forward * Math.sin(b.a),
+    z + forward * Math.cos(b.a) - side * Math.sin(b.a),
+  ];
+}
+function tickNeeds(p: any, b: Building, s: Park, dt: number) {
+  p.speech = Math.max(0, (p.speech || 0) - dt);
+  if (!p.speech) p.action = "";
+  p.cool = Math.max(0, p.cool - dt);
+  p.thirst = clamp(p.thirst + 0.79 * dt);
+  if (s.open && p.state !== "ride" && Math.max(p.thirst, p.bladder) > 92)
+    p.happy = clamp(p.happy - dt * 0.3);
+  p.bladder = clamp(p.bladder + (0.47 + p.thirst * 0.001) * dt);
+  p.hunger = clamp(p.hunger + 0.63 * dt, 160);
+  p.tired = clamp(p.tired + (p.state === "walk" ? 0.76 : 0.36) * dt, 150);
+  if (p.state !== "ride" || b?.k === 9)
+    p.sick = clamp(
+      p.sick -
+        dt * (b?.k === 9 && p.state === "ride" ? 4 : p.pause ? 0.9 : 0.54),
+    );
+  if (p.state === "ride" && b && b.k <= 6 && !b.incident) {
+    const phase = passenger(b, p.seat).phase;
+    if (phase === "seated" && !p.speech && s.time > (p.reactAt ?? 0)) {
+      const e = experience(b, p);
+      p.reactAt = s.time + 5 + (p.uid % 6);
+      const f = freeTrack(b) ? profile(b.points) : null;
+      const current = f
+        ? f.samples[
+            Math.floor(
+              f.at(Math.max(0, b.cycle - b.clock + 4)) * f.samples.length,
+            ) % f.samples.length
+          ]?.g
+        : 0;
+      if (e.afraid || (current > 2 && p.tolerance < 40))
+        sayTo(p, "啊！好高！", "fear", 1.7);
+      else if (e.thrill > 40) sayTo(p, "哇嗚！", "cheer", 1.8);
+      else sayTo(p, "從這裡看好美。", "smile", 2);
+    }
+  }
+}
+const hash = (x: number, z: number) =>
+  Math.floor(x / 1.6) * 1024 + Math.floor(z / 1.6);
+export function live(s: Park, net: Net, shops: Building[], dt: number) {
+  const people = s.people,
+    byId = new Map(shops.map((b) => [b.id, b])),
+    group = new Map(),
+    bins = new Map<number, any[]>(),
+    counts = new Map<number, number>(),
+    order = new Map(),
+    friends = new Map();
+  const paths = net.reach;
+  const open = shops.filter(
+    (o) => net.linked(o) && o.ready && !o.fix && o.age < 180,
+  );
+  const available = new Set(open);
+  for (const p of people) {
+    identity(s, p);
+    friends.set(p.uid, p);
+    const b = byId.get(p.target);
+    tickNeeds(p, b, s, dt);
+    if (p.state === "ride") continue;
+    if (!s.open || (p.target && (!available.has(b) || b.price > p.money))) {
+      if (p.target || p.pause || p.stroll) cancel(p);
+      p.stroll = false;
+    }
+    if (p.target) counts.set(p.target, (counts.get(p.target) || 0) + 1);
+    if (p.state === "queue") {
+      const q = group.get(p.target) ?? [];
+      q.push(p);
+      group.set(p.target, q);
+    }
+    const h = hash(p.x, p.z),
+      bucket = bins.get(h) ?? [];
+    bucket.push(p);
+    bins.set(h, bucket);
+  }
+  for (const list of group.values())
+    list
+      .sort((a, b) => b.wait - a.wait || a.uid - b.uid)
+      .forEach((p, i) => order.set(p, i));
+  const destinations = net.stops;
+  // Local, road-constrained separation. The next tick uses the corrected feet.
+  function shift(p: any, x: number, z: number) {
+    if (
+      paths.has(key(x, z)) &&
+      paths.has(key(x + 0.23, z)) &&
+      paths.has(key(x - 0.23, z)) &&
+      paths.has(key(x, z + 0.23)) &&
+      paths.has(key(x, z - 0.23))
+    ) {
+      p.x = x;
+      p.z = z;
+    }
+  }
+  function nearby(p: any, fn: (q: any) => void) {
+    const h = hash(p.x, p.z);
+    for (let i = -1; i <= 1; i++)
+      for (let j = -1; j <= 1; j++) {
+        const a = bins.get(h + i * 1024 + j);
+        if (a) for (const q of a) if (p !== q) fn(q);
+      }
+  }
+  for (const p of people) {
+    if (p.state === "ride") continue;
+    if (p.exited === s.time) continue;
+    const friend = friends.get(p.friend);
+    if (p.pause > 0) {
+      p.pause = Math.max(0, p.pause - dt);
+      if (p.action === "talk" && friend)
+        turn(p, Math.atan2(friend.x - p.x, friend.z - p.z), dt);
+      continue;
+    }
+    let b = byId.get(p.target);
+    if (
+      p.state === "walk" &&
+      p.target &&
+      p.cool === 0 &&
+      p.path.length > 2 &&
+      ((p.bladder > 88 && b.k !== 8 && open.some((o) => o.k === 8)) ||
+        (p.thirst > 92 && b.k < 7 && open.some((o) => o.k === 7)))
+    ) {
+      cancel(p);
+      p.cool = 12;
+    }
+    if (p.state === "choose") {
+      const start = paths.get(key(p.x, p.z))?.at(-1);
+      if (!start) {
+        // The road may have been removed under this guest. Recover at its closest boundary.
+        let nearest,
+          dist = Infinity;
+        for (const tile of destinations) {
+          const d = Math.hypot(tile.x - p.x, tile.z - p.z);
+          if (d < dist) {
+            nearest = tile;
+            dist = d;
+          }
+        }
+        if (!nearest || dist > 6) {
+          p.state = "out";
+          continue;
+        }
+        p.x = nearest.x + clamp(p.x - nearest.x + 1.46, 2.92) - 1.46;
+        p.z = nearest.z + clamp(p.z - nearest.z + 1.46, 2.92) - 1.46;
+      }
+      let best = -8,
+        dest = [0, 48];
+      p.target = 0;
+      p.stroll = false;
+      p.intent = "離園";
+      const stay =
+        s.open &&
+        s.time - p.entered < 340 &&
+        p.visits < 8 &&
+        (p.sick < 45 || open.some((o) => o.k === 9)) &&
+        p.tired < 149 &&
+        p.hunger < 158 &&
+        !p.injured;
+      if (stay) {
+        for (const o of open) {
+          const n = counts.get(o.id) || 0;
+          if (
+            o.price > p.money ||
+            n >= Math.min(15, types[o.k][4] + 5) ||
+            (o.id === p.avoid && p.cool > 0) ||
+            (o.id === p.last && shops.length > 1 && (p.memory[o.id] ?? 0) < 6)
+          )
+            continue;
+          const score =
+            rank(p, o, n, Math.hypot(p.x - o.x, p.z - o.z)) +
+            Math.random() * 9 +
+            (friend?.target === o.id && friend.state !== "ride" ? 12 : 0);
+          if (score > best) {
+            best = score;
+            dest = port(o);
+            p.target = o.id;
+          }
+        }
+        if (
+          destinations.length > 3 &&
+          (!p.target ||
+            (p.style === 2 &&
+              p.visits === 0 &&
+              p.strolls == null &&
+              best < 47)) &&
+          (p.strolls ?? 0) < 3 &&
+          p.sick < 28
+        ) {
+          const choices = destinations.filter((t) => {
+            const d = Math.hypot(p.x - t.x, p.z - t.z);
+            return d >= 8 && d < 26 && t.z !== 48;
+          });
+          if (choices.length) {
+            const spot =
+              choices[(p.uid * 17 + (p.strolls ?? 0) * 7) % choices.length];
+            dest = [spot.x, spot.z];
+            p.stroll = true;
+            p.target = 0;
+            p.strolls = (p.strolls ?? 0) + 1;
+            p.intent = "散步觀景";
+          }
+        }
+      }
+      b = byId.get(p.target);
+      if (b) {
+        counts.set(b.id, (counts.get(b.id) || 0) + 1);
+        p.intent =
+          b.k === 7
+            ? p.thirst >= p.hunger || p.sick > 24
+              ? "買飲料"
+              : "買冰淇淋"
+            : b.k === 8
+              ? "上洗手間"
+              : b.k === 9
+                ? "長椅休息"
+                : "搭乘" + types[b.k][0];
+      }
+      if (!p.speech)
+        p.thought = p.target
+          ? "想去" + p.intent + "。"
+          : p.stroll
+            ? "去那邊看看。"
+            : "今天先回家吧。";
+      const route = net.find(p.x, p.z).get(key(dest[0], dest[1]));
+      if (!route) {
+        p.state = "out";
+        continue;
+      }
+      const lane = 0.38 + Math.abs(p.lane) * 0.93;
+      p.path = route.map((t, i) => {
+        const next = route[i + 1] ?? t,
+          prev = route[i - 1] ?? t;
+        return [
+          t.x + Math.sign(next.z - prev.z) * lane,
+          t.z - Math.sign(next.x - prev.x) * lane,
+        ];
+      });
+      if (
+        route.length > 1 &&
+        Math.hypot(p.path[0][0] - p.x, p.path[0][1] - p.z) < 1.3
+      )
+        p.path.shift();
+      p.state = "walk";
+      p.wait = 0;
+    }
+    let goal: number[];
+    if (p.state === "queue") {
+      p.wait += dt;
+      p.happy = clamp(p.happy - dt * 0.2);
+      const index = order.get(p) ?? 0;
+      if (p.wait > 18 && !p.speech && !p.grumbled) {
+        sayTo(p, "怎麼還沒輪到我？", "sigh");
+        p.grumbled = true;
+      }
+      if (
+        p.wait > 32 + p.tolerance * 0.6 ||
+        index >= 15 ||
+        (p.bladder > 95 && b.k !== 8 && p.wait > 12)
+      ) {
+        p.avoid = p.target;
+        p.cool = 18;
+        sayTo(p, "排太久了，換一個。", "sigh");
+        cancel(p);
+        continue;
+      }
+      goal = line(b, index);
+    } else if (p.state === "walk") {
+      goal = p.path[0];
+      if (!paths.has(key(...(goal as [number, number])))) {
+        cancel(p);
+        continue;
+      }
+      if (p.cool === 0 && s.open && (p.stroll || b) && p.z < 41) {
+        nearby(p, (q) => {
+          if (
+            p.pause ||
+            q.pause ||
+            q.state !== "walk" ||
+            q.cool > 0 ||
+            p.uid > q.uid ||
+            p.sick > 20 ||
+            q.sick > 20
+          )
+            return;
+          const d = Math.hypot(q.x - p.x, q.z - p.z);
+          if (
+            d < 0.87 ||
+            d > 1.55 ||
+            ((p.uid + q.uid) % 5 !== 0 && p.friend !== q.uid)
+          )
+            return;
+          p.friend = q.uid;
+          q.friend = p.uid;
+          p.cool = 26;
+          q.cool = 31;
+          p.pause = q.pause = 2.8;
+          turn(p, Math.atan2(q.x - p.x, q.z - p.z), dt);
+          turn(q, Math.atan2(p.x - q.x, p.z - q.z), dt);
+          sayTo(p, p.happy > 60 ? "一起去玩嗎？" : "陪我歇一下？", "talk", 2.8);
+          sayTo(q, q.tired > 65 ? "坐一會兒吧。" : "好啊，走吧！", "talk", 2.8);
+        });
+        if (p.pause) continue;
+      }
+    } else continue;
+    const dx = goal[0] - p.x,
+      dz = goal[1] - p.z,
+      d = Math.hypot(dx, dz);
+    if (d < 0.42 && p.state === "walk") {
+      p.path.shift();
+      if (!p.path.length) {
+        if (p.stroll) {
+          p.state = "choose";
+          p.pause = 2 + (p.uid % 4);
+          p.stroll = false;
+          sayTo(p, "這裡風景真好！", "look", p.pause);
+        } else if (p.target) {
+          p.state = "queue";
+          p.wait = 0;
+          p.grumbled = false;
+          p.thought = "輪到我還要多久呢？";
+        } else p.state = "out";
+      }
+      continue;
+    }
+    let speed = p.pace * (p.sick > 24 ? 0.68 : 1);
+    if (
+      friend?.state === "walk" &&
+      friend.target === p.target &&
+      p.target &&
+      Math.hypot(friend.x - p.x, friend.z - p.z) < 4
+    )
+      speed = (speed + friend.pace) * 0.5;
+    const stride = Math.min(speed * dt, d),
+      ux = dx / (d || 1),
+      uz = dz / (d || 1);
+    let vx = ux * stride,
+      vz = uz * stride;
+    nearby(p, (q) => {
+      const rx = p.x - q.x,
+        rz = p.z - q.z,
+        sep = Math.hypot(rx, rz);
+      if (sep > 1.45) return;
+      if (sep < 0.69) {
+        const push = Math.min(
+          0.25,
+          (0.7 - sep) * (q.state === "queue" ? 0.82 : 0.55),
+        );
+        vx += push * (sep ? rx / sep : p.uid > q.uid ? 1 : -1);
+        vz += push * (sep ? rz / sep : 0);
+      }
+      if (
+        p.state === "walk" &&
+        ux * rx + uz * rz < 0 &&
+        Math.abs(ux * rz - uz * rx) < 0.56
+      ) {
+        const yieldTo = q.state !== "walk" || p.uid > q.uid;
+        vx += uz * 0.105 - ux * (yieldTo ? 0.12 : 0.04);
+        vz -= ux * 0.105 + uz * (yieldTo ? 0.12 : 0.04);
+      }
+    });
+    const scale = Math.min(1, (speed * dt) / (Math.hypot(vx, vz) || 1));
+    vx *= scale;
+    vz *= scale;
+    const x = p.x + vx,
+      z = p.z + vz;
+    const inside = (x: number, z: number) => paths.has(key(x, z));
+    if (
+      inside(x, z) &&
+      inside(x + 0.23, z) &&
+      inside(x - 0.23, z) &&
+      inside(x, z + 0.23) &&
+      inside(x, z - 0.23)
+    ) {
+      p.x = x;
+      p.z = z;
+    } else if (inside(p.x + ux * stride, p.z + uz * stride)) {
+      p.x += ux * stride;
+      p.z += uz * stride;
+    }
+    if (p.state === "queue") turn(p, b.a + Math.PI, dt);
+    else {
+      turn(p, Math.atan2(vx, vz), dt);
+      p.stalled =
+        Math.hypot(goal[0] - p.x, goal[1] - p.z) > d - 0.03
+          ? (p.stalled ?? 0) + dt
+          : 0;
+      if (p.stalled > 2) {
+        p.lane = -p.lane * 0.63;
+        cancel(p);
+      }
+    }
+  }
+  for (const p of people)
+    if (p.state === "walk" || p.state === "queue") {
+      nearby(p, (q) => {
+        if (
+          q.uid >= p.uid ||
+          q.state === "out" ||
+          p.exited === s.time ||
+          q.exited === s.time
+        )
+          return;
+        const dx = p.x - q.x,
+          dz = p.z - q.z,
+          d2 = dx * dx + dz * dz;
+        if (d2 >= 0.61 ** 2) return;
+        const d = Math.sqrt(d2),
+          push = Math.min(0.18, (0.62 - d) * 0.5),
+          x = d ? (push * dx) / d : push,
+          z = d ? (push * dz) / d : 0;
+        shift(p, p.x + x, p.z + z);
+        shift(q, q.x - x, q.z - z);
+      });
+    }
+  s.people = people.filter((p) => p.state !== "out");
+}

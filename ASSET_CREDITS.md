@@ -219,3 +219,7 @@ stair.ts 的輪艙腳步曲線與 transfer.ts 的直梯定位為本專案原創�
 
 - 物理求解使用 [Dimforge / Rapier.js](https://github.com/dimforge/rapier.js) 的 [@dimforge/rapier3d-compat 0.19.3](https://www.npmjs.com/package/@dimforge/rapier3d-compat/v/0.19.3)。作者 Sébastien Crozet 與貢獻者。Apache-2.0，未修改上游套件。授權全文隨網站以 [RAPIER-LICENSE.txt](public/RAPIER-LICENSE.txt) 散布並內嵌離線 HTML。npm 鎖檔固定稽核版本。WASM 於瀏覽器本機運算，無付費 API。
 - 施工黃假人、關節和黑白校準標記由本專案 art.ts 建立。沿用座椅、批次材質與既有程序撞擊音效，未引入人物模型或外部錄音。
+
+### 0.5.6 遊客生活
+
+crowd.ts 的嘴部、手持飲料與冰品、非血腥微粒、表情動作，expressions.ts 的短促合成反應聲及 life.ts 對話為專案原創，沿用既有網格及 Web Audio。無額外模型、音檔或付費服務。合輯字幕以系統 Noto Sans CJK Bold（Google / Adobe，SIL OFL 1.1，https://github.com/notofonts/noto-cjk ）繪製，未分發字型檔。

@@ -1,3 +1,9 @@
+## 2026-12-26 · 0.5.6 遊客的一天
+
+從 01e127f 接續。開園後拉近點選遊客看需求和想法。life.ts、sim.ts 整合個人效用評分、記憶、分時決策、快取路網、局部避讓、朋友、排隊及完成服務扣款。沿用既有角色與 Web Audio，在 crowd.ts、expressions.ts、main.ts 加入餐飲、社交、乘坐及暈眩反應。保留夢境樂園 v1、雙模式、180 m 擴建與事故。參考 Notion 需求記憶、Utility AI 與群體導航，沿用現成格網，沒有新增外部模型、API 或費用。
+
+工程 art/stable 的 docs/evidence/v056 保存回歸、錄影及限制。npm test 141/141、建置、手機觸控模擬、付費事故復原及正式 ZIP 通過。兩園峰值 155，重疊下降，CPU 模擬成本及門口尖峰上升。SwiftShader 不能代表 iPhone，本版真機及硬體 GPU 尚待驗證。下一步依正常流程核對 Pages 發布和 MP4 解碼，不提前開發下一版。
+
 ## 2026-12-26 · 夢境樂園 0.5.5 已發布
 
 [正式試玩](https://lucypigr.github.io/Dollar-coaster/) · [工程 3c2573b](https://github.com/Lucypigr/Dollar-coaster/commit/3c2573b0b73ba609bc69108bf2fd7f8d0b4ada98) · [Pages 5a5feb8](https://github.com/Lucypigr/Dollar-coaster/commit/5a5feb86f8bc32026ec5046fc2c95de9d241c823)

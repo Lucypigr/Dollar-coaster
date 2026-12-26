@@ -228,3 +228,11 @@ aside p.danger,aside p.caution {border-left:4px solid #ae4325;background:#ffe0cb
 aside p.caution {border-color:#a87413;background:#fff1be;color:#715019}
 aside button.picked {background:#096258;color:white;box-shadow:inset 0 -3px #f6c253} aside .row input[type=range]{flex:1;min-width:90px;width:105px}
 aside p.possible{background:#daf4e7;border-left:4px solid #128576;padding:5px 8px;border-radius:6px;color:#134d40}
+
+.thought {
+ position: fixed; pointer-events: none; transform: translateX(-50%);
+ border-radius: 15px 15px 15px 3px; background: #fff9e9f5; color:#173f49;
+ font: 600 13px/1.45 system-ui; box-shadow:0 2px 8px #12384045;
+ border:1px solid white; padding:5px 10px; white-space:nowrap
+}
+#guestInfo {white-space:pre-line; line-height:1.8; font-variant-numeric:tabular-nums}

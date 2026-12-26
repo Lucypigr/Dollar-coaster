@@ -1,0 +1,450 @@
+[
+ {
+  "time": 0.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 2,
+  "xy": [
+   151.21059418591807,
+   205.952606836907
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 0.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 2,
+  "xy": [
+   215.67973382632294,
+   210.30354259286347
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 1.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 2,
+  "xy": [
+   285.4022482306822,
+   215.00902156480555
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 1.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去買冰淇淋。",
+  "people": 2,
+  "xy": [
+   361.04753064108223,
+   220.11422020472284
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   401.332167159563,
+   222.83297628587482
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 2.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   383.5483904636407,
+   204.16149984121577
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 2.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   374.32375133926104,
+   192.43211316235306
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 3.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.526250754441,
+   193.4235735094816
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 3.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 4.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 4.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 5.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 5.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 6.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 6.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 7.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 24,
+  "gl": 0
+ },
+ {
+  "time": 7.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 24,
+  "gl": 0
+ },
+ {
+  "time": 8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 24,
+  "gl": 0
+ },
+ {
+  "time": 8.4,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 24,
+  "gl": 0
+ },
+ {
+  "time": 8.8,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 24,
+  "gl": 0
+ },
+ {
+  "time": 9.2,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 24,
+  "gl": 0
+ },
+ {
+  "time": 9.6,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 10,
+  "action": "",
+  "intent": "買冰淇淋",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 2,
+  "xy": [
+   366.7242567166675,
+   194.20875532029692
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 10.4,
+  "action": "smile",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 75,
+  "thought": "這球好香！",
+  "people": 2,
+  "xy": [
+   374.58614341401034,
+   226.84954519881833
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 10.8,
+  "action": "smile",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 75,
+  "thought": "這球好香！",
+  "people": 2,
+  "xy": [
+   396.4383268758527,
+   215.17202572243994
+  ],
+  "draws": 20,
+  "gl": 0
+ },
+ {
+  "time": 11.2,
+  "action": "smile",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 75,
+  "thought": "這球好香！",
+  "people": 2,
+  "xy": [
+   459.9927161390402,
+   209.87067045867215
+  ],
+  "draws": 20,
+  "gl": 0
+ }
+]

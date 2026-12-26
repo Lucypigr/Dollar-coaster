@@ -1,3 +1,4 @@
+import { live, finishVisit, identity } from "./life.ts";
 import { gates, validOptions } from "./options.ts";
 import {
   guide,
@@ -236,6 +237,7 @@ export function fresh(demo = false, free = false) {
     open: demo,
     time: 0,
     staff: 1,
+    nextGuest: 1,
     next: 1,
     land: {} as Record<string, number>,
     items: [] as Building[],
@@ -361,7 +363,13 @@ export function roads(s: Park) {
   let tiles = new Map(
     s.items.filter((b) => !b.k).map((b) => [key(b.x, b.z), b]),
   );
+  let searches = 0;
+  const cache = new Map<string, Map<string, Building[]>>();
   function find(x = 0, z = 48) {
+    const origin = key(x, z);
+    if (cache.has(origin)) return cache.get(origin)!;
+    searches++;
+
     const paths = new Map<string, Building[]>(),
       start = tiles.get(key(x, z));
     if (start) paths.set(key(x, z), [start]);
@@ -378,6 +386,8 @@ export function roads(s: Park) {
         if (n && !paths.has(id)) paths.set(id, [...path, n]);
       }
     }
+    if (cache.size >= 12) cache.delete(cache.keys().next().value);
+    cache.set(origin, paths);
     return paths;
   }
   let reach = find();
@@ -389,6 +399,10 @@ export function roads(s: Park) {
     return !connected(b) ? "入口未通" : !connected(b, true) ? "出口未通" : "";
   }
   return {
+    get searches() {
+      return searches;
+    },
+    stops: Array.from(reach.values(), (path) => path.at(-1)),
     reach,
     find,
     connected,
@@ -604,7 +618,12 @@ function dispatch(s: Park, b: Building, manual: boolean) {
   if (b.clock || !permission(b)) return;
   const queue = s.open ? queueFor(s, b) : [];
   const cap = types[b.k][4];
-  if (!manual && (!queue.length || (queue[0].wait < 4 && queue.length < cap)))
+  if (
+    !manual &&
+    (!queue.length ||
+      (queue[0].wait < (b.k === 1 ? (queue.length >= cap / 2 ? 16 : 10) : 4) &&
+        queue.length < cap))
+  )
     return;
   let occupied = 0;
   for (const p of queue) {
@@ -612,10 +631,14 @@ function dispatch(s: Park, b: Building, manual: boolean) {
       p.state = "choose";
       continue;
     }
-    p.money -= b.price;
-    s.cash += b.price;
-    s.income += b.price;
-    b.earned += b.price;
+    identity(s, p);
+    if (b.k >= 7) p.order = b.price;
+    else {
+      p.money -= b.price;
+      s.cash += b.price;
+      s.income += b.price;
+      b.earned += b.price;
+    }
     p.state = "ride";
     p.seat = occupied++;
     if (occupied === cap) break;
@@ -669,6 +692,7 @@ export function ridePhase(b: Building, acc = 0) {
   return b.test ? Math.min(b.cycle, Math.max(0, b.cycle - b.test + acc)) : 0;
 }
 export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
+  s.nextGuest ??= 1;
   s.time += dt;
   const people = s.people,
     shops = s.items.filter((b) => b.k && b.k <= 9);
@@ -678,22 +702,28 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
     Math.random() < dt * 1.6 * ((s.reputation ?? 100) / 100) &&
     shops.some((b) => net.linked(b) && b.ready)
   ) {
-    people.push({
-      outfit: Math.floor(Math.random() * 5),
-      x: 0,
-      z: 48,
-      money: 35 + Math.random() * 60,
-      fav: 1 + Math.floor(Math.random() * 6),
-      hunger: Math.random() * 40,
-      tired: 0,
-      happy: 80,
-      target: 0,
-      state: "choose",
-      wait: 0,
-      last: 0,
-      visits: 0,
-      lane: Math.random() * 2 - 1,
-    });
+    const lane = [-1.28, -0.61, 0.1, 0.84, 1.5].find((x) =>
+      people.every(
+        (q) => q.state === "ride" || Math.hypot(q.x - x, q.z - 49.32) > 0.66,
+      ),
+    );
+    if (lane != null)
+      people.push({
+        outfit: Math.floor(Math.random() * 5),
+        x: lane,
+        z: 49.32,
+        money: 35 + Math.random() * 60,
+        fav: 1 + Math.floor(Math.random() * 6),
+        hunger: Math.random() * 40,
+        tired: 0,
+        happy: 80,
+        target: 0,
+        state: "choose",
+        wait: 0,
+        last: 0,
+        visits: 0,
+        lane: Math.random() * 2 - 1,
+      });
   }
   let workers = s.staff,
     expense = s.staff * 0.36 * dt;
@@ -735,21 +765,33 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
           }
           p.state = "choose";
           const [ex, ez] = port(b, true);
-          p.x = ex + p.lane * 0.7;
-          p.z = ez;
+          const side =
+              b.batch <= 2
+                ? p.seat
+                  ? 0
+                  : -0.72
+                : (((p.seat ?? 0) % 4) - 1.5) * 0.69,
+            depth =
+              b.batch <= 2 ? 0 : (Math.floor((p.seat ?? 0) / 4) - 0.5) * 0.69;
+          p.x = ex + side * Math.cos(b.a) + depth * Math.sin(b.a);
+          p.z = ez + depth * Math.cos(b.a) - side * Math.sin(b.a);
           delete p.seat;
           p.last = b.id;
+          if (b.k >= 7 && p.order != null && (!s.open || p.money < p.order)) {
+            finishVisit(s, b, p, 0);
+            p.exited = s.time;
+            continue;
+          }
           p.visits++;
           if (s.reputation < 100)
             s.reputation = Math.min(100, s.reputation + 0.2);
           const opinion = freeTrack(b) ? review(b, p) : 0;
+          finishVisit(s, b, p, opinion);
           if (freeTrack(b)) {
             b.reactions = (b.reactions || 0) + 1;
-            b.sentiment = (b.sentiment || 0) + opinion;
+            b.sentiment = (b.sentiment || 0) + p.memory[b.id];
           }
-          p.happy = Math.max(0, Math.min(100, p.happy + 8 + opinion));
-          if (b.k === 7) p.hunger = 0;
-          if (b.k >= 8) p.tired = 0;
+          p.exited = s.time;
         }
       }
       if (!b.clock) {
@@ -763,100 +805,5 @@ export function step(s: Park, net: ReturnType<typeof roads>, dt = 0.2) {
   }
   s.cash -= expense;
   s.cost += expense;
-  const buckets = new Map();
-  for (let p of people) {
-    if (p.state === "ride") continue;
-    p.tired += dt * 0.6;
-    p.hunger += dt * 0.8;
-    let b = shops.find((b) => b.id === p.target);
-    if (
-      p.target &&
-      (!b || !b.ready || !net.linked(b) || !s.open || b.age >= 180 || b.fix)
-    ) {
-      p.state = "choose";
-      p.target = 0;
-    }
-    if (p.state === "choose") {
-      let best = -Infinity,
-        dest = [0, 48];
-      p.target = 0;
-      if (s.open && p.visits < 6 && p.tired < 150 && p.hunger < 160)
-        for (let o of shops) {
-          if (
-            !net.linked(o) ||
-            !o.ready ||
-            o.fix ||
-            o.age >= 180 ||
-            o.price > p.money ||
-            (o.id === p.last &&
-              shops.length > 1 &&
-              (!freeTrack(o) || review(o, p) < 6 || p.happy < 65))
-          )
-            continue;
-          let n = people.filter((v) => v.target === o.id).length;
-          let score =
-            (o.k === 7
-              ? p.hunger - 35
-              : o.k >= 8
-                ? p.tired - 30
-                : 36 +
-                  (freeTrack(o)
-                    ? review(
-                        o,
-                        p,
-                        !o.reactions &&
-                          !profile(o.points).holes.length &&
-                          !o.points.some((n) => n[6]),
-                      )
-                    : 0) +
-                  o.price * 0.1 +
-                  (p.fav === o.k ? 20 : 0)) -
-            o.price -
-            ((n * o.cycle) / types[o.k][4]) * 0.55 -
-            Math.hypot(o.x - p.x, o.z - p.z) * 0.16 +
-            Math.random() * 9;
-          if (score > best && score > -8) {
-            best = score;
-            dest = port(o);
-            p.target = o.id;
-          }
-        }
-      let path = net.find(p.x, p.z).get(key(dest[0], dest[1]));
-      if (!path) {
-        p.state = "out";
-        continue;
-      }
-      p.path = path.map((o) => [o.x + p.lane, o.z + p.lane * 0.55]);
-      p.state = "walk";
-      p.wait = 0;
-    }
-    if (p.state === "queue") {
-      p.wait += dt;
-      p.happy = Math.max(0, p.happy - dt * 0.25);
-      if (p.wait > 55) {
-        p.last = p.target;
-        p.state = "choose";
-      }
-      continue;
-    }
-    if (p.state !== "walk") continue;
-    let [x, z] = p.path[0],
-      dx = x - p.x,
-      dz = z - p.z,
-      d = Math.hypot(dx, dz);
-    if (d < 0.47) {
-      p.path.shift();
-      if (!p.path.length) p.state = p.target ? "queue" : "out";
-      continue;
-    }
-    const id = key(p.x, p.z),
-      near = buckets.get(id) || [];
-    let push = near.find((q) => Math.hypot(q.x - p.x, q.z - p.z) < 0.58);
-    p.x += (dx / d) * dt * 1.95 + (push ? Math.sign(p.x - push.x) * 0.09 : 0);
-    p.z += (dz / d) * dt * 1.95;
-    p.yaw = Math.atan2(dx, dz);
-    near.push(p);
-    buckets.set(id, near);
-  }
-  s.people = people.filter((p) => p.state !== "out");
+  live(s, net, shops, dt);
 }

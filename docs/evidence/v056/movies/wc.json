@@ -1,0 +1,482 @@
+[
+ {
+  "time": 0.4,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去上洗手間。",
+  "people": 1,
+  "xy": [
+   215.39944631050872,
+   174.67450235329926
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 0.8,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去上洗手間。",
+  "people": 1,
+  "xy": [
+   257.7999425323054,
+   179.10857945991268
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 1.2,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去上洗手間。",
+  "people": 1,
+  "xy": [
+   305.1855345918773,
+   184.0639782796712
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 1.6,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "想去上洗手間。",
+  "people": 1,
+  "xy": [
+   358.4902913239518,
+   189.63838005702075
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 2,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   387.7201187280009,
+   192.6951204273359
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 2.4,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   381.640960817282,
+   179.65178629466018
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 2.8,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 3.2,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 3.6,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 4,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 4.4,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 4.8,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 5.2,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 5.6,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 6,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "queue",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 6.4,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 6.8,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 7.2,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 7.6,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 11,
+  "gl": 0
+ },
+ {
+  "time": 8,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 11,
+  "gl": 0
+ },
+ {
+  "time": 8.4,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 11,
+  "gl": 0
+ },
+ {
+  "time": 8.8,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 11,
+  "gl": 0
+ },
+ {
+  "time": 9.2,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 11,
+  "gl": 0
+ },
+ {
+  "time": 9.6,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 11,
+  "gl": 0
+ },
+ {
+  "time": 10,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 11,
+  "gl": 0
+ },
+ {
+  "time": 10.4,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 10.8,
+  "action": "",
+  "intent": "上洗手間",
+  "state": "ride",
+  "health": 0,
+  "money": 80,
+  "thought": "輪到我還要多久呢？",
+  "people": 1,
+  "xy": [
+   378.73075378096485,
+   173.40769733901394
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 11.2,
+  "action": "smile",
+  "intent": "上洗手間",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "呼，舒服多了。",
+  "people": 1,
+  "xy": [
+   343.01845820898967,
+   194.74382530274605
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 11.6,
+  "action": "smile",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "呼，舒服多了。",
+  "people": 1,
+  "xy": [
+   405.32722409058783,
+   202.02378579289214
+  ],
+  "draws": 15,
+  "gl": 0
+ },
+ {
+  "time": 12,
+  "action": "smile",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "呼，舒服多了。",
+  "people": 1,
+  "xy": [
+   477.42767795198756,
+   210.44777635033637
+  ],
+  "draws": 15,
+  "gl": 0
+ }
+]

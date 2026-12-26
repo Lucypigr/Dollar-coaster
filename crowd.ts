@@ -554,6 +554,33 @@ export function createCrowd(scene: T.Scene) {
     meshes.push(proxy);
     intermediate.set(m, proxy);
   }
+  const prop = (build: (g: T.Group) => void, count = 160) => {
+    const g = new T.Group();
+    build(g);
+    const m = form(scene, g, count);
+    meshes.push(m);
+    return m;
+  };
+  const cone = prop((g) => {
+    drum(g, 0xc17b39, 0, 0, 0, 0.014, 0.18, 0.063, 14);
+    for (let i = 1; i <= 4; i++)
+      drum(g, 0xffca71, 0, -0.09 + i * 0.036, 0, 0.018 + i * 0.01, 0.009);
+    ball(g, 0xff87a1, 0, 0.118, 0, 0.085, 0.081, 0.084);
+    ball(g, 0xc72d44, 0.026, 0.196, 0, 0.023, 0.022, 0.023);
+  });
+  const cup = prop((g) => {
+    drum(g, 0x21bbaa, 0, 0, 0, 0.052, 0.19, 0.069, 16);
+    drum(g, 0xffeed8, 0, 0.098, 0, 0.074, 0.018);
+    drum(g, 0xee583a, 0, 0.16, 0, 0.009, 0.12);
+    drum(g, 0xf7bf44, 0, -0.03, 0, 0.062, 0.026);
+  });
+  const mouth = prop((g) =>
+    ball(g, 0x652b33, 0, 1.46, 0.189, 0.049, 0.032, 0.012),
+  );
+  const flecks = prop(
+    (g) => ball(g, 0x95b457, 0, 0, 0, 0.029, 0.048, 0.027),
+    160 * 7,
+  );
   const partition = crowdView(meshes);
   const joint = new T.Object3D(),
     world = new T.Matrix4(),
@@ -640,10 +667,113 @@ export function createCrowd(scene: T.Scene) {
         proxy.setMatrixAt(proxy.count++, upright);
         return;
       }
+      const guest = identity as any;
+      const act = guest?.action,
+        phase = time * 5 + (guest?.uid ?? 0),
+        wave = Math.sin(phase);
+      const upperBody = upright.clone();
+      const heave = act === "retch" && !sitting;
+      const lean = heave
+        ? 0.88 + 0.11 * Math.sin(phase * 1.8)
+        : act === "dizzy"
+          ? 0.38
+          : act === "sigh"
+            ? 0.17
+            : act === "talk"
+              ? 0.055 + 0.055 * wave
+              : act === "smile"
+                ? 0.036 * wave
+                : 0;
+      if (lean || act === "look") {
+        upperBody.multiply(joint.matrix.makeTranslation(0, hipPivot, 0));
+        upperBody.multiply(joint.matrix.makeRotationX(lean));
+        if (act === "look")
+          upperBody.multiply(
+            joint.matrix.makeRotationY(0.57 * Math.sin(phase * 0.4)),
+          );
+        upperBody.multiply(joint.matrix.makeTranslation(0, -hipPivot, 0));
+      }
+      if (
+        heave ||
+        act === "fear" ||
+        act === "cheer" ||
+        (act === "talk" && wave > 0)
+      )
+        add(mouth, upperBody, 0, 0, 0, 0);
+      if (heave && guest.speech > 1 && guest.speech < 3) {
+        for (let k = 0; k < 7; k++) {
+          const t = (time * 2.3 + k / 7) % 1;
+          add(
+            flecks,
+            upright,
+            0.052 * Math.sin(phase + k),
+            1.025 - 0.96 * t * t,
+            0.68 + 0.32 * t,
+            0.45,
+          );
+        }
+      }
       const torso = part(o.body);
-      torso.setMatrixAt(torso.count++, upright);
+      torso.setMatrixAt(torso.count++, upperBody);
       for (const d of [-1, 1]) {
-        if (state === "shop" && d === -1) {
+        if (state === "shop" && d === 1 && guest?.uid && service > 0.28) {
+          // Bring the held cone or straw to the mouth with a bent elbow.
+          const lift =
+            T.MathUtils.smoothstep(service, 0.3, 0.52) *
+            (1 - T.MathUtils.smoothstep(service, 0.76, 0.92));
+          const pitch = -0.45 - lift * 0.68;
+          add(part(o.upper), upperBody, grip.side, shoulder, 0, pitch, -0.12);
+          knee.copy(world);
+          const hand = part(right);
+          hand.setColorAt(hand.count, skinTones[index % 5]);
+          add(
+            hand,
+            knee,
+            0,
+            -upperLength,
+            0,
+            -1.02 - lift * 0.79,
+            -lift * 0.44,
+          );
+          const drink = guest.intent === "買飲料";
+          add(
+            drink ? cup : cone,
+            upperBody,
+            0.24 - lift * 0.16,
+            1.0 + lift * 0.29,
+            0.41 - lift * 0.125,
+            -0.34 * lift,
+          );
+        } else if (
+          !hasGrip &&
+          ((act === "talk" && d === 1) ||
+            act === "cheer" ||
+            act === "dizzy" ||
+            heave)
+        ) {
+          const up = act === "talk" || act === "cheer";
+          add(
+            part(o.upper),
+            upperBody,
+            grip.side * d,
+            shoulder,
+            0,
+            up ? -1.45 : 0.54,
+            up ? 0.53 * d : 0.16 * d,
+          );
+          knee.copy(world);
+          const hand = part(d < 0 ? left : right);
+          hand.setColorAt(hand.count, skinTones[index % 5]);
+          add(
+            hand,
+            knee,
+            0,
+            -upperLength,
+            0,
+            up ? -1.51 + 0.2 * wave : -0.65,
+            up ? 0.48 * d * wave : 0,
+          );
+        } else if (state === "shop" && d === -1) {
           // Pull the elbow back before lifting the fingertip past the counter lip.
           const smooth = T.MathUtils.smoothstep;
           const raised =
@@ -695,7 +825,7 @@ export function createCrowd(scene: T.Scene) {
         } else
           add(
             part(o.arm),
-            upright,
+            upperBody,
             0.258 * d,
             1.264,
             0,

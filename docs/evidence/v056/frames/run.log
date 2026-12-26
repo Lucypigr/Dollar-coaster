@@ -1,0 +1,4 @@
+before demo {'ms': 820.1, 'submit': 5.7, 'people': 140, 'calls': 101, 'triangles': 230277, 'error': 0}
+before big {'ms': 1276.4, 'submit': 7.3, 'people': 148, 'calls': 191, 'triangles': 567224, 'error': 0}
+after demo {'ms': 722.2, 'submit': 4.9, 'people': 142, 'calls': 101, 'triangles': 230493, 'error': 0}
+after big {'ms': 1221.1, 'submit': 6.4, 'people': 154, 'calls': 191, 'triangles': 567848, 'error': 0}

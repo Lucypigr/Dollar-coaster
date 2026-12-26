@@ -1,3 +1,4 @@
+import "./life-test.mjs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fresh, make, rail, loop, conflict, roads, step } from "../sim.ts";
@@ -1607,12 +1608,13 @@ test("kiosk and washroom charge once and satisfy the appropriate need", () => {
     s.open = true;
     step(s, net, 0.2);
     assert.equal(p.state, "ride");
-    s.open = false;
+    assert.equal(b.earned, 0);assert.equal(p.money,50);
     for (let i = 0; i < 60 && b.clock; i++) step(s, net, 0.2);
     assert.equal(p.visits, 1);
     assert.equal(b.earned, k === 7 ? 5 : 0);
     assert.equal(p.money, 50 - b.earned);
-    assert.ok((k === 7 ? p.hunger : p.tired) < 1);
+    assert.ok((k === 7 ? p.hunger : p.bladder) < 1);
+    if(k===8)assert.ok(p.tired>=99);
   }
 });
 test("order fingertip clears the case throughout the service, including the street LOD", async () => {

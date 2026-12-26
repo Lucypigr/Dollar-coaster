@@ -1,0 +1,370 @@
+[
+ {
+  "time": 0.4,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   421.9999999999998,
+   178.8887450952391
+  ],
+  "draws": 18,
+  "gl": 0
+ },
+ {
+  "time": 0.8,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   421.9999999999998,
+   178.8887450952393
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 1.2,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   421.9999999999998,
+   178.8887450952391
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 1.6,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   422,
+   178.8887450952391
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 2,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523927
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 2.4,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   421.9999999999995,
+   178.8887450952391
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 2.8,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   421.9999999999995,
+   178.88874509523916
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 3.2,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   422,
+   178.8887450952391
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 3.6,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   421.9999999999998,
+   178.8887450952391
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 4,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   421.9999999999998,
+   178.88874509523916
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 4.4,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523916
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 4.8,
+  "action": "look",
+  "intent": "散步觀景",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "這裡風景真好！",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523924
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 5.2,
+  "action": "look",
+  "intent": "散步觀景",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "這裡風景真好！",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523924
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 5.6,
+  "action": "look",
+  "intent": "散步觀景",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "這裡風景真好！",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523924
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 6,
+  "action": "look",
+  "intent": "散步觀景",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "這裡風景真好！",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523924
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 6.4,
+  "action": "look",
+  "intent": "散步觀景",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "這裡風景真好！",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523924
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 6.8,
+  "action": "look",
+  "intent": "散步觀景",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "這裡風景真好！",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523924
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 7.2,
+  "action": "look",
+  "intent": "散步觀景",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "這裡風景真好！",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523924
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 7.6,
+  "action": "look",
+  "intent": "散步觀景",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "這裡風景真好！",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523924
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 8,
+  "action": "look",
+  "intent": "散步觀景",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "這裡風景真好！",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523924
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 8.4,
+  "action": "look",
+  "intent": "散步觀景",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "這裡風景真好！",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523924
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 8.8,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "choose",
+  "health": 0,
+  "money": 80,
+  "thought": "這裡風景真好！",
+  "people": 1,
+  "xy": [
+   422,
+   178.88874509523924
+  ],
+  "draws": 17,
+  "gl": 0
+ },
+ {
+  "time": 9.2,
+  "action": "",
+  "intent": "散步觀景",
+  "state": "walk",
+  "health": 0,
+  "money": 80,
+  "thought": "去那邊看看。",
+  "people": 1,
+  "xy": [
+   421.9999999999995,
+   178.88874509523916
+  ],
+  "draws": 17,
+  "gl": 0
+ }
+]

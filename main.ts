@@ -48,6 +48,7 @@ import { meter } from "./metrics.ts";
 import { stage, span, passenger } from "./station.ts";
 import { transition, chairIndex, queuePosition } from "./transfer.ts";
 import { riderDrop } from "./grip.ts";
+import { describe, guestView } from "./expressions.ts";
 import { createCrowd } from "./crowd.ts";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
@@ -432,6 +433,23 @@ function rebuild() {
   highlights();
 }
 const crowd = createCrowd(scene);
+const guests = guestView();
+let selectedGuest: any;
+function inspectGuest(p: any) {
+  reset();
+  selectedGuest = p;
+  show("遊客 #" + (p.uid ?? "—"), '<span id="guestInfo"></span>');
+  $("#guestInfo").textContent = describe(p);
+  row(
+    button("近看", () => {
+      focus.set(p.x + 2, 1, p.z);
+      pitch = 0.36;
+      yaw = (p.yaw ?? 0) + 0.4;
+      dist = 10;
+    }),
+    button("關閉", reset),
+  );
+}
 const effects = alarmFX(scene);
 const localUp = new T.Vector3(0, 1, 0);
 let marker = new T.Box3Helper(new T.Box3(), 0xffdd44);
@@ -594,6 +612,7 @@ function snapshot() {
 }
 let following = 0;
 function reset() {
+  selectedGuest = null;
   customizing = false;
   following = 0;
   sketch?.layer.remove();
@@ -2138,6 +2157,13 @@ function validate(s) {
     }
     ids.add(b.id);
   }
+  const uids = s.people.map((p) => p.uid).filter((x) => x != null);
+  if (
+    new Set(uids).size !== uids.length ||
+    (uids.length &&
+      (!Number.isSafeInteger(s.nextGuest) || s.nextGuest <= Math.max(...uids)))
+  )
+    throw Error();
   const occupied = new Set();
   for (const [i, p] of s.people.entries()) {
     if (p.state === "ride") {
@@ -2157,6 +2183,40 @@ function validate(s) {
         throw Error();
       occupied.add(slot);
     }
+    if (p.uid != null) {
+      if (
+        !Number.isSafeInteger(p.uid) ||
+        p.uid < 1 ||
+        ![
+          p.thirst,
+          p.bladder,
+          p.sick,
+          p.pace,
+          p.tolerance,
+          p.pause,
+          p.entered,
+          p.cool,
+        ].every(Number.isFinite) ||
+        p.pace <= 0 ||
+        p.pace > 4 ||
+        !p.memory ||
+        typeof p.memory !== "object" ||
+        !Object.values(p.memory).every(Number.isFinite) ||
+        !Number.isInteger(p.style) ||
+        p.style < 0 ||
+        p.style > 3
+      )
+        throw Error();
+    }
+    if (
+      p.order != null &&
+      (p.state !== "ride" ||
+        s.items.find((o) => o.id === p.target)?.k < 7 ||
+        !Number.isFinite(p.order) ||
+        p.order < 0 ||
+        p.order > p.money)
+    )
+      throw Error();
     p.outfit ??= i % 5;
     if (!Number.isInteger(p.outfit) || p.outfit < 0 || p.outfit >= 5)
       throw Error();
@@ -2259,7 +2319,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.5.5",
+    "夢境樂園 · 0.5.6",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -2366,6 +2426,10 @@ $("#stats").onclick = () => {
   row(button("關閉", reset));
 };
 function hud() {
+  if (selectedGuest && $("#guestInfo"))
+    $("#guestInfo").textContent = park.people.includes(selectedGuest)
+      ? describe(selectedGuest)
+      : "已離園";
   if (sound)
     train.volume =
       mode === "乘坐" &&
@@ -2666,6 +2730,8 @@ canvas.onpointerup = (e) => {
     cam,
   );
   if (!draft && !terrain) {
+    const person = guests.hit(p.x, p.y);
+    if (person) return inspectGuest(person);
     for (let hit of ray.intersectObjects(
       [...views.values()].map((v) => v.root),
     )) {
@@ -2869,6 +2935,7 @@ function frame(now) {
       m.geometry = cam.position.y > 40 ? primary.userData.detail : primary;
     }
   }
+  cam.updateMatrixWorld();
   spacing.update(
     park,
     net.reach,
@@ -2876,6 +2943,7 @@ function frame(now) {
     mode === "漫遊" ? cam.position : undefined,
   );
   crowd.reset();
+  guests.reset();
   park.people.forEach((p, i) => {
     let b = park.items.find((o) => o.id === p.target);
     dummy.position.set(p.x, 0.11, p.z);
@@ -2890,16 +2958,40 @@ function frame(now) {
       const seatNumber = chairIndex(b, index);
       let seat = views.get(p.target)?.seats[seatNumber];
       counts[p.target] = (counts[p.target] || 0) + 1;
-      if (b?.k === 9 || b?.k === 7) {
+      if (b?.k >= 7) {
+        const progress = ridePhase(b, acc) / b.cycle;
+        const wc = b.k === 8,
+          bench = b.k === 9;
+        const entry = T.MathUtils.smoothstep(progress, 0, 0.25),
+          exit = T.MathUtils.smoothstep(progress, 0.74, 1);
+        const service = entry - exit;
+        if (wc && service > 0.97) return;
+        const offset = wc
+          ? index % 2
+            ? 0.72
+            : -0.72
+          : bench
+            ? (index - 0.5) * 1.06
+            : (index - 1) * 0.83;
+        const away =
+          b.k === 7 ? T.MathUtils.smoothstep(progress, 0.3, 0.54) : 0;
+        const goal = wc ? 1.49 : bench ? 0 : 1.97 + away * 0.73;
         dummy.position.set(
-          b.k === 9 ? (index - 0.5) * 1.06 : (index - 1) * 0.83,
-          b.k === 9 ? 0.69 : 0.26,
-          b.k === 9 ? 0 : 1.88,
+          offset,
+          T.MathUtils.lerp(0.11 - b.h, bench ? 0.69 : wc ? 0.2 : 0.26, service),
+          T.MathUtils.lerp(3.32, goal, service),
         );
         dummy.position
           .applyAxisAngle(localUp, b.a)
           .add(new T.Vector3(b.x, b.h, b.z));
-        dummy.rotation.y = b.a + (b.k === 7 ? Math.PI : 0);
+        dummy.rotation.y =
+          b.a +
+          Math.PI *
+            (1 -
+              (bench ? T.MathUtils.smoothstep(progress, 0.12, 0.27) : exit)) *
+            (1 - away * 0.82);
+        pose = service < 0.94 ? "walk" : bench ? "ride" : "shop";
+        blend = bench ? T.MathUtils.smoothstep(service, 0.56, 1) : 0;
       } else {
         if (
           !seat ||
@@ -2970,16 +3062,20 @@ function frame(now) {
       }
     } else if (p.state === "queue" && b) {
       let j = places.get(p) ?? 0;
-      queuePosition(dummy.position, b, j);
-      dummy.rotation.y = b.a + Math.PI;
+      if (!p.uid) {
+        queuePosition(dummy.position, b, j);
+        dummy.rotation.y = b.a + Math.PI;
+      }
     } else if (p.state === "walk" && p.path?.length) {
       const feet = spacing.at(p);
       if (feet) dummy.position.set(feet.x, 0.11, feet.z);
     }
+    if (p.pause && p.state === "walk") pose = "choose";
+    if (!draft && !terrain) guests.draw(p, dummy, cam, sound && speed > 0);
     crowd.draw(
       dummy,
       p.outfit ?? i,
-      b?.k === 7 && p.state === "ride" ? "shop" : pose,
+      pose,
       park.time + acc,
       cam.position,
       low,
@@ -2996,6 +3092,7 @@ function frame(now) {
     );
   });
   crowd.finish(cam);
+  guests.finish();
   if (now > nextHud) {
     hud();
     nextHud = now + 240;
@@ -3019,7 +3116,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.5.5",
+        version: "0.5.6",
         width: canvas.width,
         height: canvas.height,
         quality: low
@@ -3059,6 +3156,7 @@ $("#audio").onclick = async () => {
   try {
     if (sound) {
       effects.enable();
+      guests.enable();
       train.volume = 0;
       await Promise.all([ambient.play(), train.play()]);
     } else {

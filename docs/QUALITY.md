@@ -1540,3 +1540,7 @@ Chromium 156 SwiftShader、844×390。120 名遊客示範存檔等到列車靠�
 ## 0.5.5 擴建場景 · 2026-12-26
 
 [同場量測](evidence/v055/expanded/run.log) 使用 180 m 園區、298 物件、130 人、固定視角、單獨重跑。每 0.2 秒模擬步的 Node CPU 中位數正常 0.38 ms、斷軌 10.21 ms。事故尖峰 55.29 ms，含建立 Rapier 世界的成本，短視窗 9 步中有一步包含序列化。Chrome 844×390 SwiftShader 暖機三幀後取五幀中位數，正常與事故各 195、196 次繪製，566122、565891 三角形。提交耗時 10.6、6.9 ms，含 readPixels 同步 1348.8、1489.8 ms。主要等待在軟體繪製與同步，事故另有 CPU 尖峰。既有視錐、LOD、地面分塊與植被範圍限制沿用。不得用此數據推估硬體 GPU 或 iPhone 表現，兩者皆待測。
+
+### 0.5.6
+
+核對 docs/evidence/v056，重跑 npm test、npm run build、tools/day-play.py、tools/incident-play.py、tools/flight-package.py、tools/flight-v1-import.py。先以相同舊存檔跑 tools/people-cost.mjs，再用 tools/people-frames.py 比對同鏡頭。分開記錄模擬 CPU、繪製提交、同步讀回、硬體 GPU 與真機。保留入口峰值、低位移與重疊的反例。
