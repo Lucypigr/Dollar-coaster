@@ -82,3 +82,7 @@ art.ts 為 ART_0456.sha256 唯一預期差異，保留 47b0745 作為原始程�
 ### 0.5.9 · 共用設施動作
 
 角色動作與鏡位依 [註冊契約](CROWD_ARCHITECTURE.md) 選取。保留 grip.ts 的握把 IK、transfer.ts 進出站、crowd.ts 動作混合和原本的 LOD。模型須提供實體接觸點及相應材質、陰影與鏡頭，不得把註冊成功視為美術驗收。回歸資料位於 evidence/v059。
+
+## 0.6.0 候選
+
+[逐設施日景、代表夜景、第一人稱及混合園區](evidence/v060/README.md) 使用 844×390 SwiftShader。保留 art/stable 20e3978、入口固定 GI、既有畫質及人數上限。單件近景幾何與繪製數見 budget.log，第 2 欄為原始示範園件數，因此新增設施總量欄為零。新模組尚待 iPhone 實機和最終美術驗收。

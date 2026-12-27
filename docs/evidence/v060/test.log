@@ -1,0 +1,284 @@
+
+> test
+> node --experimental-strip-types tools/test.mjs && npm run test:crowd && node --experimental-strip-types tools/festival-test.mjs
+
+using deprecated parameters for the initialization function; pass a single object instead
+{"style":0,"opinion":-16,"happy":52}
+{"style":1,"opinion":8,"happy":76}
+{"style":2,"opinion":3,"happy":71}
+{
+  speeds: [
+    [ 9.16474322309872, 132.04270028310643 ],
+    [ 10.463520641136208, 131.94308151636645 ]
+  ]
+}
+paid gap 6.181171977190637 2.6 5 1220 72
+[
+  {
+    speed: 8.774625140811775,
+    family: 8,
+    thrill: -16,
+    riders: 32,
+    sentiment: -91,
+    sales: 720
+  },
+  {
+    speed: 12.504831393550749,
+    family: -7,
+    thrill: 8,
+    riders: 24,
+    sentiment: 60,
+    sales: 576
+  }
+]
+{"seed":913,"peak":155,"repairs":14,"income":5579}
+{"seed":3742,"peak":155,"repairs":14,"income":5644}
+{"seed":55816,"peak":155,"repairs":13,"income":5543}
+✔ two different orders settle once on completion (12.104676ms)
+✔ closing during service cancels without credit or relief (6.6126ms)
+✔ mutual friendship and finite shared pause (7.401504ms)
+✔ losing the access road cancels the trip (3.061958ms)
+✔ impatient visitor leaves a long line (121.596087ms)
+✔ cross traffic uses reachable lanes and opposite destinations (36.038543ms)
+✔ ride matches exposure and recovery without injury (28.431195ms)
+✔ sick matches exposure and recovery without injury (21.738594ms)
+✔ a faster walker passes a slower one on the paving (1.679208ms)
+✔ a potential pair keeps moving in the centre (1.0364ms)
+✔ render interpolation lies on the two actual ticks and freezes exactly on pause (0.833334ms)
+✔ crowded plaza chooses an alternate connected route (7.670503ms)
+✔ seed 1 distributes admissions and clears junctions on default roads (724.052514ms)
+✔ seed 1 distributes admissions and clears junctions with plaza (572.599828ms)
+✔ one field per goal, renewed on aged density or road replacement (0.678692ms)
+✔ family admissions retain urgent individual plans and reunite after separation (2.096435ms)
+✔ watch only a running ride at an unreserved shoulder (0.302636ms)
+✔ shoulder reservation, save and completion: photo (1.366376ms)
+✔ shoulder reservation, save and completion: toss (1.058302ms)
+✔ shoulder reservation, save and completion: cancel (0.606703ms)
+✔ banked route: continuous axle contact at both LODs, timed station return (216.958754ms)
+✔ distinct styles change preference and comfort, no automatic hill rescue (8.89069ms)
+✔ world space clearance: overpass, low rail, support, terrain, park edge and rotated platform (31.182416ms)
+✔ editing cost cannot generate credit; malformed and incomplete points rejected (3.925947ms)
+✔ test laps do not sell; disconnect blocks dispatch, paid riders finish once (43.462646ms)
+✔ the same figure eight has a collision warning and can be built when flattened (4.699983ms)
+✔ 3D circumradius separates a straight, a short chord, a vertical crest and a circular bend (0.233531ms)
+✔ segment 15: uneven inline splits avoid Hermite reversal without silencing genuine hazards (8.947716ms)
+✔ four presets fit empty land, boundary and demo without moving the station (112.638897ms)
+✔ dummy trials distinguish a transient high-g completion, stall, impact and release without charging or opening (757.340488ms)
+✔ two dispatch seeds cannot override sustained overload, paid evacuation or resume accounting (792.342717ms)
+✔ pieces preview no mutations, preserve platform, close safely and carry the selected drive (9.755872ms)
+✔ rotated presets keep their station and reject an outward platform beyond land (543.777359ms)
+✔ coasting obeys gravity and drag even above powered acceleration, brakes reduce speed (2.308764ms)
+✔ stall rolls back on the same curve and the catch holds across a save (3.987571ms)
+✔ 0.5.1 emergency stop stays on its recorded car and sample when a new survey predicts derailment (3.990255ms)
+✔ All eight open previews end at the proposed tip without a closing span (190.546064ms)
+✔ Changing a tip reuses distant geometry and releases the replaced mesh (52.97709ms)
+✔ Closed construction matches production rail, hardware and support vertices (184.80079ms)
+✔ A high prediction cannot eject a train, and a zero score penalty cannot prevent a physical release (270.638076ms)
+✔ An unpowered wave stalls and rolls back without impact or injury (4.691863ms)
+✔ Crossing rail contact, independent restrained occupants and trajectory changes under different entry speeds (449.574769ms)
+✔ expansion, long route and directed gate clearances on rotated stations (25.729575ms)
+✔ eight paint channels reach the merged geometry, including train and canopy (183.764831ms)
+✔ target changes real speed and time, invalid targets rejected (258.444289ms)
+✔ short gap catch, failed flight, paid dispatch, collision replay and losses (701.344128ms)
+✔ family and thrill preferences, ticket revenue, reviews at same seed and price (753.153626ms)
+✔ eight passengers cross the chosen entry and leave at the side road in both orientations (27.301933ms)
+✔ station clearance and unsafe modifications (5.888825ms)
+✔ road removal and funds (0.400032ms)
+✔ crowds, purchases, maintenance and closing (2623.321038ms)
+✔ disconnect during operation clears riders, blocks subsequent sales (5.176871ms)
+✔ coaster runs continuously at the station after edit (6.537337ms)
+✔ budget exemption does not bypass terrain or occupied land (0.458079ms)
+✔ split exit required and departure follows rotated port (0.695216ms)
+✔ FIFO purchase, camera joins running cycle without restarting or double charge, exit position (15.459315ms)
+✔ segment authoring keeps station fixed and progress continuous through a stop (2.374874ms)
+✔ all six demo rides finish with the same operational clock when viewed (45.127481ms)
+✔ each gondola reaches platform at boarding and exit, including last passenger (0.315264ms)
+✔ close, disconnect, serialize and resume paid batches at each transfer phase (903.44682ms)
+✔ P95 uses real frames, slow samples are not clipped or dropped (0.640124ms)
+✔ three reproducible 10-minute parks preserve accounting, seat uniqueness and close after repeated repairs (15988.612074ms)
+✔ all six LOD swaps retain every camera anchor, near mesh and physical finish (1257.975228ms)
+✔ a service sign cannot displace the instanced kiosk structure (115.556664ms)
+✔ Cycles entrance contains independent secondary UVs and an actual 1024 square lightmap (4.300993ms)
+✔ lofted sections have outward normals, closed ends and a lighter distant silhouette (2.089525ms)
+✔ passenger hip stays anchored, legs straddle a mount and seated LOD clears the floor (157.318231ms)
+✔ Laurel gallopers clear the platform through the cycle and support poles remain behind the seat (239.885588ms)
+✔ Laurel and Tide overhead beams reach from the hub to each moving support (336.125607ms)
+✔ instanced supports, swinging cables and cars follow every seat across a complete cycle (322.554913ms)
+✔ coaster tread geometry follows both rails over the loop, including the station seam (236.478074ms)
+✔ aerial posts keep a full-height cap and all rail runs keep their close mesh (1058.340395ms)
+✔ maples, lamps and flowers switch detail independently, preserve matrices, hide empty batches and avoid threshold flicker (135.359071ms)
+✔ seated fingers wrap both sides of each lap bar and disappear on release or distant LOD (144.96023ms)
+✔ all five outfits share two grip draws with matching skin, even after seats change (153.356172ms)
+✔ finger caps face away from the curved centreline at both ends (1.015137ms)
+✔ boarding retains the approach tangent when walking stops and a rider turns to sit (1294.23119ms)
+✔ street distance reduces triangles while preserving arm, knee and sole transforms between bands (115.698431ms)
+✔ eye highlights retain their physical radius at street distance (0.452631ms)
+✔ full groups exit on the connected tile at four rotations and three port offsets (9.119695ms)
+✔ street spacing crosses a tile seam, stays fixed during pause and leaves simulation untouched (5.195889ms)
+✔ split gate funnels both files inside the 1.5 m rails before spreading (181.685695ms)
+✔ all wheel cabins follow the same dock path when aligned by time to disembark (0.970341ms)
+✔ shared and split exits keep rows separated inside the railings, including partial batches (386.335876ms)
+✔ mountain rings are deterministic, welded across north and entirely outside the playable square (70.759857ms)
+✔ angular range culling retains every frustum-intersecting triangle across the seam (72.610091ms)
+✔ terrain brush matches dense surface, seam normals and pick heights (172.665258ms)
+✔ meadow regrows deterministically and respects paved and ride footprints (47.709194ms)
+✔ grass crowns taper and stay planted on edited slopes (33.917588ms)
+✔ wind can run without re-uploading stationary grass, while edit and movement refresh it (34.635317ms)
+✔ maple root collars keep continuous UV seams and height controls preserve ground contact (27.80613ms)
+✔ maple foliage grows from all eighteen terminal branches after rotation, elevation and culling (7.970681ms)
+✔ folded leaves stay attached to wind-deformed twigs and only the tips are free to flutter (2.499252ms)
+✔ screen batches keep full sun casters, paired colors and stable order across camera reversals (29.36776ms)
+✔ camera compaction observes fresh LOD transforms and the animated foliage envelope (3.086495ms)
+✔ promenade meshes fit each rotated plot and leave space for customers (230.340677ms)
+✔ kiosk and washroom charge once and satisfy the appropriate need (21.153426ms)
+✔ order fingertip clears the case throughout the service, including the street LOD (397.868178ms)
+✔ fixture light tiles follow rotated raised walls and are cleared after edits (127.016344ms)
+✔ street occluders track elevated, rotated and deleted shops and skip distant cells (2.947656ms)
+✔ ridge culling keeps sunken silhouettes, tint and atlas ownership through turns (26.033442ms)
+✔ both woodland silhouettes include all measured atlas bands, match UVs and have no reversed faces (6.068102ms)
+✔ repainted ridge atlas preserves pose, tint, patch and filtered margins (3.330693ms)
+✔ coastal timber is deterministic with buried roots, finite geometry and guarded texture coordinates (21.250463ms)
+✔ tree coverage uses the colour buffer sample path only on MSAA and keeps shadow gating independent (1.071873ms)
+✔ sample coverage affects the fragment mask without reducing framebuffer alpha (0.801166ms)
+✔ ship approach clears both fixed legs above the boarding deck (221.216199ms)
+✔ swing boarding and alighting reach the raised landing at all twelve chairs (163.937462ms)
+✔ the single ship seat batch stays registered to every moving passenger (222.293961ms)
+✔ swing landing LOD preserves each tread and brass lip through zoom hysteresis (215.642642ms)
+✔ guest head surfaces stay closed, finite and correctly wound in both detail levels (54.395767ms)
+✔ crowd view preserves shadow casters and passenger tint through camera reversals (5.106265ms)
+✔ walkers open a lane on either axis without changing routes, crossing the curb or sliding on pause (32.312431ms)
+✔ flying-chair shoes hold each tread through stance with connected knees (10.201825ms)
+✔ paired swing riders keep shoulder clearance and stay within leg reach across all batch sizes (1064.173792ms)
+✔ an old flying-chair trip keeps its seat order until the next dispatch (1.13595ms)
+✔ Tide sliding restraints clear the boarding side, then lock before rotation at both detail levels (101.099645ms)
+✔ Tide reuses motionless seat matrices while a stationary rotor can still close its gate (148.253377ms)
+✔ rigid vertex compaction preserves paint, material, hard edges and indexed ranges (0.999034ms)
+✔ coastal prefix reuses stable slots, preserves offscreen shadows and follows turns (1.42886ms)
+✔ both canvas packs clear the shared chair shell in close and street batches (266.350588ms)
+✔ both shoulder straps span the chest and wrap over the shirt in each detailed mesh (4.278309ms)
+✔ Laurel saddle and irons follow the occupied hip and both boot soles (2788.504562ms)
+✔ Laurel carving keeps five finite paint variants and switches back from aerial silhouettes (222.156566ms)
+✔ Laurel lifts use the passenger clock at rest and stow before motion in all ten bays (286.059055ms)
+✔ Laurel boarding keeps the inside boot and lifted hand clear of the mount at every bay (1250.709411ms)
+✔ Laurel keeps two clear entry files regardless of the departure gate (495.287299ms)
+✔ Laurel cubic paths clear posts and avoid a sprint spike between keys (309.283362ms)
+✔ Laurel departure curves keep every load clear through all three openings (1361.458449ms)
+✔ sun cache restores dynamic depth each frame and invalidates on layout, light, LOD and quality changes (3.874571ms)
+✔ coaster shares body buffers within one train and releases both levels once (354.519753ms)
+✔ ship restraint stays centred on both hand targets and inside a paired seat (86.147242ms)
+✔ ship badge sits against an outward facing crown and leaves the far shell intact (109.321274ms)
+✔ both bag styles clear the ship upholstery in close and street views (333.778281ms)
+✔ wheel ceiling encloses the lens and conceals four post ends at both LODs (1547.487234ms)
+✔ wheel passengers follow the four treads and clear both handrails for every gate (14.776021ms)
+✔ wheel culling retains all shadow casters and restores every cabin after a camera turn (136.99948ms)
+✔ wheel shoe meshes stay grounded across all treads at both crowd distances (258.403595ms)
+✔ rotated wheel exits keep feet fixed in stance with connected knees and smooth hip travel (46.383055ms)
+✔ sun indices preserve colour order and cover every instance orientation (2.737821ms)
+✔ Aurora frame and both guide tracks clear the moving deck and chairs at both LODs (2084.6799ms)
+✔ Aurora night halos stay on the mast or crown (252.880874ms)
+✔ Aurora treads and stationary concourse meet the carriage across both LODs (418.470862ms)
+✔ Aurora shoes clear the five risers, deck and grip strips (1245.006303ms)
+✔ Aurora entry and discharge separate all six load sizes at all gates (356.727267ms)
+✔ stationary perspective selection preserves picking, sun indices and camera reversals (10.016767ms)
+✔ promenade bays meet the limestone arch on both sides and keep a clear opening at each LOD (16.391122ms)
+✔ approach follows the actual ground triangles after sculpt, load and flatten (97.007936ms)
+✔ the eight paving neighbours follow edits in all 256 layouts without creating diagonal paths (25.67844ms)
+✔ road layer reuses buffers through edits, releases replaced capacity and refreshes bounds (1.074838ms)
+✔ paving draft updates bordering tiles without changing the park or leaving a moved tile (0.745001ms)
+✔ stationary instance union respects opposing faces, matrix updates and LOD counts (0.887416ms)
+✔ only an opted-in distant management view increases power-saver pixel density (0.203977ms)
+ℹ tests 153
+ℹ suites 0
+ℹ pass 153
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51050.011275
+
+> test:crowd
+> node --experimental-strip-types tools/facility-test.mjs && node --experimental-strip-types tools/crowd-test.mjs
+
+using deprecated parameters for the initialization function; pass a single object instead
+✔ preserve existing v1 IDs and prevent ambiguous or incomplete registration (2.374604ms)
+✔ ride uses shared route, queue, payment, animation and recovery after save (10.061284ms)
+✔ shop uses shared route, queue, payment, animation and recovery after save (2.65072ms)
+✔ restaurant uses shared route, queue, payment, animation and recovery after save (2.909059ms)
+✔ rest uses shared route, queue, payment, animation and recovery after save (24.097631ms)
+✔ toilet uses shared route, queue, payment, animation and recovery after save (1.715081ms)
+✔ show uses shared route, queue, payment, animation and recovery after save (1.423653ms)
+✔ shop capacity one and cancellation before delivery (3.108959ms)
+✔ additional scenery reserves a shoulder, never sells a ticket (2.061804ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.093723
+using deprecated parameters for the initialization function; pass a single object instead
+✔ original zero-queue line disperses on both sides of the main road (691.097769ms)
+✔ park and plaza at 52, 100 and 155 admit visitors, cross, serve and stay on pavement (5083.969395ms)
+✔ sustained crowd pressure recovers and every guest can leave (11109.199908ms)
+✔ device comparison rejects incomplete, inconsistent or mixed-quality captures (8.820646ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 16908.841679
+using deprecated parameters for the initialization function; pass a single object instead
+{
+  peak: 155,
+  queue: 44,
+  sales: [
+    { k: 14, earned: 357, age: 84 },
+    { k: 19, earned: 272, age: 84 },
+    { k: 33, earned: 342, age: 130 },
+    { k: 31, earned: 336, age: 114 },
+    { k: 25, earned: 176, age: 81 },
+    { k: 37, earned: 336, age: 126 },
+    { k: 29, earned: 85, age: 36 },
+    { k: 36, earned: 0, age: 36 },
+    { k: 34, earned: 216, age: 84 },
+    { k: 9, earned: 0, age: 70 },
+    { k: 8, earned: 0, age: 65 }
+  ]
+}
+✔ 大型迴旋擺錘 · construction, operating cycle, recovery and exit (342.20604ms)
+✔ 360度翻轉機 · construction, operating cycle, recovery and exit (121.241592ms)
+✔ 雙臂旋轉機 · construction, operating cycle, recovery and exit (147.592632ms)
+✔ 高速迴旋盤 · construction, operating cycle, recovery and exit (150.47478ms)
+✔ 碰碰車 · construction, operating cycle, recovery and exit (118.48541ms)
+✔ 旋轉茶杯 · construction, operating cycle, recovery and exit (135.395359ms)
+✔ 觀光小火車 · construction, operating cycle, recovery and exit (287.995259ms)
+✔ 迷你飛機 · construction, operating cycle, recovery and exit (241.210844ms)
+✔ 旋轉熱氣球 · construction, operating cycle, recovery and exit (347.17579ms)
+✔ 激流泛舟 · construction, operating cycle, recovery and exit (501.908128ms)
+✔ 急流泛木 · construction, operating cycle, recovery and exit (335.008978ms)
+✔ 水上碰碰船 · construction, operating cycle, recovery and exit (173.478463ms)
+✔ 水上滑道 · construction, operating cycle, recovery and exit (399.963098ms)
+✔ 鬼屋 · construction, operating cycle, recovery and exit (293.954122ms)
+✔ 迷宮 · construction, operating cycle, recovery and exit (258.662877ms)
+✔ 室內故事乘騎 · construction, operating cycle, recovery and exit (195.630167ms)
+✔ 觀光纜車 · construction, operating cycle, recovery and exit (224.671908ms)
+✔ 漢堡店 · construction, operating cycle, recovery and exit (21.598147ms)
+✔ 烘焙甜點店 · construction, operating cycle, recovery and exit (43.098923ms)
+✔ 咖啡店 · construction, operating cycle, recovery and exit (33.422483ms)
+✔ 紀念品店 · construction, operating cycle, recovery and exit (24.768288ms)
+✔ 主題餐廳 · construction, operating cycle, recovery and exit (132.581876ms)
+✔ 急救站 · construction, operating cycle, recovery and exit (32.169276ms)
+✔ 露天表演舞台 · construction, operating cycle, recovery and exit (23.714592ms)
+✔ mixed park · voluntary visits, real queues and revenue (1705.738ms)
+✔ each installed destination is chosen from the approach without a forced queue or target (33.676826ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6362.385785

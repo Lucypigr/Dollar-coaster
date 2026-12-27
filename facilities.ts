@@ -12,7 +12,9 @@ export type Facility = Base &
         dwell: number;
         lens: number;
       })
-    | (Ticket & { kind: "shop" | "restaurant" | "toilet" | "rest" | "show" })
+    | (Ticket & {
+        kind: "clinic" | "shop" | "restaurant" | "toilet" | "rest" | "show";
+      })
   );
 type Row = [string, number, number, number?, number?, number?];
 const rows: Row[] = [];
@@ -29,6 +31,7 @@ const modes = {
   bin: "edge",
   ride: "boarding",
   shop: "completion",
+  clinic: "completion",
   restaurant: "completion",
   toilet: "completion",
   rest: "completion",
@@ -109,7 +112,11 @@ export function visitIntent(
 ) {
   const f = facility(k);
   switch (f.kind) {
+    case "clinic":
+      return "接受照護";
     case "restaurant":
+      if (festivalInfo[k])
+        return { 31: "買漢堡", 32: "買蛋糕", 33: "買拿鐵", 35: "海港套餐" }[k];
       return p.thirst >= p.hunger || p.sick > 24 ? "買飲料" : "買冰淇淋";
     case "shop":
       return "購物：" + f.name;
@@ -135,6 +142,7 @@ export function servicePose(k: number) {
     case "show":
       return "watch";
     case "shop":
+    case "clinic":
       return "counter";
     case "restaurant":
       return "eat";
@@ -265,3 +273,296 @@ registerFacility({
   cost: 45,
 });
 registerFacility({ id: 13, kind: "scenery", name: "花圃", size: 1, cost: 30 });
+export const festivalInfo: Record<
+  number,
+  { zone: string; label: string; about: string }
+> = {};
+function ride(
+  id: number,
+  name: string,
+  label: string,
+  size: number,
+  cost: number,
+  price: number,
+  capacity: number,
+  seconds: number,
+  thrill: number,
+  load: number,
+  about: string,
+) {
+  registerFacility({
+    id,
+    name,
+    kind: "ride",
+    size,
+    cost,
+    price,
+    capacity,
+    seconds,
+    thrill,
+    load,
+    dwell: size + 3,
+    lens: 1.04,
+  });
+  festivalInfo[id] = {
+    zone: id < 18 ? "刺激" : id < 23 ? "家庭" : id < 27 ? "水上" : "沉浸",
+    label,
+    about,
+  };
+}
+ride(
+  14,
+  "大型迴旋擺錘",
+  "SOLAR",
+  7,
+  3950,
+  17,
+  12,
+  28,
+  87,
+  44,
+  "旋轉外圈飛越水平線",
+);
+ride(
+  15,
+  "360度翻轉機",
+  "ECLIPSE",
+  5,
+  3200,
+  16,
+  6,
+  22,
+  95,
+  51,
+  "雙臂抬升，座艙倒轉翻滾",
+);
+ride(
+  16,
+  "雙臂旋轉機",
+  "GEMINI",
+  7,
+  4100,
+  17,
+  12,
+  26,
+  81,
+  46,
+  "雙星懸臂反向旋舞",
+);
+ride(
+  17,
+  "高速迴旋盤",
+  "COMET",
+  7,
+  3750,
+  16,
+  10,
+  24,
+  76,
+  49,
+  "弧形滑軌上的高速轉盤",
+);
+ride(18, "碰碰車", "DODGE", 5, 1750, 9, 6, 24, 36, 12, "彩燈車場交錯追逐");
+ride(19, "旋轉茶杯", "TEA", 5, 1400, 8, 10, 21, 31, 26, "雙人瓷杯自轉與公轉");
+ride(
+  20,
+  "觀光小火車",
+  "SUNLINE",
+  9,
+  4800,
+  12,
+  8,
+  26,
+  14,
+  3,
+  "沿海岸駛往對側車站，兩端要接路",
+);
+ride(21, "迷你飛機", "SKY", 5, 1750, 10, 6, 23, 35, 13, "雙翼螺旋槳起落飛行");
+ride(
+  22,
+  "旋轉熱氣球",
+  "DAWN",
+  5,
+  2150,
+  11,
+  8,
+  30,
+  22,
+  7,
+  "隨晨風升高的雙人吊籃",
+);
+ride(
+  23,
+  "激流泛舟",
+  "RAPIDS",
+  7,
+  3750,
+  15,
+  6,
+  26,
+  56,
+  24,
+  "圓筏漂流穿過礁岩白浪",
+);
+ride(
+  24,
+  "急流泛木",
+  "FALLS",
+  7,
+  4250,
+  17,
+  4,
+  23,
+  80,
+  27,
+  "原木舟爬升後俯衝入水",
+);
+ride(
+  25,
+  "水上碰碰船",
+  "LAGOON",
+  5,
+  2150,
+  11,
+  5,
+  27,
+  32,
+  14,
+  "彩色汽艇繞行水池",
+);
+ride(
+  26,
+  "水上滑道",
+  "SPLASH",
+  7,
+  3650,
+  15,
+  2,
+  20,
+  68,
+  23,
+  "雙人滑圈穿越高架迴旋水槽",
+);
+ride(
+  27,
+  "鬼屋",
+  "MIDNIGHT",
+  7,
+  3900,
+  16,
+  4,
+  32,
+  71,
+  16,
+  "闖入午夜城堡，幽靈從墓碑後升起",
+);
+ride(28, "迷宮", "GARDEN", 7, 2550, 12, 4, 33, 24, 7, "搭乘導覽車穿過綠籬迷陣");
+ride(
+  29,
+  "室內故事乘騎",
+  "LUNA",
+  7,
+  4600,
+  17,
+  4,
+  36,
+  17,
+  5,
+  "星光劇場裡，月兔追尋升起的金月",
+);
+ride(
+  30,
+  "觀光纜車",
+  "VISTA",
+  9,
+  5200,
+  14,
+  6,
+  29,
+  28,
+  6,
+  "飛越雙塔抵達對側站，兩端要接路",
+);
+function service(
+  id: number,
+  name: string,
+  label: string,
+  kind: "restaurant" | "shop" | "clinic" | "show",
+  size: number,
+  cost: number,
+  price: number,
+  capacity: number,
+  seconds: number,
+  about: string,
+) {
+  registerFacility({ id, kind, name, size, cost, price, capacity, seconds });
+  festivalInfo[id] = { zone: "商服", label, about };
+}
+service(
+  31,
+  "漢堡店",
+  "BURGER",
+  "restaurant",
+  1,
+  390,
+  7,
+  3,
+  6,
+  "炭烤雙層堡補充飽足感",
+);
+service(
+  32,
+  "烘焙甜點店",
+  "BAKERY",
+  "restaurant",
+  1,
+  340,
+  6,
+  3,
+  5,
+  "草莓蛋糕兼補體力",
+);
+service(
+  33,
+  "咖啡店",
+  "COFFEE",
+  "restaurant",
+  1,
+  360,
+  6,
+  3,
+  5,
+  "冰拿鐵解渴提神",
+);
+service(34, "紀念品店", "GIFTS", "shop", 1, 480, 9, 3, 7, "選購晴灣禮盒");
+service(
+  35,
+  "主題餐廳",
+  "MARINA",
+  "restaurant",
+  3,
+  1250,
+  13,
+  8,
+  13,
+  "海港套餐同時緩解飢渴及疲勞",
+);
+service(36, "急救站", "RESCUE", "clinic", 1, 580, 0, 2, 9, "免費照護暈眩遊客");
+service(
+  37,
+  "露天表演舞台",
+  "REVUE",
+  "show",
+  3,
+  1450,
+  8,
+  10,
+  18,
+  "觀眾欣賞雙人舞與旋轉星光",
+);
+// Preserve the original six preferences on existing parks. New tastes enter
+// the pool once the corresponding attraction actually exists.
+export function preferences(items: readonly { k: number }[]) {
+  const installed = new Set(items.map((b) => b.k));
+  return rideIds.filter((id) => id <= 6 || installed.has(id));
+}

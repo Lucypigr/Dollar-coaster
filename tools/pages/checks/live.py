@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         page.locator("aside").wait_for()
         menu = page.locator("aside").inner_text()
         print("營業中", menu.splitlines()[0])
-        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.5.9"
+        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.6.0"
         page.screenshot(path="live-version.jpg")
         def tap(label):
             page.get_by_text(label, exact=True).tap()
@@ -30,6 +30,13 @@ with sync_playwright() as pw:
         tap("建立")
         page.wait_for_function("document.querySelector('#stats').textContent.includes('∞')")
         tap("＋ 建造")
+        tap("刺激")
+        tap("大型迴旋擺錘 $3950 · 7×7")
+        assert "配色" in page.locator("aside").inner_text()
+        page.screenshot(path="live-pendulum.jpg")
+        tap("取消")
+        tap("＋ 建造")
+        tap("經典")
         tap("星環飛車 $5200")
         page.touchscreen.tap(400, 158)
         tap("自由軌道工坊")
@@ -60,14 +67,14 @@ with sync_playwright() as pw:
         assert not errors, errors
         # Check the first decoded frame on the public URLs, independently of game assets.
         player = browser.new_page()
-        for clip in ("park","photo","toss"):
-            version = "0.5.9" if clip=="park" else "0.5.8"
+        for clip in ("park","photo","toss","14","24"):
+            version = "0.5.9" if clip=="park" else "0.6.0" if clip in ("14","24") else "0.5.8"
             src = page.url + "video/Dreamscape-" + version + "-" + clip + ".mp4"
             player.set_content(f'<video muted playsinline autoplay src="{src}"></video>')
             player.wait_for_function("document.querySelector('video').currentTime > 0", timeout=20000)
             info = player.locator("video").evaluate("v=>[v.videoWidth,v.videoHeight,v.duration]")
             print("MP4", src, info)
-            assert info[:2] == ([844,390]) and info[2]>= ({"park":65,"photo":6,"toss":5}[clip])
+            assert info[:2] == ([844,390]) and info[2]>= ({"park":65,"photo":6,"toss":5,"14":48,"24":43}[clip])
     finally:
         print("Page errors", errors)
         page.screenshot(path="live-menu.jpg")

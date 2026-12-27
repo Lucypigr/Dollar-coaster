@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import { festivalInfo, facility } from "./facilities.ts";
+import { motorSound, enableMotors } from "./motors.ts";
 import {
   isRide,
   isService,
@@ -256,7 +258,7 @@ function highlights() {
     rose = 0xff4455,
     ice = 0x35e6ff;
   for (const b of park.items) {
-    if (!isRide(b.k)) continue;
+    if (!isRide(b.k) && !festivalInfo[b.k]) continue;
     const r = types[b.k][1] * 2;
     const add = (x, y, z, c = amber) => {
       let p = new T.Vector3(x, y, z)
@@ -265,6 +267,23 @@ function highlights() {
       pts.push(...p.toArray());
       colors.push(...new T.Color(c).multiplyScalar(3.2).toArray());
     };
+    if (festivalInfo[b.k]) {
+      for (const d of [-1, 1]) {
+        if (isRide(b.k))
+          for (const f of [-1, 1]) add(d * (r - 1.67), 3.23, f * (r - 1.67));
+        else
+          for (let j = 0; j < 4; j++)
+            add(
+              (d * (j + 0.5) * (r - 0.36)) / 4,
+              b.k === 37 ? 4.49 : 2.46,
+              r - 0.08,
+              j % 2 ? amber : ice,
+            );
+        if (b.k === 27 || b.k === 29)
+          for (let j = 0; j < 3; j++)
+            add(d * 5, 3 + 2.23 * j, 7.13, b.k === 27 ? rose : amber);
+      }
+    }
     if (isRide(b.k)) {
       for (let i = -3; i <= 3; i++)
         add(i * 0.48, 3.47, r - 0.12, i % 2 ? amber : ice);
@@ -376,7 +395,7 @@ function rebuild() {
   for (let k = 1; k < types.length; k++) {
     let list = park.items.filter((b) => b.k === k);
     if (!list.length) continue;
-    if (!isRide(k)) {
+    if (!isRide(k) && k < 14) {
       if (!cache.has(k))
         cache.set(
           k,
@@ -504,7 +523,7 @@ function liveWorks() {
 
 function preview() {
   if (!sketch || sketch.simple) clearWorks();
-  if (draft?.k === 1 && draft.id && !hiddenRide) {
+  if ((draft?.k === 1 || draft?.k >= 14) && draft.id && !hiddenRide) {
     hiddenRide = views.get(draft.id)?.root;
     if (hiddenRide) hiddenRide.visible = false;
   }
@@ -547,7 +566,9 @@ function preview() {
     if (tree) ghost.attach(tree);
   }
   if (queues(draft.k)) {
-    for (const exit of draft.gates || draft.exitOffset
+    for (const exit of draft.gates ||
+    draft.exitOffset ||
+    [20, 30].includes(draft.k)
       ? [false, true]
       : [false]) {
       const [x, z] = port(draft, exit);
@@ -706,6 +727,7 @@ function dock() {
     }),
   );
 }
+let category = "經典";
 function catalog() {
   reset();
   show("建造圖鑑", "選擇後點選地面。橙色方塊需要接上入口步道。");
@@ -728,14 +750,37 @@ function catalog() {
         yaw = 0;
       }),
     );
-  for (let i = 0; i < types.length; i += 2)
+  const tabs = ["經典", "刺激", "家庭", "水上", "沉浸", "商服"];
+  for (let i = 0; i < 6; i += 3)
     row(
-      ...types
-        .slice(i, i + 2)
-        .map(([name, , cost], j) =>
-          button(name + " $" + cost, () => start(i + j)),
+      ...tabs.slice(i, i + 3).map((z) =>
+        button(
+          z,
+          () => {
+            category = z;
+            catalog();
+          },
+          z === category ? "primary" : "",
         ),
+      ),
     );
+  const ids = types
+    .map((_, k) => k)
+    .filter((k) => (festivalInfo[k]?.zone ?? "經典") === category);
+  for (let i = 0; i < ids.length; i += 2)
+    row(
+      ...ids.slice(i, i + 2).map((k) => {
+        const [name, size, cost] = types[k];
+        return button(
+          name +
+            " $" +
+            cost +
+            (festivalInfo[k] ? " · " + size + "×" + size : ""),
+          () => start(k),
+        );
+      }),
+    );
+  panel.scrollTop = 0;
 }
 function start(k, b = null) {
   reset();
@@ -1644,6 +1689,36 @@ function buildPanel() {
         : "位置可用"),
   );
   row(button("取消", reset), button("確認", commit, "primary"));
+  if (festivalInfo[b.k]) {
+    const f = facility(b.k);
+    row(
+      button(
+        "配色 · " + ["朱紅", "湖綠", "藤紫", "海藍", "櫻粉"][b.livery],
+        () => {
+          b.livery = (b.livery + 1) % 5;
+          buildPanel();
+        },
+      ),
+    );
+    row(
+      festivalInfo[b.k].about +
+        " · " +
+        f.size +
+        "×" +
+        f.size +
+        " 格 · " +
+        types[b.k][4] +
+        " 人" +
+        (f.kind === "ride"
+          ? " · 刺激 " +
+            f.thrill +
+            " / 舒適 " +
+            (100 - Math.round(f.load * 0.9 + f.thrill * 0.32)) +
+            " / 暈眩 " +
+            f.load
+          : ""),
+    );
+  }
   if (b.k === 1)
     row(
       button(
@@ -1671,7 +1746,7 @@ function buildPanel() {
       }),
     );
   if (freeTrack(b)) row(button("車站與配色", () => customize(b)));
-  if (!b.gates && isRide(b.k))
+  if (!b.gates && isRide(b.k) && ![20, 30].includes(b.k))
     row(
       button(
         "出口 · " +
@@ -2000,6 +2075,10 @@ function enter(id) {
   // Look between the two stays, above the high seat backs.
   look = ride === 4 ? 1.12 : ride === 5 ? -0.67 : ride === 6 ? -0.18 : 0;
   tilt = ride === 2 ? -0.15 : ride === 5 ? -0.08 : ride === 6 ? 0.085 : 0;
+  if (festivalInfo[ride]) {
+    tilt = ride === 27 || ride === 29 ? 0.14 : ride === 21 ? 0.03 : -0.18;
+    if (ride === 30) look = 0.52;
+  }
   $("#pad").hidden = !!id;
   dock();
   hud();
@@ -2135,6 +2214,12 @@ function validate(s) {
   for (let b of s.items) {
     if (!validOptions(b) || ((b.paint || b.gates) && !freeTrack(b)))
       throw Error();
+    if (
+      festivalInfo[b.k] &&
+      (!Number.isInteger(b.livery) || b.livery < 0 || b.livery > 4)
+    )
+      throw Error();
+    if (b.k === 30 && typeof b.reverseCable !== "boolean") throw Error();
     if (b.exitOffset === undefined) b.exitOffset = 0;
     if (![0, 4, -4].includes(b.exitOffset) || (b.exitOffset && !isRide(b.k)))
       throw Error();
@@ -2366,7 +2451,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.5.9",
+    "夢境樂園 · 0.6.0",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -2844,7 +2929,7 @@ let headPitch = 0,
   headLift = 0,
   headRoll = 0;
 function camera(dt) {
-  if (following && mode === "管理")
+  if (following && mode === "管理" && views.get(following)?.seats.length)
     views.get(following)?.seats[0].getWorldPosition(focus);
   if (mode === "管理") {
     cam.position
@@ -2989,6 +3074,13 @@ function frame(now) {
         mode === "乘坐" && b.id === riding ? [0, 4, 6][seatChoice] : -1;
     const live = ridePhase(b, acc);
     v.tick(live, acc);
+    if (sound && speed && b.k >= 14 && b.clock)
+      motorSound(
+        b.k,
+        live / b.cycle,
+        Math.hypot(b.x - cam.position.x, b.z - cam.position.z),
+        b.id,
+      );
     if (b.incident) effects.show(b, v.seats[0], acc, sound);
   }
   const places = new Map();
@@ -3218,7 +3310,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.5.9",
+        version: "0.6.0",
         width: canvas.width,
         height: canvas.height,
         quality: low
@@ -3257,6 +3349,7 @@ $("#audio").onclick = async () => {
   sound = !sound;
   try {
     if (sound) {
+      enableMotors();
       effects.enable();
       guests.enable();
       train.volume = 0;

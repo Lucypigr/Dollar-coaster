@@ -1,3 +1,9 @@
+## 2026-12-28 · 0.6.0 晴灣嘉年華候選
+
+接續 art/stable 20e3978。從「＋ 建造」進入 4 刺激、5 家庭、4 水上、4 沉浸、7 商服。接路後開園，點遊具搭乘。小火車與纜車需連通兩端。17 項遊具、7 項商服共用 facilities.ts、sim.ts 和 life.ts，新增 festival.ts、motors.ts 與五色存讀，保留 0–13、自由軌道與入口烘焙。費用 NT$0。
+
+Node 24 執行 npm test 共 192 項通過，npm run build、觸控模擬 24 項、混合園區、舊版人群及 ZIP 自由軌道試車通過。參閱 [逐項數值與畫面](docs/evidence/v060/README.md)、[測試園區](docs/evidence/v060/mixed.json)、[共用介面](docs/CROWD_ARCHITECTURE.md)。擺錘和泛木影片每模擬秒 2 幀。保留手腳與機構穿越的近景覆核、編排式碰撞、單向運輸、iPhone Safari 音效及實機效能待驗，不覆蓋已核准美術基準。
+
 ## 2026-12-27 · 0.5.9 人群永久規範與設施介面
 
 基準 art/stable 1548e07。新增 [共用架構與範例](docs/CROWD_ARCHITECTURE.md)，AGENTS.md 規定後續擴充使用同一套訪客、導航、交易與動畫。允許憑對照結果替換技術。facilities.ts 註冊 14 個既有類型，保留 ID、v1、營運與正式素材。新商店和表演僅有隔離測試，尚無新模型或建造入口。

@@ -161,6 +161,35 @@ export function transition(
   road.z -= b.z;
   road.y -= b.h;
   road.applyAxisAngle(up, -b.a);
+  if (b.k >= 14) {
+    const reverse = !entering && [20, 30].includes(b.k),
+      sign = reverse ? -1 : 1;
+    const mid = new Vector3(
+      entering ? -0.71 : 0.71 + (b.exitOffset || 0),
+      0.32,
+      sign * (r - 1.52),
+    );
+    const w =
+      t < 0.29
+        ? road.clone().lerp(mid, t / 0.29)
+        : mid.clone().lerp(seat, Math.min(1, (t - 0.29) / 0.71));
+    const blend = MathUtils.smoothstep(t, 0.81, 1);
+    w.y = MathUtils.lerp(t < 0.29 ? w.y : 0.32, seat.y, blend);
+    actor.position.copy(toWorld(w, b));
+    const v = t < 0.29 ? mid.clone().sub(road) : seat.clone().sub(mid);
+    actor.rotation.set(
+      0,
+      b.a + Math.atan2(v.x, v.z) + (entering ? 0 : Math.PI),
+      0,
+    );
+    actor.quaternion.slerp(turn, blend);
+    return {
+      pose: t >= 1 ? "ride" : "walk",
+      blend,
+      stairs: undefined,
+      stepScale: 1 - blend,
+    };
+  }
   const paired = b.k === 5 && b.paired && (b.batch ?? 0) > 1;
   const gate = entering
     ? paired

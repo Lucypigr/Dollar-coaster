@@ -1,3 +1,5 @@
+import { festival } from "./festival.ts";
+import { festivalInfo } from "./facilities.ts";
 import { isRide, queues } from "./facilities.ts";
 import { gates } from "./options.ts";
 import { profile as trialProfile } from "./flight.ts";
@@ -2863,6 +2865,7 @@ export function model(b: Building, platformOnly = false) {
     } else if (isRide(k)) {
       const label =
         ["", "SKYLINE", "AURORA", "LAUREL", "ZENITH", "TIDAL", "CORSAIR"][k] ??
+        festivalInfo[k]?.label ??
         types[k][0];
       enamel(g, label, 0, 3.04, r - 0.13, 3.56);
       for (const side of [-1, 1]) {
@@ -3718,6 +3721,19 @@ export function model(b: Building, platformOnly = false) {
         Math.sin((t * tau * 5) / duration) *
         Math.sin((Math.PI * t) / duration));
   }
+  if (festivalInfo[k])
+    tick = festival(b, g, {
+      group,
+      bar,
+      box,
+      ball,
+      drum,
+      seat,
+      batch,
+      eye,
+      mesh,
+      lathe,
+    });
   if (k === 7 || k === 8) promenade(g, k, { mesh, box, ball, drum });
   if (k === 9) {
     for (let x of [-1, 1]) box(g, navy, x, 0.28, 0, 0.15, 0.56, 0.76);

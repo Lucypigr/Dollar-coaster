@@ -21,25 +21,25 @@
 
 在 facilities.ts 最後追加 registerFacility 呼叫。型別 Facility 定義合法欄位。id 必須是下一個連續整數，0 是步道。舊值不得重排、回收或從外部存檔動態註冊。name 唯一，size 為正奇數格寬，每格 4 公尺，cost 為建造費。營業類另填 price、capacity、seconds。票價可為零。單排服務的容量不得超過 size × 4，仍須實測接觸點。遊具另需 thrill、load、dwell 和 lens，依序代表刺激度、不適負荷、上下車停留秒數與座位模型原點上方的鏡頭高度（公尺）。
 
-以下各例獨立，均以目前下一個 ID 14 示範。若同時使用，依序另配新 ID。測試用類型不加入正式清單。
+以下各例獨立，均以目前下一個 ID 38 示範。若同時使用，依序另配新 ID。測試用類型不加入正式清單。
 
 ```ts
 registerFacility({
-  id: 14, name: "紀念品舖", kind: "shop", size: 1,
+  id: 38, name: "紀念品舖", kind: "shop", size: 1,
   cost: 240, price: 6, capacity: 2, seconds: 5,
 });
 ```
 
 ```ts
 registerFacility({
-  id: 14, name: "露天小舞台", kind: "show", size: 3,
+  id: 38, name: "露天小舞台", kind: "show", size: 3,
   cost: 500, price: 4, capacity: 4, seconds: 18,
 });
 ```
 
 ```ts
 registerFacility({
-  id: 14, name: "迴旋遊具", kind: "ride", size: 3,
+  id: 38, name: "迴旋遊具", kind: "ride", size: 3,
   cost: 1600, price: 8, capacity: 6, seconds: 20,
   thrill: 32, load: 10, dwell: 4, lens: 1.08,
 });
@@ -49,7 +49,8 @@ registerFacility({
 |---|---|---|
 |ride|按偏好及體驗評分，實際登乘收費。動態設施可吸引旁觀者。|座位、上下車、刺激及情緒。須供應機構、座位錨點和模型。|
 |shop|考慮預算和購物次數。完成後收費、增加 purchases 並表達滿意。|counter 櫃台動作|
-|restaurant|依飢渴、暈眩選擇餐飲，完成後結帳、回補相應需求、產生回收物。|eat，目前是冰淇淋與飲料兩種|
+|restaurant|依飢渴、暈眩選擇餐飲，完成後結帳、回補相應需求、產生回收物。|eat，冰品、飲料、漢堡、蛋糕、拿鐵和套餐|
+|clinic|暈眩提高求助意願。照護完成後清除暈眩、減少疲勞，事故賠償另循既有流程。|counter 門診動作|
 |toilet|依如廁需求選擇，完成後降低尿意。|private，入內時隱藏|
 |rest|依疲勞及不適選擇，完成後恢復體力並減少不適。|sit，沿用長椅|
 |show|觀眾可排隊付費，完成後增加觀賞記錄並減輕疲勞。旁觀者只能從路肩看運轉中的表演。|watch，面向舞台|
@@ -61,7 +62,7 @@ registerFacility({
 1. 用 make(k, x, z, a) 建立實例，沿用放置、地形、碰撞、定價與既有存讀驗證。建造清單讀 types，入口及出口以 port 投影到可通行格。一般服務用同一出入口。遊具可有分離出口，客製軌道沿用 gates。無路、關閉、維修、沒錢時不得接受新訂單。
 2. 現有類型由註冊自動進入共用選擇與動作分支。新增全新語意時，擴充 Facility、註冊檢查、互動查詢以及共用評分、取消、完成、存讀與動作處理。禁止另寫設施專屬的人群主迴圈、追蹤節點隊伍、收費器或顯示座標補丁。
 3. 沿用 choose → walk → queue → ride → choose 或離園。ride 狀態也代表服務中的顧客。服務預約鎖定 p.order，完成時才扣預約價，舊 v1 無訂單的已付款遊客不可再扣。路肩互動走 walk、pause 和完成清理，不佔售票名額。
-4. 每種新外觀仍須在 art.ts 與對應模型模組提供正式資產、陰影、LOD、碰撞及授權。新遊具要提供 seats、運動更新與正確座位順序，驗證 transfer、riderDrop、握把和鏡頭。表演者動作、不同餐點、多人桌位與專用舞台排程尚未提供。共用介面只接入遊客，不能代替專屬內容。
+4. 每種新外觀仍須在 art.ts 與對應模型模組提供正式資產、陰影、LOD、碰撞及授權。新遊具要提供 seats、運動更新與正確座位順序，驗證 transfer、riderDrop、握把和鏡頭。0.6.0 有雙人舞及不同餐點。多人桌位分派和跨場演出排程尚未提供。共用介面只接入遊客，不能代替專屬內容。
 5. 測試專用註冊在 tools/facility-test.mjs 的隔離程序內。加入新正式內容前，另驗證玩家從建造、開園到讀檔後的全流程。更新 ASSET_CREDITS、規格、實測結果與交接。
 
 ## 可重現試玩與自動回歸
@@ -106,3 +107,12 @@ node tools/crowd-report.mjs /tmp/crowd-check/frames before-phone.json after-phon
 ## 替換技術的條件
 
 代理可以改進或更換演算法。先保存現行版本、場景、命令與失敗案例，在相同硬體及輸入上對照，至少解決一項可觀察問題並記錄其他指標、限制和回復路徑。以實際畫面、經營結算、存檔及手機體驗驗收。不同演算法不必重現逐人路線或舊演算法的內部資料結構。若需調整過時測試，保留舊證據並以同等或更強的行為檢查取代。未證實的研究候選、模擬結果與正式實機驗收分開記錄。
+
+## 0.6.0 實際接線與新增驗證
+
+本版新增 14–30 號遊具及 31–37 號商服。以 facilities.ts 的 ride(14, …) 和 service(37, …) 為實例，兩者都呼叫 registerFacility。festivalInfo 提供類別、招牌和建造說明。這組外觀由 art.model 交給 festival.ts，動態子組件獨立合批，不能進舊靜態商店快取。後續擴充需按內容指定類別、模型、動畫和聲音，避免無意套用本版 ID 區間的預設值。
+
+- preferences 保留原六種偏好，再把園內實際存在的新遊具加入候選。曾直接擴大所有園區的隨機池，導致既有固定種子事故案例少載一人。改為按園區取候選，保留原斷言。
+- sim.port 對 20、30 的出口反轉縱向距離。讀取兩端步道連通性，經原有 queueFor、dispatch、step 和 finishVisit。載客由正面到背面，空車回送，未提供任意延伸路線或反向售票。纜車每輪交換纜線，reverseCable 隨 v1 存檔保留。五種配色存於 livery，不改自由軌道 paint。
+- ridePhase 與 passenger 分離運行和上下車，transfer 的入口及出口使用同一座位變換。眼高 1.04 m，座椅沿用實體握桿、riderDrop 和手臂 IK。表演使用 watch，售票觀眾計入 views，旁觀者沿用路肩。
+- npm test 會執行 tools/festival-test.mjs。每種設施既測備妥的隊伍，也從入口外兩格開始，由 Guest Brain 自行選擇並走入隊伍。混合園區使用固定種子，檢查實際隊伍與多點收入。重新產生場景、觸控測試及影片參考 [驗收紀錄](evidence/v060/README.md)。

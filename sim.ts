@@ -21,7 +21,7 @@ import {
 } from "./flight.ts";
 import { dwell, span, runningTime, passenger, rotations } from "./station.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
-import { types, isRide, isService, queues, rideIds } from "./facilities.ts";
+import { types, isRide, isService, queues, preferences } from "./facilities.ts";
 export { types } from "./facilities.ts";
 export const loop = [
   [-7, 2, 16],
@@ -166,6 +166,7 @@ export function port(b, exit = false) {
   let d = (types[b.k][1] + 1) * 2;
   const gate = freeTrack(b) && b.gates ? gates[b.gates[+exit]] : null;
   if (gate) d = gate.z;
+  if (exit && [20, 30].includes(b.k)) d = -d;
   const shift = gate ? gate.x : exit ? (b.exitOffset ?? 0) : 0;
   return [
     b.x + Math.sin(b.a) * d + Math.cos(b.a) * shift,
@@ -191,6 +192,8 @@ export function make(k, x, z, a = 0) {
     test: 0,
     ready: k !== 1,
     exitOffset: 0,
+    ...(k === 30 ? { reverseCable: false } : {}),
+    ...(k >= 14 ? { livery: k % 5 } : {}),
     gates: null as number[] | null,
     paint: null as number[] | null,
     hazard: null as Hazard | null,
@@ -711,6 +714,7 @@ export function step(
     Math.random() < dt * 1.6 * ((s.reputation ?? 100) / 100) &&
     shops.some((b) => net.linked(b) && b.ready)
   ) {
+    const rideIds = preferences(shops);
     const slots = [-1.48, -0.74, 0, 0.74, 1.48];
     const lane = slots
       .map((_, i) => slots[(s.nextGuest * 3 + i) % 5])
@@ -765,7 +769,10 @@ export function step(
     expense += types[b.k][2] * 0.00014 * dt;
     if (b.clock > 0) {
       b.clock = Math.max(0, b.clock - dt);
-      if (!b.clock) b.age += b.cycle * rotations(b);
+      if (!b.clock) {
+        b.age += b.cycle * rotations(b);
+        if (b.k === 30) b.reverseCable = !b.reverseCable;
+      }
       // A gondola releases its rider at the platform, independently of
       // later riders. Other rides release everyone after the exit walk.
       if (!b.clock || rotations(b) > 1) {

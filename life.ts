@@ -5,7 +5,7 @@ import {
   isService,
   edgeAction,
   visitIntent,
-  rideIds,
+  preferences,
 } from "./facilities.ts";
 import {
   parties,
@@ -82,15 +82,26 @@ export function finishVisit(s: Park, b: Building, p: any, opinion: number) {
     }
     if (kindOf(b.k) === "restaurant") {
       p.waste = (p.waste || 0) + 1;
-      const drink = p.intent === "買飲料";
+      const drink = p.intent === "買飲料" || b.k === 33;
+      if (b.k === 35) p.thirst = 0;
+      if ([32, 33, 35].includes(b.k))
+        p.tired = clamp(p.tired - (b.k === 35 ? 24 : 12), 150);
       if (drink) {
         p.thirst = 0;
         p.bladder += 12;
       } else p.hunger = 0;
-      sayTo(p, drink ? "啊，好清涼！" : "這球好香！", "smile");
+      sayTo(
+        p,
+        drink ? "啊，好清涼！" : b.k === 7 ? "這球好香！" : "好美味！",
+        "smile",
+      );
     } else if (kindOf(b.k) === "toilet") {
       p.bladder = 0;
       sayTo(p, "呼，舒服多了。", "smile");
+    } else if (kindOf(b.k) === "clinic") {
+      p.sick = 0;
+      p.tired = clamp(p.tired - 16, 150);
+      sayTo(p, "好多了！", "smile");
     } else if (kindOf(b.k) === "shop") {
       p.purchases = (p.purchases ?? 0) + 1;
       sayTo(p, "買到紀念品了！", "smile");
@@ -137,6 +148,7 @@ export function finishVisit(s: Park, b: Building, p: any, opinion: number) {
         ),
       );
     p.lastTime = s.time;
+    const rideIds = preferences(s.items);
     p.nextRide =
       p.style === 1
         ? 2
@@ -153,9 +165,18 @@ export function rank(p: any, b: Building, n: number, distance: number) {
   let value = 0;
   if (kindOf(b.k) === "restaurant") {
     value =
-      Math.max(p.thirst, p.sick > 24 ? 0 : p.hunger) -
+      (b.k === 33
+        ? p.thirst
+        : b.k === 31 || b.k === 32
+          ? p.sick > 24
+            ? 0
+            : p.hunger
+          : b.k === 35
+            ? (p.thirst + p.hunger) * 0.69
+            : Math.max(p.thirst, p.sick > 24 ? 0 : p.hunger)) -
       (p.style === 3 ? 20 : 35);
   } else if (kindOf(b.k) === "toilet") value = p.bladder - 32;
+  else if (kindOf(b.k) === "clinic") value = p.sick * 2.6 - 28;
   else if (kindOf(b.k) === "rest")
     value = p.tired * 0.82 + p.sick * 1.6 - (p.style === 2 ? 20 : 38);
   else if (kindOf(b.k) === "shop")
@@ -457,7 +478,8 @@ export function live(
         s.time - p.entered < 340 &&
         p.visits < 8 &&
         (p.happy > 20 || p.visits === 0) &&
-        (p.sick < 45 || open.some((o) => kindOf(o.k) === "rest")) &&
+        (p.sick < 45 ||
+          open.some((o) => ["rest", "clinic"].includes(kindOf(o.k)))) &&
         p.tired < 149 &&
         p.hunger < 158 &&
         !p.injured;

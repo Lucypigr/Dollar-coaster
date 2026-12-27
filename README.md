@@ -47,3 +47,7 @@ npm run dev
 ### 實機量測
 
 在示範園等待遊客超過 100 人，選擇 1×，點選右上角 ☰ → 本機效能 → 開始量測。保持畫面在前景 15 秒，完成後回同一面板查看結果或下載 JSON。計時期間可在同一視角模式內移動，請留意比較場景是否相同。資料不會自動上傳。
+
+## 0.6.0 晴灣嘉年華
+
+[24 種設施與截圖](docs/evidence/v060/README.md) · [混合園區](docs/evidence/v060/mixed.json) · [擺錘 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.0-14.mp4) · [泛木 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.0-24.mp4)

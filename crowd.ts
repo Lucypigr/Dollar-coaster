@@ -568,6 +568,16 @@ export function createCrowd(scene: T.Scene) {
     ball(g, 0xeabe67, 0.057, 0.017, 0.012, 0.024, 0.024, 0.009);
     ball(g, 0x113344, 0.057, 0.017, 0.02, 0.016, 0.016, 0.008);
   });
+  const snack = prop((g) => {
+    drum(g, 0xa05423, 0, 0, 0, 0.099, 0.097);
+    drum(g, 0x8eb84b, 0, 0.037, 0, 0.11, 0.021);
+    ball(g, 0xfeb349, 0, 0.078, 0, 0.106, 0.053, 0.106);
+  });
+  const cake = prop((g) => {
+    drum(g, 0xffecdf, 0, 0, 0, 0.092, 0.12);
+    drum(g, 0xf98b89, 0, 0.05, 0, 0.094, 0.03);
+    ball(g, 0xda333e, 0, 0.09, 0, 0.032);
+  });
   const cone = prop((g) => {
     drum(g, 0xc17b39, 0, 0, 0, 0.014, 0.18, 0.063, 14);
     for (let i = 1; i <= 4; i++)
@@ -819,9 +829,15 @@ export function createCrowd(scene: T.Scene) {
             -1.02 - lift * 0.79,
             -lift * 0.44,
           );
-          const drink = guest.intent === "買飲料";
+          const drink = guest.intent === "買飲料" || rideKind === 33;
           add(
-            drink ? cup : cone,
+            drink
+              ? cup
+              : rideKind === 32
+                ? cake
+                : rideKind >= 31
+                  ? snack
+                  : cone,
             upperBody,
             0.24 - lift * 0.16,
             1.0 + lift * 0.29,

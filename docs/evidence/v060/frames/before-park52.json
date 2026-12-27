@@ -1,0 +1,98 @@
+[
+ {
+  "ms": 386.79999999981374,
+  "submit": 3.1000000005587935,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ },
+ {
+  "ms": 405.70000000018626,
+  "submit": 3.7000000001862645,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ },
+ {
+  "ms": 448.69999999925494,
+  "submit": 4.099999999627471,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ },
+ {
+  "ms": 342.90000000037253,
+  "submit": 3.400000000372529,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ },
+ {
+  "ms": 409.09999999962747,
+  "submit": 3.199999999254942,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ },
+ {
+  "ms": 411.70000000018626,
+  "submit": 3.7000000001862645,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ },
+ {
+  "ms": 367,
+  "submit": 4,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ },
+ {
+  "ms": 315.40000000037253,
+  "submit": 2.5,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ },
+ {
+  "ms": 377.70000000018626,
+  "submit": 2.400000000372529,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ },
+ {
+  "ms": 339.70000000018626,
+  "submit": 3.400000000372529,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ },
+ {
+  "ms": 424.90000000037253,
+  "submit": 3,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ },
+ {
+  "ms": 360.70000000018626,
+  "submit": 3.7000000001862645,
+  "people": 52,
+  "calls": 37,
+  "triangles": 163043,
+  "error": 0
+ }
+]
