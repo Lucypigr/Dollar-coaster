@@ -1,3 +1,9 @@
+import {
+  bayFor,
+  hasAisle,
+  landing as aisleLanding,
+  approachBay,
+} from "./aisle.ts";
 import { gates } from "./options.ts";
 import {
   stepLevel,
@@ -34,6 +40,7 @@ function toWorld(p: Vector3, b: Building) {
 // Retain the original seat order for a saved trip already underway.
 // Keep the front chair for the player. Both files then fill from the back.
 export function chairIndex(b: Building | undefined, i: number) {
+  if (b?.aisle && b.batch) return bayFor(b.k, i);
   if (b?.k === 2 && b.batch) return (16 - i) % 16;
   if (b?.k === 5 && b.paired)
     return i === 0 ? 0 : i % 2 ? 6 - Math.floor(i / 2) : 6 + i / 2;
@@ -94,6 +101,7 @@ export function transition(
   index: number,
   crossing: { phase: string; progress: number },
   lane: number,
+  guest?: { x: number; z: number },
 ) {
   const entering = crossing.phase === "enter";
   const t = entering ? crossing.progress : 1 - crossing.progress;
@@ -161,6 +169,30 @@ export function transition(
   road.z -= b.z;
   road.y -= b.h;
   road.applyAxisAngle(up, -b.a);
+  if (b.k >= 14 && entering && guest) {
+    road.set(guest.x - b.x, 0.11 - b.h, guest.z - b.z).applyAxisAngle(up, -b.a);
+  }
+  if (b.aisle && hasAisle(b.k)) {
+    if (!entering) {
+      const end = aisleLanding(index, b.batch);
+      road.set((b.exitOffset || 0) + end.x, 0.11 - b.h, r + 2 + end.z);
+    }
+    const gate = entering ? -0.71 : b.exitOffset || 0.71;
+    const { p, v, blend } = approachBay(b.k, r, index, gate, road, seat, t);
+    actor.position.copy(toWorld(p, b));
+    actor.rotation.set(
+      0,
+      b.a + Math.atan2(v.x, v.z) + (entering ? 0 : Math.PI),
+      0,
+    );
+    actor.quaternion.slerp(turn, blend);
+    return {
+      pose: t >= 1 ? "ride" : "walk",
+      blend,
+      stairs: undefined,
+      stepScale: 1 - blend,
+    };
+  }
   if (b.k >= 14) {
     const reverse = !entering && [20, 30].includes(b.k),
       sign = reverse ? -1 : 1;

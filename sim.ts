@@ -1,3 +1,4 @@
+import { hasAisle, landing } from "./aisle.ts";
 import { live, finishVisit, identity } from "./life.ts";
 import { gates, validOptions } from "./options.ts";
 import {
@@ -192,6 +193,7 @@ export function make(k, x, z, a = 0) {
     test: 0,
     ready: k !== 1,
     exitOffset: 0,
+    ...(hasAisle(k) ? { aisle: true } : {}),
     ...(k === 30 ? { reverseCable: false } : {}),
     ...(k >= 14 ? { livery: k % 5 } : {}),
     gates: null as number[] | null,
@@ -653,6 +655,7 @@ function dispatch(s: Park, b: Building, manual: boolean) {
   }
   if (occupied || manual) {
     if (b.k === 5) b.paired = true;
+    if (hasAisle(b.k)) b.aisle = true;
     b.batch = isRide(b.k) ? occupied : 0;
     b.clock = span(b);
     b.landings = 0;
@@ -784,14 +787,20 @@ export function step(
           }
           p.state = "choose";
           const [ex, ez] = port(b, true);
-          const side =
-              b.batch <= 2
+          const end =
+            b.aisle && hasAisle(b.k) ? landing(p.seat, b.batch) : null;
+          const side = end
+              ? end.x
+              : b.batch <= 2
                 ? p.seat
                   ? 0
                   : -0.72
                 : (((p.seat ?? 0) % 4) - 1.5) * 0.69,
-            depth =
-              b.batch <= 2 ? 0 : (Math.floor((p.seat ?? 0) / 4) - 0.5) * 0.69;
+            depth = end
+              ? end.z
+              : b.batch <= 2
+                ? 0
+                : (Math.floor((p.seat ?? 0) / 4) - 0.5) * 0.69;
           p.x = ex + side * Math.cos(b.a) + depth * Math.sin(b.a);
           p.z = ez + depth * Math.cos(b.a) - side * Math.sin(b.a);
           delete p.seat;

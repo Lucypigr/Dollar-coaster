@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { hasAisle } from "./aisle.ts";
 import { festivalInfo, facility } from "./facilities.ts";
 import { motorSound, enableMotors } from "./motors.ts";
 import {
@@ -2219,6 +2220,11 @@ function validate(s) {
       (!Number.isInteger(b.livery) || b.livery < 0 || b.livery > 4)
     )
       throw Error();
+    if (
+      b.aisle !== undefined &&
+      (typeof b.aisle !== "boolean" || !hasAisle(b.k))
+    )
+      throw Error();
     if (b.k === 30 && typeof b.reverseCable !== "boolean") throw Error();
     if (b.exitOffset === undefined) b.exitOffset = 0;
     if (![0, 4, -4].includes(b.exitOffset) || (b.exitOffset && !isRide(b.k)))
@@ -2451,7 +2457,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.0",
+    "夢境樂園 · 0.6.1",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -3236,7 +3242,14 @@ function frame(now) {
             stepScale = p.injured ? 0.36 : 1;
           }
         } else if (crossing.phase !== "seated") {
-          const movement = transition(dummy, b, index, crossing, p.lane);
+          const movement = transition(
+            dummy,
+            b,
+            index,
+            crossing,
+            p.lane,
+            p.uid ? p : undefined,
+          );
           if (crossing.phase === "exit")
             spacing.leave(p, dummy.position, park.time + acc);
           pose = movement.pose;
@@ -3310,7 +3323,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.0",
+        version: "0.6.1",
         width: canvas.width,
         height: canvas.height,
         quality: low

@@ -1,7 +1,7 @@
 """Vite only. Prepare road fixtures and drive the normal controls with frozen RAF."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import sys,json
+import sys,json,os
 src,out=map(Path,sys.argv[1:3])
 out.mkdir(exist_ok=True,parents=True)
 probe="""
@@ -49,7 +49,7 @@ with sync_playwright() as pw:
  def patch(route):
   r=route.fetch();route.fulfill(response=r,body=r.text()+'\n'+probe)
  page.route('**/main.ts*',patch)
- page.goto('http://127.0.0.1:5162',wait_until='networkidle')
+ page.goto(os.getenv("PARK_URL","http://127.0.0.1:5163"),wait_until='networkidle')
  page.wait_for_function('window.fixture && debugPark().stone.lightMap.image?.width===1024')
  def hit(t):
   a=page.get_by_text(t,exact=True)

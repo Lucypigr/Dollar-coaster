@@ -1,7 +1,13 @@
 import { facility } from "./facilities.ts";
 // Timing is shared by simulation, save validation and the renderer. A missing
 // batch size denotes an old save, a test run or an empty player departure.
-type Service = { k: number; cycle: number; clock: number; batch?: number };
+type Service = {
+  k: number;
+  cycle: number;
+  clock: number;
+  batch?: number;
+  aisle?: boolean;
+};
 export function dwell(b: Service) {
   const f = facility(b.k);
   return b.batch && f?.kind === "ride" ? f.dwell : 0;
@@ -32,7 +38,11 @@ export function passenger(b: Service, index: number, acc = 0) {
   const lag = b.k === 2 ? (index * b.cycle) / 16 : Math.min(index * 0.08, 0.9);
   const boardEnd = d + (b.k === 2 ? lag : 0);
   const leave = boardEnd + b.cycle;
-  const delay = b.k === 2 ? 0 : lag;
+  const delay = b.aisle
+    ? (seconds < leave ? index : b.batch - 1 - index) * 0.16
+    : b.k === 2
+      ? 0
+      : lag;
   if (!d) return { phase: "seated", progress: 1 };
   if (seconds < boardEnd)
     return {

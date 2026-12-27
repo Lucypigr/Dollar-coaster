@@ -1,3 +1,4 @@
+import { bridgeLevel } from "./aisle.ts";
 import * as T from "three";
 import { festivalInfo, types, seatLens } from "./facilities.ts";
 import type { Building } from "./sim.ts";
@@ -207,6 +208,31 @@ export function festival(b: Building, g: T.Group, kit) {
     motions.push((a) => (rotor.rotation.y = a * 2));
   }
   if (k === 17) {
+    // Split boarding walks clear the track before the first lateral swing.
+    for (const side of [-1, 1]) {
+      const deck = group(g);
+      deck.name = "disk-access";
+      for (const sign of [-1, 1]) {
+        for (let j = 0; j < 18; j++) {
+          const a = ((j + 0.5) * Math.PI) / 36,
+            x = sign * 3.44 * Math.cos(a),
+            z = side * 3.44 * Math.sin(a);
+          const y = bridgeLevel(z);
+          const tread = group(deck, x, y - 0.068, z);
+          tread.rotation.y = Math.atan2(x, z);
+          box(tread, navy, 0, -0.085, 0, 0.34, 0.19, 0.93);
+          box(tread, ivory, 0, 0.038, 0, 0.32, 0.059, 0.91);
+          box(tread, gold, 0, 0.073, 0.38, 0.32, 0.018, 0.115);
+          for (const part of [...tread.children]) deck.attach(part);
+          deck.remove(tread);
+        }
+      }
+      batch(deck, true);
+      motions.push((a, u) => {
+        deck.position.z =
+          side * 5.1 * T.MathUtils.smoothstep(Math.min(u, 1 - u), 0, 0.053);
+      });
+    }
     const slide = group(g),
       wheel = group(slide, 0, 0.94, 0);
     for (const z of [-1.2, 1.2])

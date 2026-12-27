@@ -274,3 +274,44 @@ test("each installed destination is chosen from the approach without a forced qu
     Math.random = random;
   }
 });
+
+test("outer aisles clear the axle across the shared gate and both side exits", async () => {
+  const { audit } = await import("./platform-audit.mjs");
+  const { chairIndex } = await import("../transfer.ts");
+  for (const k of [14, 16, 17, 19, 21, 22]) {
+    const b = make(k, 0, 0);
+    b.batch = types[k][4];
+    const indices = Array.from({ length: b.batch }, (_, i) => i);
+    assert.deepEqual(
+      indices.map((i) => chairIndex(b, i)).sort((a, b) => a - b),
+      indices,
+    );
+    delete b.aisle;
+    assert.deepEqual(
+      indices.map((i) => chairIndex(b, i)),
+      indices,
+      "preserve an occupied 0.6.0 load",
+    );
+    for (const d of [-4, 0, 4]) {
+      const result = audit(k, d);
+      assert.equal(result.intrusions, 0, JSON.stringify(result));
+      assert(result.overlaps / result.samples < 0.025, JSON.stringify(result));
+      assert(result.peakStep < 0.18, JSON.stringify(result));
+    }
+  }
+});
+test("disk bridge retracts outside the running track and opens at the two landings", () => {
+  const b = make(17, 0, 0),
+    view = model(b),
+    walks = [];
+  view.root.traverse((o) => {
+    if (o.name === "disk-access") walks.push(o);
+  });
+  assert.equal(walks.length, 2);
+  for (let i = 0; i <= 100; i++) {
+    view.tick((i * b.cycle) / 100);
+    if (i === 0 || i === 100) assert(walks.every((o) => o.position.z === 0));
+    if (i > 5 && i < 95)
+      assert(walks[0].position.z < -5 && walks[1].position.z > 5);
+  }
+});
