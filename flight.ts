@@ -591,7 +591,7 @@ export type Pier = { u: number; base: number };
 export function survey(
   s: Park,
   b: Building,
-  types: [string, number, ...unknown[]][],
+  types: ReadonlyArray<readonly [string, number, ...unknown[]]>,
   open?: {
     length: number;
     samples: { u: number; p: V; segment: number; gap?: boolean }[];

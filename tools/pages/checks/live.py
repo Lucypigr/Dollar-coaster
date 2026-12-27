@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         page.locator("aside").wait_for()
         menu = page.locator("aside").inner_text()
         print("營業中", menu.splitlines()[0])
-        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.5.8"
+        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.5.9"
         page.screenshot(path="live-version.jpg")
         def tap(label):
             page.get_by_text(label, exact=True).tap()
@@ -61,7 +61,8 @@ with sync_playwright() as pw:
         # Check the first decoded frame on the public URLs, independently of game assets.
         player = browser.new_page()
         for clip in ("park","photo","toss"):
-            src = page.url + "video/Dreamscape-0.5.8-" + clip + ".mp4"
+            version = "0.5.9" if clip=="park" else "0.5.8"
+            src = page.url + "video/Dreamscape-" + version + "-" + clip + ".mp4"
             player.set_content(f'<video muted playsinline autoplay src="{src}"></video>')
             player.wait_for_function("document.querySelector('video').currentTime > 0", timeout=20000)
             info = player.locator("video").evaluate("v=>[v.videoWidth,v.videoHeight,v.duration]")

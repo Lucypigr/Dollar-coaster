@@ -1,9 +1,10 @@
+import { facility } from "./facilities.ts";
 // Timing is shared by simulation, save validation and the renderer. A missing
 // batch size denotes an old save, a test run or an empty player departure.
 type Service = { k: number; cycle: number; clock: number; batch?: number };
 export function dwell(b: Service) {
-  if (!b.batch || b.k > 6) return 0;
-  return [0, 4, 5, 5, 4, 6, 5][b.k];
+  const f = facility(b.k);
+  return b.batch && f?.kind === "ride" ? f.dwell : 0;
 }
 export function rotations(b: Service) {
   return b.k === 2 && (b.batch ?? 0) > 1 ? 2 : 1;

@@ -1,4 +1,13 @@
 import {
+  facility,
+  kindOf,
+  isRide,
+  isService,
+  edgeAction,
+  visitIntent,
+  rideIds,
+} from "./facilities.ts";
+import {
   parties,
   companion,
   interest,
@@ -43,20 +52,21 @@ export function sayTo(p: any, text: string, action: string, seconds = 2.4) {
   p.speech = seconds;
 }
 export function experience(b: Building, p: any) {
-  if (b.k > 6 || b.incident) return;
+  const spec = facility(b.k);
+  if (spec?.kind !== "ride" || b.incident) return;
   const f = freeTrack(b) ? profile(b.points) : null;
-  const thrill = f ? f.thrill : [0, 53, 12, 19, 78, 57, 66][b.k];
+  const thrill = f ? f.thrill : spec.thrill;
   const fear = f ? f.fear : thrill * 0.84;
   const load = f
     ? f.nausea * 0.5 +
       Math.max(0, (b.peakLoad || f.peak) - 1) * 11 +
       f.maxSpeed * 0.55
-    : [0, 26, 3, 9, 29, 38, 34][b.k];
+    : spec.load;
   return { thrill, load, fear, afraid: fear > p.tolerance + 12 };
 }
 export function finishVisit(s: Park, b: Building, p: any, opinion: number) {
   identity(s, p);
-  if (b.k >= 7) {
+  if (isService(b.k)) {
     // Older v1 guests already paid at dispatch. Only a reserved order is charged here.
     if (p.order != null) {
       const cost = p.order;
@@ -70,7 +80,7 @@ export function finishVisit(s: Park, b: Building, p: any, opinion: number) {
       b.earned += cost;
       s.cash += cost;
     }
-    if (b.k === 7) {
+    if (kindOf(b.k) === "restaurant") {
       p.waste = (p.waste || 0) + 1;
       const drink = p.intent === "買飲料";
       if (drink) {
@@ -78,9 +88,16 @@ export function finishVisit(s: Park, b: Building, p: any, opinion: number) {
         p.bladder += 12;
       } else p.hunger = 0;
       sayTo(p, drink ? "啊，好清涼！" : "這球好香！", "smile");
-    } else if (b.k === 8) {
+    } else if (kindOf(b.k) === "toilet") {
       p.bladder = 0;
       sayTo(p, "呼，舒服多了。", "smile");
+    } else if (kindOf(b.k) === "shop") {
+      p.purchases = (p.purchases ?? 0) + 1;
+      sayTo(p, "買到紀念品了！", "smile");
+    } else if (kindOf(b.k) === "show") {
+      p.views = (p.views ?? 0) + 1;
+      p.tired = clamp(p.tired - 8, 150);
+      sayTo(p, "精彩！", "cheer");
     } else {
       p.tired = 0;
       p.sick = clamp(p.sick - 48);
@@ -121,7 +138,11 @@ export function finishVisit(s: Park, b: Building, p: any, opinion: number) {
       );
     p.lastTime = s.time;
     p.nextRide =
-      p.style === 1 ? 2 : p.style === 0 ? 1 : 1 + ((p.uid + p.visits) % 6);
+      p.style === 1
+        ? 2
+        : p.style === 0
+          ? 1
+          : rideIds[(p.uid + p.visits) % rideIds.length];
     p.memory[b.id] = opinion;
   }
   p.happy = clamp(p.happy + 8 + opinion);
@@ -130,13 +151,18 @@ export function rank(p: any, b: Building, n: number, distance: number) {
   const price = b.price,
     minutes = (n * b.cycle) / types[b.k][4];
   let value = 0;
-  if (b.k === 7) {
+  if (kindOf(b.k) === "restaurant") {
     value =
       Math.max(p.thirst, p.sick > 24 ? 0 : p.hunger) -
       (p.style === 3 ? 20 : 35);
-  } else if (b.k === 8) value = p.bladder - 32;
-  else if (b.k === 9)
+  } else if (kindOf(b.k) === "toilet") value = p.bladder - 32;
+  else if (kindOf(b.k) === "rest")
     value = p.tired * 0.82 + p.sick * 1.6 - (p.style === 2 ? 20 : 38);
+  else if (kindOf(b.k) === "shop")
+    value =
+      18 + Math.min(12, p.money * 0.12) - Math.min(20, (p.purchases || 0) * 5);
+  else if (kindOf(b.k) === "show")
+    value = 26 + (p.style === 2 ? 10 : 0) - Math.min(18, (p.views || 0) * 2);
   else {
     const custom = freeTrack(b);
     const appeal = custom
@@ -205,12 +231,17 @@ function tickNeeds(p: any, b: Building, s: Park, dt: number) {
   p.bladder = clamp(p.bladder + (0.47 + p.thirst * 0.001) * dt);
   p.hunger = clamp(p.hunger + 0.63 * dt, 160);
   p.tired = clamp(p.tired + (p.state === "walk" ? 0.76 : 0.36) * dt, 150);
-  if (p.state !== "ride" || b?.k === 9)
+  if (p.state !== "ride" || kindOf(b?.k) === "rest")
     p.sick = clamp(
       p.sick -
-        dt * (b?.k === 9 && p.state === "ride" ? 4 : p.pause ? 0.9 : 0.54),
+        dt *
+          (kindOf(b?.k) === "rest" && p.state === "ride"
+            ? 4
+            : p.pause
+              ? 0.9
+              : 0.54),
     );
-  if (p.state === "ride" && b && b.k <= 6 && !b.incident) {
+  if (p.state === "ride" && b && isRide(b.k) && !b.incident) {
     const phase = passenger(b, p.seat).phase;
     if (phase === "seated" && !p.speech && s.time > (p.reactAt ?? 0)) {
       const e = experience(b, p);
@@ -385,8 +416,12 @@ export function live(
       p.target &&
       p.cool === 0 &&
       p.path.length > 2 &&
-      ((p.bladder > 88 && b.k !== 8 && open.some((o) => o.k === 8)) ||
-        (p.thirst > 92 && b.k < 7 && open.some((o) => o.k === 7)))
+      ((p.bladder > 88 &&
+        kindOf(b.k) !== "toilet" &&
+        open.some((o) => kindOf(o.k) === "toilet")) ||
+        (p.thirst > 92 &&
+          isRide(b.k) &&
+          open.some((o) => kindOf(o.k) === "restaurant")))
     ) {
       cancel(p);
       p.cool = 12;
@@ -422,7 +457,7 @@ export function live(
         s.time - p.entered < 340 &&
         p.visits < 8 &&
         (p.happy > 20 || p.visits === 0) &&
-        (p.sick < 45 || open.some((o) => o.k === 9)) &&
+        (p.sick < 45 || open.some((o) => kindOf(o.k) === "rest")) &&
         p.tired < 149 &&
         p.hunger < 158 &&
         !p.injured;
@@ -492,16 +527,7 @@ export function live(
       b = byId.get(p.target);
       if (b) {
         counts.set(b.id, (counts.get(b.id) || 0) + 1);
-        p.intent =
-          b.k === 7
-            ? p.thirst >= p.hunger || p.sick > 24
-              ? "買飲料"
-              : "買冰淇淋"
-            : b.k === 8
-              ? "上洗手間"
-              : b.k === 9
-                ? "長椅休息"
-                : "搭乘" + types[b.k][0];
+        p.intent = visitIntent(b.k, p);
       }
       if (!p.speech)
         p.thought = p.target
@@ -531,7 +557,7 @@ export function live(
       if (
         p.wait > 32 + p.tolerance * 0.6 ||
         index >= 8 ||
-        (p.bladder > 95 && b.k !== 8 && p.wait > 12)
+        (p.bladder > 95 && kindOf(b.k) !== "toilet" && p.wait > 12)
       ) {
         p.avoid = p.target;
         p.cool = 18;
@@ -634,16 +660,17 @@ export function live(
           if (p.focusId) {
             const obj = objects.get(p.focusId);
             p.stroll = false;
-            p.disposing = obj.k === 10;
+            p.disposing = edgeAction(obj.k) === "toss";
             p.viewed = obj.id;
             p.viewAfter = s.time + 38 + (p.uid % 17);
             p.pause = p.disposing ? 1.6 : 2.6 + (p.uid % 3);
-            const running = obj.k <= 6 && obj.clock > 0 && !obj.incident;
+            const running =
+              edgeAction(obj.k) === "watch" && obj.clock > 0 && !obj.incident;
             const act = p.disposing
               ? "toss"
               : running
                 ? "watch"
-                : obj.k >= 11
+                : edgeAction(obj.k) === "photo"
                   ? "photo"
                   : "look";
             sayTo(

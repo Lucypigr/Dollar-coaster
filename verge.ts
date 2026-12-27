@@ -1,3 +1,4 @@
+import { isProp } from "./facilities.ts";
 import * as T from "three";
 import type { Building } from "./sim.ts";
 import { types } from "./sim.ts";
@@ -27,19 +28,18 @@ export function edges(items: Building[]) {
     pen.save();
     pen.translate(b.x, b.z);
     pen.rotate(-b.a);
-    const side =
-      b.k >= 10
-        ? b.k === 11
-          ? 0.65
-          : b.k === 13
-            ? 1.54
-            : 0.48
-        : types[b.k][1] * 2;
+    const side = isProp(b.k)
+      ? b.k === 11
+        ? 0.65
+        : b.k === 13
+          ? 1.54
+          : 0.48
+      : types[b.k][1] * 2;
     pen.lineJoin = "round";
     for (let i = 6; i > 0; i--) {
       pen.strokeStyle = b.k === 11 ? "rgba(0,255,0,.24)" : "rgba(255,0,0,.27)";
       pen.lineWidth = i * 0.27;
-      if (b.k >= 10) {
+      if (isProp(b.k)) {
         pen.beginPath();
         pen.arc(0, 0, side, 0, Math.PI * 2);
         pen.stroke();

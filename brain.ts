@@ -1,3 +1,4 @@
+import { isRide, kindOf, edgeAction } from "./facilities.ts";
 // Plans and personal history live in the v1 save. Occupancy and group lookups
 // are reconstructed, never serialised as references to another guest.
 import { key, types, roads, type Building, type Park } from "./sim.ts";
@@ -9,7 +10,7 @@ export function surroundings(net: Net, s: Park) {
   if (result) return result;
   result = [];
   for (const o of s.items) {
-    if (!o.k || o.k === 8 || o.k === 9) continue;
+    if (!edgeAction(o.k)) continue;
     const radius = 2 * types[o.k][1] + 2;
     for (const [dx, dz] of [
       [0, 1],
@@ -98,10 +99,15 @@ export function interest(p: any, o: Building, mate: any, time: number) {
   let bonus = 0;
   const urgent =
     Math.max(p.thirst, p.hunger, p.bladder, p.tired) > 79 || p.sick > 24;
-  if (p.party && mate?.target === o.id && !urgent && o.k < 7)
+  if (
+    p.party &&
+    mate?.target === o.id &&
+    !urgent &&
+    (isRide(o.k) || kindOf(o.k) === "show")
+  )
     bonus += p.size === 3 ? 28 : 19;
   if (p.size === 3 && o.k === 2) bonus += 8;
-  if (o.k < 7) {
+  if (isRide(o.k) || kindOf(o.k) === "show") {
     if (p.nextRide === o.k) bonus += 8;
     if (p.lastTime && time - p.lastTime < 42 && p.last === o.id) bonus -= 10;
     if (o.clock > 0) bonus += 3 - Math.min(8, o.clock * 0.19);
@@ -132,7 +138,7 @@ export function chooseSite(
     if (busy.has(tile.id) || (load.get(tile) || 0) > 3) continue;
     const d = Math.hypot(p.x - site.x, p.z - site.z);
     if (d > 32) continue;
-    const bin = o.k === 10;
+    const bin = edgeAction(o.k) === "toss";
     if (bin && !p.waste) continue;
     if (
       !bin &&
@@ -141,8 +147,9 @@ export function chooseSite(
         (p.style !== 2 && p.visits < 1))
     )
       continue;
-    const running = o.k <= 6 && o.clock > 0 && o.ready && !o.incident;
-    if (!bin && !running && o.k !== 13 && o.k !== 11) continue;
+    const running =
+      edgeAction(o.k) === "watch" && o.clock > 0 && o.ready && !o.incident;
+    if (!bin && !running && edgeAction(o.k) !== "photo") continue;
     const value =
       (bin ? 100 : running ? 20 : 9) +
       (p.style === 2 ? 7 : 0) -
@@ -161,7 +168,12 @@ export function reserve(p: any, site: Site) {
   p.focusId = o.id;
   p.edge = [site.x, site.z];
   p.stopId = site.tile.id;
-  p.intent = o.k === 10 ? "丟回收物" : o.k <= 6 ? "看" + types[o.k][0] : "拍照";
+  p.intent =
+    edgeAction(o.k) === "toss"
+      ? "丟回收物"
+      : edgeAction(o.k) === "watch"
+        ? "看" + types[o.k][0]
+        : "拍照";
   p.stroll = true;
   p.target = 0;
   return [site.tile.x, site.tile.z];

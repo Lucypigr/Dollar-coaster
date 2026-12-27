@@ -1,5 +1,9 @@
 # Dollar-coaster
 
+## 0.5.9 遊客與設施開發介面
+
+[人群架構與註冊範例](docs/CROWD_ARCHITECTURE.md) · [六個試玩存檔](docs/crowd-scenes) · [回歸結果](docs/evidence/v059/README.md) · [實測 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.9-park.mp4)
+
 ## 0.5.8 遊客大腦與路口人流
 
 [正式試玩](https://lucypigr.github.io/Dollar-coaster/) · [65 秒俯視與漫遊 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.8-park.mp4) · [驗收與限制](docs/evidence/v058/README.md)

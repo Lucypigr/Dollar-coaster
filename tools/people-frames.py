@@ -15,6 +15,8 @@ window.sceneForCost=(s,d)=>{
  else for(let i=0;i<55;i++)step(park,net)
  Math.random=random;speed=0;acc=0;dist=d;yaw=-.32;pitch=.61;focus.set(0,0,0)
  if(d===29){yaw=0;pitch=1.31;focus.z=30}
+ hud()
+ if(!document.querySelector("#stats").textContent.includes("♟ "+park.people.length+"　"))throw Error("stale guest count")
 }
 window.drawCost=()=>{
  const start=performance.now()

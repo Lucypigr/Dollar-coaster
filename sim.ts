@@ -21,22 +21,8 @@ import {
 } from "./flight.ts";
 import { dwell, span, runningTime, passenger, rotations } from "./station.ts";
 import { CatmullRomCurve3, Vector3 } from "three";
-export const types = [
-  ["花磚步道", 1, 20],
-  ["星環飛車", 11, 5200, 18, 8, 30],
-  ["晨曦之輪", 5, 2800, 14, 16, 42],
-  ["月桂木馬", 3, 950, 7, 10, 19],
-  ["極光塔", 3, 1600, 10, 6, 16],
-  ["潮汐飛椅", 5, 1850, 11, 12, 24],
-  ["星河海盜船", 5, 2100, 12, 14, 26],
-  ["冰果屋", 1, 220, 5, 3, 4],
-  ["洗手間", 1, 180, 0, 3, 5],
-  ["長椅", 1, 35, 0, 2, 7],
-  ["回收桶", 1, 15],
-  ["楓樹", 1, 25],
-  ["星燈", 1, 45],
-  ["花圃", 1, 30],
-] as [string, number, number, number?, number?, number?][];
+import { types, isRide, isService, queues, rideIds } from "./facilities.ts";
+export { types } from "./facilities.ts";
 export const loop = [
   [-7, 2, 16],
   [7, 2, 16],
@@ -263,8 +249,7 @@ export function fresh(demo = false, free = false) {
     put(4, 12, 4);
     put(5, 36, 0);
     put(6, -36, 0);
-    for (const ride of s.items)
-      if (ride.k >= 1 && ride.k <= 6) ride.exitOffset = 4;
+    for (const ride of s.items) if (isRide(ride.k)) ride.exitOffset = 4;
     for (let [k, x, z] of [
       [7, -8, 28],
       [8, 16, 28],
@@ -652,7 +637,7 @@ function dispatch(s: Park, b: Building, manual: boolean) {
       continue;
     }
     identity(s, p);
-    if (b.k >= 7) p.order = b.price;
+    if (isService(b.k)) p.order = b.price;
     else {
       p.money -= b.price;
       s.cash += b.price;
@@ -665,7 +650,7 @@ function dispatch(s: Park, b: Building, manual: boolean) {
   }
   if (occupied || manual) {
     if (b.k === 5) b.paired = true;
-    b.batch = b.k <= 6 ? occupied : 0;
+    b.batch = isRide(b.k) ? occupied : 0;
     b.clock = span(b);
     b.landings = 0;
     b.peakLoad = 0;
@@ -678,8 +663,7 @@ function dispatch(s: Park, b: Building, manual: boolean) {
 export function board(s: Park, net: ReturnType<typeof roads>, b: Building) {
   if (
     !permission(b) ||
-    b.k < 1 ||
-    b.k > 6 ||
+    !isRide(b.k) ||
     !b.ready ||
     b.test ||
     b.age >= 180 ||
@@ -720,7 +704,7 @@ export function step(
   s.nextGuest ??= 1;
   s.time += dt;
   const people = s.people,
-    shops = s.items.filter((b) => b.k && b.k <= 9);
+    shops = s.items.filter((b) => queues(b.k));
   if (
     s.open &&
     people.length < 155 &&
@@ -741,7 +725,7 @@ export function step(
         x: lane,
         z: 49.32,
         money: 35 + Math.random() * 60,
-        fav: 1 + Math.floor(Math.random() * 6),
+        fav: rideIds[Math.floor(Math.random() * rideIds.length)],
         hunger: Math.random() * 40,
         tired: 0,
         happy: 80,
@@ -805,7 +789,11 @@ export function step(
           p.z = ez + depth * Math.cos(b.a) - side * Math.sin(b.a);
           delete p.seat;
           p.last = b.id;
-          if (b.k >= 7 && p.order != null && (!s.open || p.money < p.order)) {
+          if (
+            isService(b.k) &&
+            p.order != null &&
+            (!s.open || p.money < p.order)
+          ) {
             finishVisit(s, b, p, 0);
             p.exited = s.time;
             continue;

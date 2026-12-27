@@ -1,3 +1,4 @@
+import { isProp } from "./facilities.ts";
 import * as T from "three";
 import { clock, randomStream } from "./finishes.ts";
 import { soilLevel } from "./ground.ts";
@@ -157,7 +158,8 @@ export function scatter(
         local.some(
           (o) =>
             Math.max(Math.abs(o.x - x), Math.abs(o.z - z)) <
-            (o.k >= 10 ? (o.k === 13 ? 1.62 : 0.64) : types[o.k][1] * 2) + 0.34,
+            (isProp(o.k) ? (o.k === 13 ? 1.62 : 0.64) : types[o.k][1] * 2) +
+              0.34,
         )
       )
         continue;

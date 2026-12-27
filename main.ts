@@ -1,4 +1,12 @@
 /// <reference types="vite/client" />
+import {
+  isRide,
+  isService,
+  queues,
+  servicePose,
+  edgeAction,
+  isProp,
+} from "./facilities.ts";
 import { gates, paints, validOptions } from "./options.ts";
 import { marathon } from "./flight.ts";
 import { connect, presets, pieceError, type Piece } from "./pieces.ts";
@@ -248,7 +256,7 @@ function highlights() {
     rose = 0xff4455,
     ice = 0x35e6ff;
   for (const b of park.items) {
-    if (!b.k || b.k > 6) continue;
+    if (!isRide(b.k)) continue;
     const r = types[b.k][1] * 2;
     const add = (x, y, z, c = amber) => {
       let p = new T.Vector3(x, y, z)
@@ -257,7 +265,7 @@ function highlights() {
       pts.push(...p.toArray());
       colors.push(...new T.Color(c).multiplyScalar(3.2).toArray());
     };
-    if (b.k <= 6) {
+    if (isRide(b.k)) {
       for (let i = -3; i <= 3; i++)
         add(i * 0.48, 3.47, r - 0.12, i % 2 ? amber : ice);
     }
@@ -296,7 +304,7 @@ function highlights() {
     if (b.k === 6)
       for (let i = 0; i < 20; i++)
         for (let x of [-1, 1]) add(x * (6 - i * 0.3), i * 0.55, 3.3, ice);
-    if (b.k <= 6 && !freeTrack(b))
+    if (isRide(b.k) && !freeTrack(b))
       for (const d of [-1, 1]) {
         const opening = d * b.exitOffset > 0 ? 5.38 : 2.1;
         for (let j = opening; j < r; j += 2.16) add(d * j, 1.22, r - 0.45);
@@ -368,7 +376,7 @@ function rebuild() {
   for (let k = 1; k < types.length; k++) {
     let list = park.items.filter((b) => b.k === k);
     if (!list.length) continue;
-    if (k >= 7) {
+    if (!isRide(k)) {
       if (!cache.has(k))
         cache.set(
           k,
@@ -538,7 +546,7 @@ function preview() {
     const tree = crowns(scene, [draft]);
     if (tree) ghost.attach(tree);
   }
-  if (draft.k > 0 && draft.k <= 9) {
+  if (queues(draft.k)) {
     for (const exit of draft.gates || draft.exitOffset
       ? [false, true]
       : [false]) {
@@ -1631,7 +1639,7 @@ function buildPanel() {
   show(
     types[b.k][0] + (b.id ? " · 移動或修改" : " · $" + types[b.k][2]),
     invalid() ||
-      (b.k && b.k < 10 && !net.linked(b)
+      (queues(b.k) && !net.linked(b)
         ? net.missing(b) + "，接上橙色格才能營運"
         : "位置可用"),
   );
@@ -1663,7 +1671,7 @@ function buildPanel() {
       }),
     );
   if (freeTrack(b)) row(button("車站與配色", () => customize(b)));
-  if (!b.gates && b.k >= 1 && b.k <= 6)
+  if (!b.gates && isRide(b.k))
     row(
       button(
         "出口 · " +
@@ -1896,7 +1904,7 @@ function inspect(b) {
       }),
     );
   }
-  if (b.k && b.k <= 9) {
+  if (queues(b.k)) {
     row(
       button("−", () => (b.price = Math.max(0, b.price - 1))),
       "票價 / 售價",
@@ -1932,7 +1940,7 @@ function inspect(b) {
         }),
       );
     }
-    if (b.k <= 6)
+    if (isRide(b.k))
       row(
         button(
           "搭乘",
@@ -2128,10 +2136,7 @@ function validate(s) {
     if (!validOptions(b) || ((b.paint || b.gates) && !freeTrack(b)))
       throw Error();
     if (b.exitOffset === undefined) b.exitOffset = 0;
-    if (
-      ![0, 4, -4].includes(b.exitOffset) ||
-      (b.exitOffset && (b.k < 1 || b.k > 6))
-    )
+    if (![0, 4, -4].includes(b.exitOffset) || (b.exitOffset && !isRide(b.k)))
       throw Error();
     if (
       !Number.isSafeInteger(b.id) ||
@@ -2164,7 +2169,7 @@ function validate(s) {
     if (
       !Number.isInteger(b.batch) ||
       b.batch < 0 ||
-      b.batch > (b.k <= 6 ? (types[b.k][4] ?? 0) : 0) ||
+      b.batch > (isRide(b.k) ? (types[b.k][4] ?? 0) : 0) ||
       b.clock < 0 ||
       b.clock > span(b) ||
       (b.batch && !b.clock)
@@ -2218,6 +2223,7 @@ function validate(s) {
           p.fromYaw,
           p.focusId,
           p.waste,
+          p.purchases,
           p.viewAfter,
           p.recheck,
           p.reunions,
@@ -2252,7 +2258,7 @@ function validate(s) {
     if (
       p.order != null &&
       (p.state !== "ride" ||
-        s.items.find((o) => o.id === p.target)?.k < 7 ||
+        !isService(s.items.find((o) => o.id === p.target)?.k) ||
         !Number.isFinite(p.order) ||
         p.order < 0 ||
         p.order > p.money)
@@ -2360,7 +2366,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.5.8",
+    "夢境樂園 · 0.5.9",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -2606,49 +2612,48 @@ function hud() {
       park.items.filter((o) => o.age >= 180).length;
 
   if (b && $("#status"))
-    $("#status").textContent =
-      b.k > 0 && b.k <= 9
-        ? (!net.linked(b)
-            ? net.missing(b)
-            : b.fix
-              ? "維修中 " + Math.ceil(b.fix)
-              : b.age >= 180
-                ? "故障"
-                : b.test
-                  ? "試車 " + Math.ceil(b.test)
-                  : !b.ready
-                    ? b.tested && needsConsent(b)
-                      ? "待確認風險"
-                      : "待試車"
-                    : b.clock
-                      ? stage(b) + " · " + Math.ceil(b.clock) + " 秒"
-                      : park.open
-                        ? "候客"
-                        : "休園") +
-          "　$" +
-          b.price +
-          "　容量 " +
-          types[b.k][4] +
-          "　排隊 " +
-          park.people.filter((p) => p.target === b.id && p.state === "queue")
-            .length +
-          "　已購票乘客 " +
-          park.people.filter((p) => p.target === b.id && p.state === "ride")
-            .length +
-          "　收入 $" +
-          b.earned +
-          (freeTrack(b) && b.reactions
-            ? " · " +
-              b.reactions +
-              "人滿意加成 " +
-              (b.sentiment / b.reactions).toFixed(1)
-            : "") +
-          "　耗損 " +
-          Math.floor(b.age / 1.8) +
-          "%"
-        : b.k === 10
-          ? "已回收 " + (b.recycled || 0) + " 件"
-          : "位置 " + b.x + " / " + b.z;
+    $("#status").textContent = queues(b.k)
+      ? (!net.linked(b)
+          ? net.missing(b)
+          : b.fix
+            ? "維修中 " + Math.ceil(b.fix)
+            : b.age >= 180
+              ? "故障"
+              : b.test
+                ? "試車 " + Math.ceil(b.test)
+                : !b.ready
+                  ? b.tested && needsConsent(b)
+                    ? "待確認風險"
+                    : "待試車"
+                  : b.clock
+                    ? stage(b) + " · " + Math.ceil(b.clock) + " 秒"
+                    : park.open
+                      ? "候客"
+                      : "休園") +
+        "　$" +
+        b.price +
+        "　容量 " +
+        types[b.k][4] +
+        "　排隊 " +
+        park.people.filter((p) => p.target === b.id && p.state === "queue")
+          .length +
+        "　已購票乘客 " +
+        park.people.filter((p) => p.target === b.id && p.state === "ride")
+          .length +
+        "　收入 $" +
+        b.earned +
+        (freeTrack(b) && b.reactions
+          ? " · " +
+            b.reactions +
+            "人滿意加成 " +
+            (b.sentiment / b.reactions).toFixed(1)
+          : "") +
+        "　耗損 " +
+        Math.floor(b.age / 1.8) +
+        "%"
+      : edgeAction(b.k) === "toss"
+        ? "已回收 " + (b.recycled || 0) + " 件"
+        : "位置 " + b.x + " / " + b.z;
 }
 const pointers = new Map(),
   ray = new T.Raycaster(),
@@ -2899,7 +2904,9 @@ function camera(dt) {
           (freeTrack(b)
             ? obstructs(b, { ...b, x: v.x, z: v.z, k: 0 }, 0.18)
             : Math.max(Math.abs(b.x - v.x), Math.abs(b.z - v.z)) <
-              (b.k >= 9 ? 1 : types[b.k][1] * 2 + 0.18)),
+              (isProp(b.k) || servicePose(b.k) === "sit"
+                ? 1
+                : types[b.k][1] * 2 + 0.18)),
       )
     )
       pos.copy(v);
@@ -2986,7 +2993,7 @@ function frame(now) {
   }
   const places = new Map();
   for (const b of park.items) {
-    if (!b.k || b.k > 9) continue;
+    if (!queues(b.k)) continue;
     let reserved = 0;
     for (let i = 0; i < b.batch; i++) {
       const c = passenger(b, i, acc);
@@ -3034,10 +3041,12 @@ function frame(now) {
       const seatNumber = chairIndex(b, index);
       let seat = views.get(p.target)?.seats[seatNumber];
       counts[p.target] = (counts[p.target] || 0) + 1;
-      if (b?.k >= 7) {
+      if (isService(b?.k)) {
         const progress = ridePhase(b, acc) / b.cycle;
-        const wc = b.k === 8,
-          bench = b.k === 9;
+        const animation = servicePose(b.k),
+          wc = animation === "private",
+          bench = animation === "sit",
+          watching = animation === "watch";
         const entry = T.MathUtils.smoothstep(progress, 0, 0.25),
           exit = T.MathUtils.smoothstep(progress, 0.74, 1);
         const service = entry - exit;
@@ -3047,15 +3056,16 @@ function frame(now) {
             ? 0.72
             : -0.72
           : bench
-            ? (index - 0.5) * 1.06
-            : (index - 1) * 0.83;
+            ? (index - (types[b.k][4] - 1) / 2) * 1.06
+            : (index - (types[b.k][4] - 1) / 2) * 0.83;
         const away =
-          b.k === 7 ? T.MathUtils.smoothstep(progress, 0.3, 0.54) : 0;
-        const goal = wc ? 1.49 : bench ? 0 : 1.97 + away * 0.73;
+          animation === "eat" ? T.MathUtils.smoothstep(progress, 0.3, 0.54) : 0;
+        const front = 2 * (types[b.k][1] - 1);
+        const goal = front + (wc ? 1.49 : bench ? 0 : 1.97 + away * 0.73);
         dummy.position.set(
           offset,
           T.MathUtils.lerp(0.11 - b.h, bench ? 0.69 : wc ? 0.2 : 0.26, service),
-          T.MathUtils.lerp(3.32, goal, service),
+          T.MathUtils.lerp(front + 3.32, goal, service),
         );
         dummy.position
           .applyAxisAngle(localUp, b.a)
@@ -3066,7 +3076,14 @@ function frame(now) {
             (1 -
               (bench ? T.MathUtils.smoothstep(progress, 0.12, 0.27) : exit)) *
             (1 - away * 0.82);
-        pose = service < 0.94 ? "walk" : bench ? "ride" : "shop";
+        pose =
+          service < 0.94
+            ? "walk"
+            : bench
+              ? "ride"
+              : watching
+                ? "choose"
+                : "shop";
         blend = bench ? T.MathUtils.smoothstep(service, 0.56, 1) : 0;
       } else {
         if (
@@ -3163,10 +3180,11 @@ function frame(now) {
       low,
       blend,
       b?.k === 3 && p.state === "ride",
-      b?.k >= 1 && b.k <= 6 && p.state === "ride",
+      isRide(b?.k) && p.state === "ride",
       p.state === "ride" ? b?.k : 0,
       p,
-      b?.k === 7 && p.state === "ride"
+      p.state === "ride" &&
+        (servicePose(b?.k) === "eat" || servicePose(b?.k) === "counter")
         ? (ridePhase(b, acc) / b.cycle - (p.seat ?? 0) * 0.075) / 0.85
         : 0,
       stairs,
@@ -3200,7 +3218,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.5.8",
+        version: "0.5.9",
         width: canvas.width,
         height: canvas.height,
         quality: low

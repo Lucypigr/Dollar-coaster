@@ -1,3 +1,4 @@
+import { servicePose } from "./facilities.ts";
 import { crossingLeg } from "./mount.ts";
 import { satchel, pocket } from "./satchel.ts";
 import { stairSolver, type Flight } from "./stair.ts";
@@ -689,7 +690,10 @@ export function createCrowd(scene: T.Scene) {
         return;
       }
 
-      const act = guest?.action,
+      const act =
+          servicePose(rideKind) === "watch" && state === "choose"
+            ? "watch"
+            : guest?.action,
         phase = time * 5 + (guest?.uid ?? 0),
         wave = Math.sin(phase);
       const upperBody = upright.clone();
@@ -794,6 +798,7 @@ export function createCrowd(scene: T.Scene) {
           state === "shop" &&
           d === 1 &&
           guest?.uid &&
+          servicePose(rideKind) === "eat" &&
           service > 0.28
         ) {
           // Bring the held cone or straw to the mouth with a bent elbow.

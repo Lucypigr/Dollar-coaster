@@ -23,7 +23,7 @@ function pose(f: Route, u: number) {
 const offset = (p: V, q: Q, x: number, y: number, z: number) =>
   new V(x, y, z).applyQuaternion(q).add(p);
 type Block = { p: V; q: Q; h: V; name: string; own?: number };
-function scenery(s: Park, b: Building, types: any[]) {
+function scenery(s: Park, b: Building, types: readonly any[]) {
   const blocks: Block[] = [];
   const local = (p: V) => p.sub(new V(b.x, b.h, b.z)).applyAxisAngle(Y, -b.a);
   for (const o of s.items) {
@@ -126,7 +126,7 @@ const cache = new WeakMap<
 >();
 const cell = (x: number, z: number) =>
   Math.floor(x / 8) * 4096 + Math.floor(z / 8);
-function obstacles(s: Park, b: Building, types: any[]) {
+function obstacles(s: Park, b: Building, types: readonly any[]) {
   let c = cache.get(b);
   if (
     !c ||
@@ -162,7 +162,13 @@ export function invalidate(b: Building) {
 }
 // Sweep the leading carriage between adjacent arc samples. The running rails
 // and the rail directly beneath its bogies are not foreign obstructions.
-function strike(s: Park, b: Building, types: any[], f: Route, i: number) {
+function strike(
+  s: Park,
+  b: Building,
+  types: readonly any[],
+  f: Route,
+  i: number,
+) {
   const a = f.samples[i],
     end = f.samples[(i + 1) % f.samples.length].p;
   const { p, q } = pose(f, a.u),
@@ -204,7 +210,7 @@ function strike(s: Park, b: Building, types: any[], f: Route, i: number) {
 export function guide(
   s: Park,
   b: Building,
-  types: any[],
+  types: readonly any[],
   from: number,
   to: number,
 ) {
@@ -288,7 +294,7 @@ class Wreck {
     }
     return lead;
   }
-  constructor(s: Park, b: Building, types: any[], ev: Incident) {
+  constructor(s: Park, b: Building, types: readonly any[], ev: Incident) {
     const w = this.world,
       f = profile(b.points);
     w.timestep = H;
@@ -457,7 +463,12 @@ class Wreck {
   }
 }
 const sessions = new WeakMap<Incident, Wreck>();
-export function integrate(s: Park, b: Building, types: any[], dt: number) {
+export function integrate(
+  s: Park,
+  b: Building,
+  types: readonly any[],
+  dt: number,
+) {
   const e = b.incident;
   if (e.stopped != null) return;
   let w = sessions.get(e);

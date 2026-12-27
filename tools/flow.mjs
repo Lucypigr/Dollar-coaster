@@ -1,3 +1,4 @@
+import { isProp } from "../facilities.ts";
 import { fresh, roads, step, make, key, conflict } from "../sim.ts";
 import assert from "node:assert/strict";
 import { writeFileSync } from "node:fs";
@@ -9,7 +10,7 @@ export function start(plaza = false) {
   if (plaza) {
     // Test park with public square in place of two rows of planters.
     s.items = s.items.filter(
-      (b) => !(b.k > 9 && Math.abs(b.x) <= 8 && b.z >= 36),
+      (b) => !(isProp(b.k) && Math.abs(b.x) <= 8 && b.z >= 36),
     );
     for (let x of [-8, -4, 4, 8])
       for (let z of [36, 40, 44]) {

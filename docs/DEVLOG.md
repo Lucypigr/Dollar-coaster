@@ -496,3 +496,9 @@ npm test 133/133、建置、手機觸控模擬、舊檔、同鏡頭對照和售�
 [正式遊戲](https://lucypigr.github.io/Dollar-coaster/) · [連續 65 秒 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.8-park.mp4) · [拍照](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.8-photo.mp4) · [投杯](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.8-toss.mp4)
 
 [工程 97fabd8](https://github.com/Lucypigr/Dollar-coaster/commit/97fabd833e606b4d4e3b8f8baff827fdd0e78065) [回歸通過](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51996180539)。[部署 8ff26b1](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51996682712)，[線上驗證 57f58f0](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51996758929) 核對 30 個 SHA-256、HTTP 200、0.5.8、Chrome 159 觸控開園、自由軌道雙模式、親乘及三段 MP4 解碼，無頁面錯誤。0.4.58 舊檔與損壞資料保護通過。影片第 44 秒進入漫遊，3 fps 取樣，實際錄影時間軸 1 倍速。近距離仍有背影遮擋。
+
+## 2026-12-27 · 0.5.9 人群永久規範與設施介面
+
+基準 art/stable 1548e07。新增 [共用架構與範例](CROWD_ARCHITECTURE.md)，AGENTS.md 規定後續擴充使用同一套訪客、導航、交易與動畫。允許憑對照結果替換技術。facilities.ts 註冊 14 個既有類型，保留 ID、v1、營運與正式素材。新商店和表演僅有隔離測試，尚無新模型或建造入口。
+
+從選單匯入 docs/crowd-scenes 的測試檔，點人或漫遊檢查。Node 24 執行 npm test 共 166 項通過，npm run build 通過。六組同檔 60 秒行為統計一致，重錄 65 秒影片與 0.5.8 相同。正式 ZIP 觸控建造、自由軌道試車和存讀、0.4.58 的 120 人舊檔及錯誤匯入保護均通過。保留最長 10.6 秒個別低位移、第一人稱短暫遮擋和 iPhone 實機待驗。下次擴充先照架構文件接線、替新內容補測再做同機對照。無新增費用。

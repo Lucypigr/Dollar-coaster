@@ -1,3 +1,4 @@
+import { isRide, queues } from "./facilities.ts";
 import { gates } from "./options.ts";
 import { profile as trialProfile } from "./flight.ts";
 import { transform } from "./dynamics.ts";
@@ -2693,7 +2694,7 @@ export function model(b: Building, platformOnly = false) {
     e.rotation.y = angle;
     seats.push(e);
   };
-  if (k > 0 && k < 10) {
+  if (queues(k)) {
     if (freeTrack(b)) {
       box(g, navy, 0, -b.h / 2 + 0.06, 18, 17.9, b.h + 0.24, 7.9);
       box(g, 0xe5b58d, 0, 0.19, 18, 17.7, 0.1, 7.7);
@@ -2718,7 +2719,7 @@ export function model(b: Building, platformOnly = false) {
         0.1,
         2 * r - 0.4,
       );
-      if (k <= 6) {
+      if (isRide(k)) {
         if (k === 1) {
           drum(g, cream, 0, 0.27, 0, 12, 0.2, 12, 64);
           drum(g, 0x15a7b0, 0, 0.38, 0, 11.7, 0.1, 11.7, 64);
@@ -2859,16 +2860,10 @@ export function model(b: Building, platformOnly = false) {
           ).rotation.x = Math.atan2(b.h, reach);
         batch(gate, true);
       }
-    } else if (k <= 6) {
-      const label = [
-        "",
-        "SKYLINE",
-        "AURORA",
-        "LAUREL",
-        "ZENITH",
-        "TIDAL",
-        "CORSAIR",
-      ][k];
+    } else if (isRide(k)) {
+      const label =
+        ["", "SKYLINE", "AURORA", "LAUREL", "ZENITH", "TIDAL", "CORSAIR"][k] ??
+        types[k][0];
       enamel(g, label, 0, 3.04, r - 0.13, 3.56);
       for (const side of [-1, 1]) {
         const x = side * 1.64;
@@ -3917,7 +3912,7 @@ export function model(b: Building, platformOnly = false) {
     }
   }
   batch(g, true);
-  if (k >= 1 && k <= 13) {
+  if (k >= 1 && k < types.length) {
     const packed = new Set<T.BufferGeometry>();
     g.traverse((node) => {
       if (
