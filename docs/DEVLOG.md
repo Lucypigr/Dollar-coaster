@@ -502,3 +502,7 @@ npm test 133/133、建置、手機觸控模擬、舊檔、同鏡頭對照和售�
 基準 art/stable 1548e07。新增 [共用架構與範例](CROWD_ARCHITECTURE.md)，AGENTS.md 規定後續擴充使用同一套訪客、導航、交易與動畫。允許憑對照結果替換技術。facilities.ts 註冊 14 個既有類型，保留 ID、v1、營運與正式素材。新商店和表演僅有隔離測試，尚無新模型或建造入口。
 
 從選單匯入 docs/crowd-scenes 的測試檔，點人或漫遊檢查。Node 24 執行 npm test 共 166 項通過，npm run build 通過。六組同檔 60 秒行為統計一致，重錄 65 秒影片與 0.5.8 相同。正式 ZIP 觸控建造、自由軌道試車和存讀、0.4.58 的 120 人舊檔及錯誤匯入保護均通過。保留最長 10.6 秒個別低位移、第一人稱短暫遮擋和 iPhone 實機待驗。下次擴充先照架構文件接線、替新內容補測再做同機對照。無新增費用。
+
+[0.5.9 正式遊戲](https://lucypigr.github.io/Dollar-coaster/) · [實測 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.9-park.mp4) · [工程 a16c572](https://github.com/Lucypigr/Dollar-coaster/commit/a16c572582f622182f8b8e18b627236cc1bdf1e3) · [166 項測試](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52057211895)
+
+[Pages 部署 69f1da8](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52057389827) 及 [線上驗證 0b58538](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52057488918) 通過。核對 31 個檔案雜湊、HTTP 200、版本 0.5.9、開園、自由軌道雙模式、親乘及三個 MP4 解碼，無頁面錯誤。後續日誌提交不改動部署產物。
