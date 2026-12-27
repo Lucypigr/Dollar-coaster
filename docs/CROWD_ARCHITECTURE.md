@@ -1,0 +1,108 @@
+# 夢境樂園人群架構與設施擴充契約
+
+適用 art/stable，0.5.9 起。先查 [交接](../HANDOFF.md)、[驗收紀錄](evidence/v059/README.md) 及 [美術基準](ART_BASELINE.md)。這一頁說明目前實作和未來要保護的行為。數值與演算法可以依測量更新。
+
+## 從登記到玩家看到的結果
+
+|責任|現行入口|必須保留的行為|
+|---|---|---|
+|設施資料|facilities.ts 的 registerFacility、facility、kindOf、queues、isService、isRide、edgeAction、servicePose、visitIntent|每種類型有永久 k。個別實例另有 id。types 為相容舊讀取端的唯讀投影，不能另建一套價格或容量。|
+|路網及人流|sim.ts 的 roads、port，fields.ts 的 field，flow.ts 的 plan、steer，life.ts 的 live|建拆、封路、改出入口後重建路網與派生快取。計畫可改，移動需在鋪面內。保護目前遊客到出口的可達性。普通路人不算設施隊伍。|
+|Guest Brain 與 Utility AI|life.ts 的 identity、tickNeeds、rank、experience、finishVisit，brain.ts 的 interest|考慮個人預算、票價、排隊成本、距離、刺激、記憶、疲倦與生理需求。急迫狀態可打斷行程。保留冷卻與錯開決策，亂數只作差異來源。|
+|Group AI|brain.ts 的 parties、companion 及 life.ts 的步速、等待和會合|單人可獨行。相近新入園者可結成朋友或家庭。允許分開、再會、改去廁所。每人的錢、需求和票獨立。不得指定同伴逐點模仿領隊。|
+|環境感知|brain.ts 的 surroundings、chooseSite、reserve、clearSite|挑可達路肩，避開路口與已預約位置。觀景不冒充搭乘。完成投放才更新回收量，路肩失效或閉園可取消。|
+|入場及經營|sim.ts 的 step、queueFor、dispatch，station.ts 的 dwell、span、passenger|每次只在實際入座或完成服務時扣一次款，核對人數、容量、排隊順序、維修、故障及關閉。保留自由軌道風險、事故、賠償與疏散。|
+|動作與情緒|main.ts 的 frame，spacing.ts、transfer.ts、grip.ts、crowd.ts、expressions.ts|權威位置在模擬層。渲染使用相鄰步插值、步距與姿勢混合。實際等待、害怕、滿意、暈眩、嘔吐與休息觸發對應回饋。以手腳接觸及第一人稱近景檢查。|
+|效能與行動裝置|fields.ts、life.ts、crowd-view.ts、crowd.ts、metrics.ts|共享導航與空間桶、錯開重算、批次實例及動畫分級。遠處仍更新交易、位置和需求。保護 Safari 觸控、暫停、回前景及清晰遠景。|
+
+現行邏輯每 0.2 秒推進。每張網最多快取 32 個目的地，以密度和逆向動量計算反向勢場，依目的地錯開約 2.2–3.4 秒更新。近距離採預測速度與局部分離。群體及勢場索引從存檔重建。現有實作在主執行緒執行，尚未驗證 Worker、完整連續介質求解或手機 GPU 加速替代方案。
+
+## 新增設施
+
+在 facilities.ts 最後追加 registerFacility 呼叫。型別 Facility 定義合法欄位。id 必須是下一個連續整數，0 是步道。舊值不得重排、回收或從外部存檔動態註冊。name 唯一，size 為正奇數格寬，每格 4 公尺，cost 為建造費。營業類另填 price、capacity、seconds。票價可為零。單排服務的容量不得超過 size × 4，仍須實測接觸點。遊具另需 thrill、load、dwell 和 lens，依序代表刺激度、不適負荷、上下車停留秒數與座位模型原點上方的鏡頭高度（公尺）。
+
+以下各例獨立，均以目前下一個 ID 14 示範。若同時使用，依序另配新 ID。測試用類型不加入正式清單。
+
+```ts
+registerFacility({
+  id: 14, name: "紀念品舖", kind: "shop", size: 1,
+  cost: 240, price: 6, capacity: 2, seconds: 5,
+});
+```
+
+```ts
+registerFacility({
+  id: 14, name: "露天小舞台", kind: "show", size: 3,
+  cost: 500, price: 4, capacity: 4, seconds: 18,
+});
+```
+
+```ts
+registerFacility({
+  id: 14, name: "迴旋遊具", kind: "ride", size: 3,
+  cost: 1600, price: 8, capacity: 6, seconds: 20,
+  thrill: 32, load: 10, dwell: 4, lens: 1.08,
+});
+```
+
+|kind|共用互動與結算|顯示入口|
+|---|---|---|
+|ride|按偏好及體驗評分，實際登乘收費。動態設施可吸引旁觀者。|座位、上下車、刺激及情緒。須供應機構、座位錨點和模型。|
+|shop|考慮預算和購物次數。完成後收費、增加 purchases 並表達滿意。|counter 櫃台動作|
+|restaurant|依飢渴、暈眩選擇餐飲，完成後結帳、回補相應需求、產生回收物。|eat，目前是冰淇淋與飲料兩種|
+|toilet|依如廁需求選擇，完成後降低尿意。|private，入內時隱藏|
+|rest|依疲勞及不適選擇，完成後恢復體力並減少不適。|sit，沿用長椅|
+|show|觀眾可排隊付費，完成後增加觀賞記錄並減輕疲勞。旁觀者只能從路肩看運轉中的表演。|watch，面向舞台|
+|scenery、bin|無票價與排隊，分別吸引拍照或投放回收物。|photo、toss|
+|decoration、road|純擺設及步道，無消費與排隊。|場景模型或鋪面|
+
+### 接線與失敗路徑
+
+1. 用 make(k, x, z, a) 建立實例，沿用放置、地形、碰撞、定價與既有存讀驗證。建造清單讀 types，入口及出口以 port 投影到可通行格。一般服務用同一出入口。遊具可有分離出口，客製軌道沿用 gates。無路、關閉、維修、沒錢時不得接受新訂單。
+2. 現有類型由註冊自動進入共用選擇與動作分支。新增全新語意時，擴充 Facility、註冊檢查、互動查詢以及共用評分、取消、完成、存讀與動作處理。禁止另寫設施專屬的人群主迴圈、追蹤節點隊伍、收費器或顯示座標補丁。
+3. 沿用 choose → walk → queue → ride → choose 或離園。ride 狀態也代表服務中的顧客。服務預約鎖定 p.order，完成時才扣預約價，舊 v1 無訂單的已付款遊客不可再扣。路肩互動走 walk、pause 和完成清理，不佔售票名額。
+4. 每種新外觀仍須在 art.ts 與對應模型模組提供正式資產、陰影、LOD、碰撞及授權。新遊具要提供 seats、運動更新與正確座位順序，驗證 transfer、riderDrop、握把和鏡頭。表演者動作、不同餐點、多人桌位與專用舞台排程尚未提供。共用介面只接入遊客，不能代替專屬內容。
+5. 測試專用註冊在 tools/facility-test.mjs 的隔離程序內。加入新正式內容前，另驗證玩家從建造、開園到讀檔後的全流程。更新 ASSET_CREDITS、規格、實測結果與交接。
+
+## 可重現試玩與自動回歸
+
+- 從 [試玩場景](crowd-scenes) 取得 park52、park100、park155 或 square52、square100、square155 的 JSON。先匯出自己的進度，再在遊戲選單點「匯入」選取測試檔，切換 1× 營業。使用獨立瀏覽器設定檔可隔離測試存檔。這些是 0.5.6 示範園生成的歷史 v1 快照，並非玩家手機個資。人數指起始值，維持正常入園。
+- park52 從零排隊的單側長列開始。看前 4 秒能否分流，再看入口到十字路口的雙向超車與穿越。park100 觀察營業中消費、如廁、靠邊拍照及聊天。park155 看熱門隊伍旁能否通行，封路後是否改道，存讀後關園能否離場。square 系列用相同負載檢查廣場寬度、轉角及雙向人潮。個別需求用 tools/day-fixture.mjs 的 food、wc、bench、cross、chat、photo、toss、ride、sick 等場景重現。
+- Node 24 根目錄執行以下命令。npm test 已含 test:crowd。後者單獨執行時只涵蓋新註冊與場景檢查，舊檔、路網、事故、群組、動作和其他測試仍需跑全套。
+
+```sh
+npm ci --ignore-scripts --no-audit
+npm test
+npm run build
+node tools/avenue.mjs . docs/crowd-scenes/park52.json
+node tools/flow-window.mjs docs/crowd-scenes
+node tools/flow-long.mjs
+node --expose-gc tools/brain-cost.mjs . docs/crowd-scenes
+```
+
+自動測試採寬容的退化檢查。入口至少八人且 85% 集中同側時，連續時間須少於五秒。六場均須有雙向流動、橫向通行、遊具及生活服務完成，步行不離路、不跳步。五秒移動不足半公尺的滑動樣本低於 0.5%，距離不足 0.48 公尺的樣本低於 1%。三組長測再檢查個別低位移及閉園。這些是現行警戒線，完整條件見 tools/crowd-test.mjs。220 人只用於額外模擬壓力測試，遊戲仍維持 155 人上限。
+
+### 畫面與效能
+
+將前一驗收版與候選版分別啟動 Vite，以下用 5091 和 5092。瀏覽器工具需 Python Playwright、Chromium 和 FFmpeg。輸出用新資料夾，禁止覆蓋基準。
+
+```sh
+python tools/people-frames.py docs/crowd-scenes /tmp/crowd-check/frames http://127.0.0.1:5091 http://127.0.0.1:5092 --flow
+node tools/crowd-report.mjs /tmp/crowd-check/frames
+python tools/living-play.py http://127.0.0.1:5092 /tmp/crowd-check docs/crowd-scenes/park52.json park 3
+python tools/day-play.py http://127.0.0.1:5092 /tmp/crowd-check/detail photo toss chat food
+```
+
+比較固定鏡頭 JPG、三角形、Draw Calls、含回讀耗時與 P95。截圖差異須人工檢視，允許有證據的畫質升級。連續 65 秒錄影核對俯視與第 44 秒後的第一人稱，觀察逆向避讓、腳步、座位對齊、穿模、表情和轉場。遊戲時鐘為 1×，取樣率與裝置 FPS 分列。
+
+iPhone Safari 用同一裝置、相同版本設定與鏡頭、相同百人以上場景，點「☰ → 本機效能 → 開始量測」，維持前景 15 秒後下載 JSON。比較前後兩份真機報告可執行以下命令。
+
+```sh
+node tools/crowd-report.mjs /tmp/crowd-check/frames before-phone.json after-phone.json
+```
+
+程式檢查畫質、解析度、視角模式、速度、時段、建物數、樣本完整性及 FPS、P95 一致性。裝置型號、Safari 版本、溫度、鏡位及實際操作需另記。檢查觸控點人、漫遊、返回、縮放和背景恢復。未取得實機報告須保留待驗標示。不能從軟體繪製換算真機。
+
+## 替換技術的條件
+
+代理可以改進或更換演算法。先保存現行版本、場景、命令與失敗案例，在相同硬體及輸入上對照，至少解決一項可觀察問題並記錄其他指標、限制和回復路徑。以實際畫面、經營結算、存檔及手機體驗驗收。不同演算法不必重現逐人路線或舊演算法的內部資料結構。若需調整過時測試，保留舊證據並以同等或更強的行為檢查取代。未證實的研究候選、模擬結果與正式實機驗收分開記錄。
