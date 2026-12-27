@@ -4,14 +4,15 @@ import { model } from "../art.ts";
 import { riderDrop } from "../grip.ts";
 import { transition, chairIndex } from "../transfer.ts";
 import { passenger, span, dwell } from "../station.ts";
-export function audit(k, offset = 0, load = types[k][4]) {
-  const b = make(k, 12, 4, Math.PI / 2);
+export function audit(k, offset = 0, load = types[k][4], departure) {
+  const b = departure ? { ...departure.ride } : make(k, 12, 4, Math.PI / 2);
   b.exitOffset = offset;
   b.batch = load;
   const view = model(b),
     d = dwell(b),
     up = new Vector3(0, 1, 0);
   const actor = new Object3D();
+  const close = { initial: 0, boarding: 0, leaving: 0 };
   let intrusions = 0,
     overlaps = 0,
     peakStep = 0,
@@ -32,7 +33,7 @@ export function audit(k, offset = 0, load = types[k][4]) {
         actor.translateY(-riderDrop(k));
         const c = passenger(b, j);
         if (c.phase !== "seated")
-          transition(actor, b, j, c, 0, {
+          transition(actor, b, j, c, 0, departure?.queue[j] ?? {
             x: b.x + types[k][1] * 2 + 0.56 + Math.floor(j / 4) * 0.8,
             z: b.z - ((j % 4) - 1.5) * 0.81,
           });
@@ -40,7 +41,11 @@ export function audit(k, offset = 0, load = types[k][4]) {
           .clone()
           .sub(new Vector3(b.x, 0, b.z))
           .applyAxisAngle(up, -b.a);
-        for (const q of positions) if (q.distanceTo(pos) < 0.46) overlaps++;
+        for (const q of positions)
+          if (q.distanceTo(pos) < 0.46) {
+            overlaps++;
+            close[leaving ? "leaving" : frame ? "boarding" : "initial"]++;
+          }
         if (last[j]) peakStep = Math.max(peakStep, pos.distanceTo(last[j]));
         positions.push(pos);
         const R = Math.hypot(k === 16 ? Math.abs(pos.x) - 8 : pos.x, pos.z);
@@ -59,6 +64,7 @@ export function audit(k, offset = 0, load = types[k][4]) {
     peakStep: +peakStep.toFixed(3),
     minimum: +minimum.toFixed(2),
     samples,
+    ...(departure ? { close } : {}),
   };
 }
 if (import.meta.main)

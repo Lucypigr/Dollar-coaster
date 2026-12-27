@@ -1,3 +1,9 @@
+## 2026-12-28 · 0.6.2 自主售票補測
+
+基準 dfadddb。新增 tools/voluntary.mjs 與共用平台取樣，納入 npm run test:crowd。見[三種種子與同機效能](evidence/v062/flow-summary.md)。原工作區測量 94 班 531 人次，票收 6873，9 班出現近距離配對。仍待硬體 GPU、iPhone、肢體與車體驗收。遊戲維持 fc1cc07。工作區離線後透過連接器重建測試，遠端結果依本提交 Actions 為準。
+
+恢復 /workspace 後先比對未提交的本機版本與遠端。保留 docs/evidence/v062/flow、tools/voluntary-report.py、效能與錄影腳本，合併兩端測試前備份本機修改。檢視 Dreamscape-0.6.2-flow-14.mp4 後再發布錄影。main 已備份摘要與日誌 7f152b0，先核對遠端。
+
 ## 2026-12-28 · 0.6.2 旋轉月台出口分流候選
 
 從 art/stable c42d3bc 接續。「＋ 建造 → 刺激 → 雙臂旋轉機」接路開園，可觀察先後離座及在各自出口落點停步。六款旋轉遊具共用此流程。保留停站時間、容量、票價、全域畫質、人數與存檔格式。未新增資產與費用。

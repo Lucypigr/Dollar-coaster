@@ -12,6 +12,6 @@
     "build": "tsc --noEmit && vite build --base=./",
     "dev": "vite",
     "test": "node --experimental-strip-types tools/test.mjs && npm run test:crowd && node --experimental-strip-types tools/festival-test.mjs",
-    "test:crowd": "node --experimental-strip-types tools/facility-test.mjs && node --experimental-strip-types tools/crowd-test.mjs"
+    "test:crowd": "node --experimental-strip-types tools/facility-test.mjs && node --experimental-strip-types tools/crowd-test.mjs && node tools/voluntary.mjs --check"
   }
 }
