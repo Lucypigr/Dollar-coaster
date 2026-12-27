@@ -214,3 +214,20 @@ stair.ts 的輪艙腳步曲線與 transfer.ts 的直梯定位為本專案原創�
 ### 0.4.53 · 花磚大道
 
 原創鋪面圖案和材質程式，來源為 paving.ts。沿用專案的 Three.js、finishes.ts 雜訊與 lantern.ts 路燈照明。未新增外部素材、付費服務或授權義務。
+
+## 0.5.4 · 假人試車
+
+- 物理求解使用 [Dimforge / Rapier.js](https://github.com/dimforge/rapier.js) 的 [@dimforge/rapier3d-compat 0.19.3](https://www.npmjs.com/package/@dimforge/rapier3d-compat/v/0.19.3)。作者 Sébastien Crozet 與貢獻者。Apache-2.0，未修改上游套件。授權全文隨網站以 [RAPIER-LICENSE.txt](public/RAPIER-LICENSE.txt) 散布並內嵌離線 HTML。npm 鎖檔固定稽核版本。WASM 於瀏覽器本機運算，無付費 API。
+- 施工黃假人、關節和黑白校準標記由本專案 art.ts 建立。沿用座椅、批次材質與既有程序撞擊音效，未引入人物模型或外部錄音。
+
+### 0.5.6 遊客生活
+
+crowd.ts 的嘴部、手持飲料與冰品、非血腥微粒、表情動作，expressions.ts 的短促合成反應聲及 life.ts 對話為專案原創，沿用既有網格及 Web Audio。無額外模型、音檔或付費服務。合輯字幕以系統 Noto Sans CJK Bold（Google / Adobe，SIL OFL 1.1，https://github.com/notofonts/noto-cjk ）繪製，未分發字型檔。
+
+### 0.5.8 · 2026-12-27
+
+crowd.ts 新增原創手機機身、鏡頭、螢幕與手臂姿態，重用既有角色、飲料杯和實例材質。expressions.ts 延用 Web Audio 即時合成短音。未引入外部素材、音樂、模型、程式碼或額外授權，費用 NT$0。
+
+## 0.6.0 · 晴灣嘉年華
+
+24 種設施由本專案以 festival.ts、art.ts 程序建模，使用既有 Sunline 座椅、護欄、招牌、材質及合批流程。演員、月兔、幽靈、水花、攤位圖案、車體與商品由本專案設計。crowd.ts 加入手持餐點。motors.ts 用 Web Audio 產生短機械與水聲效果。無新增外部模型、音樂、貼圖、生成服務或付費依賴。既有 Three.js、Rapier 與環境資產授權照舊。遊戲畫面及影片來自本專案 Chromium 觸控模擬。

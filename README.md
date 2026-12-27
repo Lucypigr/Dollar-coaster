@@ -4,3 +4,7 @@
 main 只保存 Pages 成品、發布檢查及精選紀錄。素材雜湊核對與建置請在 art/stable 根目錄執行。
 
 [人群架構與設施介面](docs/CROWD_ARCHITECTURE.md) · [六組試玩存檔](docs/crowd-scenes) · [0.5.9 實測](docs/evidence/v059/README.md)
+
+## 0.6.0 晴灣嘉年華
+
+[24 種設施與截圖](docs/evidence/v060/README.md) · [混合園區](docs/evidence/v060/mixed.json) · [擺錘 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.0-14.mp4) · [泛木 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.0-24.mp4)

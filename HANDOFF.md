@@ -1,3 +1,13 @@
+## 2026-12-28 · 0.6.0 晴灣嘉年華候選
+
+接續 art/stable 20e3978。從「＋ 建造」進入 4 刺激、5 家庭、4 水上、4 沉浸、7 商服。接路後開園，點遊具搭乘。小火車與纜車需連通兩端。17 項遊具、7 項商服共用 facilities.ts、sim.ts 和 life.ts，新增 festival.ts、motors.ts 與五色存讀，保留 0–13、自由軌道與入口烘焙。費用 NT$0。
+
+Node 24 執行 npm test 共 192 項通過，npm run build、觸控模擬 24 項、混合園區、舊版人群及 ZIP 自由軌道試車通過。參閱 [逐項數值與畫面](docs/evidence/v060/README.md)、[測試園區](docs/evidence/v060/mixed.json)、[共用介面](docs/CROWD_ARCHITECTURE.md)。擺錘和泛木影片每模擬秒 2 幀。保留手腳與機構穿越的近景覆核、編排式碰撞、單向運輸、iPhone Safari 音效及實機效能待驗，不覆蓋已核准美術基準。
+
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 4c6d6fe](https://github.com/Lucypigr/Dollar-coaster/commit/4c6d6fe2b7b41faef09cec2078793a468289c5ff) · [工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52151540106) · [Pages 8564b88](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52151770196) · [線上驗證 f60fe80](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52151865567)
+
+三項 Actions 成功。正式版 HTTP 200、0.6.0、33 檔雜湊、擺錘預覽、自由軌道雙模式、親乘入口、五支 MP4 首幀解碼均通過，無頁面錯誤。0.4.58 的 120 人舊檔通過兩次讀寫以及損壞檔拒絕保護。後續日誌不更動發布產物。Actions 提醒部分官方動作將淘汰 Node 20，目前由 runner 使用 Node 24 執行。
+
 ## 2026-12-27 · 0.5.9 人群永久規範與設施介面
 
 基準 art/stable 1548e07。新增 [共用架構與範例](docs/CROWD_ARCHITECTURE.md)，AGENTS.md 規定後續擴充使用同一套訪客、導航、交易與動畫。允許憑對照結果替換技術。facilities.ts 註冊 14 個既有類型，保留 ID、v1、營運與正式素材。新商店和表演僅有隔離測試，尚無新模型或建造入口。
@@ -48,11 +58,27 @@
 
 直接播放 [長線縮時](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.5-long.mp4) · [斷軌前排](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.5-gap.mp4) · [載客脫軌](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.5-impact.mp4)
 
+## 2026-12-26 · 0.5.5 大型自由飛車
+
+接續 art/stable fe5370b。沙盒在 (0,20) 建星環飛車，進自由軌道工坊選「長灣縱走」與「車站與配色」，第 4 段可試短接軌或 8 m 缺口。經營及舊園從建造圖鑑免費擴建。保留 v1 讀取與 0.5.4 雙模式、物理和警告後營運。新檔向舊版回退前請用原檔備份。
+
+npm test 133/133、建置、手機觸控模擬、舊檔、同鏡頭對照和售票事故回歸通過。[步驟、MP4 與量測](docs/evidence/v055/README.md)。發布前已核對 dist 雜湊，硬體 GPU、iPhone 仍待實機。後續影片直接交付 MP4，維持 NT$0。
+
 ## 2026-12-26 · 夢境樂園 0.5.4 假人試車已發布
 
 [試玩](https://lucypigr.github.io/Dollar-coaster/) · [工程 1f35a05](https://github.com/Lucypigr/Dollar-coaster/commit/1f35a05) · [五段錄影及實測](https://github.com/Lucypigr/Dollar-coaster/tree/1f35a05/docs/evidence/v054) · [第一人稱事故](https://github.com/Lucypigr/Dollar-coaster/blob/1f35a05/docs/evidence/v054/movies/release-cab.mp4)
 
 [工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906481652) 127/127 與建置成功。[main 部署 115a1d3](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906644348) 及 [正式驗證 252cd67](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51906750178) 成功。正式站版本、10 檔 SHA-256、Chrome 觸控放置、雙模式切換及進入親乘試車通過。完整事故與到站測試見本機 Chromium 證據。舊檔保留 125 個物件、120 人，損壞匯入未覆寫。後續交接提交未變動網站。
+
+## 2026-12-26 · 0.5.4 假人試車與列車事故
+
+工程基準 art/stable 2b93146、main 336dabb，延續 0.5.3 的即時建造、雙模式與存檔。星環飛車完成自訂軌道後，按「開始試車 → 觀察列車」查看假人，或選「親乘試車」。乘坐中可返回管理。翻覆停止後可重試。從 (0,20) 經營新局用起伏、環形、自動接軌驗證正常完乘。危險路線仍須試車並確認營運。
+
+flight.ts 將卡坡和局部負荷分開。sim.ts 與 dynamics.ts 移除按分數抽籤，依滑行能量、車身掃掠和導輪負荷累積交接 Rapier。art.ts、incident.ts 和 main.ts 以實際剛體驅動四車、八具受約束假人、鏡頭和撞擊提示。試車無遊客賠償。實際營運第 8 段脫軌，2 秒讀回後繼續，8.4 秒停穩，8 人受傷、賠償 $1904 一次，疏散維修改軌後恢復營業。存檔沿用 v1。載入中的新事故依已過秒數重演求解，舊版已結算事件保留原帳務。
+
+本機 Node 24 測試 127/127、建置成功，Chromium 觸控錄影與 [完整證據](https://github.com/Lucypigr/Dollar-coaster/tree/art/stable/docs/evidence/v054) 已保存。依 Notion 第 11 章與碰撞代理條目評估後採用 Apache-2.0 Rapier JS/WASM 0.19.3，鎖檔固定，網站和單檔含授權，無新增費用。Vite 目標 ES2022，打包 JS gzip 約 1.12 MB。保留 0.5.3 美術與 GI。
+
+未收到原始起伏存檔，重現的是同類失速誤判。碰撞代理和傷害分級限於遊戲用途，假人由座椅約束，未實作兩列車互撞。未驗證 iPhone、硬體 GPU 或真機音訊。驗收設備時優先看初次載入與首次脫軌的尖峰，勿以軟體渲染估算真機速度。
 
 ## 2026-12-26 · 0.5.3 專業模式即時 3D 軌道已發布
 
@@ -61,6 +87,14 @@
 [工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897172917) 124/124 及建置成功。[main 部署 6976e08](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897347839) 與 [正式驗證 11acba4](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51897425860) 成功。正式站 revision.txt、九檔 SHA-256、手機尺寸 Chrome 觸控放置、雙模式與親乘試車通過。後續日誌提交不改變網站產物。
 
 封裝版已重載沙盒。0.4.58 舊檔匯入與讀回保留 125 個物件和 120 位遊客，拒絕異常月台後原檔仍完整。
+
+## 2026-12-26 · 0.5.3 專業編輯即時 3D 施工
+
+基準 art/stable f65cfd9、main d0d17bc，沿用 Three.js 0.180.0 和原存檔。從「星環飛車 → 自由軌道工坊 → 專業編輯 → 從月台開始」進入。點選模組、調整滑桿、放置後繼續延伸，點實體軌道修改。「起伏 → 環形 → 自動接軌」可在經營新局 (0,20) 重現試車。施工、確認和取消共用原節點資料，未增加存檔欄位或付費服務。
+
+art.ts 共用 trackAssembly，flight.ts 支援開放曲線，construction.ts 快取施工段與材質。main.ts 和 sketch.ts 負責觸控選段、風險和舊模型還原。閉合前預警屬幾何估算，閉合後使用正式物理及全線支架。保留 0.5.2 危險營運確認和事故後果。
+
+本機 npm test 124/124、npm run build 通過。手機尺寸觸控、桌面、雙模式、危險營運與維修、固定四鏡位及施工效能見 [證據](https://github.com/Lucypigr/Dollar-coaster/tree/art/stable/docs/evidence/v053)。軟體渲染錄影經時間壓縮。未測本版硬體 GPU 或 iPhone，保留現有畫質及效能預算。無下一階段開發。
 
 ## 2026-12-26 · 夢境樂園 0.5.2 已發布
 
@@ -96,6 +130,16 @@ npm test 121/121、npm run build、桌面與觸控路徑、八模組及事故重
 
 [正式站驗證 e9f7735](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51837828346) 通過。Chrome 159 軟體渲染，HTTP 200，revision.txt 為 55b6f3f，九檔 SHA-256 相符。觸控開園、音訊、選單版本、沙盒建造雙灣交錯、親乘試車起始顯示第 1 段 0 km/h、1.00 G，無頁面錯誤。完整運行與回站另見工程 docs/evidence/v050。
 
+# 星環工坊 0.5.0-rc1 · 2026-12-26（台灣）
+
+2026-12-26 補驗程式 fe23555。舊版 120 人合成存檔通過選單匯入及壞檔保護，重現方法見 docs/QUALITY.md 最後一節。
+
+工程 art/stable 從 47b0745 接續。正式版已更新至 0.5.0-rc1。保留原有備份，勿合併封存試作。新格式單向相容，實機試玩建議使用獨立來源或先匯出舊檔。
+
+操作見 docs/SPEC.md。核心資料與試車在 flight.ts，草圖編輯 sketch.ts，入口、試車、視角與存檔 main.ts，模型 art.ts，營運 sim.ts。經營新局從大門鋪一格北向步道，在 (0,20) 放置星環飛車，開啟自由軌道工坊。選擇路線或自繪，確認、試車、回站與營業。既有飛車可繼續用原編輯器。
+
+npm test 111/111、npm run build、桌面與手機觸控模擬、未修改發行包及固定 120 人場景已驗證。詳見 docs/QUALITY.md 與 docs/evidence/v050。歷史美術校驗只允許本版 art.ts 審查過的差異。未實測硬體 GPU 或 iPhone，勿將 SwiftShader 時間當成真機數據。後續待真機確認拖曳、親乘舒適度與百人效能。本次與後續發布已授權，不提前進入下一階段。
+
 # 晴灣島 0.4.58 · 2026-12-26（台灣）
 
 [正式入口](https://lucypigr.github.io/Dollar-coaster/) 已發布。管理模式右上選單向下捲，在高密度手機省電模式點「遠景 · 標準」切到「遠景 · 清晰」，拉遠觀察。再次點擊或重載還原。原玩法、存檔與手機預設不變。使用者 iPhone 已驗收 0.4.56，新增選項尚無實機效能數據。
@@ -103,3 +147,283 @@ npm test 121/121、npm run build、桌面與觸控路徑、八模組及事故重
 工程在 [art/stable](https://github.com/Lucypigr/Dollar-coaster/tree/art/stable)，程式 311d7c3。main 保存成品與發布資料。先讀工程 AGENTS.md、docs/ART_BASELINE.md、docs/SPEC.md。回復點 archive/0.4.54、archive/iphone-0.4.56，archive/canopy-0.4.57 與 archive/review-0.4 僅作備份。嚴禁自動合併試作。
 
 Node 24 執行 npm test（105/105）、npm run build、node tools/budget.mjs 和 sha256sum -c docs/ART_0456.sha256（51/51）通過。[工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51827338706)與 [Pages 發布 af08299](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51827587197) 成功。[正式站驗證 75cc2cf](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51827667381) 通過九檔雜湊、開園、音訊操作與版本檢查。清晰模式可能增加耗電，未做新版本實機測速。本次目標至此結束，未啟動後續里程碑。
+# 晴灣島 0.4.56 本機候選
+
+art/coast04 接續 32c3541。shadow-faces.ts 的固定主鏡頭索引支援共用模型的擺設，保留所有實例可能看見的面。幾何與遊客、存檔、動畫不變。以 tools/batch-profile.py 和 docs/evidence/v0456 核對固定百人園區的像素與提交量。遮蔽判斷與陰影請勿混用。Pages 5bcea0f 已部署，驗證提交 280aab8 已核對線上 0.4.56、九檔校驗與觸控開園。工程分支本機保存。Notion 未找到專案頁。詳見 docs/ART_BASELINE.md。
+
+百人行動裝置實測與最終美術尚未驗收。下一步檢查極光塔遠端旅客速度和設施近景。保留固定鏡位、施工回歸與測量原始資料。軟體渲染的索引減量不能推論硬體速度。
+
+# 晴灣島 0.4.55 本機候選
+
+art/coast04 接續 4929cda。花磚步道確認前會按周邊格顯示接縫和羅盤。無效位置僅顯示紅框及原因，取消恢復原路網外觀。main.ts 控制預覽生命週期，paving.ts 重用道路批次，模擬與存檔結構未改。對照與操作檢查見 docs/evidence/v0455、docs/QUALITY.md。尚未推送、執行遠端 CI 或更新正式站，Notion 待同步。
+
+接續檢查廣場著色成本、極光塔遠端旅客速度及設施近景。保留固定鏡位與施工回歸。iPhone 百人量測和全園主觀美術驗收仍缺。
+
+# 晴灣島 0.4.54 本機候選
+
+art/coast04 接續 80a0147。直接鋪拆道路只刷新路網、地表遮罩及鋪面，保留其他模型。復原、讀檔和新局保留完整重建。固定 120 人的 30 次施工對照見 docs/evidence/v0454/comparison.json。102 項測試通過。尚未公開推送、觸發遠端 CI 或更新正式站。Notion 待同步。
+
+後續檢查施工預覽與完工鋪面落差、廣場著色成本、極光塔遠端旅客速度和設施近景。需要 iPhone 百人量測與玩家最終美術確認。舊版記憶體單次差異尚無確定成因。
+
+# 晴灣島 0.4.53 本機候選
+
+art/coast04 接續 0d869dc。點「漫遊」從羅盤穿過拱門，沿青藍菱形嵌邊走到首個十字路口。paving.ts 為既有花磚步道計算八格相鄰狀態，main.ts 在重建園區時更新實例資料。路網、成本、建造格線與存檔格式沿用前版。101 項測試通過。證據見 docs/evidence/v0453 與 docs/QUALITY.md。未推送、執行遠端 CI 或更新正式站。Notion 待同步。
+
+驗收仍缺 iPhone 百人實測和全園最終確認。後續先追查 JS heap 單次取樣升高，再檢查施工預覽與完工鋪面的落差、廣場等大面積鋪磚的行動裝置著色成本、極光塔遠端旅客速度與設施近景。保留道路連接和斜角規則，避免從渲染資料推論遊客通行。
+# 晴灣島 0.4.52 本機候選
+
+art/coast04 接續 9a71e49。從「漫遊」向前經過八角羅盤與石拱門。arrival.ts 保存步道母版、路緣剖面、鋪面紋樣與材質，verge.ts 重建地表磨耗遮罩，main.ts 在整地、讀檔和重建時更新步道與攝影機地面取樣。既有園區格線、地形筆刷、財務與存檔格式不變。100 項測試通過。驗證紀錄見 docs/evidence/v0452。尚未推送、執行遠端 CI 或更新正式站。Notion 待同步。
+
+下一輪需確認園內道路與入口石材的質感銜接、滿載極光塔遠端旅客速度和百人場景的真機渲染成本。保留入口 4 m 淨寬、與道路端點的高度及可編輯地形的三角網格對齊。全園美術待驗收。
+
+# 晴灣島 0.4.51 本機候選
+
+art/coast04 接續 13e18ce。示範園點「漫遊」正對石拱門，沿圍牆觀察星紋釉面磚、扇面和燈座。entrance.ts 建立 38 個模組，main.ts 更新遠近分組與視錐。無遊戲數值、通道或存檔變更。99 項測試通過，證據見 docs/evidence/v0451。尚未推送、執行遠端 CI 或更新正式站。Notion 待同步。
+
+沿牆視角主畫面增加 8142 個三角形。後續檢查入口步道與草地交界、極光塔滿載遠端乘客速度、百人實機效能與全園品質。保留原石拱門烘焙流程，勿把柱燈局部直射光計入烘焙。
+
+# 晴灣島 0.4.50 本機候選
+
+art/coast04 接續 5210bb6。管理鏡頭停止移動後，shadow-faces.ts 的 stationaryView 會過濾大型固定網格背面。原始色彩、投影和透視索引分開。測量工具為 tools/draw-cost.py、tools/stationary-view.py，五對同幀 PNG 與取樣見 docs/evidence/v0450。98 項測試通過，細節見 docs/QUALITY.md。尚未推送、執行遠端 CI 或更新正式站。Notion 待同步。
+
+百人園區仍需實機分析像素著色與幾何成本。保留烘焙材質與抗鋸齒設定。極光塔滿載遠端乘客速度和扶手間隙、全園近景、iPhone 及最終美術驗收待續。
+
+# 晴灣島 0.4.49 本機候選
+
+art/coast04 接續 8026b36。示範園選極光塔搭乘，或從入口側觀察五級木階、月台和進出站動作。站台模型在 art.ts，路線、踏面與腳步見 aurora.ts、aurora-lanes.ts、transfer.ts、stair.ts、crowd.ts。97 項測試通過，重製流程見 docs/QUALITY.md 與 docs/evidence/v0449。尚未推送、執行遠端 CI 或更新正式站。Notion 待同步。
+
+接續檢查滿載六席遠端乘客的移動速度、四肢與欄杆間隙。維持四秒停靠段及座位配置。管理視角成本、iPhone 百人實測、全園美術與使用者驗收仍待完成。
+
+# 晴灣島 0.4.48 本機候選
+
+art/coast04 接續 bf1dc93。從示範園選極光塔搭乘，或由周圍觀察中空升降台、導軌、座位踏條及夜間塔燈。art.ts auroraCarriage 與 auroraLights 分別負責機件和燈座，main.ts 共用燈位。保留雙軌位置、座位和運轉時間。tools/lift-check.mjs 以近遠景保守掃掠 26 m 行程，1926 組六席世界矩陣符合舊版。94 項測試通過。證據見 docs/evidence/v0448 與 docs/QUALITY.md。
+
+下個重點為極光塔站台登乘高差。固定地坪上表面約 0.30 m，升降台停靠時表面 1.26 m。transfer.ts 在 k4 路徑的目標高度目前為 0.7 m，檢查環行分流、登乘時腳底與座位前緣，避免以改變升降高度掩蓋落差。機件掃掠尚未涵蓋旅客肢體。大型園區手機效能、整體美術與使用者最終確認仍待驗收。新版未獲公開推送放行，GitHub Actions、正式站及 Notion 未更新。
+
+# 晴灣島 0.4.47 本機候選
+
+art/coast04 接續 d42b818。入口抬頭或搭乘飛車、摩天輪與極光塔觀察天空。finishes.ts horizon 使用既有日照方向與噪聲貼圖，區分薄雲與厚雲。三時段固定對照、黃昏縮時及乘坐鏡頭在 docs/evidence/v0447，重現見 docs/QUALITY.md。92 項測試與建置通過。保留原投影順序，勿將 frame-cost.py 的診斷設定帶入遊戲。
+
+下個美術重點為極光塔升降台。art.ts k4 的 pad 仍是實心圓柱，會與中央井架重疊。先量測軌道與側柱外緣，再設計留有井口的承載環、導向構件和座椅接合。保留六席座標、既有高度曲線與 transfer.ts 路徑。效能仍需分析遠景幾何與像素成本。百人 iPhone 30 FPS、全園動態與最終主觀美術待驗收。公開推送未放行，GitHub Actions、正式站和 Notion 未更新。
+
+# 晴灣島 0.4.46 本機候選
+
+art/coast04 接續 78c83c9。示範園三時段管理視角與六座設施近景、乘坐鏡位可從離線比較頁查看。shadow-faces.ts 只作用於固定投影，main.ts 在 GPU 上傳前註冊。維持 Three r180 的 PCF 及原有陰影解析度。切換材質、變形頂點或升級 Three 時先核對深度材質面向、更新順序與索引範圍。測試方法見 docs/QUALITY.md。npm test 92 項通過，兩種解析度各九組貼圖讀回與完整重繪一致。
+
+下一步分析管理視角的主畫面填色與遠景材質成本，區分 CPU、像素及頂點瓶頸。新索引預留約 1.36 MB，需留意大園區記憶體與動態光源重算成本。保留遊客步態、近景材質、遠景輪廓與入口烘焙。iPhone 百人 30 FPS、完整動態與使用者最終美術確認待辦。公開推送未放行，GitHub Actions、正式站、Notion 未更新。
+
+# 晴灣島 0.4.45 本機候選
+
+art/coast04 接續 c33186c。示範園開園後觀察晨曦之輪階梯上的乘客。transfer.ts 依局部位置傳入直梯斜率，stair.ts 以支撐腳和兩節腿長解算。直梯踏面實測 2592 個取樣通過，保留飛椅原有目標與座位時序。91 項自動化測試通過。重現見 docs/QUALITY.md，影像、實測 JSON 與上、下階慢放見 docs/evidence/v0445。
+
+下一步優先以固定百人園區量測全園管理鏡位的遊客、植被及陰影開銷。應保留近景、遠景輪廓、足部動作與原有投影。注意飛椅與摩天輪共享腿部解算。iPhone 百人效能、全園動態與最終主觀確認待辦。新美術未放行公開推送，Actions、正式 Pages、Notion 未更新。
+
+# 晴灣島 0.4.44 本機候選
+
+art/coast04 接續 64be326。示範園開園後選晨曦之輪並搭乘。在主畫面轉向時，art.ts 的 cabinVisibility 僅提交可能可見的不透明吊艙。main.ts 先更新相機矩陣。保留全輪陰影、座位、玻璃順序及登乘時序。wheelLanding 木面平台和扇形扶手需與 transfer.ts 四階高度同步。重現方式與效能見 docs/QUALITY.md 及 docs/evidence/v0444。89 項測試通過。剔除對照 13 組同鏡位 PNG 相同。
+
+後續優先檢查摩天輪上、下階的腳掌貼地與踏步節奏，維持左右分流，並實測管理視角的遊客及樹冠負載。全園俯視時所有吊艙均可見，單艙剔除無法改善這個視角。iPhone 實測、百人 30 FPS、完整動態與使用者主觀確認待辦。新版美術未放行公開推送，Actions、正式 Pages、Notion 未更新。
+
+# 晴灣島 0.4.43 本機候選
+
+art/coast04 接續 1a1f128。art.ts 的 gondolaRoof 接入晨曦之輪五色 16 艙，保留原有座位鏡頭。示範園開園後選晨曦之輪並搭乘，向上看內襯和篷緣。乳白玻璃使用原有日夜自發光。測試與效能見 docs/QUALITY.md 及 docs/evidence/v0443。87 項測試通過。日夜與近遠景核對使用 tools/ride-views.py --canopy，保留原有立柱位置及內環接合。
+
+後續優先檢查摩天輪登乘平台。畫面中階梯及平台仍缺細節，勿遮擋既有通行動線。近景所有吊艙合計增加 15104 個三角形，後續評估單艙可見性或距離分級，避免搭乘時一次繪製全輪高精度模型。iPhone 實測、百人 30 FPS、全園動態與使用者主觀確認仍待辦。新美術未放行公開推送，Actions、正式 Pages、Notion 未更新。
+
+# 晴灣島 0.4.42 本機候選
+
+art/coast04 接續 77dd79f。art.ts 的 seatBack 僅套用星河海盜船、晨曦之輪和極光塔。從示範園開園後選海盜船再點搭乘，可看到前排椅背。保留飛車後飾板、馬鞍、飛椅滑桿、握桿、背包和座位鏡頭。重現方法見 docs/QUALITY.md 及 docs/evidence/v0442。86 項測試通過。樣本背包最近間隙 16.7 mm，勿刪除正面倒角控制點。每席近景增加 324 個三角形，遠景不變。
+
+下一步優先檢查乘坐視野中的站台、大片單色吊艙頂篷、近景遊客手指與袖口及百人效能。iPhone 實機、完整動態驗收和使用者主觀確認仍待辦。新美術未放行公開推送，Actions、正式 Pages、Notion 未更新。
+
+# 晴灣島 0.4.41 本機候選
+
+art/coast04 接續 af9f753。art.ts 的 seat 改善四種座椅側板、握套與轉軸，grip.ts 與乘坐錨點不動。示範園開園後選飛車、摩天輪、極光塔或海盜船再點搭乘。測試指令與效能見 docs/QUALITY.md，影像在 docs/evidence/v0441。84 項測試及四條觸控搭乘流程通過。遠景使用獨立斜側板，近景增加 1000 個三角形／席。
+
+優先檢查星河海盜船前排大面積紅色椅背與晨曦之輪椅殼背部。保留星環飛車現有後飾板及頭墊、背包與雙手間隙，避免改動飛椅滑桿。近距離渲染成本、遊客步幅、iPhone 百人效能、動態畫面及使用者最終確認待辦。尚未獲准公開推送本版，Actions、正式 Pages、Notion 未更新。
+
+# 晴灣島 0.4.40 本機候選
+
+art/coast04 接續 e5fc61b。art.ts 車身共用與六設施剛性頂點去重、lod.ts 的 releaseModel 已接入重建與預覽。示範園開園後選設施搭乘，返回管理可再選其他設施。docs/QUALITY.md 記錄原始資料與重現方式。飛車車身必須在各車姿態、鏡頭和輪架分離下共享。保留原始近、遠景與座位錨點。光影開關仍為 ?sunCache=1 測試用，預設完整重畫。
+
+後續優先改善近景可見的椅殼邊緣、扶手與握桿接點，保留雙手及背包間隙。以 docs/evidence/v0440/final 六種乘坐近景為比較基準。遠景 143560 個設施三角形仍需管理，不要以減少模型資料量推論達到 30 FPS。iPhone、全園動態及最終美術驗收待辦。新版公開推送未放行，GitHub Actions、Pages、Notion 未更新。
+
+# 晴灣島 0.4.39 本機候選
+
+art/coast04 接續 449fcd6。預設完整重畫。省電模式加上 ?sunCache=1 才會使用 sun-cache.ts，固定模型登記見 main.ts。保留動態投影、近景幾何、烘焙 GI、存檔與遊戲流程。重現見 docs/QUALITY.md。候選幾何去重預估見 tools/compact-budget.mjs。遠景仍有約 25 萬主畫面三角形，後續應檢查飛車軌道、護欄、木馬細節與主畫面片段著色成本，保持近景與搭乘品質。實機頻寬、百人 30 FPS、遊客快跑步幅與全園主觀驗收待辦。公開推送未放行，GitHub Actions、正式 Pages、Notion 未更新。
+
+# 晴灣島 0.4.38 本機候選
+
+art/coast04 接續 ebb3e29。開園後看月桂木馬右側出口。transfer.ts、exits.ts 依出口分列，保留乘客序號、五秒營業退場與既有存檔。依 docs/QUALITY.md 重現。tools/exit-guide.txt 為原始引導座標，勿以套用曲線後的輸出覆蓋。下一步優先檢查全園遠景幾何與陰影成本，對照 tools/laurel-budget.mjs、lod.ts、art.ts 與實際百人渲染，保留正式近景。木馬遠端座位仍有快跑，需改善步幅與腳底接觸。iPhone 30 FPS、全園動態與使用者美術驗收未完成。公開推送未放行，遠端 CI、Pages、Notion 未更新。
+
+# 晴灣島 0.4.37 本機候選
+
+art/coast04 接續 f429a68。在示範園開園後觀察月桂木馬進場，點木馬可搭乘。boarding.ts、transfer.ts 改為雙列並保留原座號與時鐘，母版與重現指令見 docs/QUALITY.md。下一步從 docs/evidence/v0437/final/spacing.json 的退場 worst 時間與座號追蹤共用及分流出口，測試不同乘客數、護欄與移動速度。仍須改善腳步與快跑節奏，完成全園美術、手機 30 FPS 和使用者驗收。公開推送未放行，遠端 CI、Pages、Notion 未更新。
+
+# 晴灣島 0.4.36 本機候選
+
+art/coast04 接續 17e4873。在示範園開園後觀察月桂木馬十席登乘，點選木馬搭乘。mount.ts、art.ts、transfer.ts、crowd.ts 負責抬升、側移、跨鞍與伸手。保留席位、營業時間、票價與存檔。重現見 docs/QUALITY.md 和 docs/evidence/v0436。下一步從 final/spacing.json 的 worst 時間與座號檢查閘口前後聚集，重測共用出口與左右分流。另需完整人像構圖、遠景成本、全園動態與真機百人驗收。公開推送未放行，遠端 CI、Pages、Notion 未更新。
+
+# 晴灣島 0.4.35 本機候選
+
+art/coast04 接續 9ddb34e。從示範園選月桂木馬搭乘。art.ts、laurel.ts 保存雕刻、馬鐙及星紋鞍毯。tools/saddle-fit.mjs 檢查落座取樣，tools/laurel.py 檢查六設施鏡位與木馬升降，見 docs/QUALITY.md。尚待驗證上馬、下馬、其他服裝完整運動與遮擋。後續優先改善木馬遠景幾何成本、車廂與進站動作。請保留玩家視角、座位和動作時間。新版公開推送未放行，遠端 CI、Pages 與 Notion 未更新，iPhone 百人和全園美術驗收未完成。
+
+# 晴灣島 0.4.34 本機候選
+
+art/coast04 接續 ac6cd06。示範園開園後，從漫遊視角觀察紅衫與綠衫遊客，選潮汐飛椅搭乘。母版 satchel.ts。保留落日章、肩帶繞肩路徑、口袋、五款編號和原座位錨點。使用 docs/QUALITY.md 的拍攝與椅殼量測方法。下一階段檢查木馬、車廂及上下車動作中的服裝與扶手、完整站台區和其他近景角色的表面細節。保留極遠景資料，注意新增網格成本。仍待 iPhone 百人、全園回歸與玩家美術確認。新版公開推送未放行，Pages 及 Notion 未更新，Q4 未完成。
+
+# 晴灣島 0.4.33 本機候選
+
+art/coast04 接續 96535c2。示範園開園後進入漫遊，轉身朝林木走，再回管理。保留 22 m 投影半徑和 7 m 眼高上限。林帶實測、Pages 本機候選包與重現方式見 docs/QUALITY.md。下一步檢查遊客近景的衣料和背包接觸、不同設施座椅及大規模園區的光影。原始碼分支和 Pages 的 main 靜態成品分開，請勿以整個原始碼樹覆寫 main。iPhone 百人、遠端 CI 與玩家美術驗收未完成，公開推送尚未放行。Q4 進行中。
+
+# 晴灣島 0.4.32 本機候選
+
+art/coast04 接續 897365e。示範園開園後搭乘潮汐飛椅或從側面觀察停站、護桿移動與運轉。保留旋轉和護桿各自的更新條件、逐席椅殼材質、端面及近遠景切換。比較工具、失敗案例和影像見 docs/QUALITY.md。後續優先量測百人管理及第一人稱的林帶和陰影成本、近景衣料與背包接觸，再擴大全園回歸。iPhone 百人、正式 CI 和玩家確認仍待處理。未獲新版公開推送放行，Pages、Notion 未更新，Q4 未完成。
+
+# 晴灣島 0.4.31 本機候選
+
+art/coast04 接續 2ca813c。示範園開園後在潮汐飛椅第一席側面，觀察外圈入座、滑桿閉合與離座。保留舊存檔順序、前席視角、雙列轉乘、後置吊架與護桿行程。驗證命令、初版失敗及現有限制見 docs/QUALITY.md。下一步處理吊架幾何成本、背包與手指接觸、近景服裝和林帶效能。交叉路口、日夜近景、舊檔和全園回歸、iPhone 百人、CI 和玩家確認仍待處理。未獲新版公開推送放行，Pages、Notion 未更新，Q4 未完成。
+
+# 晴灣島 0.4.30 本機候選
+
+art/coast04 接續 34e7843。在示範園開園，到潮汐飛椅入口觀察分列。保留第一席、舊行程的 paired 相容處理、兩側反向填位與下車排序。不得把乘客的邏輯序號直接當作新行程的吊椅索引。測試與重現見 docs/QUALITY.md。下一輪需檢查平台轉向、步頻、手臂與背包對吊桿的淨空，另待衣料、交叉口、林帶成本、日夜近景、iPhone 百人、全園回歸與最終玩家確認。未獲公開推送放行，CI、Pages、Notion 未更新。Q4 未完成。
+
+# 晴灣島 0.4.29 本機候選
+
+art/coast04 接續 053a790。示範園開園後在潮汐飛椅入口看乘客踏階。保留 dock.ts 的共用尺寸、stair.ts 的獨立承重與 crowd.ts 的平地、坐姿合批。以 tools/stair-scan.mjs 和兩版固定鏡位重現，詳見 docs/QUALITY.md。下一輪先核對滿載時的步頻、出入口交錯和平台轉向，保留票務與停站時間。另待衣料、交叉路口、林帶效能、夜景、iPhone 百人、全園回歸及玩家確認。未獲新版公開推送放行。CI、Pages、Notion 未更新，Q4 尚未完成。
+
+# 晴灣島 0.4.28 本機候選
+
+art/coast04 接續 d0c6c4d。從示範園按漫遊，沿入口朝迎面走來的人群移動。重現指令見 docs/QUALITY.md。保留主相機裁切後的完整陰影、膚色與近景頭部。行人只在漫遊時調整顯示位置，保持路網與模擬不變。後續待檢查交叉路口側移、近景衣料與步態、獨立踏階、林帶成本、低光辨識、實機百人與全園驗收。Q4 進行中。尚未獲准推送新版，CI、Pages 和 Notion 未更新。
+
+# 晴灣島 0.4.27 本機候選
+
+art/coast04 基準 f550c88。示範園入口步道、海盜船第一席、進出漫遊和乘坐。保留 portrait.ts 母版、art.ts 合併色階、五組服裝與舊錨點。重現指令及首輪測試失敗見 docs/QUALITY.md。近景五人比原版增加 10476 個三角形。下一步以滿載及排隊客群測試縮減不可見曲面，避免破壞頭部輪廓與色階。後續需修整衣料與手臂、獨立踏階、夜景與林帶成本、實機百人、全園回歸及主觀驗收。未獲公開推送放行，CI、Pages、Notion 尚未更新。Q4 未完成。
+
+# 晴灣島 0.4.26 本機候選
+
+art/coast04 基準 8e547e8。從示範園海盜船搭乘，檢查起始方向、滿載前景與回站。比較方式見 docs/QUALITY.md、docs/evidence/v0426。保留 0.4.25 座椅實例與階面切換及本版座位錨點。下一輪以 full/0--0.18.jpg、full/0.45--0.18.jpg 為基準改善近距離遊客髮髻與頭部輪廓，避免人物遮擋加劇。續查剛乘坐時短暫的管理提示、步態、夜景、林帶成本、全園回歸、iPhone 百人與玩家驗收。Q4 進行中。遠端推送未放行，Actions、Pages、Notion 尚未同步。
+
+# 晴灣島 0.4.25 本機候選
+
+art/coast04 接續 24b04c5。飛椅、海盜船近景及第一排對照見 docs/QUALITY.md。保留十四席批次及 96/48 段同心階面。下一步檢查船身吊桿擋住第一排、補上踏階步態、夜景、林帶成本與實機百人。未公開推送，CI、Pages 與 Notion 未更新。Q4 待全園和玩家驗收。
+
+# 晴灣島 0.4.24 本機候選
+
+art/coast04 接續 b9d9d18。示範園點「潮汐飛椅」或「星河海盜船」再搭乘。docs/QUALITY.md 收錄淨空、對照與觸控重現方法。保留月台及畫布防誤觸。接續要補獨立踏階、改善第一排吊桿視野、分析遠景繪製及林下負擔。覆測窄螢幕多指、全園玩家回歸、iPhone 百人及最終美術驗收。公開推送未放行，CI、Pages、Notion 尚未同步，Q4 持續進行。
+
+# 晴灣島 0.4.23 本機候選
+
+art/coast04 接續 fcbfb28。示範園開園後點選漫遊，水平滑動半圈看入口外林帶。圖集與效能重現方式在 docs/QUALITY.md。保留 Alpha、覆蓋率相容路徑和即時投影。林帶仍有局部片狀感，待改善夜間辨識與林下效能。後續回到遊客動作與搭乘完整週期，注意飛椅、海盜船與低幀率相機。待全園回歸、iPhone 實機及玩家確認。Q4 未完成，遠端推送未放行。
+
+# 晴灣島 0.4.22 本機候選
+
+art/coast04 接續 8596956。從示範園開園，點漫遊並轉身走向南側樹林。重現指令與比較見 docs/QUALITY.md。近景新增立體林帶，14–22 m 過渡有顆粒，部分枝簇顯平且偏暗。百人林下軟體渲染較 0.4.21 慢，續查陰影與葉片重疊成本，保留近距離樹根分枝。還需乘坐完整週期、遊客動作、全園回歸、iPhone 及玩家驗收。Q4 未完成，遠端推送未放行。
+
+# 晴灣島 0.4.21 本機候選
+
+art/coast04 接續 aa5f221。重現指令見 docs/QUALITY.md。下輪以 docs/evidence/v0421/final/edge.png 和 turn0–3 為基準處理園界近距離樹冠接縫與根部接地，保留遠山輪廓、實例位置與裁切。另需驗證遊客動作、海盜船斜撐視野、飛椅完整週期、全園回歸及 iPhone 百人。Q4 待驗收，公開推送、Actions 與 Notion 未同步。
+
+# 晴灣島 0.4.20 本機候選
+
+art/coast04 接續 fc886b5。docs/QUALITY.md 記錄重播與畫面證據。下一步改善園界近距離看見的針葉層重複、樹幹缺乏表面紋理與樹根過渡，保護原有遠景、風動和建造流程。仍待遊客動作、全園回歸、iPhone 百人及玩家美術驗收。自動審核未放行公開推送，CI、部署和 Notion 待同步。
+
+# 晴灣島 0.4.19 本機候選
+
+art/coast04 接續 efdcae6。參閱 docs/QUALITY.md、docs/ART.md、docs/evidence/v0419。python tools/sunline.py ../Dreamscape-0.4.19-gallery.html --0419 重建對照頁。下輪依 coverage.json 的 16 段實測透明邊界評估林帶輪廓裁切，保護樹冠與樹幹、風動、山坡退讓與陰影。繼續處理近景植被、遊客過渡、手機效能及全園回歸。Q4 未通過，公開推送尚未獲放行。
+
+# 晴灣島 0.4.18 本機候選
+
+art/coast04 接續 29b8534。參閱 docs/QUALITY.md、docs/ART.md、docs/evidence/v0418。python tools/sunline.py ../Dreamscape-0.4.18-gallery.html --0418 可重建審圖頁。保護白天與無路燈基準、牆角對照及移燈還原。下一輪檢查植被透明像素負載、遊客動態、全園回歸。星燈遮擋僅涵蓋兩種建築牆與簷。iPhone 及最終美術驗收未完成。公開推送未獲放行。
+
+# 晴灣島 0.4.17 本機候選
+
+art/coast04 接續 3e29262。詳見 docs/QUALITY.md、docs/ART.md 和 docs/evidence/v0417。python tools/sunline.py ../Dreamscape-0.4.17-gallery.html --0417 可重建審圖頁。保護白天基準、既有 GI、三段日照、觸控移燈及存讀清除流程。下一輪檢查密集園區局部光遮擋與手機繪製成本，續查樹冠透明像素、遊客移動及全園回歸。未取得 iPhone 效能與最終美術驗收。公開推送未獲放行。
+
+# 晴灣島 0.4.16 本機候選
+
+art/coast04 接續 eb5a9e6。參閱 docs/QUALITY.md、docs/ART.md、docs/evidence/v0416。執行 python tools/sunline.py ../Dreamscape-0.4.16-gallery.html --0416 可重建含影片的對照頁。保留點餐時間、手勢淨空、既有握把及 v1 兼容規則。下一輪檢查夜間逆光招牌、植被透明像素負載、遊客過渡和真機效能。全園回歸、Q4 主觀確認未完成。公開推送未獲放行。
+
+# 晴灣島 0.4.15 本機候選
+
+art/coast04 接續 7bae860。參閱 docs/QUALITY.md、docs/ART.md 及 docs/evidence/v0415。python tools/sunline.py ../Dreamscape-0.4.15-gallery.html --0415 可重建對照。保留 v1 存檔、格位、模型母版與前方淨空測試。下輪檢查服務動作、展示櫃內容質感與夜間逆光招牌，繼續檢查樹冠及遊客效能。iPhone、乘降及全園回歸仍待驗。Q4 尚未通過，公開推送未獲放行。
+
+# 晴灣島 0.4.14 本機候選
+
+art/coast04 接續 0bc0819。閱讀 docs/QUALITY.md、docs/ART.md 及 docs/evidence/v0414。python tools/sunline.py ../Dreamscape-0.4.14-gallery.html --0414 可重建對照，node tools/orchard.mjs 產生 97 棵樹測試檔。保留視野和陰影分離、v1 存檔、風動及葉柄錨點。下一步依 art/Promenade.svg 處理 art.ts k=7、8 的商店及洗手間立面，保留格位與顧客操作。內層樹冠紙片感、透明像素負載、iPhone、乘降及全園回歸仍待驗。Q4 尚未通過，公開推送未獲放行。
+
+# 晴灣島 0.4.13 本機候選
+
+art/coast04 接續 de091b7。閱讀 docs/QUALITY.md、docs/ART.md 和 docs/evidence/v0413。執行 python tools/sunline.py ../Dreamscape-0.4.13-gallery.html --0413 產出對照。保留以 mapleFork 共用枝端、葉柄風動接點、同步深度材質、v1 存檔與升高操作。下一步追蹤入口大道與樹下視線的透明像素成本、內層紙片感及密集種植負載，保留全園回歸、乘降與 iPhone 待驗項目。Q4 尚未完成，未獲新版公開推送放行。
+
+# 晴灣島 0.4.12 本機候選
+
+art/coast04 接續 6f1189d。閱讀 docs/QUALITY.md、docs/ART.md、docs/evidence/v0412。以 python tools/sunline.py ../Dreamscape-0.4.12-gallery.html --0412 重建對照。下一步檢查 grove.ts 的近景葉叢仰視平面感、與枝端的連接及風動，保留 0.4.12 木質部的根部接地、穩定 ID、預覽與旋轉操作。待量測近景多樹負載、iPhone 及全園回歸。Q4 尚未通過，公開推送未獲放行。
+
+# 晴灣島 0.4.11 本機候選
+
+art/coast04 接續 280f2a6。閱讀 docs/QUALITY.md、docs/ART.md、docs/evidence/v0411。以 python tools/sunline.py ../Dreamscape-0.4.11-gallery.html --0411 重建對照。下一步處理 art.ts k=11 楓樹的等寬放射狀根與樹幹樹皮，核對與草叢交界及批次 LOD。維持葉尖形狀、入口光照母版、接縫及 v1 存檔。繼續驗證近景成本、乘降路徑、iPhone 及全園回歸。Q4 尚未通過，未獲新版公開推送放行。
+
+# 晴灣島 0.4.10 本機候選
+
+art/coast04 接續 da4d6e6。詳見 docs/QUALITY.md、docs/ART.md 及 docs/evidence/v0410。執行 python tools/sunline.py ../Dreamscape-0.4.10-gallery.html --0410 可重建審圖頁。維持 v1 存檔、坡面對角線與光照母版。後續檢查移動鏡頭的草地過渡、台階、樹根與坡面交界，追蹤百人場景的幀時間尖峰。保留乘降路徑、手機及全園待驗項目。Q4 未完成，公開推送審查未放行，正式站沿用 0.3。
+
+# 晴灣島 0.4.9 本機候選
+
+art/coast04 接續 94fd9d4。閱讀 docs/QUALITY.md、docs/ART.md 及 docs/evidence/v049。以 python tools/sunline.py ../Dreamscape-0.4.9-gallery.html --049 重建審圖頁。維持 v1 存檔、繪製範圍接縫測試、園內既有地形和操作。下一步處理管理視角低角度空草地與移動過渡，量測草地網格成本並檢查建造點選、iPhone 真機與全園回歸。保留乘降路徑待驗項目。Q4 尚未完成。公開推送審查未放行，0.3 正式站維持原狀。
+
+# 晴灣島 0.4.8 本機候選
+
+art/coast04 接續 0db5784。先讀 docs/QUALITY.md、docs/ART.md、docs/evidence/v048。以 python tools/sunline.py ../Dreamscape-0.4.8-gallery.html --048 重建互動審圖頁。保留站口扇形欄杆、木馬固定階梯、既有票價、班次與 v1 存檔。新版出站區域頂點測試通過，非整段無穿模保證。下一步檢查投影尺寸和遠景山林、管理視角幀尖峰、上車與座位至匯流點動作，再擴測 iPhone 實機及全園回歸。Q4 尚未達成。公開推送尚未獲放行，正式站維持既有 0.3。
+
+# 晴灣島 0.4.7 本機候選
+
+art/coast04 接續 f4b9977。先讀 docs/QUALITY.md、docs/ART.md 與 docs/evidence/v047。用 python tools/sunline.py ../Dreamscape-0.4.7-gallery.html --047 重建滑桿對照。原模擬路徑與渲染站位分開，保留 v1 存檔、票價和班次。下一輪沿各座位至出口量測肩臂與欄杆、處理門內匯流，檢查第一人稱、長時間遊玩及 iPhone 實機。Q4 未完成。公開推送審查尚未放行，維持現有正式站。
+
+# 晴灣島 0.4.6 本機候選
+
+art/coast04 接續 17143e6。先看 docs/QUALITY.md、docs/ART.md 和 docs/evidence/v046。以 python tools/sunline.py ../Dreamscape-0.4.6-gallery.html --046 重建互動對照。保留 v1 存檔、六座設施與乘降時序。驗收時要切換視距，檢查眼睛、手腳、鞋底和支撐面的相對位置。下一輪沿六種完整乘降路徑檢查穿模、遊客步態和第一人稱搭乘，擴測 iPhone Safari 百人場景、舊檔與全園回歸。Q4 尚未驗收。公開推送自動審查未放行，維持 0.3 正式站。
+
+# 晴灣島 0.4.5 本機候選
+
+art/coast04 接續 c7965b0。先看 docs/QUALITY.md 及 docs/evidence/v045/verified。用 python tools/sunline.py ../Dreamscape-0.4.5-gallery.html --045 重建審圖頁。grip.ts 保存椅面、手臂與握把關係。不得改變既有鏡頭、票價、班次及 v1 存檔。下一步檢查近景手部成本、上下客過渡及腿腳淨空，擴測六座完整營運與真機。保留 0.3 公開版本，候選仍未獲公開授權。
+
+# 晴灣島 0.4.4 本機候選
+
+art/coast04 接續 98c4170。海岸花園改造、距離分組、列車端部淨空及欄杆遠景已整合。先看 docs/QUALITY.md、docs/ART.md、docs/evidence/v044。以 python tools/sunline.py ../Dreamscape-0.4.4-gallery.html --044 重建互動對照。存檔仍 v1。俯視近遠細節、真機 30 FPS、所有自訂曲線連續淨空、遊客手部、六設施完整回歸與最終審美尚待驗收。優先處理街燈近景負擔與持握接觸，保留目前對照證據。先前公開限制仍適用，0.3 正式站未變。
+
+# 晴灣島 0.4.3 本機候選
+
+art/coast04 從 05b27e8 接續。星環飛車車殼與輪組已接入，見 docs/QUALITY.md、docs/evidence/v043。python tools/sunline.py ../Dreamscape-0.4.3-gallery.html --043 重建比較頁。下一步優先評估遠距輪架負擔及自訂軌道淨空，改善頭枕、椅背和手部，保留座位及運轉週期。尚欠全園回歸、iPhone 實機 30 FPS 與使用者美術確認。原公開限制不變。
+
+# 晴灣島 0.4.2 本機美術候選
+
+art/coast04 以 57066ef 為基準，兩項模式皆關。0.3 正式部署 ee83dd9，main 後續紀錄 5dd868b。0.4 尚未授權正式發布。自動審核拒絕公開推送，待確認可公開的網站、素材、測試、紀錄及流程範圍。review04 的 a01868f 是過期草稿，勿直接推送。取得授權後須重新核對遠端與最新版 web.sha256，重建獨立候選分支內容，不含開發母版。
+
+0.4.2 從 929e13e 改造海岸車站、林帶與旋轉設施實例化。先讀 docs/ART.md、docs/QUALITY.md 與 docs/evidence/v042。執行 python tools/sunline.py ../Dreamscape-0.4.2-gallery.html --042 重建審圖頁。保留 0.4.1 木馬雕刻、跨坐、袖口、頂梁及相機錨點。0.4.2 測試已核對兩個細節層級與每個旋轉座位。舊檔 v1、票價及運轉週期不變。
+
+最終 SwiftShader 121–129 人平均 1.25 FPS，首幀 4940 ms。保留畫布讀取提示，工具為 python tools/startup.py . 。下一步檢查側視林帶的實例可見性、車身與軌道連接、夜間高光及遊客近景手部。未確認 iPhone Safari、全園完整回歸與最終美術品質。未取得公開候選授權、未觸發 GitHub CI。Notion 專案頁尚未定位。
+
+用 Node 24 執行 npm ci、npm test、npm run build。npm run dev 後由首頁進示範園。Chromium、Python Playwright 就緒時執行 python tools/browser.py 與 python tools/mobile.py，畫面輸出在 /tmp。硬體不足時軟體渲染耗時較長。
+
+已接入 6 種設施、遊客、建造、試車、財務、維修、鏡頭及版本 1 存檔。詳見 docs/SPEC.md、ASSET_CREDITS.md。不可重編存檔 ID 或用示範園取代空地流程。
+下一步依品質紀錄擴測。尚欠實機、複雜軌道的連續碰撞驗證、上下客過渡、近景細節及效能驗收。未找到同名 Notion 專案頁，不將開發紀錄寫入共用技術庫。
+
+桌面完整操作及手機尺寸數據見 docs/QUALITY.md。已補測合法擴建及讀檔。工作區本地 work，預定遠端 dreamscape/park-v01。公開推送待使用者明示同意，禁止繞過自動審核。WebKit 下載被環境拒絕。離線封裝執行 python tools/offline.py ../Dreamscape.html。
+
+## 0.2 本機候選
+
+4dd054a 完成雙出口、可增刪節點、實際派車與乘坐同步。後續加入近景人物關節、服務座位與摩天輪吊艙視野調整。舊檔基準為 0da9ced 合成測試檔。執行 python tools/recovery.py、python tools/rides.py 與 python tools/mobile.py，使用同一個開發伺服器並依序測量。執行 python tools/gallery.py ../Dreamscape-gallery.html 可再生成圖集。保留 0.1 產物可獨立回退。
+下一步比對 Safari 真機幀時間、遮擋與各分流方向，補足上車及下車步行。尚未取得公開推送授權，未改 main。
+
+## 0.3 本機候選
+
+已補乘降與逐艙對位，付費批次上下車各增加 4 至 6 秒。保留舊檔無 batch 的計時語意。勿將試車、空車與付費乘客重複計費。詳見 docs/QUALITY.md。保留前版產物。
+執行 npm test、npm run build，再開啟 127.0.0.1:5173 開發伺服器，依序執行 python tools/boarding.py 及 python tools/rides.py。使用 python tools/offline.py ../Dreamscape-0.3.html 封裝，再以 python tools/measure.py ../Dreamscape-0.3.html 驗證。
+待取得公開候選分支授權及實機。用 Safari 進入百人示範園，選「☰ → 本機效能 → 開始量測」，前景執行 15 秒再開面板匯出。保留裝置型號、系統版本及 JSON。接著定位瓶頸，補驗完整建造流程、近景乘降、軌道與正式美術。尚未同步遠端及 Notion。
+
+## 2026-12-25 · GitHub Pages 首次部署
+
+Lucypigr/Dollar-coaster main 的 [ee83dd9](https://github.com/Lucypigr/Dollar-coaster/commit/ee83dd971fe6d3d42a0f366d58a081c6255079aa) 包含網站成品和發布流程。[Actions 51739995452](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51739995452) 已核對 9 個檔案。首次建立 Pages 時 GitHub 回報 Resource not accessible by integration，未上傳或部署。本機 Chromium 844×390 觸控模擬已驗證 /Dollar-coaster/ 子路徑、開園、音效資源與 0.3 選單。
+
+管理員啟用 GitHub Actions 後，[第 2 次部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51739995452/attempts/2) 成功。[正式站](https://lucypigr.github.io/Dollar-coaster/) 回傳 HTTP 200，revision.txt 對應 ee83dd971fe6d3d42a0f366d58a081c6255079aa。後續提交 27629c8 僅新增驗證流程。[正式站驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/51744425708) 已核對 9 個檔案的 SHA-256。Chrome 159 於 844×390 觸控模擬開園，點選音效並開啟 0.3 選單，無頁面或資源錯誤。尚未測試 iPhone Safari 實機。日誌更新不觸發重新部署。
