@@ -8,3 +8,5 @@ main 只保存 Pages 成品、發布檢查及精選紀錄。素材雜湊核對�
 ## 0.6.0 晴灣嘉年華
 
 [24 種設施與截圖](docs/evidence/v060/README.md) · [混合園區](docs/evidence/v060/mixed.json) · [擺錘 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.0-14.mp4) · [泛木 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.0-24.mp4)
+
+[0.6.1 旋轉月台驗證](docs/evidence/v061/README.md) · [高速迴旋盤上下車 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.1-17.mp4)
