@@ -1,3 +1,9 @@
+## 2026-12-28 · 0.6.2 自主隊伍遠端回歸
+
+[工程 8c54a51](https://github.com/Lucypigr/Dollar-coaster/commit/8c54a5184a347e2b9d8ed4a5e291c28b75010dcf) 透過連接器重建自主售票檢查。[Park checks 52157038803](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52157038803) 通過 194 項既有測試、自主派車檢查與建置。從 CI 保存[逐班輸出](evidence/v062/flow-ci.jsonl)。94 班、531 人次、票收 6873、287022 筆位置，9 班出現 121 筆近距離配對，離場 0 筆。維持 fc1cc07 遊戲內容。
+
+工作區恢復後先備份本機變更再整合兩分支。保留遠端測試並比對本機 tools/voluntary.mjs 逐班比對版本。優先取回 docs/evidence/v062/flow 原始資料、效能與錄影腳本及 /workspace/Dreamscape-0.6.2-flow-14.mp4。離線前影片已生成，尚待完整目檢、上傳和線上解碼。仍缺硬體 GPU、iPhone 及肢體與機構淨空驗收。
+
 ## 2026-12-28 · 0.6.2 自主隊伍補測
 
 [實測摘要 7a2fe3d](evidence/v062/flow-summary.md) 已備份。94 班、531 人次，兩版票收 6873，出現近距離取樣的班次 49 → 9。硬體 GPU 與 iPhone Safari 未驗。保留遊戲 fc1cc07。工作區在影片目檢前離線。恢復後先核對 art/stable dfadddb 與本機差異，保留 tools/voluntary.mjs、tools/voluntary-report.py、測試及 docs/evidence/v062/flow。核對 Dreamscape-0.6.2-flow-14.mp4，再同步完整補測資料與錄影。main 僅增加文件，先快轉再合併本機發布資料。

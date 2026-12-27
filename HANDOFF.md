@@ -1,3 +1,9 @@
+## 2026-12-28 · 0.6.2 自主隊伍遠端回歸
+
+[工程 8c54a51](https://github.com/Lucypigr/Dollar-coaster/commit/8c54a5184a347e2b9d8ed4a5e291c28b75010dcf) 透過連接器重建自主售票檢查。[Park checks 52157038803](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52157038803) 通過 194 項既有測試、自主派車檢查與建置。從 CI 保存[逐班輸出](docs/evidence/v062/flow-ci.jsonl)。94 班、531 人次、票收 6873、287022 筆位置，9 班出現 121 筆近距離配對，離場 0 筆。維持 fc1cc07 遊戲內容。
+
+工作區恢復後先備份本機變更再整合兩分支。保留遠端測試並比對本機 tools/voluntary.mjs 逐班比對版本。優先取回 docs/evidence/v062/flow 原始資料、效能與錄影腳本及 /workspace/Dreamscape-0.6.2-flow-14.mp4。離線前影片已生成，尚待完整目檢、上傳和線上解碼。仍缺硬體 GPU、iPhone 及肢體與機構淨空驗收。
+
 ## 2026-12-28 · 0.6.2 旋轉月台出口分流候選
 
 從 art/stable c42d3bc 接續。「＋ 建造 → 刺激 → 雙臂旋轉機」接路開園，可觀察先後離座及在各自出口落點停步。六款旋轉遊具共用此流程。保留停站時間、容量、票價、全域畫質、人數與存檔格式。未新增資產與費用。
