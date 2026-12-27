@@ -4,6 +4,10 @@
 
 Node 24 執行 npm test 共 192 項通過，npm run build、觸控模擬 24 項、混合園區、舊版人群及 ZIP 自由軌道試車通過。參閱 [逐項數值與畫面](docs/evidence/v060/README.md)、[測試園區](docs/evidence/v060/mixed.json)、[共用介面](docs/CROWD_ARCHITECTURE.md)。擺錘和泛木影片每模擬秒 2 幀。保留手腳與機構穿越的近景覆核、編排式碰撞、單向運輸、iPhone Safari 音效及實機效能待驗，不覆蓋已核准美術基準。
 
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 4c6d6fe](https://github.com/Lucypigr/Dollar-coaster/commit/4c6d6fe2b7b41faef09cec2078793a468289c5ff) · [工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52151540106) · [Pages 8564b88](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52151770196) · [線上驗證 f60fe80](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52151865567)
+
+三項 Actions 成功。正式版 HTTP 200、0.6.0、33 檔雜湊、擺錘預覽、自由軌道雙模式、親乘入口、五支 MP4 首幀解碼均通過，無頁面錯誤。0.4.58 的 120 人舊檔通過兩次讀寫以及損壞檔拒絕保護。後續日誌不更動發布產物。Actions 提醒部分官方動作將淘汰 Node 20，目前由 runner 使用 Node 24 執行。
+
 ## 2026-12-27 · 0.5.9 人群永久規範與設施介面
 
 基準 art/stable 1548e07。新增 [共用架構與範例](docs/CROWD_ARCHITECTURE.md)，AGENTS.md 規定後續擴充使用同一套訪客、導航、交易與動畫。允許憑對照結果替換技術。facilities.ts 註冊 14 個既有類型，保留 ID、v1、營運與正式素材。新商店和表演僅有隔離測試，尚無新模型或建造入口。
