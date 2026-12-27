@@ -4,10 +4,10 @@ import { model } from "../art.ts";
 import { riderDrop } from "../grip.ts";
 import { transition, chairIndex } from "../transfer.ts";
 import { passenger, span, dwell } from "../station.ts";
-export function audit(k, offset = 0) {
+export function audit(k, offset = 0, load = types[k][4]) {
   const b = make(k, 12, 4, Math.PI / 2);
   b.exitOffset = offset;
-  b.batch = types[k][4];
+  b.batch = load;
   const view = model(b),
     d = dwell(b),
     up = new Vector3(0, 1, 0);

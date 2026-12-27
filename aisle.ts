@@ -32,6 +32,7 @@ export function approachBay(
   start: Vector3,
   seat: Vector3,
   t: number,
+  entering: boolean,
 ) {
   const twin = k === 16,
     outer = k === 19 || k === 21 || k === 22;
@@ -47,7 +48,7 @@ export function approachBay(
     : direction * Math.min(0.19, Math.abs(end) * 0.5);
   const floor = outer ? 0.72 : 0.34;
   const mouth = new Vector3(
-    gate + file * 0.32 + (twin ? direction * 0.3 : 0),
+    entering ? gate + file * 0.38 : start.x + file * 0.23,
     0.32,
     r - 1.41,
   );

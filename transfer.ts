@@ -177,8 +177,17 @@ export function transition(
       const end = aisleLanding(index, b.batch);
       road.set((b.exitOffset || 0) + end.x, 0.11 - b.h, r + 2 + end.z);
     }
-    const gate = entering ? -0.71 : b.exitOffset || 0.71;
-    const { p, v, blend } = approachBay(b.k, r, index, gate, road, seat, t);
+    const gate = entering ? -0.71 : b.exitOffset || 0;
+    const { p, v, blend } = approachBay(
+      b.k,
+      r,
+      index,
+      gate,
+      road,
+      seat,
+      t,
+      entering,
+    );
     actor.position.copy(toWorld(p, b));
     actor.rotation.set(
       0,
@@ -190,7 +199,7 @@ export function transition(
       pose: t >= 1 ? "ride" : "walk",
       blend,
       stairs: undefined,
-      stepScale: 1 - blend,
+      stepScale: (1 - blend) * MathUtils.smoothstep(t, 0, 0.035),
     };
   }
   if (b.k >= 14) {

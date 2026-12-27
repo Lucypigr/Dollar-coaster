@@ -38,8 +38,12 @@ export function passenger(b: Service, index: number, acc = 0) {
   const lag = b.k === 2 ? (index * b.cycle) / 16 : Math.min(index * 0.08, 0.9);
   const boardEnd = d + (b.k === 2 ? lag : 0);
   const leave = boardEnd + b.cycle;
+  // Keep equal travel time on exit. Nearest bays reach their landing first.
+  // The original boarding window and simulation release time stay fixed.
   const delay = b.aisle
-    ? (seconds < leave ? index : b.batch - 1 - index) * 0.16
+    ? seconds < leave
+      ? index * 0.24
+      : (b.batch - 1 - index) * 0.16
     : b.k === 2
       ? 0
       : lag;
@@ -52,6 +56,9 @@ export function passenger(b: Service, index: number, acc = 0) {
   if (seconds < leave + delay) return { phase: "seated", progress: 1 };
   return {
     phase: "exit",
-    progress: Math.min(1, (seconds - leave - delay) / (d - delay)),
+    progress: Math.min(
+      1,
+      (seconds - leave - delay) / (d - delay - (b.aisle ? index * 0.16 : 0)),
+    ),
   };
 }

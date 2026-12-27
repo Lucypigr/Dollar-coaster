@@ -295,7 +295,7 @@ test("outer aisles clear the axle across the shared gate and both side exits", a
     for (const d of [-4, 0, 4]) {
       const result = audit(k, d);
       assert.equal(result.intrusions, 0, JSON.stringify(result));
-      assert(result.overlaps / result.samples < 0.025, JSON.stringify(result));
+      assert.equal(result.overlaps, 0, JSON.stringify(result));
       assert(result.peakStep < 0.18, JSON.stringify(result));
     }
   }

@@ -59,5 +59,5 @@ with sync_playwright() as pw:
    state=p.evaluate('sample(1,0,false,false)')
    print(state,errors,flush=True)
    assert not errors and state[5]==0
-   subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','4' if detail else '2','-i',temp+'/%04d.jpg','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-movflags','faststart',str(out/(f'Dreamscape-0.6.1-{k}.mp4' if detail else f'Dreamscape-0.6.0-{k}.mp4'))],check=True)
+   subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','4' if detail else '2','-i',temp+'/%04d.jpg','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-movflags','faststart',str(out/(f'Dreamscape-0.6.2-{k}.mp4' if detail else f'Dreamscape-0.6.0-{k}.mp4'))],check=True)
  b.close()

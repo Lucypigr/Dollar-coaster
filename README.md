@@ -53,3 +53,5 @@ npm run dev
 [24 種設施與截圖](docs/evidence/v060/README.md) · [混合園區](docs/evidence/v060/mixed.json) · [擺錘 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.0-14.mp4) · [泛木 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.0-24.mp4)
 
 [0.6.1 旋轉月台驗證](docs/evidence/v061/README.md) · [高速迴旋盤上下車 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.1-17.mp4)
+
+[0.6.2 旋轉月台分流](docs/evidence/v062/README.md)

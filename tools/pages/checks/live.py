@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         page.locator("aside").wait_for()
         menu = page.locator("aside").inner_text()
         print("營業中", menu.splitlines()[0])
-        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.6.1"
+        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.6.2"
         page.screenshot(path="live-version.jpg")
         def tap(label):
             page.get_by_text(label, exact=True).tap()
@@ -67,14 +67,22 @@ with sync_playwright() as pw:
         assert not errors, errors
         # Check the first decoded frame on the public URLs, independently of game assets.
         player = browser.new_page()
-        for clip in ("park","photo","toss","14","24","17"):
-            version = "0.6.1" if clip=="17" else "0.5.9" if clip=="park" else "0.6.0" if clip in ("14","24") else "0.5.8"
+        recordings = {
+            "park": ("0.5.9", 65),
+            "photo": ("0.5.8", 6),
+            "toss": ("0.5.8", 5),
+            "14": ("0.6.0", 48),
+            "24": ("0.6.0", 43),
+            "17": ("0.6.1", 24),
+            "16": ("0.6.2", 24),
+        }
+        for clip, (version, minimum) in recordings.items():
             src = page.url + "video/Dreamscape-" + version + "-" + clip + ".mp4"
             player.set_content(f'<video muted playsinline autoplay src="{src}"></video>')
             player.wait_for_function("document.querySelector('video').currentTime > 0", timeout=20000)
             info = player.locator("video").evaluate("v=>[v.videoWidth,v.videoHeight,v.duration]")
             print("MP4", src, info)
-            assert info[:2] == ([844,390]) and info[2]>= ({"park":65,"photo":6,"toss":5,"14":48,"24":43,"17":24}[clip])
+            assert info[:2] == [844, 390] and info[2] >= minimum
     finally:
         print("Page errors", errors)
         page.screenshot(path="live-menu.jpg")
