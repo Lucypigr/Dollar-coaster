@@ -1,3 +1,7 @@
+## 2026-12-28 · 0.6.2 自主隊伍補測
+
+[實測摘要 7a2fe3d](evidence/v062/flow-summary.md) 已備份。94 班、531 人次，兩版票收 6873，出現近距離取樣的班次 49 → 9。硬體 GPU 與 iPhone Safari 未驗。保留遊戲 fc1cc07。工作區在影片目檢前離線。恢復後先核對 art/stable dfadddb 與本機差異，保留 tools/voluntary.mjs、tools/voluntary-report.py、測試及 docs/evidence/v062/flow。核對 Dreamscape-0.6.2-flow-14.mp4，再同步完整補測資料與錄影。main 僅增加文件，先快轉再合併本機發布資料。
+
 ## 2026-12-28 · 0.6.2 旋轉月台出口分流候選
 
 從 art/stable c42d3bc 接續。「＋ 建造 → 刺激 → 雙臂旋轉機」接路開園，可觀察先後離座及在各自出口落點停步。六款旋轉遊具共用此流程。保留停站時間、容量、票價、全域畫質、人數與存檔格式。未新增資產與費用。
