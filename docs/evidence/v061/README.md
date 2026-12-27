@@ -35,3 +35,16 @@ python tools/festival-play.py /tmp/stations /tmp/views 14 16 17 19 21 22
 ```
 
 單座高速迴旋盤近景幾何由 56,498 增至 59,090 個三角形，網格提交項目由 18 增至 20。新增項目是前後兩片可收回步道。此計數不等於手機 GPU 時間，前版的 FPS 數字不能用來宣稱本版真機通過。
+
+## 3cfd3d3 驗證紀錄
+
+六款遊具皆通過觸控模擬建造、接路、存讀、親乘與拆除。另重載 [155 人混合園區](views/mixed.jpg)。[高速迴旋盤 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.1-17.mp4) 的預排 10 人全部離座，票收 160。ZIP 版自由軌道、交錯、遙測與存讀通過，頁面錯誤 0。0.4.58 舊檔保留 120 名遊客，無效月台資料遭拒且未覆寫。
+
+|遊具|俯視|親乘|
+|---|---|---|
+|大型迴旋擺錘|[俯視](views/park14.jpg)|[親乘](views/fp14.jpg)|
+|雙臂旋轉機|[俯視](views/park16.jpg)|[親乘](views/fp16.jpg)|
+|高速迴旋盤|[俯視](views/park17.jpg)|[親乘](views/fp17.jpg)|
+|旋轉茶杯|[俯視](views/park19.jpg)|[親乘](views/fp19.jpg)|
+|迷你飛機|[俯視](views/park21.jpg)|[親乘](views/fp21.jpg)|
+|旋轉熱氣球|[俯視](views/park22.jpg)|[親乘](views/fp22.jpg)|

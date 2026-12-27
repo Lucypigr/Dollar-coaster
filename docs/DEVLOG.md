@@ -4,6 +4,12 @@
 
 Node 24 的 npm test 共 194 項通過，npm run build 成功。[滿載對照](evidence/v061/README.md) 共 32,036 筆中心位置，轉軸區侵入 898 → 0，近距離配對 25,590 → 308。保留其他機構與個別手腳穿模、硬體 GPU、iPhone Safari 流暢度及美術驗收缺口。上版 [24 款圖鑑與測試園區](evidence/v060/README.md) 仍可重播。
 
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 3cfd3d3](https://github.com/Lucypigr/Dollar-coaster/commit/3cfd3d3a73c703ed70203c9541d1cda0b7af8bb0) · [工程檢查](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52153403390) · [Pages e49fc17](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52153819637)
+
+六款觸控模擬、155 人混合檔、ZIP 自由軌道及 120 人舊檔保護通過。[首次部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52153635527) 在建立部署後失敗，原因未明，同一工作重跑出現兩份 github-pages 產物。改由 workflow_dispatch 使用同一提交獨立部署。
+
+獨立部署與[線上驗證 0ee01e2](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52153886481) 成功。HTTP 200、0.6.1、34 檔雜湊、Chrome 159 觸控、自由軌道雙模式、親乘入口與 6 支 MP4 首幀通過，無頁面錯誤。後續文件不更動遊戲。Actions 仍提示部分官方動作從 Node 20 轉至 24。
+
 ## 2026-12-28 · 0.6.0 晴灣嘉年華候選
 
 接續 art/stable 20e3978。從「＋ 建造」進入 4 刺激、5 家庭、4 水上、4 沉浸、7 商服。接路後開園，點遊具搭乘。小火車與纜車需連通兩端。17 項遊具、7 項商服共用 facilities.ts、sim.ts 和 life.ts，新增 festival.ts、motors.ts 與五色存讀，保留 0–13、自由軌道與入口烘焙。費用 NT$0。
