@@ -24,3 +24,18 @@ npm run build
 ```
 
 沿用 [上版場景產生方式](../v061/README.md)，以 BOARDING=1 python tools/festival-film.py /tmp/stations /tmp/film 16 錄製雙臂旋轉機。錄影使用 12 人預排隊伍，省略中間 22 秒動力運轉，聚焦前後各 12 秒。無聲，每模擬秒取 4 幀。
+
+## 工程 3783e94 實測
+
+Chromium 156 SwiftShader 844×390 觸控模擬。六款遊具建造、接路、重載、親乘及拆除通過，另讀取 [155 人混合檔](views/mixed.jpg)。[雙臂旋轉機 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.2-16.mp4) 的 12 人全部離座，收入 204 遊戲幣。ZIP 自由軌道、親乘試車、遙測與存讀通過。0.4.58 舊檔保留 120 人，無效月台遭拒且原檔保留。
+
+[觸控](touch.log) · [影片過程](film.log) · [ZIP](package/run.log) · [舊檔](legacy/result.log)
+
+|遊具|俯視|親乘|
+|---|---|---|
+|大型迴旋擺錘|[俯視](views/park14.jpg)|[親乘](views/fp14.jpg)|
+|雙臂旋轉機|[俯視](views/park16.jpg)|[親乘](views/fp16.jpg)|
+|高速迴旋盤|[俯視](views/park17.jpg)|[親乘](views/fp17.jpg)|
+|旋轉茶杯|[俯視](views/park19.jpg)|[親乘](views/fp19.jpg)|
+|迷你飛機|[俯視](views/park21.jpg)|[親乘](views/fp21.jpg)|
+|旋轉熱氣球|[俯視](views/park22.jpg)|[親乘](views/fp22.jpg)|
