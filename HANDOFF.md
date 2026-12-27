@@ -4,6 +4,10 @@
 
 從選單匯入 docs/crowd-scenes 的測試檔，點人或漫遊檢查。Node 24 執行 npm test 共 166 項通過，npm run build 通過。六組同檔 60 秒行為統計一致，重錄 65 秒影片與 0.5.8 相同。正式 ZIP 觸控建造、自由軌道試車和存讀、0.4.58 的 120 人舊檔及錯誤匯入保護均通過。保留最長 10.6 秒個別低位移、第一人稱短暫遮擋和 iPhone 實機待驗。下次擴充先照架構文件接線、替新內容補測再做同機對照。無新增費用。
 
+[0.5.9 正式遊戲](https://lucypigr.github.io/Dollar-coaster/) · [實測 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.5.9-park.mp4) · [工程 a16c572](https://github.com/Lucypigr/Dollar-coaster/commit/a16c572582f622182f8b8e18b627236cc1bdf1e3) · [166 項測試](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52057211895)
+
+[Pages 部署 69f1da8](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52057389827) 及 [線上驗證 0b58538](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52057488918) 通過。核對 31 個檔案雜湊、HTTP 200、版本 0.5.9、開園、自由軌道雙模式、親乘及三個 MP4 解碼，無頁面錯誤。後續日誌提交不改動部署產物。
+
 ## 2026-12-27 · 0.5.8 遊客大腦與人流
 
 延續 art/stable f2ac6a0。開園在入口十字路口觀察分流，點遊客看需求、同行、會合與回收，點「漫遊」近看步態。fields.ts、flow.ts 共用擁擠與速度加權勢場。brain.ts、life.ts 處理家庭朋友、行程、路肩觀景和回收，crowd.ts、main.ts 依位移調整步態及漫遊碰撞。保留 v1、既有設施、正式美術與光照。NT$0。
