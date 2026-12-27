@@ -1,3 +1,15 @@
+## 2026-12-28 · 0.6.2 旋轉月台出口分流候選
+
+從 art/stable c42d3bc 接續。「＋ 建造 → 刺激 → 雙臂旋轉機」接路開園，可觀察先後離座及在各自出口落點停步。六款旋轉遊具共用此流程。保留停站時間、容量、票價、全域畫質、人數與存檔格式。未新增資產與費用。
+
+Node 24 建置成功，npm test 194 項通過。固定隊形的[三種出口測量](evidence/v062/README.md)共 96,108 筆滿載位置，近距離配對 760 → 0。另驗 446,910 筆未滿載位置。仍待自由隊形、手腳與機構淨空、硬體 GPU 及 iPhone Safari 驗收。
+
+[正式入口](https://lucypigr.github.io/Dollar-coaster/) · [工程 3783e94](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52154970724) · [Pages fc1cc07](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52155221380) · [正式版本驗證 03dc5b6](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52155285255)
+
+工程檢查、Pages 部署與正式站 35 檔校驗成功。六款觸控、155 人混合檔、自由軌道 ZIP 及 120 人舊檔保護通過。[雙臂旋轉機 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.2-16.mp4) 預排 12 人，票收 204，全部離座。SwiftShader 每模擬秒 4 幀，無聲，省略中間 22 秒。
+
+正式入口 HTTP 200，Chrome 159 驗證 0.6.2、自由軌道雙模式、親乘入口和七支影片首幀通過。無頁面錯誤。工程交接 dfadddb。
+
 ## 2026-12-28 · 0.6.1 旋轉月台候選
 
 從 art/stable 1774930 接續。玩家可在「＋ 建造 → 刺激 → 高速迴旋盤」接路開園後觀察分列登乘及伸縮踏板。六款旋轉遊具使用新月台，新增遊具從實際隊伍位置進站。既有在途批次保留原座位映射。未改造價、收費、派車容量、停留秒數、全域畫質或人數上限。額外支出 NT$0。

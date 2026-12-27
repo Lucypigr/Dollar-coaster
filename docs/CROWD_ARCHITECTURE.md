@@ -122,3 +122,7 @@ node tools/crowd-report.mjs /tmp/crowd-check/frames before-phone.json after-phon
 由 life.ts 處理路網及等待。dispatch 確認交易時，id 14、16、17、19、21、22 的新批次設定 aisle。p.seat 保留派車序號，chairIndex 按 aisle.ts 的 bayFor 投影到實體座位。舊 v1 在途批次缺少 aisle 時沿用原映射，下輪才啟用。不可把座位投影當作收費或排隊順序。
 
 transfer 在有遊客座標時從實際排隊位置出發，approachBay 計算月台局部路線，雙臂依各端轉軸分流。station 只錯開進出動作，維持總停留秒數。landing 在渲染與 sim.step 共用，出站後回交原人群模擬。這層不負責園區尋路。新機構若適合此模式，先依座位實際方向建立唯一對應，檢查正面及左右出口、舊存檔、手部、機構淨空與滿載錄影，再確認是否採用。[同條件數據](evidence/v061/README.md)
+
+### 0.6.2 旋轉月台的分流與停步
+
+station.passenger 依售票順序相隔 0.24 秒進站，離座則反向相隔 0.16 秒。每人離場行程同長，先到者在 landing 等待共用模擬交接。aisle.approachBay 提前對準落點並向外多留 0.23 公尺。transfer 在等待時停止擺步。未新增尋路、碰撞解算、收費或存檔欄位。擴充座數時須確認最晚出發者仍有足夠的停站時間，重跑[所有載客量與出口配置](evidence/v062/README.md)。
