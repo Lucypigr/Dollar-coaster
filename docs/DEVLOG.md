@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.8 乘客交會
+
+從 art/stable 176e2e3 接續。進「＋ 建造 → 家庭 → 迷你飛機」，接路、營業後觀察登車。boarding-space.ts 和 main.ts 依真實座位與排隊位置安排水平側移，不回寫尋路或存檔。17 款、47 組滿載配置皆未取樣到乘客中心間距低於 46 公分。94 班自主客流 531 人、票款 6873 和原版一致，過近取樣從 121 降至 1，剩餘一筆在發車當下。見[重播與實測](evidence/v068/README.md)。
+
+建置及 197 項測試通過，另跑滿載、閘口、讀檔重建、24 款觸控模擬、17 款第一人稱、155 人混合場景、自由軌道及 120 人合成舊檔。費用 NT$0。仍須驗證跨班擁擠、肢體與車體接觸、第一人稱遮擋、最終美術及 iPhone。保留既有畫質與存檔。
+
+art/stable a2719b1 [測試建置](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52245753768)、main 7342456 [部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52246123389)、bd94404 [正式驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52246235473) 通過。正式站 0.6.8，43 個檔案一致，Chrome 159 觸控與 15 支 MP4 起播成功，頁面無例外。155 人 SwiftShader 兩輪 FPS 由 2.06／2.13 降至 1.80／1.94，未測硬體 GPU 及 iPhone。
+
 ## 2026-12-28 · 0.6.7 閘口淨空與對站下車
 
 從 art/stable 426c2aa 接續。「＋ 建造 → 家庭 → 觀光小火車」兩端接路，觀察綠色入口與對側藍色出口。17 款遊具開口、欄杆與照明對齊，乘客下車落點共用。見[實測及影片](evidence/v067/README.md)。
