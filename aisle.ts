@@ -123,3 +123,26 @@ export function approachBay(
 export function bridgeLevel(z: number) {
   return 0.34 + 1.32 * (1 - MathUtils.smoothstep(Math.abs(z), 1.54, 3.45));
 }
+
+// Non-rotor rides release onto the same road tiles as the simulation.
+// Use the stored ticket slot, even when only part of the car is occupied.
+export function roadLanding(index: number, count: number, k = 0) {
+  // The two seats of each train car line up with the same column.
+  // At the cable station there are two columns of three passengers.
+  if (k === 20)
+    return {
+      x: (Math.floor(index / 2) - 1.5) * 0.69,
+      z: index % 2 ? -0.345 : 0.345,
+    };
+  if (k === 30)
+    return {
+      x: index % 2 ? 0.45 : -0.45,
+      z: (Math.floor(index / 2) - 1) * 0.69,
+    };
+  return count <= 2
+    ? { x: index ? 0 : -0.72, z: 0 }
+    : {
+        x: ((index % 4) - 1.5) * 0.69,
+        z: (Math.floor(index / 4) - 0.5) * 0.69,
+      };
+}

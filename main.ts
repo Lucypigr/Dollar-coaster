@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { opening as fenceOpening, remoteStation } from "./gate.ts";
 import { hasAisle } from "./aisle.ts";
 import { festivalInfo, facility } from "./facilities.ts";
 import { motors, enableMotors } from "./motors.ts";
@@ -326,7 +327,10 @@ function highlights() {
         for (let x of [-1, 1]) add(x * (6 - i * 0.3), i * 0.55, 3.3, ice);
     if (isRide(b.k) && !freeTrack(b))
       for (const d of [-1, 1]) {
-        const opening = d * b.exitOffset > 0 ? 5.38 : 2.1;
+        const opening = fenceOpening(b.k, b.exitOffset, 0, d);
+        if (remoteStation(b.k))
+          for (let j = fenceOpening(b.k, 0, 2, d); j < r; j += 2.16)
+            add(d * j, 1.22, 0.45 - r);
         for (let j = opening; j < r; j += 2.16) add(d * j, 1.22, r - 0.45);
       }
   }
@@ -2457,7 +2461,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.6",
+    "夢境樂園 · 0.6.7",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -3326,7 +3330,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.6",
+        version: "0.6.7",
         width: canvas.width,
         height: canvas.height,
         quality: low

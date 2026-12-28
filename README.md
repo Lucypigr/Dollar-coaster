@@ -65,3 +65,5 @@ npm run dev
 [0.6.5 遊具腳踏與乘坐近景](docs/evidence/v065/README.md)
 
 [0.6.6 月台轉身與相同鏡頭重播](docs/evidence/v066/README.md)
+
+[0.6.7 閘口、乘客動線與實測](docs/evidence/v067/README.md)

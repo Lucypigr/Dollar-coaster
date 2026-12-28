@@ -38,6 +38,7 @@ window.sample=(ticks,part,fp,draw)=>{
 }
 """
 turn=os.getenv('DISK_TURN')=='1'
+gate=os.getenv('GATE_VIEW')
 live=src.is_file()
 detail=not live and os.getenv('BOARDING')=='1'
 with sync_playwright() as pw:
@@ -57,6 +58,18 @@ with sync_playwright() as pw:
       cam.position.copy(at(-1.23,-.37,-1.63));
       cam.lookAt(at(0,-1.05,-.28));
       cam.updateMatrixWorld();
+   }
+   """+marker)
+  if gate:
+   marker="crowd.reset();"
+   assert source.count(marker)==1
+   source=source.replace(marker,"""if(window.filmRide){
+     const ride=window.filmRide;
+     const sign=window.rear?-1:1;
+     const z=ride.z+sign*types[ride.k][1]*2;
+     cam.position.set(ride.x+3.1,3.1,z+sign*4.5);
+     cam.lookAt(ride.x,1.13,z-sign*.55);
+     cam.updateMatrixWorld();
    }
    """+marker)
   if turn:
@@ -93,6 +106,10 @@ with sync_playwright() as pw:
    if turn:
     assert k==17 and not live and not detail
     times=[dwell-2+i/12 for i in range(25)]
+   if gate:
+    assert not live and not turn and detail
+    p.evaluate('rear=>window.rear=rear',gate=='rear')
+    times=[(total-3 if gate=='rear' else 0)+i/8 for i in range(25)]
    for i,t in enumerate(times):
     tick=int(t*5)
     fp=not detail and dwell+cycle*.36<=t<total-dwell
@@ -102,9 +119,10 @@ with sync_playwright() as pw:
     last=tick
     if i%12==0:print(i,state,flush=True)
     p.screenshot(path=Path(temp)/f'{i:04}.jpg',quality=92)
-   if turn:
-    assert not errors and state[5]==n
-    filename=f"Dreamscape-{p.evaluate('window.filmVersion')}-turn-{k}.mp4"
+   if gate or turn:
+    assert not errors and state[5]==(0 if gate=='rear' else n)
+    tag=gate or 'turn'
+    filename=f"Dreamscape-{p.evaluate('window.filmVersion')}-{tag}-{k}.mp4"
     subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','4','-i',temp+'/%04d.jpg','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-movflags','faststart',str(out/filename)],check=True)
     continue
    state=p.evaluate('sample(1,0,false,false)')

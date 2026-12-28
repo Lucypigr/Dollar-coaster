@@ -1,4 +1,4 @@
-import { hasAisle, landing } from "./aisle.ts";
+import { hasAisle, landing, roadLanding } from "./aisle.ts";
 import { live, finishVisit, identity } from "./life.ts";
 import { gates, validOptions } from "./options.ts";
 import {
@@ -787,20 +787,10 @@ export function step(
           }
           p.state = "choose";
           const [ex, ez] = port(b, true);
-          const end =
-            b.aisle && hasAisle(b.k) ? landing(p.seat, b.batch) : null;
-          const side = end
-              ? end.x
-              : b.batch <= 2
-                ? p.seat
-                  ? 0
-                  : -0.72
-                : (((p.seat ?? 0) % 4) - 1.5) * 0.69,
-            depth = end
-              ? end.z
-              : b.batch <= 2
-                ? 0
-                : (Math.floor((p.seat ?? 0) / 4) - 0.5) * 0.69;
+          const { x: side, z: depth } =
+            b.aisle && hasAisle(b.k)
+              ? landing(p.seat, b.batch)
+              : roadLanding(p.seat ?? 0, b.batch, b.k);
           p.x = ex + side * Math.cos(b.a) + depth * Math.sin(b.a);
           p.z = ez + depth * Math.cos(b.a) - side * Math.sin(b.a);
           delete p.seat;

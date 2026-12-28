@@ -3,6 +3,7 @@ import {
   hasAisle,
   landing as aisleLanding,
   approachBay,
+  roadLanding,
   steer,
 } from "./aisle.ts";
 import { gates } from "./options.ts";
@@ -202,17 +203,31 @@ export function transition(
   if (b.k >= 14) {
     const reverse = !entering && [20, 30].includes(b.k),
       sign = reverse ? -1 : 1;
+    if (!entering) {
+      const end = roadLanding(index, group, b.k);
+      road.set((b.exitOffset || 0) + end.x, 0.11 - b.h, sign * (r + 2) + end.z);
+    }
+    const transit = b.k === 20 || b.k === 30;
+    const offset = entering ? 0 : b.exitOffset || 0;
+    // Carry each file through the gate without collapsing to a single
+    // midpoint. Keep the front and back rows apart on the platform.
     const mid = new Vector3(
-      entering ? -0.71 : 0.71 + (b.exitOffset || 0),
-      0.32,
-      sign * (r - 1.52),
+      offset + MathUtils.clamp(road.x - offset, -1.1, 1.1),
+      transit ? 0.66 : 0.32,
+      sign * (r - 1.8) + MathUtils.clamp(road.z - sign * (r + 2), -0.69, 0.69),
     );
     const w =
       t < 0.29
         ? road.clone().lerp(mid, t / 0.29)
         : mid.clone().lerp(seat, Math.min(1, (t - 0.29) / 0.71));
     const blend = MathUtils.smoothstep(t, 0.81, 1);
-    w.y = MathUtils.lerp(t < 0.29 ? w.y : 0.32, seat.y, blend);
+    w.y = MathUtils.lerp(t < 0.29 ? w.y : mid.y, seat.y, blend);
+    if (transit && t < 0.29) {
+      const depth = r - sign * w.z;
+      w.y =
+        MathUtils.lerp(road.y, 0.35, MathUtils.smoothstep(depth, -0.6, 0.05)) +
+        0.31 * MathUtils.smoothstep(depth, 0.32, 0.85);
+    }
     actor.position.copy(toWorld(w, b));
     const yaw = steer(
       Math.atan2(mid.x - road.x, mid.z - road.z),

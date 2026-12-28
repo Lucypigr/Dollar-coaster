@@ -13,7 +13,13 @@ import { stopHeight, deck, elevation, liftRadius } from "./mount.ts";
 import { landing, treadHeight, treadRadius, trestle } from "./dock.ts";
 import { promenade } from "./promenade.ts";
 import { maple, mapleHeight } from "./maple.ts";
-import { stile } from "./gate.ts";
+import {
+  stile,
+  festivalPier,
+  festivalRails,
+  opening as fenceOpening,
+  remoteStation,
+} from "./gate.ts";
 import { grip, saddleHeight, seatLens } from "./grip.ts";
 import { loft } from "./loft.ts";
 import { bindLOD, simplify } from "./lod.ts";
@@ -872,6 +878,7 @@ function threshold(
   r: number,
   exit: boolean,
   stepped: boolean,
+  transit = false,
 ) {
   const paint = exit ? blue : mint,
     sign = exit ? 1 : -1;
@@ -890,6 +897,15 @@ function threshold(
         0.011,
         0.027,
       ).userData.nearOnly = true;
+  }
+  if (transit) {
+    // The canopy platform rises to 0.66 m at 0.73 m behind the front.
+    // Continue the coloured route across the intermediate tread and deck.
+    box(g, navy, x, 0.425, r - 0.62, 1.27, 0.15, 0.26);
+    box(g, gold, x, 0.503, r - 0.52, 1.22, 0.012, 0.04);
+    box(g, paint, x, 0.664, r - 1.34, 1.18, 0.012, 1.2);
+    for (const side of [-1, 1])
+      box(g, gold, x + side * 0.557, 0.674, r - 1.34, 0.023, 0.009, 1.16);
   }
   const chevron = new T.Shape();
   chevron.moveTo(-0.36, -0.17);
@@ -954,10 +970,13 @@ function threshold(
       new T.ShapeGeometry(chevron),
       j === 1 ? 0xffedc9 : cream,
       x,
-      0.36,
-      r - 0.99 + j * 0.5 * sign,
+      transit && j * sign !== 1 ? 0.68 : 0.36,
+      transit
+        ? r - [1.62, 1.06, 0.265][j * sign + 1]
+        : r - 0.99 + j * 0.5 * sign,
     );
     arrow.rotation.x = -Math.PI / 2;
+    if (transit && j * sign === 1) arrow.scale.y = 0.65;
     if (exit) arrow.rotation.z = Math.PI;
   }
 }
@@ -2790,7 +2809,7 @@ export function model(b: Building, platformOnly = false) {
           let edge = group(g);
           edge.rotation.y = (i * Math.PI) / 2;
           for (let d of [-1, 1]) {
-            const opening = i === 0 && d * b.exitOffset > 0 ? 5.38 : 2.1;
+            const opening = fenceOpening(k, b.exitOffset, i, d);
             let length = r - opening;
             let mid = d * (opening + length / 2 - 0.13);
             box(edge, 0x814729, mid, 0.32, r - 0.45, length, 0.29, 0.26);
@@ -2869,7 +2888,7 @@ export function model(b: Building, platformOnly = false) {
         types[k][0];
       enamel(g, label, 0, 3.04, r - 0.13, 3.56);
       for (const side of [-1, 1]) {
-        const x = side * 1.64;
+        const x = side * (festivalInfo[k] ? festivalPier : 1.64);
         drum(g, navy, x, 1.77, r - 0.31, 0.085, 3.1);
         // A fluted pier with a shielded opal lens below the fascia.
         const z = r - 0.31;
@@ -2900,22 +2919,82 @@ export function model(b: Building, platformOnly = false) {
         cove.userData.nearOnly = true;
         bar(g, gold, [x, 2.21, r - 0.31], [x * 0.61, 2.89, r - 0.31], 0.046);
       }
-      box(g, navy, 0, 3.04, r - 0.29, 3.64, 0.68, 0.25);
-      box(g, gold, 0, 3.41, r - 0.29, 3.83, 0.065, 0.49);
-      for (const exit of [false, true]) {
-        const x = exit ? b.exitOffset || 0.71 : -0.71;
-        threshold(g, x, r, exit, k === 3 && Math.abs(x) < 1);
-        if (exit && b.exitOffset) {
-          for (const side of [-1, 1])
-            stationRail(g, x + side * stile.split, r, blue);
-          if (b.h)
-            box(g, cream, x, -b.h / 2, r, 1.6, 0.15, 2).rotation.x = Math.atan(
-              b.h / 2,
+      box(
+        g,
+        navy,
+        0,
+        3.04,
+        r - 0.29,
+        festivalInfo[k] ? 4.42 : 3.64,
+        0.68,
+        0.25,
+      );
+      box(
+        g,
+        gold,
+        0,
+        3.41,
+        r - 0.29,
+        festivalInfo[k] ? 4.61 : 3.83,
+        0.065,
+        0.49,
+      );
+      if (festivalInfo[k]) {
+        const transit = remoteStation(k);
+        const shift = transit ? 0 : b.exitOffset || 0;
+        for (const rear of transit ? [false, true] : [false]) {
+          // Rotate the entire exit including chevrons and rail details.
+          const deck = rear ? group(g) : g;
+          if (rear) deck.rotation.y = Math.PI;
+          for (const x of festivalRails(shift, rear))
+            stationRail(
+              deck,
+              x,
+              r,
+              rear || (shift ? Math.abs(x) > 2 : !transit && x > 0)
+                ? blue
+                : mint,
             );
+          for (const lane of [-0.78, 0.78]) {
+            threshold(
+              deck,
+              lane,
+              r,
+              rear || (!transit && !shift && lane > 0),
+              false,
+              transit,
+            );
+            if (shift) threshold(deck, shift + lane, r, true, false);
+          }
+          if (shift && b.h)
+            box(deck, cream, shift, -b.h / 2, r, 3, 0.15, 2).rotation.x =
+              Math.atan(b.h / 2);
+          if (rear) {
+            if (b.h)
+              box(deck, cream, 0, -b.h / 2, r, 3, 0.15, 2).rotation.x =
+                Math.atan(b.h / 2);
+            batch(deck, true);
+          }
         }
-      }
+      } else
+        for (const exit of [false, true]) {
+          const x = exit ? b.exitOffset || 0.71 : -0.71;
+          threshold(g, x, r, exit, k === 3 && Math.abs(x) < 1);
+          if (exit && b.exitOffset) {
+            for (const side of [-1, 1])
+              stationRail(g, x + side * stile.split, r, blue);
+            if (b.h)
+              box(g, cream, x, -b.h / 2, r, 1.6, 0.15, 2).rotation.x =
+                Math.atan(b.h / 2);
+          }
+        }
     }
-    if (k !== 7 && k !== 8 && !(k === 1 && b.gates))
+    if (
+      !(festivalInfo[k] && isRide(k)) &&
+      k !== 7 &&
+      k !== 8 &&
+      !(k === 1 && b.gates)
+    )
       for (let i of [-1, 0, 1])
         stationRail(g, i * 2 * stile.shared, r, i === 1 ? blue : mint);
     if (b.h && !b.gates)
