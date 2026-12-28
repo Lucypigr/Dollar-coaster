@@ -23,7 +23,7 @@ with sync_playwright() as pw:
         page.locator("aside").wait_for()
         menu = page.locator("aside").inner_text()
         print("營業中", menu.splitlines()[0])
-        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.6.22"
+        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.6.23"
         page.screenshot(path="live-version.jpg")
         def tap(label):
             page.get_by_text(label, exact=True).tap()
@@ -67,12 +67,13 @@ with sync_playwright() as pw:
         tap("↩ 返回管理")
         page.locator("#menu").tap()
         assert not errors, errors
-        page.goto(base + "?trial=mixed")
-        page.get_by_text("下載數據 JSON", exact=True).wait_for()
-        assert "試玩量測 · 混合園區" in page.locator("aside h2").inner_text()
-        print("Trial panel", page.locator("aside p").inner_text())
-        page.screenshot(path="live-mixed-metrics.jpg")
-        assert not errors, errors
+        for entry, label in (("mixed", "混合園區"), ("all24", "全 24 種")):
+            page.goto(base + "?trial=" + entry)
+            page.get_by_text("下載數據 JSON", exact=True).wait_for()
+            assert "試玩量測 · " + label in page.locator("aside h2").inner_text()
+            print("Trial panel", entry, page.locator("aside p").inner_text())
+            page.screenshot(path=f"live-{entry}-metrics.jpg")
+            assert not errors, errors
         # Check the first decoded frame on the public URLs, independently of game assets.
         player = browser.new_page()
         recordings = {
@@ -102,6 +103,7 @@ with sync_playwright() as pw:
             "shops": ("0.6.20", 27, 456),
             "dock": ("0.6.21", 24, 390),
             "dispatch": ("0.6.22", 6, 390),
+            "all24": ("0.6.23", 20, 390),
             "speech-14": ("0.6.12", 6, 390),
             "queue-14": ("0.6.11", 6, 390),
             "lock-15": ("0.6.10", 6, 390),
