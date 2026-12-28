@@ -1,3 +1,4 @@
+import { boardingSpace } from "../boarding-space.ts";
 // Screen real guest mesh vertices against a conservative envelope enclosing
 // each station rail, structural post and the ends of the perimeter fence.
 import { Raycaster, Matrix4, Object3D, Scene, Vector3 } from "three";
@@ -80,12 +81,14 @@ for (let k = 14; k <= 30; k++) {
         );
       }
       const rows = new Map();
+      const queue = Array.from({ length: b.batch }, (_, j) => ({
+        x: ((j % 4) - 1.5) * 0.81,
+        z: r + 0.56 + Math.floor(j / 4) * 0.8,
+      }));
+      const space = boardingSpace(b, view.seats, queue, exit);
       for (let j = 0; j < b.batch; j++) {
         const anchor = view.seats[chairIndex(b, j)];
-        const guest = {
-          x: ((j % 4) - 1.5) * 0.81,
-          z: r + 0.56 + Math.floor(j / 4) * 0.8,
-        };
+        const guest = queue[j];
         for (let f = 0; f <= d * 15; f++) {
           b.clock = (exit ? d : span(b)) - f / 15;
           const c = passenger(b, j);
@@ -95,6 +98,7 @@ for (let k = 14; k <= 30; k++) {
           actor.rotateY(Math.PI);
           actor.translateY(-riderDrop(k));
           const motion = transition(actor, b, j, c, 0, guest);
+          space?.(actor.position, j, f / 15);
           if (Math.abs(actor.position.z * (rear ? -1 : 1) - r + 0.75) > 1.6)
             continue;
           if (rear && Math.abs(actor.position.z + r) < 1.36) {

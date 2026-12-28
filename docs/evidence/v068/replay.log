@@ -1,0 +1,6 @@
+using deprecated parameters for the initialization function; pass a single object instead
+Mini plane boarding {
+  prior: 0.06938913241201211,
+  after: 0.48441583994413057,
+  peak: 0.06104711283171418
+}

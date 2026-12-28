@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { boardingSpace } from "./boarding-space.ts";
 import { opening as fenceOpening, remoteStation } from "./gate.ts";
 import { hasAisle } from "./aisle.ts";
 import { festivalInfo, facility } from "./facilities.ts";
@@ -57,7 +58,7 @@ import { borders, edges, understory } from "./verge.ts";
 import { limestone, clock, phaseIndex, turf, horizon } from "./finishes.ts";
 import { crowns, coast } from "./grove";
 import { meter } from "./metrics.ts";
-import { stage, span, passenger } from "./station.ts";
+import { stage, span, passenger, dwell } from "./station.ts";
 import { transition, chairIndex, queuePosition } from "./transfer.ts";
 import { riderDrop } from "./grip.ts";
 import { describe, guestView } from "./expressions.ts";
@@ -2461,7 +2462,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.7",
+    "夢境樂園 · 0.6.8",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -3065,6 +3066,11 @@ let last = performance.now(),
   nextHud = 0;
 const spacing = createSpacing();
 const dummy = new T.Object3D();
+const boardingPlans = new WeakMap<Building, {
+  finish: number;
+  exit: boolean;
+  apply: ReturnType<typeof boardingSpace>;
+}>();
 function frame(now) {
   let dt = Math.min(0.18, (now - last) / 1000);
   last = now;
@@ -3257,6 +3263,23 @@ function frame(now) {
             p.lane,
             p.uid ? p : undefined,
           );
+          if (b.k >= 14 && b.k <= 30 && b.batch > 1) {
+            const exit = crossing.phase === "exit";
+            const finish = park.time + b.clock;
+            let plan = boardingPlans.get(b);
+            if (!plan || plan.exit !== exit || Math.abs(plan.finish - finish) > 0.001) {
+              const group = park.people
+                .filter((q) => q.state === "ride" && q.target === b.id && q.uid)
+                .sort((a, b) => a.seat - b.seat);
+              plan = {
+                finish,
+                exit,
+                apply: boardingSpace(b, views.get(p.target).seats, group, exit),
+              };
+              boardingPlans.set(b, plan);
+            }
+            plan.apply?.(dummy.position, index, (exit ? dwell(b) : span(b)) - b.clock + acc);
+          }
           if (crossing.phase === "exit")
             spacing.leave(p, dummy.position, park.time + acc);
           pose = movement.pose;
@@ -3330,7 +3353,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.7",
+        version: "0.6.8",
         width: canvas.width,
         height: canvas.height,
         quality: low

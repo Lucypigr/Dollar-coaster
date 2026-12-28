@@ -66,9 +66,10 @@ with sync_playwright() as pw:
    source=source.replace(marker,"""if(window.filmRide){
      const ride=window.filmRide;
      const sign=window.rear?-1:1;
-     const z=ride.z+sign*types[ride.k][1]*2;
-     cam.position.set(ride.x+3.1,3.1,z+sign*4.5);
-     cam.lookAt(ride.x,1.13,z-sign*.55);
+     const r=types[ride.k][1]*2;
+     const at=(x,y,z)=>new T.Vector3(x,y,sign*(r+z)).applyAxisAngle(localUp,ride.a).add(new T.Vector3(ride.x,0,ride.z));
+     cam.position.copy(at(3.1,window.aisle?6.7:3.1,4.5));
+     cam.lookAt(at(0,1.13,window.aisle ? .4:-.55));
      cam.updateMatrixWorld();
    }
    """+marker)
@@ -107,8 +108,8 @@ with sync_playwright() as pw:
     assert k==17 and not live and not detail
     times=[dwell-2+i/12 for i in range(25)]
    if gate:
-    assert not live and not turn and detail
-    p.evaluate('rear=>window.rear=rear',gate=='rear')
+    assert not turn and ((live and gate=="aisle") or (not live and detail))
+    p.evaluate('tag=>{window.rear=tag==="rear";window.aisle=tag==="aisle"}',gate)
     times=[(total-3 if gate=='rear' else 0)+i/8 for i in range(25)]
    for i,t in enumerate(times):
     tick=int(t*5)

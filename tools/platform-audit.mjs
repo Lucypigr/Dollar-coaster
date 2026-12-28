@@ -1,3 +1,4 @@
+import { boardingSpace } from "../boarding-space.ts";
 import { Object3D, Vector3 } from "three";
 import { make, types } from "../sim.ts";
 import { model } from "../art.ts";
@@ -21,6 +22,13 @@ export function audit(k, offset = 0, load = types[k][4], departure) {
   for (const leaving of [false, true]) {
     view.tick(leaving ? b.cycle : 0);
     view.root.updateMatrixWorld(true);
+    const queue =
+      departure?.queue ??
+      Array.from({ length: b.batch }, (_, j) => ({
+        x: b.x + types[k][1] * 2 + 0.56 + Math.floor(j / 4) * 0.8,
+        z: b.z - ((j % 4) - 1.5) * 0.81,
+      }));
+    const space = boardingSpace(b, view.seats, queue, leaving);
     let last = [];
     for (let frame = 0; frame <= d * 30; frame++) {
       b.clock = (leaving ? d : span(b)) - frame / 30;
@@ -32,18 +40,8 @@ export function audit(k, offset = 0, load = types[k][4], departure) {
         actor.rotateY(Math.PI);
         actor.translateY(-riderDrop(k));
         const c = passenger(b, j);
-        if (c.phase !== "seated")
-          transition(
-            actor,
-            b,
-            j,
-            c,
-            0,
-            departure?.queue[j] ?? {
-              x: b.x + types[k][1] * 2 + 0.56 + Math.floor(j / 4) * 0.8,
-              z: b.z - ((j % 4) - 1.5) * 0.81,
-            },
-          );
+        if (c.phase !== "seated") transition(actor, b, j, c, 0, queue[j]);
+        if (space && c.phase !== "seated") space(actor.position, j, frame / 30);
         const pos = actor.position
           .clone()
           .sub(new Vector3(b.x, 0, b.z))

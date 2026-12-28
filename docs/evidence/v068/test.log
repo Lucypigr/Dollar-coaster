@@ -1,0 +1,541 @@
+
+> test
+> node --experimental-strip-types tools/test.mjs && npm run test:crowd && node --experimental-strip-types tools/festival-test.mjs && node tools/seat-contact.mjs && node tools/station-turn.mjs && node tools/turn-variants.mjs && node tools/festival-gate.mjs && node tools/boarding-replay.mjs && node tools/full-load.mjs
+
+using deprecated parameters for the initialization function; pass a single object instead
+{"style":0,"opinion":-16,"happy":52}
+{"style":1,"opinion":8,"happy":76}
+{"style":2,"opinion":3,"happy":71}
+{
+  speeds: [
+    [ 9.16474322309872, 132.04270028310643 ],
+    [ 10.463520641136208, 131.94308151636645 ]
+  ]
+}
+paid gap 6.181171977190637 2.6 5 1220 72
+[
+  {
+    speed: 8.774625140811775,
+    family: 8,
+    thrill: -16,
+    riders: 32,
+    sentiment: -91,
+    sales: 720
+  },
+  {
+    speed: 12.504831393550749,
+    family: -7,
+    thrill: 8,
+    riders: 24,
+    sentiment: 60,
+    sales: 576
+  }
+]
+{"seed":913,"peak":155,"repairs":14,"income":5579}
+{"seed":3742,"peak":155,"repairs":14,"income":5644}
+{"seed":55816,"peak":155,"repairs":13,"income":5543}
+✔ two different orders settle once on completion (9.708722ms)
+✔ closing during service cancels without credit or relief (4.630338ms)
+✔ mutual friendship and finite shared pause (1.818591ms)
+✔ losing the access road cancels the trip (1.115801ms)
+✔ impatient visitor leaves a long line (18.305537ms)
+✔ cross traffic uses reachable lanes and opposite destinations (14.943941ms)
+✔ ride matches exposure and recovery without injury (15.748593ms)
+✔ sick matches exposure and recovery without injury (19.492285ms)
+✔ a faster walker passes a slower one on the paving (1.481073ms)
+✔ a potential pair keeps moving in the centre (0.837923ms)
+✔ render interpolation lies on the two actual ticks and freezes exactly on pause (0.659625ms)
+✔ crowded plaza chooses an alternate connected route (7.534024ms)
+✔ seed 1 distributes admissions and clears junctions on default roads (817.420156ms)
+✔ seed 1 distributes admissions and clears junctions with plaza (655.58253ms)
+✔ one field per goal, renewed on aged density or road replacement (0.594225ms)
+✔ family admissions retain urgent individual plans and reunite after separation (1.540291ms)
+✔ watch only a running ride at an unreserved shoulder (2.957877ms)
+✔ shoulder reservation, save and completion: photo (1.165636ms)
+✔ shoulder reservation, save and completion: toss (0.770791ms)
+✔ shoulder reservation, save and completion: cancel (0.689369ms)
+✔ banked route: continuous axle contact at both LODs, timed station return (237.163458ms)
+✔ distinct styles change preference and comfort, no automatic hill rescue (22.994814ms)
+✔ world space clearance: overpass, low rail, support, terrain, park edge and rotated platform (29.293806ms)
+✔ editing cost cannot generate credit; malformed and incomplete points rejected (3.886798ms)
+✔ test laps do not sell; disconnect blocks dispatch, paid riders finish once (38.576365ms)
+✔ the same figure eight has a collision warning and can be built when flattened (4.220971ms)
+✔ 3D circumradius separates a straight, a short chord, a vertical crest and a circular bend (0.260623ms)
+✔ segment 15: uneven inline splits avoid Hermite reversal without silencing genuine hazards (23.939216ms)
+✔ four presets fit empty land, boundary and demo without moving the station (95.194889ms)
+✔ dummy trials distinguish a transient high-g completion, stall, impact and release without charging or opening (461.774584ms)
+✔ two dispatch seeds cannot override sustained overload, paid evacuation or resume accounting (675.228056ms)
+✔ pieces preview no mutations, preserve platform, close safely and carry the selected drive (27.671561ms)
+✔ rotated presets keep their station and reject an outward platform beyond land (394.247566ms)
+✔ coasting obeys gravity and drag even above powered acceleration, brakes reduce speed (2.171432ms)
+✔ stall rolls back on the same curve and the catch holds across a save (3.32431ms)
+✔ 0.5.1 emergency stop stays on its recorded car and sample when a new survey predicts derailment (3.302026ms)
+✔ All eight open previews end at the proposed tip without a closing span (185.239934ms)
+✔ Changing a tip reuses distant geometry and releases the replaced mesh (48.355398ms)
+✔ Closed construction matches production rail, hardware and support vertices (217.926192ms)
+✔ A high prediction cannot eject a train, and a zero score penalty cannot prevent a physical release (282.331611ms)
+✔ An unpowered wave stalls and rolls back without impact or injury (4.55201ms)
+✔ Crossing rail contact, independent restrained occupants and trajectory changes under different entry speeds (599.177835ms)
+✔ expansion, long route and directed gate clearances on rotated stations (53.788114ms)
+✔ eight paint channels reach the merged geometry, including train and canopy (187.161678ms)
+✔ target changes real speed and time, invalid targets rejected (292.148039ms)
+✔ short gap catch, failed flight, paid dispatch, collision replay and losses (776.010747ms)
+✔ family and thrill preferences, ticket revenue, reviews at same seed and price (1009.387092ms)
+✔ eight passengers cross the chosen entry and leave at the side road in both orientations (50.004853ms)
+✔ station clearance and unsafe modifications (3.557421ms)
+✔ road removal and funds (0.55093ms)
+✔ crowds, purchases, maintenance and closing (3962.085833ms)
+✔ disconnect during operation clears riders, blocks subsequent sales (41.358053ms)
+✔ coaster runs continuously at the station after edit (16.594376ms)
+✔ budget exemption does not bypass terrain or occupied land (0.482968ms)
+✔ split exit required and departure follows rotated port (0.725003ms)
+✔ FIFO purchase, camera joins running cycle without restarting or double charge, exit position (25.102578ms)
+✔ segment authoring keeps station fixed and progress continuous through a stop (2.312165ms)
+✔ all six demo rides finish with the same operational clock when viewed (89.913823ms)
+✔ each gondola reaches platform at boarding and exit, including last passenger (0.598532ms)
+✔ close, disconnect, serialize and resume paid batches at each transfer phase (1535.022781ms)
+✔ P95 uses real frames, slow samples are not clipped or dropped (0.527695ms)
+✔ three reproducible 10-minute parks preserve accounting, seat uniqueness and close after repeated repairs (20584.527213ms)
+✔ all six LOD swaps retain every camera anchor, near mesh and physical finish (1287.42464ms)
+✔ a service sign cannot displace the instanced kiosk structure (130.396717ms)
+✔ Cycles entrance contains independent secondary UVs and an actual 1024 square lightmap (33.859904ms)
+✔ lofted sections have outward normals, closed ends and a lighter distant silhouette (1.268732ms)
+✔ passenger hip stays anchored, legs straddle a mount and seated LOD clears the floor (141.516693ms)
+✔ Laurel gallopers clear the platform through the cycle and support poles remain behind the seat (240.176165ms)
+✔ Laurel and Tide overhead beams reach from the hub to each moving support (351.47196ms)
+✔ instanced supports, swinging cables and cars follow every seat across a complete cycle (392.474229ms)
+✔ coaster tread geometry follows both rails over the loop, including the station seam (528.155368ms)
+✔ aerial posts keep a full-height cap and all rail runs keep their close mesh (1001.119049ms)
+✔ maples, lamps and flowers switch detail independently, preserve matrices, hide empty batches and avoid threshold flicker (171.294518ms)
+✔ seated fingers wrap both sides of each lap bar and disappear on release or distant LOD (114.116652ms)
+✔ all five outfits share two grip draws with matching skin, even after seats change (101.914128ms)
+✔ finger caps face away from the curved centreline at both ends (0.782266ms)
+✔ boarding retains the approach tangent when walking stops and a rider turns to sit (1601.291052ms)
+✔ street distance reduces triangles while preserving arm, knee and sole transforms between bands (203.906032ms)
+✔ eye highlights retain their physical radius at street distance (0.342627ms)
+✔ full groups exit on the connected tile at four rotations and three port offsets (35.030515ms)
+✔ street spacing crosses a tile seam, stays fixed during pause and leaves simulation untouched (9.200934ms)
+✔ split gate funnels both files inside the 1.5 m rails before spreading (231.671711ms)
+✔ all wheel cabins follow the same dock path when aligned by time to disembark (7.003914ms)
+✔ shared and split exits keep rows separated inside the railings, including partial batches (725.236821ms)
+✔ mountain rings are deterministic, welded across north and entirely outside the playable square (131.235921ms)
+✔ angular range culling retains every frustum-intersecting triangle across the seam (149.797309ms)
+✔ terrain brush matches dense surface, seam normals and pick heights (407.611973ms)
+✔ meadow regrows deterministically and respects paved and ride footprints (73.710359ms)
+✔ grass crowns taper and stay planted on edited slopes (20.785931ms)
+✔ wind can run without re-uploading stationary grass, while edit and movement refresh it (47.915942ms)
+✔ maple root collars keep continuous UV seams and height controls preserve ground contact (38.676569ms)
+✔ maple foliage grows from all eighteen terminal branches after rotation, elevation and culling (12.775841ms)
+✔ folded leaves stay attached to wind-deformed twigs and only the tips are free to flutter (1.731279ms)
+✔ screen batches keep full sun casters, paired colors and stable order across camera reversals (55.222501ms)
+✔ camera compaction observes fresh LOD transforms and the animated foliage envelope (2.338143ms)
+✔ promenade meshes fit each rotated plot and leave space for customers (126.045164ms)
+✔ kiosk and washroom charge once and satisfy the appropriate need (10.278458ms)
+✔ order fingertip clears the case throughout the service, including the street LOD (261.483772ms)
+✔ fixture light tiles follow rotated raised walls and are cleared after edits (48.003112ms)
+✔ street occluders track elevated, rotated and deleted shops and skip distant cells (3.460144ms)
+✔ ridge culling keeps sunken silhouettes, tint and atlas ownership through turns (36.678929ms)
+✔ both woodland silhouettes include all measured atlas bands, match UVs and have no reversed faces (8.810687ms)
+✔ repainted ridge atlas preserves pose, tint, patch and filtered margins (2.343341ms)
+✔ coastal timber is deterministic with buried roots, finite geometry and guarded texture coordinates (18.611995ms)
+✔ tree coverage uses the colour buffer sample path only on MSAA and keeps shadow gating independent (0.634526ms)
+✔ sample coverage affects the fragment mask without reducing framebuffer alpha (0.261704ms)
+✔ ship approach clears both fixed legs above the boarding deck (170.352012ms)
+✔ swing boarding and alighting reach the raised landing at all twelve chairs (117.281279ms)
+✔ the single ship seat batch stays registered to every moving passenger (197.058595ms)
+✔ swing landing LOD preserves each tread and brass lip through zoom hysteresis (221.105689ms)
+✔ guest head surfaces stay closed, finite and correctly wound in both detail levels (31.697042ms)
+✔ crowd view preserves shadow casters and passenger tint through camera reversals (1.859883ms)
+✔ walkers open a lane on either axis without changing routes, crossing the curb or sliding on pause (34.102757ms)
+✔ flying-chair shoes hold each tread through stance with connected knees (6.260654ms)
+✔ paired swing riders keep shoulder clearance and stay within leg reach across all batch sizes (708.66719ms)
+✔ an old flying-chair trip keeps its seat order until the next dispatch (1.266156ms)
+✔ Tide sliding restraints clear the boarding side, then lock before rotation at both detail levels (135.155193ms)
+✔ Tide reuses motionless seat matrices while a stationary rotor can still close its gate (92.649326ms)
+✔ rigid vertex compaction preserves paint, material, hard edges and indexed ranges (0.906134ms)
+✔ coastal prefix reuses stable slots, preserves offscreen shadows and follows turns (1.26188ms)
+✔ both canvas packs clear the shared chair shell in close and street batches (272.740622ms)
+✔ both shoulder straps span the chest and wrap over the shirt in each detailed mesh (3.807653ms)
+✔ Laurel saddle and irons follow the occupied hip and both boot soles (3016.506028ms)
+✔ Laurel carving keeps five finite paint variants and switches back from aerial silhouettes (209.701854ms)
+✔ Laurel lifts use the passenger clock at rest and stow before motion in all ten bays (274.492244ms)
+✔ Laurel boarding keeps the inside boot and lifted hand clear of the mount at every bay (1629.722602ms)
+✔ Laurel keeps two clear entry files regardless of the departure gate (491.260031ms)
+✔ Laurel cubic paths clear posts and avoid a sprint spike between keys (420.94231ms)
+✔ Laurel departure curves keep every load clear through all three openings (1395.158375ms)
+✔ sun cache restores dynamic depth each frame and invalidates on layout, light, LOD and quality changes (3.75027ms)
+✔ coaster shares body buffers within one train and releases both levels once (349.302226ms)
+✔ ship restraint stays centred on both hand targets and inside a paired seat (109.937254ms)
+✔ ship badge sits against an outward facing crown and leaves the far shell intact (114.964533ms)
+✔ both bag styles clear the ship upholstery in close and street views (719.331474ms)
+✔ wheel ceiling encloses the lens and conceals four post ends at both LODs (2329.78901ms)
+✔ wheel passengers follow the four treads and clear both handrails for every gate (37.70497ms)
+✔ wheel culling retains all shadow casters and restores every cabin after a camera turn (171.361847ms)
+✔ wheel shoe meshes stay grounded across all treads at both crowd distances (364.032991ms)
+✔ rotated wheel exits keep feet fixed in stance with connected knees and smooth hip travel (161.09782ms)
+✔ sun indices preserve colour order and cover every instance orientation (6.037485ms)
+✔ Aurora frame and both guide tracks clear the moving deck and chairs at both LODs (2709.716314ms)
+✔ Aurora night halos stay on the mast or crown (393.960035ms)
+✔ Aurora treads and stationary concourse meet the carriage across both LODs (466.984587ms)
+✔ Aurora shoes clear the five risers, deck and grip strips (1527.011701ms)
+✔ Aurora entry and discharge separate all six load sizes at all gates (393.543253ms)
+✔ stationary perspective selection preserves picking, sun indices and camera reversals (16.221753ms)
+✔ promenade bays meet the limestone arch on both sides and keep a clear opening at each LOD (56.134933ms)
+✔ approach follows the actual ground triangles after sculpt, load and flatten (199.630449ms)
+✔ the eight paving neighbours follow edits in all 256 layouts without creating diagonal paths (39.704035ms)
+✔ road layer reuses buffers through edits, releases replaced capacity and refreshes bounds (7.240891ms)
+✔ paving draft updates bordering tiles without changing the park or leaving a moved tile (0.739975ms)
+✔ stationary instance union respects opposing faces, matrix updates and LOD counts (1.36042ms)
+✔ only an opted-in distant management view increases power-saver pixel density (0.230778ms)
+ℹ tests 153
+ℹ suites 0
+ℹ pass 153
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 62105.266081
+
+> test:crowd
+> node --experimental-strip-types tools/facility-test.mjs && node --experimental-strip-types tools/crowd-test.mjs && node tools/voluntary.mjs --check
+
+using deprecated parameters for the initialization function; pass a single object instead
+✔ preserve existing v1 IDs and prevent ambiguous or incomplete registration (2.348259ms)
+✔ ride uses shared route, queue, payment, animation and recovery after save (14.984037ms)
+✔ shop uses shared route, queue, payment, animation and recovery after save (2.99371ms)
+✔ restaurant uses shared route, queue, payment, animation and recovery after save (2.40879ms)
+✔ rest uses shared route, queue, payment, animation and recovery after save (3.439553ms)
+✔ toilet uses shared route, queue, payment, animation and recovery after save (4.435153ms)
+✔ show uses shared route, queue, payment, animation and recovery after save (1.508833ms)
+✔ shop capacity one and cancellation before delivery (2.261157ms)
+✔ additional scenery reserves a shoulder, never sells a ticket (1.430495ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.750313
+using deprecated parameters for the initialization function; pass a single object instead
+✔ original zero-queue line disperses on both sides of the main road (833.683797ms)
+✔ park and plaza at 52, 100 and 155 admit visitors, cross, serve and stay on pavement (6507.520302ms)
+✔ sustained crowd pressure recovers and every guest can leave (11293.643811ms)
+✔ device comparison rejects incomplete, inconsistent or mixed-quality captures (48.446383ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 18720.592628
+using deprecated parameters for the initialization function; pass a single object instead
+{"seed":83,"tick":95,"n":3,"paid":51,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.095,"minimum":2.55,"samples":1806,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":99,"n":3,"paid":24,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.121,"minimum":5.32,"samples":1446,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":177,"n":1,"paid":10,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.132,"minimum":5.3,"samples":482,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":240,"n":1,"paid":17,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.1,"minimum":2.22,"samples":602,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":286,"n":8,"paid":64,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":302,"n":1,"paid":11,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.129,"minimum":5.32,"samples":482,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":303,"n":2,"paid":32,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.114,"minimum":2.32,"samples":1204,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":336,"n":7,"paid":119,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.099,"minimum":2.55,"samples":4214,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":373,"n":6,"paid":60,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.143,"minimum":5.3,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":471,"n":8,"paid":136,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.111,"minimum":2.22,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":473,"n":8,"paid":64,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":524,"n":7,"paid":112,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.12,"minimum":2.32,"samples":4214,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":533,"n":6,"paid":66,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.139,"minimum":5.32,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":569,"n":6,"paid":60,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.143,"minimum":5.3,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":577,"n":8,"paid":136,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.101,"minimum":2.55,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":660,"n":8,"paid":64,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":702,"n":7,"paid":119,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.109,"minimum":2.22,"samples":4214,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":745,"n":7,"paid":112,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.12,"minimum":2.32,"samples":4214,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":764,"n":3,"paid":33,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.135,"minimum":5.32,"samples":1446,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":765,"n":6,"paid":60,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.143,"minimum":5.3,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":818,"n":8,"paid":136,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.101,"minimum":2.55,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":847,"n":8,"paid":64,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":933,"n":5,"paid":85,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.104,"minimum":2.22,"samples":3010,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":961,"n":5,"paid":50,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.14,"minimum":5.3,"samples":2410,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":966,"n":1,"paid":16,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.112,"minimum":2.32,"samples":602,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":995,"n":8,"paid":88,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.147,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":1034,"n":4,"paid":32,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.125,"minimum":5.32,"samples":1928,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":1059,"n":8,"paid":136,"k":14,"offset":0,"intrusions":0,"overlaps":1,"peakStep":0.101,"minimum":2.55,"samples":4816,"close":{"initial":1,"boarding":0,"leaving":0}}
+{"seed":83,"tick":1157,"n":3,"paid":30,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.139,"minimum":5.3,"samples":1446,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":1164,"n":8,"paid":136,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.111,"minimum":2.22,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":83,"tick":1187,"n":4,"paid":64,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.118,"minimum":2.32,"samples":2408,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":105,"n":6,"paid":48,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.133,"minimum":5.32,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":124,"n":1,"paid":17,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.092,"minimum":2.55,"samples":602,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":185,"n":1,"paid":17,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.1,"minimum":2.22,"samples":602,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":198,"n":1,"paid":10,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.132,"minimum":5.3,"samples":482,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":257,"n":1,"paid":11,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.129,"minimum":5.32,"samples":482,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":259,"n":1,"paid":16,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.112,"minimum":2.32,"samples":602,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":292,"n":8,"paid":64,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":365,"n":7,"paid":119,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.099,"minimum":2.55,"samples":4214,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":394,"n":6,"paid":60,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.143,"minimum":5.3,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":416,"n":8,"paid":136,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.111,"minimum":2.22,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":479,"n":8,"paid":64,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":480,"n":8,"paid":128,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.122,"minimum":2.32,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":488,"n":8,"paid":88,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.147,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":590,"n":6,"paid":60,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.143,"minimum":5.3,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":606,"n":8,"paid":136,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.101,"minimum":2.55,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":647,"n":8,"paid":136,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.111,"minimum":2.22,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":666,"n":8,"paid":64,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":701,"n":5,"paid":80,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.116,"minimum":2.32,"samples":3010,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":719,"n":8,"paid":88,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.147,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":786,"n":6,"paid":60,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.143,"minimum":5.3,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":847,"n":7,"paid":119,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.099,"minimum":2.55,"samples":4214,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":853,"n":7,"paid":56,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.138,"minimum":5.32,"samples":3374,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":878,"n":8,"paid":136,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.111,"minimum":2.22,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":922,"n":3,"paid":48,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.116,"minimum":2.32,"samples":1806,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":950,"n":4,"paid":44,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.138,"minimum":5.32,"samples":1928,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":982,"n":4,"paid":40,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.142,"minimum":5.3,"samples":1928,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":1040,"n":8,"paid":64,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":1088,"n":5,"paid":85,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.096,"minimum":2.55,"samples":3010,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":1109,"n":7,"paid":119,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.109,"minimum":2.22,"samples":4214,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":1143,"n":5,"paid":80,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.116,"minimum":2.32,"samples":3010,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":1178,"n":4,"paid":40,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.142,"minimum":5.3,"samples":1928,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":913,"tick":1181,"n":4,"paid":44,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.138,"minimum":5.32,"samples":1928,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":86,"n":2,"paid":16,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.117,"minimum":5.32,"samples":964,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":90,"n":2,"paid":34,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.094,"minimum":2.55,"samples":1204,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":210,"n":2,"paid":34,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.101,"minimum":2.22,"samples":1204,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":217,"n":1,"paid":10,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.132,"minimum":5.3,"samples":482,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":265,"n":4,"paid":64,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.118,"minimum":2.32,"samples":2408,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":273,"n":8,"paid":64,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":281,"n":2,"paid":22,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.131,"minimum":5.32,"samples":964,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":331,"n":8,"paid":136,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.101,"minimum":2.55,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":413,"n":6,"paid":60,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.143,"minimum":5.3,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":441,"n":8,"paid":136,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.111,"minimum":2.22,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":460,"n":8,"paid":64,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":486,"n":7,"paid":112,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.12,"minimum":2.32,"samples":4214,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":512,"n":7,"paid":77,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3374,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":572,"n":8,"paid":136,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.101,"minimum":2.55,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":609,"n":6,"paid":60,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.143,"minimum":5.3,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":647,"n":8,"paid":64,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.144,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":672,"n":8,"paid":136,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.111,"minimum":2.22,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":707,"n":6,"paid":96,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.118,"minimum":2.32,"samples":3612,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":743,"n":5,"paid":55,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.136,"minimum":5.32,"samples":2410,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":805,"n":6,"paid":60,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.143,"minimum":5.3,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":813,"n":8,"paid":136,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.101,"minimum":2.55,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":834,"n":7,"paid":56,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.138,"minimum":5.32,"samples":3374,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":903,"n":7,"paid":119,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.115,"minimum":2.22,"samples":4214,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":928,"n":7,"paid":112,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.12,"minimum":2.32,"samples":4214,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":974,"n":8,"paid":88,"k":22,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.147,"minimum":5.32,"samples":3856,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":1001,"n":6,"paid":60,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.143,"minimum":5.3,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":1021,"n":5,"paid":40,"k":19,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.129,"minimum":5.32,"samples":2410,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":1054,"n":8,"paid":136,"k":14,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.101,"minimum":2.55,"samples":4816,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":1134,"n":6,"paid":102,"k":16,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.105,"minimum":2.22,"samples":3612,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":1149,"n":4,"paid":64,"k":17,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.118,"minimum":2.32,"samples":2408,"close":{"initial":0,"boarding":0,"leaving":0}}
+{"seed":3742,"tick":1197,"n":6,"paid":60,"k":21,"offset":0,"intrusions":0,"overlaps":0,"peakStep":0.143,"minimum":5.3,"samples":2892,"close":{"initial":0,"boarding":0,"leaving":0}}
+Voluntary departures 94 {"riders":531,"paid":6873,"samples":287022,"close":1,"affected":1,"exit":0}
+using deprecated parameters for the initialization function; pass a single object instead
+✔ drive effects cover all ride cycles, not station dwell or inactive services (2.666397ms)
+✔ flume and slide surge track the visible splash, not linear time (1.178295ms)
+✔ busy park chooses nearest eligible voice, releases IDs and never draws simulation RNG (8.254203ms)
+✔ 大型迴旋擺錘 · construction, operating cycle, recovery and exit (589.933725ms)
+✔ 360度翻轉機 · construction, operating cycle, recovery and exit (452.260209ms)
+✔ 雙臂旋轉機 · construction, operating cycle, recovery and exit (596.921662ms)
+✔ 高速迴旋盤 · construction, operating cycle, recovery and exit (311.13336ms)
+✔ 碰碰車 · construction, operating cycle, recovery and exit (204.9641ms)
+✔ 旋轉茶杯 · construction, operating cycle, recovery and exit (413.709247ms)
+✔ 觀光小火車 · construction, operating cycle, recovery and exit (503.31385ms)
+✔ 迷你飛機 · construction, operating cycle, recovery and exit (283.547951ms)
+✔ 旋轉熱氣球 · construction, operating cycle, recovery and exit (238.290543ms)
+✔ 激流泛舟 · construction, operating cycle, recovery and exit (312.672659ms)
+✔ 急流泛木 · construction, operating cycle, recovery and exit (552.409745ms)
+✔ 水上碰碰船 · construction, operating cycle, recovery and exit (263.423808ms)
+✔ 水上滑道 · construction, operating cycle, recovery and exit (436.024712ms)
+✔ 鬼屋 · construction, operating cycle, recovery and exit (264.95263ms)
+✔ 迷宮 · construction, operating cycle, recovery and exit (201.869599ms)
+✔ 室內故事乘騎 · construction, operating cycle, recovery and exit (129.294565ms)
+✔ 觀光纜車 · construction, operating cycle, recovery and exit (237.289315ms)
+✔ 漢堡店 · construction, operating cycle, recovery and exit (36.021382ms)
+✔ 烘焙甜點店 · construction, operating cycle, recovery and exit (31.702805ms)
+✔ 咖啡店 · construction, operating cycle, recovery and exit (26.831338ms)
+✔ 紀念品店 · construction, operating cycle, recovery and exit (35.983675ms)
+✔ 主題餐廳 · construction, operating cycle, recovery and exit (105.247451ms)
+✔ 急救站 · construction, operating cycle, recovery and exit (67.032877ms)
+✔ 露天表演舞台 · construction, operating cycle, recovery and exit (82.253138ms)
+{
+  peak: 155,
+  queue: 42,
+  sales: [
+    { k: 14, earned: 374, age: 84 },
+    { k: 19, earned: 272, age: 84 },
+    { k: 33, earned: 270, age: 105 },
+    { k: 31, earned: 315, age: 108 },
+    { k: 25, earned: 176, age: 81 },
+    { k: 37, earned: 304, age: 126 },
+    { k: 29, earned: 85, age: 36 },
+    { k: 36, earned: 0, age: 27 },
+    { k: 34, earned: 189, age: 70 },
+    { k: 9, earned: 0, age: 77 },
+    { k: 8, earned: 0, age: 75 }
+  ]
+}
+✔ mixed park · voluntary visits, real queues and revenue (2727.90522ms)
+✔ each installed destination is chosen from the approach without a forced queue or target (24.506737ms)
+✔ outer aisles clear the axle across the shared gate and both side exits (4477.397445ms)
+✔ disk bridge retracts outside the running track and opens at the two landings (255.840079ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14709.935067
+using deprecated parameters for the initialization function; pass a single object instead
+{"k":14,"samples":132,"gap":[0,0],"footProbes":792,"low":0.078,"high":0.078,"worst":0.014}
+{"k":15,"samples":66,"gap":[0,0],"footProbes":396,"low":0.078,"high":0.078,"worst":0.014}
+{"k":16,"samples":132,"gap":[0,0],"footProbes":792,"low":0.078,"high":0.078,"worst":0.014}
+{"k":17,"samples":110,"gap":[0,0],"footProbes":660,"low":0.078,"high":0.078,"worst":0.014}
+{"k":18,"samples":66,"gap":[0,0],"footProbes":396,"low":0.078,"high":0.078,"worst":0.014}
+{"k":19,"samples":110,"gap":[0,0],"footProbes":660,"low":0.078,"high":0.078,"worst":0.014}
+{"k":20,"samples":88,"gap":[0,0],"footProbes":528,"low":0.078,"high":0.078,"worst":0.014}
+{"k":21,"samples":66,"gap":[0,0],"footProbes":396,"low":0.078,"high":0.078,"worst":0.014}
+{"k":22,"samples":88,"gap":[0,0],"footProbes":528,"low":0.078,"high":0.078,"worst":0.014}
+{"k":23,"samples":66,"gap":[0,0],"footProbes":396,"low":0.078,"high":0.078,"worst":0.014}
+{"k":24,"samples":44,"gap":[0,0],"footProbes":264,"low":0.078,"high":0.078,"worst":0.014}
+{"k":25,"samples":55,"gap":[0,0],"footProbes":330,"low":0.078,"high":0.078,"worst":0.014}
+{"k":26,"samples":22,"gap":[0,0],"footProbes":132,"low":0.078,"high":0.078,"worst":0.014}
+{"k":27,"samples":44,"gap":[0,0],"footProbes":264,"low":0.078,"high":0.078,"worst":0.014}
+{"k":28,"samples":44,"gap":[0,0],"footProbes":264,"low":0.078,"high":0.078,"worst":0.014}
+{"k":29,"samples":44,"gap":[0,0],"footProbes":264,"low":0.078,"high":0.078,"worst":0.014}
+{"k":30,"samples":66,"gap":[0,0],"footProbes":396,"low":0.078,"high":0.078,"worst":0.014}
+using deprecated parameters for the initialization function; pass a single object instead
+{"k":14,"peak":6.92,"worst":["enter",5,281],"count":7200,"footMM":266,"handMM":125}
+{"k":15,"peak":4.64,"worst":["enter",2,272],"count":3600,"footMM":187,"handMM":114}
+{"k":16,"peak":6.92,"worst":["enter",0,281],"count":7200,"footMM":277,"handMM":128}
+{"k":17,"peak":6.92,"worst":["enter",0,281],"count":6000,"footMM":273,"handMM":131}
+{"k":18,"peak":4.72,"worst":["exit",1,272],"count":3600,"footMM":208,"handMM":128}
+{"k":19,"peak":6.71,"worst":["enter",0,281],"count":6000,"footMM":233,"handMM":138}
+{"k":20,"peak":4.23,"worst":["enter",7,272],"count":4800,"footMM":257,"handMM":123}
+{"k":21,"peak":4.87,"worst":["exit",0,245],"count":3600,"footMM":251,"handMM":135}
+{"k":22,"peak":6.71,"worst":["enter",2,281],"count":4800,"footMM":249,"handMM":137}
+{"k":23,"peak":4.45,"worst":["exit",2,272],"count":3600,"footMM":221,"handMM":101}
+{"k":24,"peak":3.44,"worst":["exit",0,272],"count":2400,"footMM":221,"handMM":105}
+{"k":25,"peak":4.53,"worst":["exit",1,272],"count":3000,"footMM":197,"handMM":123}
+{"k":26,"peak":2.78,"worst":["exit",0,272],"count":1200,"footMM":221,"handMM":98}
+{"k":27,"peak":2.89,"worst":["exit",0,272],"count":2400,"footMM":221,"handMM":101}
+{"k":28,"peak":2.93,"worst":["exit",0,272],"count":2400,"footMM":221,"handMM":101}
+{"k":29,"peak":2.89,"worst":["exit",0,272],"count":2400,"footMM":221,"handMM":101}
+{"k":30,"peak":2.66,"worst":["enter",5,87],"count":3600,"footMM":256,"handMM":120}
+using deprecated parameters for the initialization function; pass a single object instead
+{"k":14,"peak":9.402,"worst":{"offset":-4,"leaving":false,"j":11,"frame":286},"samples":21000}
+{"k":15,"peak":5.946,"worst":{"offset":-4,"leaving":false,"j":3,"frame":218},"samples":8160}
+{"k":16,"peak":9.402,"worst":{"offset":-4,"leaving":false,"j":11,"frame":286},"samples":21000}
+{"k":17,"peak":8.826,"worst":{"offset":-4,"leaving":false,"j":9,"frame":285},"samples":17400}
+{"k":18,"peak":5.952,"worst":{"offset":0,"leaving":true,"j":1,"frame":25},"samples":8160}
+{"k":19,"peak":17.298,"worst":{"offset":-4,"leaving":true,"j":8,"frame":31},"samples":13920}
+{"k":20,"peak":3.79,"worst":{"offset":-4,"leaving":false,"j":7,"frame":328},"samples":16560}
+{"k":21,"peak":10.444,"worst":{"offset":-4,"leaving":true,"j":0,"frame":194},"samples":8160}
+{"k":22,"peak":15.451,"worst":{"offset":-4,"leaving":true,"j":6,"frame":32},"samples":11040}
+{"k":23,"peak":4.519,"worst":{"offset":0,"leaving":true,"j":2,"frame":33},"samples":10200}
+{"k":24,"peak":3.988,"worst":{"offset":-4,"leaving":true,"j":0,"frame":29},"samples":6600}
+{"k":25,"peak":5.719,"worst":{"offset":0,"leaving":true,"j":1,"frame":25},"samples":6720}
+{"k":26,"peak":3.733,"worst":{"offset":-4,"leaving":true,"j":0,"frame":29},"samples":3000}
+{"k":27,"peak":3.909,"worst":{"offset":-4,"leaving":true,"j":1,"frame":31},"samples":6600}
+{"k":28,"peak":3.953,"worst":{"offset":-4,"leaving":true,"j":1,"frame":31},"samples":6600}
+{"k":29,"peak":3.909,"worst":{"offset":-4,"leaving":true,"j":1,"frame":31},"samples":6600}
+{"k":30,"peak":2.263,"worst":{"offset":-4,"leaving":false,"j":5,"frame":113},"samples":12240}
+using deprecated parameters for the initialization function; pass a single object instead
+{"k":14,"offset":0,"enter":0,"exit":0,"samples":528}
+{"k":14,"offset":4,"enter":0,"exit":0,"samples":526}
+{"k":14,"offset":-4,"enter":0,"exit":0,"samples":526}
+{"k":15,"offset":0,"enter":0,"exit":0,"samples":369}
+{"k":15,"offset":4,"enter":0,"exit":0,"samples":369}
+{"k":15,"offset":-4,"enter":0,"exit":0,"samples":369}
+{"k":16,"offset":0,"enter":0,"exit":0,"samples":493}
+{"k":16,"offset":4,"enter":0,"exit":0,"samples":495}
+{"k":16,"offset":-4,"enter":0,"exit":0,"samples":491}
+{"k":17,"offset":0,"enter":0,"exit":0,"samples":461}
+{"k":17,"offset":4,"enter":0,"exit":0,"samples":457}
+{"k":17,"offset":-4,"enter":0,"exit":0,"samples":458}
+{"k":18,"offset":0,"enter":0,"exit":0,"samples":372}
+{"k":18,"offset":4,"enter":0,"exit":0,"samples":373}
+{"k":18,"offset":-4,"enter":0,"exit":0,"samples":373}
+{"k":19,"offset":0,"enter":0,"exit":0,"samples":533}
+{"k":19,"offset":4,"enter":0,"exit":0,"samples":604}
+{"k":19,"offset":-4,"enter":0,"exit":0,"samples":603}
+{"k":20,"offset":0,"enter":0,"exit":0,"samples":1021,"closest":0.6747589814299277}
+{"k":21,"offset":0,"enter":0,"exit":0,"samples":371}
+{"k":21,"offset":4,"enter":0,"exit":0,"samples":416}
+{"k":21,"offset":-4,"enter":0,"exit":0,"samples":414}
+{"k":22,"offset":0,"enter":0,"exit":0,"samples":484}
+{"k":22,"offset":4,"enter":0,"exit":0,"samples":539}
+{"k":22,"offset":-4,"enter":0,"exit":0,"samples":541}
+{"k":23,"offset":0,"enter":0,"exit":0,"samples":544}
+{"k":23,"offset":4,"enter":0,"exit":0,"samples":546}
+{"k":23,"offset":-4,"enter":0,"exit":0,"samples":542}
+{"k":24,"offset":0,"enter":0,"exit":0,"samples":373}
+{"k":24,"offset":4,"enter":0,"exit":0,"samples":373}
+{"k":24,"offset":-4,"enter":0,"exit":0,"samples":371}
+{"k":25,"offset":0,"enter":0,"exit":0,"samples":317}
+{"k":25,"offset":4,"enter":0,"exit":0,"samples":317}
+{"k":25,"offset":-4,"enter":0,"exit":0,"samples":316}
+{"k":26,"offset":0,"enter":0,"exit":0,"samples":186}
+{"k":26,"offset":4,"enter":0,"exit":0,"samples":186}
+{"k":26,"offset":-4,"enter":0,"exit":0,"samples":186}
+{"k":27,"offset":0,"enter":0,"exit":0,"samples":345}
+{"k":27,"offset":4,"enter":0,"exit":0,"samples":345}
+{"k":27,"offset":-4,"enter":0,"exit":0,"samples":344}
+{"k":28,"offset":0,"enter":0,"exit":0,"samples":344}
+{"k":28,"offset":4,"enter":0,"exit":0,"samples":345}
+{"k":28,"offset":-4,"enter":0,"exit":0,"samples":344}
+{"k":29,"offset":0,"enter":0,"exit":0,"samples":345}
+{"k":29,"offset":4,"enter":0,"exit":0,"samples":345}
+{"k":29,"offset":-4,"enter":0,"exit":0,"samples":344}
+{"k":30,"offset":0,"enter":0,"exit":0,"samples":786,"closest":0.7308352731184555}
+using deprecated parameters for the initialization function; pass a single object instead
+Mini plane boarding {
+  prior: 0.06938913241201211,
+  after: 0.48441583994413057,
+  peak: 0.06104711283171418
+}
+using deprecated parameters for the initialization function; pass a single object instead
+{"k":14,"offset":0,"overlaps":0,"peakStep":0.105,"samples":7224}
+{"k":14,"offset":-4,"overlaps":0,"peakStep":0.109,"samples":7224}
+{"k":14,"offset":4,"overlaps":0,"peakStep":0.109,"samples":7224}
+{"k":15,"offset":0,"overlaps":0,"peakStep":0.078,"samples":2892}
+{"k":15,"offset":-4,"overlaps":0,"peakStep":0.084,"samples":2892}
+{"k":15,"offset":4,"overlaps":0,"peakStep":0.08,"samples":2892}
+{"k":16,"offset":0,"overlaps":0,"peakStep":0.117,"samples":7224}
+{"k":16,"offset":-4,"overlaps":0,"peakStep":0.13,"samples":7224}
+{"k":16,"offset":4,"overlaps":0,"peakStep":0.13,"samples":7224}
+{"k":17,"offset":0,"overlaps":0,"peakStep":0.123,"samples":6020}
+{"k":17,"offset":-4,"overlaps":0,"peakStep":0.129,"samples":6020}
+{"k":17,"offset":4,"overlaps":0,"peakStep":0.126,"samples":6020}
+{"k":18,"offset":0,"overlaps":0,"peakStep":0.093,"samples":2892}
+{"k":18,"offset":-4,"overlaps":0,"peakStep":0.093,"samples":2892}
+{"k":18,"offset":4,"overlaps":0,"peakStep":0.095,"samples":2892}
+{"k":19,"offset":0,"overlaps":0,"peakStep":0.155,"samples":4820}
+{"k":19,"offset":-4,"overlaps":0,"peakStep":0.155,"samples":4820}
+{"k":19,"offset":4,"overlaps":0,"peakStep":0.155,"samples":4820}
+{"k":20,"offset":0,"overlaps":0,"peakStep":0.073,"samples":5776}
+{"k":21,"offset":0,"overlaps":0,"peakStep":0.143,"samples":2892}
+{"k":21,"offset":-4,"overlaps":0,"peakStep":0.158,"samples":2892}
+{"k":21,"offset":4,"overlaps":0,"peakStep":0.159,"samples":2892}
+{"k":22,"offset":0,"overlaps":0,"peakStep":0.147,"samples":3856}
+{"k":22,"offset":-4,"overlaps":0,"peakStep":0.166,"samples":3856}
+{"k":22,"offset":4,"overlaps":0,"peakStep":0.166,"samples":3856}
+{"k":23,"offset":0,"overlaps":0,"peakStep":0.088,"samples":3612}
+{"k":23,"offset":-4,"overlaps":0,"peakStep":0.088,"samples":3612}
+{"k":23,"offset":4,"overlaps":0,"peakStep":0.095,"samples":3612}
+{"k":24,"offset":0,"overlaps":0,"peakStep":0.051,"samples":2408}
+{"k":24,"offset":-4,"overlaps":0,"peakStep":0.055,"samples":2408}
+{"k":24,"offset":4,"overlaps":0,"peakStep":0.06,"samples":2408}
+{"k":25,"offset":0,"overlaps":0,"peakStep":0.089,"samples":2410}
+{"k":25,"offset":-4,"overlaps":0,"peakStep":0.092,"samples":2410}
+{"k":25,"offset":4,"overlaps":0,"peakStep":0.097,"samples":2410}
+{"k":26,"offset":0,"overlaps":0,"peakStep":0.044,"samples":1204}
+{"k":26,"offset":-4,"overlaps":0,"peakStep":0.044,"samples":1204}
+{"k":26,"offset":4,"overlaps":0,"peakStep":0.044,"samples":1204}
+{"k":27,"offset":0,"overlaps":0,"peakStep":0.064,"samples":2408}
+{"k":27,"offset":-4,"overlaps":0,"peakStep":0.075,"samples":2408}
+{"k":27,"offset":4,"overlaps":0,"peakStep":0.077,"samples":2408}
+{"k":28,"offset":0,"overlaps":0,"peakStep":0.065,"samples":2408}
+{"k":28,"offset":-4,"overlaps":0,"peakStep":0.075,"samples":2408}
+{"k":28,"offset":4,"overlaps":0,"peakStep":0.078,"samples":2408}
+{"k":29,"offset":0,"overlaps":0,"peakStep":0.064,"samples":2408}
+{"k":29,"offset":-4,"overlaps":0,"peakStep":0.075,"samples":2408}
+{"k":29,"offset":4,"overlaps":0,"peakStep":0.077,"samples":2408}
+{"k":30,"offset":0,"overlaps":0,"peakStep":0.05,"samples":4332}

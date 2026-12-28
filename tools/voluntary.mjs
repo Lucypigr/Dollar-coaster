@@ -104,5 +104,6 @@ if (check) {
   assert.equal(totals.paid, 6873);
   assert.equal(totals.samples, 287022);
   assert.equal(totals.exit, 0);
-  assert(totals.close <= 121 && totals.affected <= 9);
+  assert(totals.close <= 1 && totals.affected <= 1);
+  assert(rows.every((r) => !r.close.boarding));
 }
