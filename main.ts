@@ -2451,11 +2451,12 @@ const trials = new Map([
   ["52", new URL("./docs/crowd-scenes/park52.json", import.meta.url)],
   ["100", new URL("./docs/crowd-scenes/park100.json", import.meta.url)],
   ["155", new URL("./docs/crowd-scenes/park155.json", import.meta.url)],
+  ["all24", new URL("./docs/crowd-scenes/all24.json", import.meta.url)],
   ["mixed", new URL("./docs/evidence/v060/mixed.json", import.meta.url)],
 ]);
 const requested = new URLSearchParams(location.search).get("trial");
 const trial = trials.has(requested) ? requested : null;
-const trialLabel = trial === "mixed" ? "混合園區" : trial + " 人園區";
+const trialLabel = trial === "all24" ? "全 24 種" : trial === "mixed" ? "混合園區" : trial + " 人園區";
 const slot = trial ? "dreamscape.trial." + trial : "dreamscape.v1";
 let measuringTrial = false;
 const bench = meter();
@@ -2523,7 +2524,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.22",
+    "夢境樂園 · 0.6.23",
     (trial ? "試玩 · " + trialLabel + " · 存檔與個人園區分開。<br>" : "") +
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
@@ -3475,7 +3476,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.22",
+        version: "0.6.23",
         trialEntry: trial,
         width: canvas.width,
         height: canvas.height,

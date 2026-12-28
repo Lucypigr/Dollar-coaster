@@ -43,7 +43,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
         p.goto(base + "?trial=mixed")
         p.get_by_text("試玩載入失敗").wait_for()
         intact()
-        for key in ["mixed", "52", "100", "155"]:
+        for key in ["mixed", "all24", "52", "100", "155"]:
             requests.clear()
             if key == "mixed":
                 tap("重試")
@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
             result.value.save_as(path)
             report = json.loads(path.read_text())
             assert report["trialEntry"] == key and report["durationMs"] >= 15000
-            assert report["buildings"] == (40 if key == "mixed" else 125)
+            assert report["buildings"] == {"mixed": 40, "all24": 184}.get(key,125)
             assert report["fps"] > 0 and report["p95Ms"] > 0 and report["speed"] == 1
             assert report["simMeanMs"] >= 0 and report["submitMeanMs"] > 0
             print(key, report["version"], report["fps"], report["p95Ms"], report["minGuests"], report["maxGuests"])
@@ -68,6 +68,20 @@ with tempfile.TemporaryDirectory() as root, sync_playwright() as pw:
             p.locator("#menu").tap()
             tap("存檔")
             p.wait_for_function("k=>!!localStorage['dreamscape.trial.'+k]", arg=key)
+            if key=="all24":
+                saved=p.evaluate("JSON.parse(localStorage['dreamscape.trial.all24'])")
+                def inventory(park):
+                    return sorted((b["id"], b["k"], b["earned"], b["livery"]) for b in park["items"] if b["k"]>=14)
+                assert sorted(b[1] for b in inventory(saved))==list(range(14,38))
+                tap("讀檔")
+                p.locator("aside").wait_for(state="hidden")
+                p.locator("#menu").tap()
+                tap("存檔")
+                p.wait_for_function("!!localStorage['dreamscape.trial.all24.bak']")
+                loaded=p.evaluate("JSON.parse(localStorage['dreamscape.trial.all24'])")
+                for before,after in zip(inventory(saved),inventory(loaded),strict=True):
+                    assert before[:2]==after[:2] and before[2]<=after[2] and before[3]==after[3]
+                print("24 IDs, income and liveries checked after live reload")
             intact()
         print("Trial metrics, retry and save isolation passed", errors)
     finally:

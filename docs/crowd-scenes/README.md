@@ -9,3 +9,5 @@
 |155|[容量、封路與閉園](park155.json)|[尖峰交會](square155.json)|
 
 來源為 0.5.6 工程 200ecf6 的示範園及廣場變體，種子 1。正常遊戲仍會入園及離園。自動回歸續跑使用種子 71，手動試玩不要求逐人重現。詳見 [人群架構](../CROWD_ARCHITECTURE.md)。
+
+[全 24 種試玩](https://lucypigr.github.io/Dollar-coaster/?trial=all24)使用 [all24.json](all24.json)。入口從遊戲第 163 秒開始，包含 155 名遊客和三名維修員。直接用連結開啟可與個人存檔隔離。匯入一般遊戲時請先備份。

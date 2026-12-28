@@ -1,0 +1,32 @@
+{
+  "version": "0.6.23",
+  "trialEntry": "52",
+  "width": 844,
+  "height": 390,
+  "quality": "省電",
+  "mode": "管理",
+  "speed": 1,
+  "phase": 0,
+  "buildings": 125,
+  "frames": 6,
+  "durationMs": 15382.7,
+  "fps": 0.39,
+  "p95Ms": 4966.5,
+  "worstMs": 4966.5,
+  "minGuests": 52,
+  "maxGuests": 53,
+  "firstFrameMs": 25110,
+  "calls": 96,
+  "triangles": 221310,
+  "jsHeapBytes": 62142133,
+  "simMeanMs": 3.03,
+  "submitMeanMs": 17,
+  "intervalsMs": [
+    16.6,
+    4966.5,
+    2849.9,
+    1933.2,
+    2816.6,
+    2799.9
+  ]
+}

@@ -1,0 +1,10 @@
+[STREAM]
+codec_name=h264
+width=844
+height=390
+pix_fmt=yuv420p
+duration=20.000000
+nb_frames=100
+[SIDE_DATA]
+[/SIDE_DATA]
+[/STREAM]

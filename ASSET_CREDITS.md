@@ -289,3 +289,7 @@ storefront.ts、festival.ts 的五款小店屋頂與陳列、露台救生圈及�
 ### 0.6.22 手機試玩
 
 試玩場景取自專案原有 docs/crowd-scenes/park52.json、park100.json、park155.json 及 docs/evidence/v060/mixed.json，依原專案條款隨 Web 版發行。無新增外部模型、貼圖、音樂、授權或費用。
+
+### 0.6.23 同園試玩
+
+docs/crowd-scenes/all24.json 是本專案 tools/all-park.mjs 以種子 83 產生的沙盒存檔，僅含遊戲資料。沿用既有模型、共用材質、烘焙、動畫與音效，依原條款散布。無新增第三方素材或費用。
