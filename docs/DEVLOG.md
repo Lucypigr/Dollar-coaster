@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.5 腳踏板與車體淨空
+
+從 art/stable 2885cbd 接續。家庭分類建造碰碰車並接路後可搭乘。festival.ts 修正車頭、機身、甲板、泛舟護舷及共用腳踏板。17 款遊具 113 張座椅共 7458 筆鞋底射線通過。Node 24 建置成功，197 項測試通過，觸控模擬建造至拆除、自由軌道、120 人舊檔通過。未改票價、存檔、相機或降低畫質，新增費用 NT$0。下一步核對上下車途中肢體與支架淨空，硬體 GPU 及 iPhone 實機待驗。見[比較及重播](evidence/v065/README.md)。
+
+[遊戲](https://lucypigr.github.io/Dollar-coaster/) · [工程 b7d2d82](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52238421001) · [Pages 0d8d355](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52238750760) · [驗證 995214e](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52238881267)
+
+正式站 39 個檔案與發布提交相符，Chrome 159 顯示 0.6.5，觸控與 11 支影片起播通過，頁面無例外。155 人同機短測 SwiftShader 2.40 → 2.36 FPS，P95 471.2 → 472.5 ms，繪製次數維持 110。無法推論 iPhone 效能。
+
 ## 2026-12-28 · 0.6.4 水聲與遊客亂數隔離
 
 從 art/stable 35b9b4e 接續。開啟喇叭，於「＋ 建造 → 水上 → 急流泛木」接路後搭乘。motors.ts 隔離音效亂數，泛木與滑道共用 ride-motion.ts 的水花時機。無新增費用或存檔欄位。
