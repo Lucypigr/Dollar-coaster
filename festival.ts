@@ -1,3 +1,4 @@
+import { dawn } from "./dawn.ts";
 import { chute, tandem, crossfall, launchDock } from "./flume.ts";
 import { Arena, Lanterns, midway } from "./midway.ts";
 import { theatre } from "./theatre.ts";
@@ -376,10 +377,14 @@ export function festival(b: Building, g: T.Group, kit) {
       });
     }
   }
-  if ([19, 21, 22].includes(k)) {
+  if (k === 22) {
+    crown(g, 0.49, 7.94, 36);
+    motions.push(dawn(g, kit, chair, paint));
+  }
+  if (k === 19 || k === 21) {
     const tea = k === 19,
       plane = k === 21,
-      num = plane ? 6 : tea ? 5 : 4,
+      num = plane ? 6 : 5,
       hub = group(g);
     crown(g, 0.49, 7.94, 36);
     drum(g, navy, 0, 3.1, 0, 0.88, 5.21, 0.45);
@@ -410,51 +415,31 @@ export function festival(b: Building, g: T.Group, kit) {
         motions.push((a) => (prop.rotation.z = 55 * a));
       } else {
         for (const d of [-1, 1]) chair(o, 0.51 * d);
-        if (tea) {
-          lathe(o, c, 0, -0.68, 0, [
-            [0.83, 0],
-            [1.08, 0.21],
-            [1.37, 0.86],
-            [1.39, 1],
-            [1.31, 1],
-            [1.06, 0.19],
-          ]);
-          hoop(o, gold, 0.32, 1.35, 0.06);
-          hoop(o, ivory, 0.12, 1.29, 0.065);
-          const handle = hoop(o, gold, -0.15, 0.42, 0.081);
-          handle.rotation.x = 0;
-          handle.position.x = 1.46;
-          motions.push((a) => (o.rotation.y = a * (i % 2 ? -3 : 3)));
-        } else {
-          drum(o, 0xb56733, 0, -0.22, 0, 1.23, 0.92, 1.36, 12);
-          for (const h of [-0.56, -0.22, 0.2])
-            hoop(o, gold, h, 1.32 + h * 0.12, 0.05);
-          for (const d of [-1, 1])
-            for (const z of [-0.78, 0.78])
-              bar(o, navy, [d * 0.97, 0, z], [d * 0.52, 2.53, z * 0.58], 0.039);
-          for (let j = 0; j < 12; j++)
-            ball(
-              o,
-              j % 2 ? ivory : c,
-              0.97 * sin((j * pi) / 6),
-              4,
-              0.97 * cos((j * pi) / 6),
-              0.71,
-              1.91,
-              0.71,
-            );
-          drum(o, gold, 0, 2.31, 0, 0.58, 0.44, 0.9);
-        }
+
+        lathe(o, c, 0, -0.68, 0, [
+          [0.83, 0],
+          [1.08, 0.21],
+          [1.37, 0.86],
+          [1.39, 1],
+          [1.31, 1],
+          [1.06, 0.19],
+        ]);
+        hoop(o, gold, 0.32, 1.35, 0.06);
+        hoop(o, ivory, 0.12, 1.29, 0.065);
+        const handle = hoop(o, gold, -0.15, 0.42, 0.081);
+        handle.rotation.x = 0;
+        handle.position.x = 1.46;
+        motions.push((a) => (o.rotation.y = a * (i % 2 ? -3 : 3)));
       }
       batch(o, true);
       batch(link, true);
       if (!tea)
         motions.push((a, u, e) => {
-          const dy = e * (plane ? 2.1 : 3.54) * (1 + 0.43 * sin(3 * a + i));
+          const dy = e * 2.1 * (1 + 0.43 * sin(3 * a + i));
           link.rotation.x = -Math.atan2(dy, 5.3);
           link.scale.z = Math.hypot(dy, 5.3) / 5.3;
           o.position.y = 1.4 + dy;
-          o.rotation.z = plane ? 0.16 * e * cos(3 * a + i) : 0;
+          o.rotation.z = 0.16 * e * cos(3 * a + i);
         });
     }
     motions.push((a) => (hub.rotation.y = a * (tea ? 3 : 2)));

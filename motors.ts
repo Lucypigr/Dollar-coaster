@@ -35,6 +35,16 @@ export function motorProfile(k: number, t: number) {
     };
   const swing = k === 14 ? Math.abs(Math.cos(10 * Math.PI * t)) : 1;
   const intensity = speed * swing;
+  if (k === 22) {
+    const lift = Math.max(0, Math.sin(2 * Math.PI * t));
+    return {
+      type: "wind",
+      pitch: 480 + 610 * lift + 200 * speed,
+      level: 0.034 + 0.044 * speed + 0.065 * lift,
+      duration: 0.56,
+      gap: 0.38 - 0.15 * speed,
+    };
+  }
   const prop = k === 21;
   if (k === 27 || k === 29) {
     const { light, rise } = theatreCue(k === 27, t);

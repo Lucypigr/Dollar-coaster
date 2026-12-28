@@ -5,6 +5,10 @@ import sys, subprocess, tempfile, json, os, re
 src,out=map(Path,sys.argv[1:3])
 out.mkdir(exist_ok=True,parents=True)
 probe="""
+window.flightSeats=()=>{
+ const view=views.get(window.filmRide.id);
+ return view.seats.map(o=>{o.updateWorldMatrix(true,false);return o.matrixWorld.toArray()});
+};
 window.transitSnapshot=k=>{
  const b=park.items.find(o=>o.k===k);
  window.filmRide=b;
@@ -28,6 +32,7 @@ window.setupQueue=raw=>{
    };
 window.setup=([raw,detail,liveRide])=>{
  mode="管理";park=validate(JSON.parse(raw));speed=1;acc=0;focus.set(0,4,0);pitch=.53;yaw=-.44;dist=35;
+ if(!detail&&park.items.at(-1).k===22){focus.y=6.8;dist=30}
  if(detail){focus.set(0,1.4,3);dist=19;pitch=.87;yaw=-.28}
  if(detail&&park.items.at(-1).k===26){focus.set(0,1.52,11.6);dist=8.4;pitch=.63;yaw=-1.93}
  update();hud();
@@ -148,9 +153,10 @@ with sync_playwright() as pw:
   else:total,cycle,n=p.evaluate('setup',[(src if live else src/f'queue{k}.json').read_text(),detail,k if live else 0])
   dwell=(total-cycle)/2
   if os.getenv("TRANSIT_SAVE"):
-   assert k in (20,30)
+   assert k in (20,22,30)
    ticks=int(total*2.5)
    p.evaluate("i=>sample(i,0,false,true)",ticks)
+   if k==22:anchors=p.evaluate("flightSeats()")
    before=p.evaluate("transitSnapshot",k)
    assert before[0]>0 and len(before[3])==n and all(r[4]=="ride" for r in before[3])
    p.locator("#menu").tap()
@@ -162,11 +168,18 @@ with sync_playwright() as pw:
    p.get_by_text("讀檔",exact=True).tap()
    assert p.evaluate("transitSnapshot",k)==before
    assert not p.get_by_text("讀檔",exact=True).is_visible()
+   if k==22:
+    p.evaluate("sample(0,0,false,true)")
+    restored=p.evaluate("flightSeats()")
+    assert len(restored)==len(anchors)==8
+    error=max(abs(a-b) for row,other in zip(anchors,restored) for a,b in zip(row,other))
+    print("maximum anchor error",error,flush=True)
+    assert error<1e-6
    p.evaluate("Math.random=()=>.99")
    p.evaluate("i=>sample(i,0,false,true)",round(total*5)-ticks+1)
    after=p.evaluate("transitSnapshot",k)
    assert after[0]==0 and after[1]==before[1] and len(after[3])==n
-   assert all(r[1] is None and r[3]==1 and r[6]<-18 for r in after[3]),after
+   assert all(r[1] is None and r[3]==1 and (abs(r[6]-12)<2 if k==22 else r[6]<-18) for r in after[3]),after
    if k==30:assert after[2] and not before[2]
    assert not errors,errors
    print("restored",k,before,after,flush=True)

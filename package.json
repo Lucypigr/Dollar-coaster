@@ -11,7 +11,7 @@
   "scripts": {
     "build": "tsc --noEmit && vite build --base=./",
     "dev": "vite",
-    "test": "node --experimental-strip-types tools/test.mjs && npm run test:crowd && node --experimental-strip-types tools/festival-test.mjs && node tools/seat-contact.mjs && node tools/station-turn.mjs && node tools/turn-variants.mjs && node tools/festival-gate.mjs && node tools/boarding-replay.mjs && node tools/queue-handoff.mjs && node tools/full-load.mjs && node tools/ride-clearance.mjs && node tools/ride-view.mjs && node tools/flume.mjs && node tools/restraint.mjs && node tools/service-floor.mjs && node tools/theatre.mjs && node tools/midway.mjs && node tools/transit.mjs",
+    "test": "node --experimental-strip-types tools/test.mjs && npm run test:crowd && node --experimental-strip-types tools/festival-test.mjs && node tools/seat-contact.mjs && node tools/station-turn.mjs && node tools/turn-variants.mjs && node tools/festival-gate.mjs && node tools/boarding-replay.mjs && node tools/queue-handoff.mjs && node tools/full-load.mjs && node tools/ride-clearance.mjs && node tools/ride-view.mjs && node tools/dawn.mjs && node tools/flume.mjs && node tools/restraint.mjs && node tools/service-floor.mjs && node tools/theatre.mjs && node tools/midway.mjs && node tools/transit.mjs",
     "test:crowd": "node --experimental-strip-types tools/facility-test.mjs && node --experimental-strip-types tools/crowd-test.mjs && node tools/voluntary.mjs --check && node tools/speech-test.mjs && node tools/gate-traffic.mjs"
   }
 }
