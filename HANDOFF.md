@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.15 乘坐互動
+
+從 art/stable c199ab1 接續。選「＋ 建造 → 家庭／水上／沉浸」，在碰碰車和船的第一人稱用內線、外線及衝刺，或在迷宮導覽車沿途點亮四盞花燈。midway.ts 依原有運轉時相模擬局部碰撞和挑戰。沒有操作仍可自動完成。分數不跨局保存，不另行收費，原遊客、票款、存檔和烘焙沿用。新增支出 NT$0。
+
+[實拍與測試](docs/evidence/v0615/README.md)記錄切線、點燈、暫停、壓力測試、船尾水花穿入修正與重播方法。方向為輔助控制，迷宮仍為導覽車。手動自由駕駛及選路未實作。全身交錯、交通設施兩端、最終美術和 iPhone 真機仍需確認。下一步核對交通設施運送遊客與站點，不重作全園。
+
+工程 [e471fd9](https://github.com/Lucypigr/Dollar-coaster/commit/e471fd99fb5cd8c91d650c7fdb7d9a814a5cd43c)，[工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52267398281)、[Pages 部署 9919159](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52267896679)、[正式站驗證 15eb33f](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52268016346) 通過。[正式站](https://lucypigr.github.io/Dollar-coaster/) HTTP 200，Chrome 159 顯示 0.6.15，52 檔雜湊相符，觸控流程與 24 支 MP4 起播成功，頁面錯誤為零。CI 提醒部分官方動作已改由 Node 24 執行。
+
 ## 2026-12-28 · 0.6.14 午夜鐘樓與月兔追月
 
 從 art/stable 240acd4 接續。「＋ 建造 → 沉浸」選鬼屋或室內故事乘騎，接路後點搭乘。theatre.ts 依既有乘坐時鐘驅動兩組原創場景、門幕和光源，motors.ts 同步風聲與幽靈音效。保留四席、路線、票價、遊客、存檔及全園烘焙。新增支出 NT$0。
