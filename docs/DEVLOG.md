@@ -1,3 +1,13 @@
+## 2026-12-28 · 0.6.6 月台轉身
+
+從 art/stable b7d2d82 接續。「＋ 建造 → 刺激 → 高速迴旋盤」接路後觀察登車。aisle.ts、transfer.ts 平滑路口轉向並分離坐下旋轉。17 款 113 座上下車各取 300 等分，最大轉角由 176.67° 降到 6.92°。另以模擬時鐘比對 180455 筆上下車位置，路線未改。見[重播與限制](evidence/v066/README.md)。
+
+建置與 197 項測試通過，94 班共 531 人收入 6873，仍有 9 班近距離樣本。觸控模擬六款、155 人混合園區、自由軌道、120 人合成舊檔及誤匯入保護通過。未改座位、存檔或畫質，無新增素材與費用。後續核對肢體和護欄表面、真機效能及最終美術。
+
+[遊戲](https://lucypigr.github.io/Dollar-coaster/) · [工程 426c2aa](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52240242324) · [Pages 3da26de](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52240616340) · [驗證 52a7f07](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52240726621)
+
+正式站 40 個檔案一致，Chrome 159 顯示 0.6.6。觸控及 12 支 MP4 起播通過，無頁面例外。高速迴旋盤登車慢動作 844×390，6.25 秒，無聲。
+
 ## 2026-12-28 · 0.6.5 腳踏板與車體淨空
 
 從 art/stable 2885cbd 接續。家庭分類建造碰碰車並接路後可搭乘。festival.ts 修正車頭、機身、甲板、泛舟護舷及共用腳踏板。17 款遊具 113 張座椅共 7458 筆鞋底射線通過。Node 24 建置成功，197 項測試通過，觸控模擬建造至拆除、自由軌道、120 人舊檔通過。未改票價、存檔、相機或降低畫質，新增費用 NT$0。下一步核對上下車途中肢體與支架淨空，硬體 GPU 及 iPhone 實機待驗。見[比較及重播](evidence/v065/README.md)。

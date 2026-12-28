@@ -1,0 +1,18 @@
+{"k":14,"peak":9.402,"worst":{"offset":-4,"leaving":false,"j":11,"frame":286},"samples":21000}
+{"k":15,"peak":5.993,"worst":{"offset":-4,"leaving":false,"j":2,"frame":218},"samples":8160}
+{"k":16,"peak":9.402,"worst":{"offset":-4,"leaving":false,"j":11,"frame":286},"samples":21000}
+{"k":17,"peak":8.826,"worst":{"offset":-4,"leaving":false,"j":9,"frame":285},"samples":17400}
+{"k":18,"peak":5.595,"worst":{"offset":0,"leaving":true,"j":1,"frame":25},"samples":8160}
+{"k":19,"peak":17.298,"worst":{"offset":-4,"leaving":true,"j":8,"frame":31},"samples":13920}
+{"k":20,"peak":3.593,"worst":{"offset":4,"leaving":true,"j":1,"frame":37},"samples":16560}
+{"k":21,"peak":10.444,"worst":{"offset":-4,"leaving":true,"j":0,"frame":194},"samples":8160}
+{"k":22,"peak":15.451,"worst":{"offset":-4,"leaving":true,"j":6,"frame":32},"samples":11040}
+{"k":23,"peak":4.657,"worst":{"offset":-4,"leaving":true,"j":1,"frame":31},"samples":10200}
+{"k":24,"peak":3.691,"worst":{"offset":-4,"leaving":true,"j":0,"frame":29},"samples":6600}
+{"k":25,"peak":5.875,"worst":{"offset":-4,"leaving":true,"j":1,"frame":25},"samples":6720}
+{"k":26,"peak":3.452,"worst":{"offset":-4,"leaving":true,"j":0,"frame":29},"samples":3000}
+{"k":27,"peak":3.588,"worst":{"offset":-4,"leaving":true,"j":1,"frame":31},"samples":6600}
+{"k":28,"peak":3.634,"worst":{"offset":-4,"leaving":true,"j":1,"frame":31},"samples":6600}
+{"k":29,"peak":3.588,"worst":{"offset":-4,"leaving":true,"j":1,"frame":31},"samples":6600}
+{"k":30,"peak":2.471,"worst":{"offset":-4,"leaving":false,"j":3,"frame":110},"samples":12240}
+Unchanged transition positions 180455
