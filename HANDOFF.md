@@ -1,3 +1,9 @@
+## 2026-12-28 · 0.6.22 手機試玩與量測
+
+從 art/stable 76c59c3 接續。開啟[混合園區](https://lucypigr.github.io/Dollar-coaster/?trial=mixed)，保持橫向與前景，等待自動量測。main.ts 載入指定存檔，metrics.ts 分列幀時間與 CPU 計時，試玩存檔、備份及藍圖與個人進度隔離。一般入口、設施、資產、遊客邏輯及個人存檔格式不變。新增支出 NT$0。
+
+[四個入口、逐項驗收與重播](docs/evidence/v0622/README.md)。跨群預測會使最差距離縮短，未採用。tools/gate-traffic.mjs 新增最近距離回歸。保留擁擠路口短暫交錯限制。待 iPhone Safari、硬體 GPU 及玩家最終觀感驗收。避免反覆微調軟體渲染或行人距離。
+
 ## 2026-12-28 · 0.6.21 滑筏跨步
 
 從 art/stable 1818026 接續。＋ 建造 → 水上 → 水上滑道，接路後可從月台側面觀察上下筏。flume.ts、raft-walk.ts、transfer.ts 與 stair.ts 接入雙踏板和交替落腳。保留原有兩席、票價、時間、路線、壓桿、需求及存檔。新增支出 NT$0。

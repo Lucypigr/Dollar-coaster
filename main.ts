@@ -1689,7 +1689,7 @@ function studio(b: Building) {
     if (!e.closed) toolbar();
     templates();
   }
-  const key = "dreamscape.flight.1";
+  const key = trial ? slot + ".flight" : "dreamscape.flight.1";
   try {
     const list = JSON.parse(localStorage.getItem(key) || "[]");
     if (!Array.isArray(list)) throw Error();
@@ -2446,13 +2446,24 @@ function load(str) {
     say("無法載入，請檢查存檔版本與內容");
   }
 }
-const slot = "dreamscape.v1";
+// Only fetch a bundled, allowlisted save on explicit trial links.
+const trials = new Map([
+  ["52", new URL("./docs/crowd-scenes/park52.json", import.meta.url)],
+  ["100", new URL("./docs/crowd-scenes/park100.json", import.meta.url)],
+  ["155", new URL("./docs/crowd-scenes/park155.json", import.meta.url)],
+  ["mixed", new URL("./docs/evidence/v060/mixed.json", import.meta.url)],
+]);
+const requested = new URLSearchParams(location.search).get("trial");
+const trial = trials.has(requested) ? requested : null;
+const trialLabel = trial === "mixed" ? "混合園區" : trial + " 人園區";
+const slot = trial ? "dreamscape.trial." + trial : "dreamscape.v1";
+let measuringTrial = false;
 const bench = meter();
 let firstFrameMs = 0;
 function performancePanel() {
   const r = bench.result;
   show(
-    "本機效能",
+    trial ? "試玩量測 · " + trialLabel : "本機效能",
     r
       ? "平均 " +
           r.fps +
@@ -2473,7 +2484,8 @@ function performancePanel() {
           " · " +
           r.speed +
           "×<br>" +
-          (r.minGuests < 100 ? "未全程達到百人。" : "全程至少百人。")
+          "模擬 " + r.simMeanMs + " · 提交 " + r.submitMeanMs + " ms／幀" +
+          (trial ? "" : r.minGuests < 100 ? "<br>未全程達到百人。" : "<br>全程至少百人。")
       : "量測 15 秒。百人測試請先開啟示範園，等遊客達到 100 人後以正常速度開始。過程中請維持同一畫質與視窗大小。",
   );
   if (r)
@@ -2490,6 +2502,7 @@ function performancePanel() {
     );
   row(
     button(bench.active ? "停止量測" : "開始量測", () => {
+      measuringTrial = false;
       if (bench.active) bench.cancel();
       else {
         if (!speed) return say("請先解除暫停");
@@ -2503,13 +2516,15 @@ function performancePanel() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && bench.active) {
     bench.cancel();
+    measuringTrial = false;
     say("已離開前景，量測取消");
   }
 });
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.21",
+    "夢境樂園 · 0.6.22",
+    (trial ? "試玩 · " + trialLabel + " · 存檔與個人園區分開。<br>" : "") +
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -3126,6 +3141,7 @@ const boardingPlans = new WeakMap<Building, {
   apply: ReturnType<typeof boardingSpace>;
 }>();
 function frame(now) {
+  const started = bench.active ? performance.now() : 0;
   let dt = Math.min(0.18, (now - last) / 1000);
   last = now;
   acc += dt * speed;
@@ -3135,6 +3151,7 @@ function frame(now) {
     acc -= 0.2;
   }
 
+  const simulated = bench.active ? performance.now() : 0;
   effects.begin();
   for (let b of park.items) {
     let v = views.get(b.id);
@@ -3458,7 +3475,8 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.21",
+        version: "0.6.22",
+        trialEntry: trial,
         width: canvas.width,
         height: canvas.height,
         quality: low
@@ -3479,8 +3497,14 @@ function frame(now) {
           (performance as Performance & { memory?: { usedJSHeapSize: number } })
             .memory?.usedJSHeapSize ?? null,
       }),
+      [simulated - started, performance.now() - simulated],
     );
-    if (status) say(status);
+    if (status) {
+      say(status);
+      if (measuringTrial && bench.result && panel.hidden && !draft && mode === "管理")
+        performancePanel();
+      measuringTrial = false;
+    }
   }
   requestAnimationFrame(frame);
 }
@@ -3515,9 +3539,40 @@ $("#audio").onclick = async () => {
   if (!sound) motors?.mute(true);
   $("#audio").classList.toggle("active", sound);
 };
-resize();
-light();
-rebuild();
-reset();
-hud();
-requestAnimationFrame(frame);
+
+async function startPark() {
+  if (trial) {
+    document.body.inert = true;
+    $("#hint").textContent = "載入試玩園區…";
+    try {
+      const response = await fetch(trials.get(trial), { signal: AbortSignal.timeout(15000) });
+      if (!response.ok) throw Error();
+      park = validate(await response.json());
+      landscape();
+    } catch {
+      $("#hint").textContent = "試玩園區無法載入";
+      show("試玩載入失敗", "個人存檔未變更。請檢查網路後重試。");
+      row(button("重試", () => location.reload()),
+          button("回正式遊戲", () => location.replace(location.pathname)));
+      return;
+    } finally {
+      document.body.inert = false;
+    }
+  }
+  resize();
+  light();
+  rebuild();
+  reset();
+  hud();
+  requestAnimationFrame(frame);
+  if (trial) {
+    say("試玩 · " + trialLabel + " · 3 秒後開始量測");
+    setTimeout(() => {
+      if (document.hidden || !speed || !panel.hidden || mode !== "管理" || draft || bench.active)
+        return;
+      measuringTrial = true;
+      bench.begin();
+    }, 3000);
+  }
+}
+startPark();

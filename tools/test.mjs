@@ -3544,3 +3544,20 @@ import "./pieces-test.mjs";
 import "./construction-test.mjs";
 import "./physics-test.mjs";
 import "./park55-test.mjs";
+
+test("CPU means exclude warmup, reset on restart and stay separate from RAF intervals", () => {
+  const m = meter();
+  const tick = (t, costs) => m.sample(t, 52, {}, () => ({}), costs);
+  m.begin();
+  tick(0, [100, 100]);
+  tick(5000, [0, 8]);
+  tick(15000, [4, 1]);
+  assert.equal(m.result.simMeanMs, 2);
+  assert.equal(m.result.submitMeanMs, 4.5);
+  assert.equal(m.result.p95Ms, 10000);
+  m.begin();
+  tick(0);
+  tick(15000);
+  assert.equal(m.result.simMeanMs, null);
+  assert.equal(m.result.submitMeanMs, null);
+});

@@ -15,6 +15,7 @@ const net = roads(data("v0611/queue.json")),
 const identities = new Map();
 const sim = gateSpace();
 let prior = new Map(),
+  closest = Infinity,
   peak = 0,
   before = 0,
   after = 0,
@@ -42,7 +43,9 @@ for (const [f, [group, walk]] of frames.entries()) {
     if (last) peak = Math.max(peak, Math.hypot(last.u - u, last.v - v));
     for (const [a, b, c] of group) {
       before += Number(Math.hypot(x - a, 0.11 - b, z - c) < 0.46);
-      after += Number(Math.hypot(u - a, 0.11 - b, v - c) < 0.46);
+      const distance = Math.hypot(u - a, 0.11 - b, v - c);
+      closest = Math.min(closest, distance);
+      after += Number(distance < 0.46);
     }
     for (const q of current.values()) {
       const old = near(x - q.x, z - q.z),
@@ -56,7 +59,7 @@ for (const [f, [group, walk]] of frames.entries()) {
   prior = current;
 }
 assert.equal(JSON.stringify(frames), snapshot);
-console.log("Road and riders", { before, after, street, updated, added, peak });
+console.log("Road and riders", { before, after, street, updated, added, closest, peak });
 assert(
   before > 0 &&
     after < before &&
@@ -64,5 +67,6 @@ assert(
     updated <= street &&
     updated <= 14 &&
     added === 0 &&
+    closest >= 0.13 &&
     peak < 0.18,
 );

@@ -28,10 +28,12 @@ export function meter() {
     settings = "",
     intervals: number[] = [];
   let result = null;
+  let sim = 0, submit = 0, samples = 0;
   return {
     begin() {
       state = "ready";
       intervals = [];
+      sim = submit = samples = 0;
       min = Infinity;
       max = 0;
       result = null;
@@ -59,6 +61,7 @@ export function meter() {
       guests: number,
       config: Record<string, unknown>,
       details: () => Record<string, unknown>,
+      cpu?: [number, number],
     ) {
       if (state === "idle") return "";
       if (state === "ready") {
@@ -73,6 +76,11 @@ export function meter() {
         return "設定變更，量測已取消";
       }
       if (time <= last) return "";
+      if (cpu) {
+        sim += cpu[0];
+        submit += cpu[1];
+        samples++;
+      }
       intervals.push(time - last);
       last = time;
       min = Math.min(min, guests);
@@ -83,6 +91,8 @@ export function meter() {
         ...config,
         ...summarize(intervals, min, max),
         ...details(),
+        simMeanMs: samples ? +(sim / samples).toFixed(2) : null,
+        submitMeanMs: samples ? +(submit / samples).toFixed(2) : null,
         intervalsMs: intervals.map((x) => Math.round(x * 100) / 100),
       };
       return "量測完成 · 從選單查看結果";
