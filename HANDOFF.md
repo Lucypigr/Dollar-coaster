@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.7 閘口淨空與對站下車
+
+從 art/stable 426c2aa 接續。「＋ 建造 → 家庭 → 觀光小火車」兩端接路，觀察綠色入口與對側藍色出口。17 款遊具開口、欄杆與照明對齊，乘客下車落點共用。見[實測及影片](docs/evidence/v067/README.md)。
+
+建置、197 項測試、47 組閘口、九款觸控模擬、155 人混合園區、自由軌道與 120 人合成舊檔通過。94 班自主發車 531 人收入 6873，9 班仍有近距離樣本。未動存檔格式與畫質，新增費用 NT$0。後續核對全身接觸、美術及真機效能。
+
+art/stable 176e2e3 [測試建置](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52242875378)、main dcd6291 [部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52243184391)、94e5a7e [正式驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52243315794) 通過。正式站 0.6.7，42 個檔案一致，Chrome 159 觸控與 14 支 MP4 起播成功，頁面無例外。
+
 ## 2026-12-28 · 0.6.6 月台轉身
 
 從 art/stable b7d2d82 接續。「＋ 建造 → 刺激 → 高速迴旋盤」接路後觀察登車。aisle.ts、transfer.ts 平滑路口轉向並分離坐下旋轉。17 款 113 座上下車各取 300 等分，最大轉角由 176.67° 降到 6.92°。另以模擬時鐘比對 180455 筆上下車位置，路線未改。見[重播與限制](docs/evidence/v066/README.md)。

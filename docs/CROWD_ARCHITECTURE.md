@@ -140,3 +140,9 @@ tools/voluntary.mjs 從空園跑正常售票，將當班隊伍的座位序號與
 ### 0.6.6 月台方向與位置分開驗證
 
 路線決定行進位置，方向須在轉角連續銜接，接近座位時先固定參考方向再轉身，避免插值中途換側。修改 transfer.ts 或 aisle.ts 時以 npm test 內的 station-turn 及 turn-variants 驗證上下車、轉向、舊座序及兩側出口，並保留自主派車回歸。若要改路線可依實測更新基準，不能把姿勢平順當成淨空已通過。見 [0.6.6](evidence/v066/README.md)。
+
+### 0.6.7 閘口與下車落點
+
+新增同類設施須讓場景幾何、夜燈、乘客與模擬使用相同出入口。gate.ts 的 opening、festivalRails、remoteStation 決定邊界開口、欄杆與對站；art.ts 和 main.ts 跟隨。共用口分時通行，偏移口須保留轉彎淨空。觀光小火車與觀光纜車由另一側下車。aisle.ts 的 roadLanding 提供 transfer.ts 與 sim.ts 共用的道路落點，保留個人橫向位置與排距。新增車型按座位順序驗證實際下車方向，不另做導航、扣款或排隊。
+
+執行 node tools/festival-gate.mjs，檢查滿載進出、偏移出口、遠站間距及模型射線。保留自主客流與近鏡目視檢查。可用同情境比對證明更優的做法替代，須公開未涵蓋的姿勢與設備。[取樣範圍及重播](evidence/v067/README.md)
