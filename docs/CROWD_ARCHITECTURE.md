@@ -154,3 +154,7 @@ tools/voluntary.mjs 從空園跑正常售票，將當班隊伍的座位序號與
 boarding-space.ts 透過 station.ts 的 passenger 及 transfer.ts 的 transition 預算位置。六款分流走道只處理登車前四秒，其餘十一款依停靠時間預算上下車，連續交會採相同側向避讓。以 12 Hz 取樣、平滑水平位移，每幀插值。端點維持原位，不將位移寫回存檔、導航或票務。這是同班旅客之間的間隔調整，沒有解算乘客與每個機械零件的碰撞。
 
 擴充時同步驗證滿載、偏移出口、自主發車、讀檔重建與單幀移動距離。車輛停靠時座椅錨點須穩定。若要更換方法，使用相同場景與判定比較間距、步幅、畫面及運算成本。[重播說明](evidence/v068/README.md)
+
+### 安全桿與乘客共用時鐘
+
+設施仍由 facilities.ts 註冊。可乘坐的擴充設施在 festival.ts 建立座位後，art.ts 呼叫 restraints，依 station.ts 的 passenger 和 aisle.ts 的 bayFor 更新實例。transfer.ts 在個人上車進度 95% 時完成就座，最後 5% 收桿，下車反向。main.ts 將同一角度傳給 crowd.draw，近中景用兩節手臂追蹤左右握套。沒有新增計費、尋路、存檔欄位或第二個模擬時鐘。新增座型要核對 grip.ts 的眼高與握點、上下車時序和所有既有編號範圍，並擴充[回歸案例](evidence/v0610/README.md)。

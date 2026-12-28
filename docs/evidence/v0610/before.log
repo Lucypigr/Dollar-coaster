@@ -1,0 +1,22 @@
+using deprecated parameters for the initialization function; pass a single object instead
+{"band":0,"hand":"rider-left","vertices":487,"low":0.03339740460429627,"contact":25}
+{"band":0,"hand":"rider-right","vertices":487,"low":0.03339740460429627,"contact":25}
+{"band":1,"hand":"rider-left","vertices":245,"low":0.037942542088977745,"contact":4}
+{"band":1,"hand":"rider-right","vertices":245,"low":0.037942542088977745,"contact":4}
+{"k":14,"grips":72,"open":0,"locked":0,"error":0}
+{"k":15,"grips":36,"open":0,"locked":0,"error":0}
+{"k":16,"grips":72,"open":0,"locked":0,"error":0}
+{"k":17,"grips":60,"open":0,"locked":0,"error":0}
+{"k":18,"grips":36,"open":0,"locked":0,"error":0}
+{"k":19,"grips":60,"open":0,"locked":0,"error":0}
+{"k":20,"grips":48,"open":0,"locked":0,"error":0}
+{"k":21,"grips":36,"open":0,"locked":0,"error":0}
+{"k":22,"grips":48,"open":0,"locked":0,"error":0}
+{"k":23,"grips":36,"open":0,"locked":0,"error":0}
+{"k":24,"grips":24,"open":0,"locked":0,"error":0}
+{"k":25,"grips":30,"open":0,"locked":0,"error":0}
+{"k":26,"grips":12,"open":0,"locked":0,"error":0}
+{"k":27,"grips":24,"open":0,"locked":0,"error":0}
+{"k":28,"grips":24,"open":0,"locked":0,"error":0}
+{"k":29,"grips":24,"open":0,"locked":0,"error":0}
+{"k":30,"grips":36,"open":0,"locked":0,"error":0}

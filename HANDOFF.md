@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.10 乘客與安全桿
+
+從 art/stable ba451e8 接續。「＋ 建造 → 刺激 → 360度翻轉機」接路後近看乘客上車。17 款遊具的載客座位改用雙葉安全桿，坐定後收桿，開啟後才離座。沿用原有票價、班次、客群、存檔格式及美術素材。費用 NT$0。Pages 工作流程改用當次嘗試編號區隔產物，避免重跑時撞名。
+
+[實測與限制](docs/evidence/v0610/README.md)涵蓋 113 座握持、47 組滿載、94 班自主派車、52／100／155 人回歸、24 款觸控建造、17 款搭乘、自由軌道及合成舊檔。仍有一筆發車當下的近距離取樣。全身與手指連續接觸、最終美術、硬體 GPU 與 iPhone 尚待驗證。
+
+art/stable e70adca [測試建置](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52251485192)、main 01e9c45 [部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52251778088)、85f1406 [正式驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52251878463) 通過。正式站 0.6.10，46 個檔案一致，Chrome 159 觸控與 18 支 MP4 起播成功，頁面無例外。155 人 SwiftShader 短窗 FPS 2.38 → 2.23，P95 469.6 → 517.8 ms。未測硬體 GPU 與 iPhone。
+
 ## 2026-12-28 · 0.6.9 第一人稱視野
 
 從 art/stable a2719b1 接續。從「＋ 建造 → 刺激 → 360度翻轉機」接路後搭乘，最低點保持正立，仍完成五圈。擺錘支架外移。鬼屋與室內故事乘騎回程提早對準出口，立面與夜燈後移。纜車預設朝前。詳見 [視線測試、影片及限制](docs/evidence/v069/README.md)。
