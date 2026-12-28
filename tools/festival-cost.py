@@ -7,6 +7,13 @@ window.mixInit=s=>{
  park=validate(JSON.parse(s));update();speed=0;acc=0;dist=107;focus.set(0,1,0);pitch=.89;yaw=-.4;hud();
  let seed=71;Math.random=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32
 }
+window.shopInit=raw=>{
+ mode="管理";phase=0;light();mixInit(raw);
+ const b=park.items.at(-1);
+ if(b.k<31||b.k>37)throw Error("service fixture");
+ const large=types[b.k][1]>1;
+ focus.set(b.x,large?4:2.7,b.z);dist=large?26:10.8;pitch=.49;yaw=-.45;
+};
 window.showInit=raw=>{
  mode="管理";phase=0;light();mixInit(raw);
  const b=park.items.at(-1);
@@ -45,7 +52,15 @@ with sync_playwright() as pw:
  assert all(r['error']==0 for r in rows)
  if len(sys.argv)>2:p.screenshot(path=sys.argv[2])
  print(json.dumps(rows,indent=2))
- if len(sys.argv)>3:
+ if len(sys.argv)>3 and os.getenv("COST_STORES"):
+  for k in range(31,38):
+   p.evaluate("shopInit",(Path(sys.argv[3])/f'queue{k}.json').read_text())
+   rows=[p.evaluate('mixFrame()') for _ in range(15)][3:]
+   assert all(r['error']==0 for r in rows)
+   base=Path(sys.argv[2]).with_suffix('')
+   Path(f"{base}-{k}.json").write_text(json.dumps(rows,indent=2)+'\n')
+   p.screenshot(path=f"{base}-{k}.jpg",quality=92)
+ elif len(sys.argv)>3:
   for k in [int(k) for k in os.getenv("COST_RIDES","27,29").split(",")]:
    p.evaluate("showInit",(Path(sys.argv[3])/f'queue{k}.json').read_text())
    rows=[p.evaluate('mixFrame()') for _ in range(15)][3:]

@@ -89,3 +89,5 @@
 - 修改懸吊乘騎時執行 node tools/dawn.mjs、全席視線及[滿載途中存讀](docs/evidence/v0618/README.md)。核對吊點距離、吊艙間距、回站座標與姿態，確認座位和壓桿跟隨同一組變換。允許以實測較佳的機構取代。
 
 - 修改室內乘騎時執行 node tools/theatre.mjs，重播[滿載固定鏡位與途中存讀](docs/evidence/v0619/README.md)。分開核對每個演出、各席視線、門簾、回站和運動範圍。新機構可用等效或更完整的對照替換。
+
+- 商服改建保留原本的占地與服務座標。執行 node tools/service-floor.mjs 驗證招牌前方和背板至少 1 cm 間隔，另按[七款店面對照](docs/evidence/v0620/README.md)核對顧客手持品、屋頂剪影、夜間和近拍。可用實測更優且涵蓋同等風險的方法取代。

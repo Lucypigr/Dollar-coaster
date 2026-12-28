@@ -13,8 +13,8 @@ rows = [line.split()[:3] for line in lines if 'built linked reloaded removed' in
 assert [int(row[0]) for row in rows] == list(range(14, 38))
 
 
-def picture(key, label):
-    data = base64.b64encode((root/'views'/f'{key}.jpg').read_bytes()).decode()
+def picture(key, label, folder='views'):
+    data = base64.b64encode((root/folder/f'{key}.jpg').read_bytes()).decode()
     return f'<figure><img loading="lazy" alt="{label}" src="data:image/jpeg;base64,{data}"><figcaption>{label}</figcaption></figure>'
 
 
@@ -39,7 +39,9 @@ for key, name, price in rows:
     parts.append(f'<section><small>{i-13:02} / 24</small><h3><span>{html.escape(price)}</span>{name}</h3>')
     parts.append(picture(f'park{i}',name+' · 建造後'))
     for prefix, label in [('fp','第一人稱'),('night','夜景')]:
-        if (prefix=='fp' and i<31) or (prefix=='night' and i in (14,23,29,37)):
+        if (prefix=='fp' and i<31) or (prefix=='night' and (root/'views'/f'night{i}.jpg').is_file()):
             parts.append(f'<details><summary>{label}</summary>'+picture(f'{prefix}{i}',name+' · '+label)+'</details>')
+    if i>=31 and (root/f'{i}.jpg').is_file() and (root/f'{i}-wide.jpg').is_file():
+        parts.append('<details><summary>滿載服務與店面近拍</summary>'+picture(f'{i}-wide',name+' · 外觀','.')+picture(i,name+' · 服務中','.')+'</details>')
     parts.append('<a href="#top">回到分類</a></section>')
 destination.write_text(''.join(parts)+'</body></html>')

@@ -8,6 +8,7 @@ probe="""
 window.fixture=(raw,k)=>{
  mode="管理";phase=0;light();speed=0;acc=0;focus.set(0,k>=31?2:3,0);pitch=.49;yaw=-.45
  dist=k===0?115:types[k][1]*(k>=31?5.6:4.52)+(k>=31?6:9)
+ if(k>=31){focus.y=k===35?4:k===37?4:2.7;dist=k>=35&&k!==36?26:10.8}
  if(k===22){focus.y=6.8;dist=30}
  park=validate(JSON.parse(raw));update();hud();
  if(!k)return park.people.length;
@@ -72,7 +73,7 @@ with sync_playwright() as pw:
     page.evaluate('removeTest()')
    else:pose=None
    draw(.37);shot(f'park{k}')
-   if k in (14,22,23,26,29,37):draw(.54,2);shot(f'night{k}')
+   if k in (14,22,23,26,29,31,32,33,34,35,36,37):draw(.54,2);shot(f'night{k}')
    page.evaluate('removeTest()');hit('拆除')
    assert page.evaluate('debugPark().park.items.at(-1).k===0')
    assert not errors,errors

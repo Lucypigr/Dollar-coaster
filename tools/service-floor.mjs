@@ -1,3 +1,5 @@
+import { model } from "../art.ts";
+import { Raycaster, Vector3 } from "three";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { make, port, types } from "../sim.ts";
@@ -55,3 +57,32 @@ for (let k = 31; k <= 37; k++)
       }
     }
   });
+
+test("Awnings and trim stay behind every shop name", () => {
+  for (let k = 31; k <= 37; k++) {
+    const v = model(make(k, 0, 0)),
+      mesh = [];
+    v.tick(0);
+    v.root.updateMatrixWorld(true);
+    v.root.traverseVisible((o) => {
+      if (o.isMesh) mesh.push(o);
+    });
+    const sign = mesh.find((o) => o.geometry.type === "PlaneGeometry");
+    assert.ok(sign, types[k][0]);
+    const { width, height } = sign.geometry.parameters;
+    for (let i = -4; i <= 4; i++)
+      for (let j = -1; j <= 1; j++) {
+        const p = sign.localToWorld(
+          new Vector3(i * width * 0.11, j * height * 0.31, 0),
+        );
+        p.z += 5;
+        const ray = new Raycaster(p, new Vector3(0, 0, -1), 0, 5.01);
+        const hits = ray.intersectObjects(mesh, false);
+        const hit = hits.find((h) => h.object !== sign);
+        assert.ok(
+          hits.some((h) => h.object === sign) && !hit,
+          types[k][0] + " obstruction at " + [i, j, hit?.distance],
+        );
+      }
+  }
+});

@@ -18,7 +18,8 @@ window.setup=raw=>{
  if(park.people.filter(p=>p.state==="ride").length!==n)throw Error("dispatch");
  return [b.clock,b.price*n,n,types[b.k][0]]
 };
-window.sample=([ticks,part])=>{
+window.sample=([ticks,part,wide])=>{
+ window.wide=wide;
  const b=window.serviceBuilding;
  for(let i=0;i<ticks;i++){spacing.remember(park);step(park,net,.2)}
  acc=part;hud();frame(last);
@@ -42,6 +43,11 @@ with sync_playwright() as pw:
     if(k===35){cam.position.set(4,6,13);cam.lookAt(0,1.4,3.6)}
     else if(k===37){cam.position.set(3,5,12);cam.lookAt(0,1.9,3.5)}
     else {cam.position.set(2.1,2.4,6);cam.lookAt(0,1.35,2.15)}
+    if(window.wide){
+      const large=k===35||k===37;
+      cam.position.set(...(large?[10,10,18]:[4.2,4.4,8.45]));
+      cam.lookAt(0,large?3.6:2.52,0);
+    }
     cam.updateMatrixWorld();
   }
   """+marker)
@@ -57,7 +63,7 @@ with sync_playwright() as pw:
   for i in ([8,15] if os.getenv('CHECK') else range(16)):
    t=seconds*i/15+(.2 if i==15 else 0)
    tick=int(t*5+1e-7)
-   result=p.evaluate("sample",[tick-prev,t-tick/5])
+   result=p.evaluate("sample",[tick-prev,t-tick/5,bool(os.getenv('FRONTAGES')) and (i<6 or i>=14)])
    prev=tick
    p.screenshot(path=out/f'{j*16+i:04}.jpg',quality=93)
    assert not errors,errors

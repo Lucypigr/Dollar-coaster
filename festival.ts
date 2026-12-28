@@ -1,3 +1,4 @@
+import { storefront } from "./storefront.ts";
 import { midnight } from "./midnight.ts";
 import { dawn } from "./dawn.ts";
 import { chute, tandem, crossfall, launchDock } from "./flume.ts";
@@ -921,7 +922,8 @@ export function festival(b: Building, g: T.Group, kit) {
       terrace = k === 35,
       inset = terrace ? 4.57 : stage ? 1.83 : 0,
       front = r - 0.68 - inset,
-      H = stage ? 5 : 3.32;
+      small = !stage && !terrace,
+      H = stage ? 5 : small ? 2.94 : 3.32;
     box(g, navy, 0, H / 2, -W + 0.26, 2 * W, H, 0.42);
     box(g, paint, 0, 0.39, 0, 2 * W, 0.34, W * 2);
     for (const d of [-1, 1]) {
@@ -959,19 +961,39 @@ export function festival(b: Building, g: T.Group, kit) {
       drum(g, paint, d * (W - 0.14), H / 2, front, 0.128, H);
       drum(g, gold, d * (W - 0.14), 0.81, front, 0.188, 0.5);
     }
-    box(g, paint, 0, H, -inset / 2, 2 * W + 0.32, 0.38, 2 * W + 0.27 - inset);
+    const roof = small ? storefront(g, kit, k, paint) : H + 0.29;
+    if (!small) {
+      box(g, paint, 0, H, -inset / 2, 2 * W + 0.32, 0.38, 2 * W + 0.27 - inset);
+      box(
+        g,
+        gold,
+        0,
+        H - 0.21,
+        -inset / 2,
+        2 * W + 0.41,
+        0.101,
+        2 * W + 0.36 - inset,
+      );
+    }
+    const signHeight = small ? 3.05 : H + 0.24;
     box(
       g,
-      gold,
+      navy,
       0,
-      H - 0.21,
-      -inset / 2,
-      2 * W + 0.41,
-      0.101,
-      2 * W + 0.36 - inset,
+      signHeight,
+      front + (small ? 0.52 : 0.41),
+      1.9 * W,
+      small ? 0.63 : W * 0.25 + 0.54,
+      0.22,
     );
-    box(g, navy, 0, H + 0.24, front + 0.41, 1.9 * W, W * 0.25 + 0.54, 0.22);
-    enamel(g, festivalInfo[k].label, 0, H + 0.24, front + 0.535, W * 1.75);
+    enamel(
+      g,
+      festivalInfo[k].label,
+      0,
+      signHeight,
+      front + (small ? 0.65 : 0.535),
+      W * 1.75,
+    );
     if (inset) {
       box(g, ivory, 0, 0.275, 5.82, 2 * W, 0.25, 0.28);
       box(
@@ -994,39 +1016,42 @@ export function festival(b: Building, g: T.Group, kit) {
       }
     }
     if (!stage) {
-      const bays = Math.ceil(5 * W);
-      for (let j = 0; j < bays; j++) {
-        const x = 2 * W * ((j + 0.5) / bays - 0.5),
-          C = j % 2 ? ivory : paint;
-        box(
-          g,
-          C,
-          x,
-          2.71,
-          front + 0.11,
-          (2 * W) / bays,
-          0.11,
-          1.02,
-        ).rotation.x = 0.31;
-        ball(g, C, x, 2.51, front + 0.57, W / bays, 0.148, 0.094);
+      if (terrace) {
+        const bays = Math.ceil(5 * W);
+        for (let j = 0; j < bays; j++) {
+          const x = 2 * W * ((j + 0.5) / bays - 0.5),
+            C = j % 2 ? ivory : paint;
+          box(
+            g,
+            C,
+            x,
+            2.71,
+            front + 0.11,
+            (2 * W) / bays,
+            0.11,
+            1.02,
+          ).rotation.x = 0.31;
+          ball(g, C, x, 2.51, front + 0.57, W / bays, 0.148, 0.094);
+        }
       }
       box(g, paint, 0, 0.78, front, 2 * W, 0.92, 0.61);
       box(g, ivory, 0, 1.25, front, 2 * W + 0.07, 0.11, 0.75);
-      for (const h of [1, 1.56, 2.12]) {
-        box(g, 0xab6832, 0, h, 0.42 - W, 2 * W, 0.088, 0.42);
-        for (let x = 0.55 - W; x < W - 0.32; x += 0.4)
-          drum(
-            g,
-            x > 0 ? gold : mint,
-            x,
-            h + 0.18,
-            0.51 - W,
-            0.119,
-            0.28,
-            0.08,
-            9,
-          );
-      }
+      if (terrace)
+        for (const h of [1, 1.56, 2.12]) {
+          box(g, 0xab6832, 0, h, 0.42 - W, 2 * W, 0.088, 0.42);
+          for (let x = 0.55 - W; x < W - 0.32; x += 0.4)
+            drum(
+              g,
+              x > 0 ? gold : mint,
+              x,
+              h + 0.18,
+              0.51 - W,
+              0.119,
+              0.28,
+              0.08,
+              9,
+            );
+        }
       for (let j = 0; j < (k === 35 ? 3 : 1); j++) {
         const x = (j - 1) * (k === 35 ? 3.24 : 0),
           z = front - 0.91;
@@ -1047,7 +1072,11 @@ export function festival(b: Building, g: T.Group, kit) {
           drum(g, terrace ? mint : red, x, base + 0.427, z, 0.287, 0.1);
         }
       }
-      const icon = group(g, 0, H + 0.29, -inset / 2);
+      const icon = group(g, 0, roof, k === 36 ? -0.37 : -inset / 2);
+      if (small) {
+        icon.scale.setScalar(k === 31 ? 0.89 : 0.72);
+        drum(g, navy, 0, roof, icon.position.z, 0.53, 0.136);
+      }
       if (k === 31) {
         for (const [i, C] of [
           0xd98034,
@@ -1102,6 +1131,16 @@ export function festival(b: Building, g: T.Group, kit) {
         crown(icon, 4.72, 1.46);
         drum(icon, gold, 0, 5.32, 0, 0.87, 1.2);
         drum(icon, paint, 0, 6.41, 0, 1.52, 1.11, 0.05);
+        for (const d of [-1, 1]) {
+          const ring = hoop(g, red, 1.44, 0.39, 0.098);
+          ring.rotation.x = 0;
+          ring.position.set(d * 5.55, 1.44, 4.31);
+          ring.rotation.y = Math.PI / 2;
+          for (const s of [-1, 1]) {
+            box(g, ivory, d * 5.55, 1.44 + s * 0.39, 4.31, 0.21, 0.212, 0.18);
+            box(g, ivory, d * 5.55, 1.44, 4.31 + s * 0.39, 0.21, 0.18, 0.212);
+          }
+        }
         for (const x of terraceTables) {
           box(g, navy, x, 0.93, 3.76, 0.18, 0.76, 0.42);
           box(g, gold, x, 1.29, 3.76, 2.24, 0.095, 0.96);
@@ -1149,6 +1188,25 @@ export function festival(b: Building, g: T.Group, kit) {
           );
           dancer.rotation.y = d * 4 * a;
         });
+      }
+      // Folded fan above the proscenium with an illuminated gold edge.
+      for (let i = -5; i <= 5; i++) {
+        const a = i * 0.207,
+          h = 3.82 - Math.abs(i) * 0.17;
+        const x = Math.sin(a),
+          y = Math.cos(a);
+        box(
+          g,
+          i % 2 ? red : paint,
+          x * h * 0.5,
+          5.14 + y * h * 0.5,
+          3.31,
+          0.76,
+          h,
+          0.37,
+        ).rotation.z = -a;
+        bar(g, gold, [0, 5.14, 3.54], [x * h, 5.14 + y * h, 3.54], 0.054);
+        ball(g, ivory, x * h, 5.14 + y * h, 3.54, 0.136);
       }
       const star = group(g, 0, 3.27, -3);
       for (let i = 0; i < 5; i++)

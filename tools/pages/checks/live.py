@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         page.locator("aside").wait_for()
         menu = page.locator("aside").inner_text()
         print("營業中", menu.splitlines()[0])
-        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.6.19"
+        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.6.20"
         page.screenshot(path="live-version.jpg")
         def tap(label):
             page.get_by_text(label, exact=True).tap()
@@ -91,6 +91,7 @@ with sync_playwright() as pw:
             "slide": ("0.6.17", 34),
             "dawn": ("0.6.18", 40),
             "midnight": ("0.6.19", 40),
+            "shops": ("0.6.20", 27),
             "speech-14": ("0.6.12", 6),
             "queue-14": ("0.6.11", 6),
             "lock-15": ("0.6.10", 6),
