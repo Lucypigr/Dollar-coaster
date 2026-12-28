@@ -132,3 +132,7 @@ station.passenger 依售票順序相隔 0.24 秒進站，離座則反向相隔 0
 tools/voluntary.mjs 從空園跑正常售票，將當班隊伍的座位序號與實際座標交給 platform-audit.mjs。測量使用設施副本並復原亂數狀態。重播分別統計售票當下、進站與離場。見[0.6.2 實測](evidence/v062/flow-summary.md)。中心距離無法取代肢體、機構和其他路人的近景檢查。
 
 復原後的[原始資料、重播存檔及量測方式](evidence/v062/flow/README.md)納入工程版。自主驗收同時核對逐班種子、步號、設施、人數與售票金額及整體指標。tools/seat-contact.mjs 使用實際座椅局部軸和角色網格，補充座位錨點與握把測試。見 [0.6.3 檢查範圍](evidence/v063/README.md)。
+
+### 設施音效與模擬隔離（0.6.4）
+
+音效只能讀取運轉狀態。使用 MotorBus 管理距離與各設施冷卻，禁止消耗遊客決策或經營亂數。需同步動畫時共用路線參數，如 ride-motion.ts 的 driveAngle 與 surge。新增聲源須覆蓋靜音、近距優先與亂數隔離，見 tools/motors-test.mjs 及[觸控與離線驗證](evidence/v064/README.md)。

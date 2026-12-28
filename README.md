@@ -16,3 +16,5 @@ main 只保存 Pages 成品、發布檢查及精選紀錄。素材雜湊核對�
 [0.6.2 自主人流驗收與效能](docs/evidence/v062/flow/README.md)
 
 [0.6.3 座面驗收](docs/evidence/v063/README.md)
+
+[0.6.4 水上設施音效與測試](docs/evidence/v064/README.md)

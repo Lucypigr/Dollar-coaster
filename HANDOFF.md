@@ -1,3 +1,13 @@
+## 2026-12-28 · 0.6.4 水聲與遊客亂數隔離
+
+從 art/stable 35b9b4e 接續。開啟喇叭，於「＋ 建造 → 水上 → 急流泛木」接路後搭乘。motors.ts 隔離音效亂數，泛木與滑道共用 ride-motion.ts 的水花時機。無新增費用或存檔欄位。
+
+npm run build 成功，npm test 197 項通過。94 班 531 人收入 6873，9 班有近距離取樣。觸控模擬兩座水上設施、音效開關、自由軌道與舊檔回歸通過。見[實測與限制](docs/evidence/v064/README.md)。下一步核對真機聽感、硬體效能及四肢接觸，保留原美術與存檔。
+
+[遊戲](https://lucypigr.github.io/Dollar-coaster/) · [工程 2885cbd](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52236378755) · [Pages 5e36970](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52236663687) · [正式入口驗證 7f054de](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52236757751)
+
+正式站 38 個檔案一致，Chrome 159 回報 0.6.4，觸控及 10 支 MP4 起播成功，頁面無例外。歷史工作 52153635527 首次僅回報 Deployment failed, try again later，重跑發生兩份同名 github-pages 產物。遇此情況應核對提交並另開獨立部署工作。
+
 ## 2026-12-28 · 0.6.3 迷你飛機座面與自主班次錄影
 
 接續 art/stable 8c54a51，已備份復原工作區並整合逐班與總量檢查。原始 94 班資料和 main 6a9e70f 保存的 CI 輸出完全一致。兩支 MP4 已解碼並逐幀檢視縮圖。支架偶爾遮住擺錘視野，仍有 9 班近距離取樣。見[自主排隊重播](docs/evidence/v062/flow/README.md)。
