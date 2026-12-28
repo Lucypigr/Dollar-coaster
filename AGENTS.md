@@ -93,3 +93,5 @@
 - 修改室內乘騎時執行 node tools/theatre.mjs，重播[滿載固定鏡位與途中存讀](docs/evidence/v0619/README.md)。分開核對每個演出、各席視線、門簾、回站和運動範圍。新機構可用等效或更完整的對照替換。
 
 - 商服改建保留原本的占地與服務座標。執行 node tools/service-floor.mjs 驗證招牌前方和背板至少 1 cm 間隔，另按[七款店面對照](docs/evidence/v0620/README.md)核對顧客手持品、屋頂剪影、夜間和近拍。可用實測更優且涵蓋同等風險的方法取代。
+
+- 滑筏跨步依[近筏支撐驗收](docs/evidence/v0621/README.md)核對雙人、中央與左右出口、踏板收回、乘坐和回站。修改共用 stair.ts 後執行 node tools/compare-steps.mjs <舊版工程目錄> 比較既有角色動作，若刻意更新則另留新舊實測。可用涵蓋同等風險的技術替代。

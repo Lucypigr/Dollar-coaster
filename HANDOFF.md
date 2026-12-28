@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.21 滑筏跨步
+
+從 art/stable 1818026 接續。＋ 建造 → 水上 → 水上滑道，接路後可從月台側面觀察上下筏。flume.ts、raft-walk.ts、transfer.ts 與 stair.ts 接入雙踏板和交替落腳。保留原有兩席、票價、時間、路線、壓桿、需求及存檔。新增支出 NT$0。
+
+[同鏡位實拍、三出口測試和限制](docs/evidence/v0621/README.md)包含共用樓梯回歸。後續檢查跨群交錯，依玩家可見影響判斷能否改善，避免反覆調整同一小細節。硬體 GPU、iPhone 及最終美術驗收待辦。
+
+工程 [76c59c3](https://github.com/Lucypigr/Dollar-coaster/commit/76c59c3513ee51a138c798f2b8bd23705839b0c6)，[工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52287525197)、[Pages 部署 9dc99bd](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52288221021)、[正式站驗證 09776ad](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52288363746) 通過。[正式站](https://lucypigr.github.io/Dollar-coaster/) HTTP 200，Chrome 159 顯示 0.6.21，58 檔雜湊相符，觸控流程與 30 支 MP4 起播成功，頁面錯誤為零。CI 提醒部分官方動作已改由 Node 24 執行。
+
 ## 2026-12-28 · 0.6.20 商服街景
 
 從 art/stable c8087d5 接續。＋ 建造 → 商服，選色、放置、接路。新 storefront.ts 為五種小店加入不同簷口、屋形及商品設備。festival.ts 加入餐廳救生圈與舞台扇形冠。沿用原有服務座標、金流及存檔。新增支出 NT$0。
