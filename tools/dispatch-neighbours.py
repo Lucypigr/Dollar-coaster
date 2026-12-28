@@ -11,7 +11,8 @@ window.observeGate=raw=>{
   const frames=[];
   const held=new Set(queueFor(park,b).map(p=>p.uid));
   const result={batch:held.size, samples:0,road:0,close:0,closest:Infinity,streak:0,pairs:[]};
-  let lastSeen=new Map();
+  let lastSeen=new Map(), prior=new Map();
+  result.streetClose=result.peakStep=0;
   const fps=window.rate;
   for(let f=0;f<=10*fps;f++){
     if(f%(fps/5)===0){
@@ -24,6 +25,13 @@ window.observeGate=raw=>{
     const others=observed.filter(p=>!held.has(p.id)&&p.state!=="ride"&&p.state!=="out");
     if(group.length!==held.size||group.some(p=>p.state!=="ride"))throw Error("batch mismatch");
     frames.push([group.map(p=>p.pos.toArray()),others.filter(p=>Math.abs(p.pos.x)<5 && Math.abs(p.pos.z-24)<6).map(p=>[p.id,p.state,p.pos.x,p.pos.z])]);
+    const local=others.filter(p=>Math.abs(p.pos.x)<5 && Math.abs(p.pos.z-24)<6);
+    local.forEach((p,i)=>{
+      const last=prior.get(p.id);
+      if(last)result.peakStep=Math.max(result.peakStep,last.distanceTo(p.pos));
+      for(let j=0;j<i;j++)if(p.pos.distanceTo(local[j].pos)<.46)result.streetClose++;
+    });
+    prior=new Map(local.map(p=>[p.id,p.pos]));
     const seen=new Map();
     for(const p of group){
       result.samples++;

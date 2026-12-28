@@ -1,0 +1,9 @@
+[STREAM]
+codec_name=h264
+width=844
+height=390
+duration=12.500000
+nb_frames=50
+[SIDE_DATA]
+[/SIDE_DATA]
+[/STREAM]

@@ -60,7 +60,9 @@ console.log("Road and riders", { before, after, street, updated, added, peak });
 assert(
   before > 0 &&
     after < before &&
+    after <= 70 &&
     updated <= street &&
+    updated <= 14 &&
     added === 0 &&
     peak < 0.18,
 );

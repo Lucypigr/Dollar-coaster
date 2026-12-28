@@ -9,7 +9,10 @@ type Pedestrian = Point & { origin: Point; guest: object };
 // their walk to the platform is complete. Reserve those moving footprints
 // for the visual handoff, never feeding positions back into the saved park.
 export function gateSpace() {
-  const previous = new WeakMap<object, Point & { time: number }>();
+  const previous = new WeakMap<
+    object,
+    Point & { time: number; since: number }
+  >();
   const blockers: Point[] = [];
   const people: Pedestrian[] = [];
   const offsets = new Map<object, Point>();
@@ -43,13 +46,16 @@ export function gateSpace() {
     const shift = (p: Pedestrian, x: number, z: number) => {
       const dx = x - p.origin.x,
         dz = z - p.origin.z;
-      const scale = Math.min(1, 0.65 / (Math.hypot(dx, dz) || 1));
-      x = p.origin.x + dx * scale;
-      z = p.origin.z + dz * scale;
       const prev = previous.get(p.guest);
       const warm = prev && time >= prev.time && time - prev.time < 0.3;
       const a = warm ? prev.x : 0,
         b = warm ? prev.z : 0;
+      // Reserve extra room only after four simulation ticks of sustained
+      // yielding. A wide first step can cut across a second boarding lane.
+      const limit = warm && time - prev.since >= 0.8 ? 1 : 0.65;
+      const scale = Math.min(1, limit / (Math.hypot(dx, dz) || 1));
+      x = p.origin.x + dx * scale;
+      z = p.origin.z + dz * scale;
       const max = warm ? (time - prev.time) * 2.4 : 0.08;
       const u = x - p.origin.x - a,
         v = z - p.origin.z - b;
@@ -105,7 +111,10 @@ export function gateSpace() {
       }
     }
     for (const p of people) {
-      const v = { x: p.x - p.origin.x, z: p.z - p.origin.z, time };
+      const last = previous.get(p.guest);
+      const since =
+        last && time >= last.time && time - last.time < 0.3 ? last.since : time;
+      const v = { x: p.x - p.origin.x, z: p.z - p.origin.z, time, since };
       if (
         Math.hypot(v.x, v.z) < 0.001 ||
         !pavement(net, p.origin.x + v.x, p.origin.z + v.z)

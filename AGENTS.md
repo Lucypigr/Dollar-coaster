@@ -81,3 +81,5 @@
 - 更動互動乘騎時執行 node tools/midway.mjs、全席上下車、鏡頭淨空及[觸控重播](docs/evidence/v0615/README.md)。保留無操作時的正常運轉，確認切線、冷卻、點燈、回站、控制離場、票款與存檔互不干擾。可用同規模驗證證明更好的替代方案。
 
 - 更動交通設施時執行 node tools/transit.mjs 及[途中存讀](docs/evidence/v0615/transit/README.md)，驗證各朝向、兩端斷路、滿載換班、扣款、抵達與離園。路線設計變更可用同等或更完整的實測替換。
+
+- 月台讓路須重播 [15、30、60 Hz 跨群測試](docs/evidence/v0616/README.md)，保留道路可行範圍、步幅及路人彼此間距檢查。取樣頻率不等於手機 FPS。
