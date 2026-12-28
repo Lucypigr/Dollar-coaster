@@ -9,7 +9,8 @@ with sync_playwright() as pw:
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("requestfailed", lambda r: errors.append((r.url, r.failure)))
     try:
-        response = page.goto("https://lucypigr.github.io/Dollar-coaster/", wait_until="networkidle")
+        base = "https://lucypigr.github.io/Dollar-coaster/"
+        response = page.goto(base, wait_until="networkidle")
         print(response.status, page.url, page.title(), browser.version)
         assert response.status == 200
         if page.locator("#open").inner_text() == "已閉園":
@@ -66,11 +67,12 @@ with sync_playwright() as pw:
         tap("↩ 返回管理")
         page.locator("#menu").tap()
         assert not errors, errors
-        page.goto("https://lucypigr.github.io/Dollar-coaster/?trial=mixed")
+        page.goto(base + "?trial=mixed")
         page.get_by_text("下載數據 JSON", exact=True).wait_for()
         assert "試玩量測 · 混合園區" in page.locator("aside h2").inner_text()
         print("Trial panel", page.locator("aside p").inner_text())
         page.screenshot(path="live-mixed-metrics.jpg")
+        assert not errors, errors
         # Check the first decoded frame on the public URLs, independently of game assets.
         player = browser.new_page()
         recordings = {
@@ -107,7 +109,7 @@ with sync_playwright() as pw:
             "lens-27": ("0.6.9", 6, 390),
         }
         for clip, (version, minimum, height) in recordings.items():
-            src = page.url + "video/Dreamscape-" + version + "-" + clip + ".mp4"
+            src = base + "video/Dreamscape-" + version + "-" + clip + ".mp4"
             player.set_content(f'<video muted playsinline autoplay src="{src}"></video>')
             player.wait_for_function("document.querySelector('video').currentTime > 0", timeout=20000)
             info = player.locator("video").evaluate("v=>[v.videoWidth,v.videoHeight,v.duration]")
