@@ -30,3 +30,5 @@ main 只保存 Pages 成品、發布檢查及精選紀錄。素材雜湊核對�
 [0.6.9 搭乘視野與回程彎道](docs/evidence/v069/README.md)
 
 [0.6.10 上下車與雙葉安全桿實測](docs/evidence/v0610/README.md)
+
+[0.6.11 大型迴旋擺錘排隊與登車回歸](docs/evidence/v0611/README.md)

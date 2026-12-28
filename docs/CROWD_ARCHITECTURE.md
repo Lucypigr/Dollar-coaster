@@ -158,3 +158,7 @@ boarding-space.ts 透過 station.ts 的 passenger 及 transfer.ts 的 transition
 ### 安全桿與乘客共用時鐘
 
 設施仍由 facilities.ts 註冊。可乘坐的擴充設施在 festival.ts 建立座位後，art.ts 呼叫 restraints，依 station.ts 的 passenger 和 aisle.ts 的 bayFor 更新實例。transfer.ts 在個人上車進度 95% 時完成就座，最後 5% 收桿，下車反向。main.ts 將同一角度傳給 crowd.draw，近中景用兩節手臂追蹤左右握套。沒有新增計費、尋路、存檔欄位或第二個模擬時鐘。新增座型要核對 grip.ts 的眼高與握點、上下車時序和所有既有編號範圍，並擴充[回歸案例](evidence/v0610/README.md)。
+
+### 排隊與登車的銜接
+
+從 0.6.11 起，main.ts 的排隊插值座標與 boarding-space.ts 的進站軌跡起點共用 queueOffsets。相距不足 0.5 m 時，依兩人連線反向分攤偏移，合計每人上限 0.04 m，零距離不指定任意方向。首點偏移帶入既有時間平滑，離站不套用。只調整同一擴充遊具的畫面，保留 life.ts、票價、座位和存檔。以 [94 班資料與擺錘存檔](evidence/v0611/README.md) 重播。擠在一起的多群、部分上車或完全重合的站位仍可能過近。

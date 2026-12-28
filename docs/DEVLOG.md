@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.11 排隊交接
+
+從 art/stable e70adca 接續。進入「＋ 建造 → 刺激 → 大型迴旋擺錘」，接路營業後近看登車。main.ts 與 boarding-space.ts 共用畫面站位修正，不修改人群模擬、票款、班次或存檔。重播 94 班、531 人、票款 6873，過近取樣從 1 降至 0。已將擺錘存檔與逐班檢查納入 npm test。見[驗證與限制](evidence/v0611/README.md)。
+
+保留原美術及畫質，新增費用 NT$0。密集區仍可見重複對話。待驗收跨群接觸、全身連續動作、最終美術及 iPhone。模擬器結果不能代表手機。
+
+art/stable 33a799c [測試建置](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52253812013)、main cc8c376 [部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52254269654)、5b80bfa [正式驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52254411973) 通過。正式站 0.6.11，47 個檔案一致，Chrome 159 觸控與 19 支 MP4 起播成功，頁面無例外。155 人 SwiftShader 兩輪新版 2.16 和 2.12 FPS，P95 528.1 和 573.7 ms，兩輪 P95 均高於舊版。未測硬體 GPU 與 iPhone。
+
 ## 2026-12-28 · 0.6.10 乘客與安全桿
 
 從 art/stable ba451e8 接續。「＋ 建造 → 刺激 → 360度翻轉機」接路後近看乘客上車。17 款遊具的載客座位改用雙葉安全桿，坐定後收桿，開啟後才離座。沿用原有票價、班次、客群、存檔格式及美術素材。費用 NT$0。Pages 工作流程改用當次嘗試編號區隔產物，避免重跑時撞名。
