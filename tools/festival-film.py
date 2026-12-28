@@ -5,6 +5,12 @@ import sys, subprocess, tempfile, json, os, re
 src,out=map(Path,sys.argv[1:3])
 out.mkdir(exist_ok=True,parents=True)
 probe="""
+window.setupQueue=raw=>{
+    mode="管理";park=validate(JSON.parse(raw));speed=1;acc=0;update();hud();
+    window.filmRide=park.items.find(b=>b.k===14);
+    window.trace={};
+    let seed=83;Math.random=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32;
+   };
 window.setup=([raw,detail,liveRide])=>{
  mode="管理";park=validate(JSON.parse(raw));speed=1;acc=0;focus.set(0,4,0);pitch=.53;yaw=-.44;dist=35;
  if(detail){focus.set(0,1.4,3);dist=19;pitch=.87;yaw=-.28}
@@ -37,6 +43,7 @@ window.sample=(ticks,part,fp,draw)=>{
  return [b.k,b.clock,b.batch,b.earned,mode,park.people.filter(p=>p.state==="ride"&&p.target===b.id&&(!window.filmIds||window.filmIds.includes(p.uid))).length,park.people.length,mode==="乘坐"?0:Math.hypot(b.x-cam.position.x,b.z-cam.position.z)]
 }
 """
+queue_view=os.getenv("QUEUE_VIEW")=="1"
 lock=os.getenv("LOCK_VIEW")=="1"
 lens=os.getenv('LENS_VIEW')=='1'
 turn=os.getenv('DISK_TURN')=='1'
@@ -75,6 +82,19 @@ with sync_playwright() as pw:
      cam.updateMatrixWorld();
    }
    """+marker)
+  if queue_view:
+   marker="crowd.reset();"
+   assert source.count(marker)==1
+   source=source.replace(marker,"""if(window.filmRide){
+     const ride=window.filmRide;
+     cam.position.set(ride.x-14.9,7.2,ride.z+1.3);
+     cam.lookAt(ride.x-14.9,.7,ride.z);
+     cam.updateMatrixWorld();
+   }
+   """+marker)
+   marker="if (!draft && !terrain) guests.draw"
+   assert source.count(marker)==1
+   source=source.replace(marker,"if(window.trace && [216,217].includes(p.uid))window.trace[p.uid]=dummy.position.toArray();"+marker)
   if lock:
    marker="crowd.reset();"
    assert source.count(marker)==1
@@ -102,7 +122,11 @@ with sync_playwright() as pw:
  p.goto(os.getenv("PARK_URL","http://127.0.0.1:5160"),wait_until='networkidle')
  p.wait_for_function('window.setup&&debugPark().stone.lightMap.image?.width===1024')
  for k in map(int,sys.argv[3:]):
-  total,cycle,n=p.evaluate('setup',[(src if live else src/f'queue{k}.json').read_text(),detail,k if live else 0])
+  if queue_view:
+   assert live and k==14
+   p.evaluate("setupQueue",src.read_text())
+   total,cycle,n=3,3,8
+  else:total,cycle,n=p.evaluate('setup',[(src if live else src/f'queue{k}.json').read_text(),detail,k if live else 0])
   dwell=(total-cycle)/2
   print(k,total,cycle,n,flush=True)
   if os.getenv('FOOT_VIEW'):
@@ -131,19 +155,23 @@ with sync_playwright() as pw:
     assert not (turn or gate or detail or live)
     center={14:.77,15:.5,27:.71,29:.71,30:.43}[k]
     times=[dwell+cycle*center+(i-12)/8 for i in range(25)]
+   if queue_view:times=[i/12 for i in range(25)]
    for i,t in enumerate(times):
     tick=int(t*5)
-    fp=not detail and dwell+cycle*.36<=t<total-dwell
+    fp=not queue_view and not detail and dwell+cycle*.36<=t<total-dwell
     if not detail and t>=total-dwell:p.evaluate('if(debugPark().mode==="乘坐")document.querySelector("footer button").click()')
     state=p.evaluate('x=>sample(...x)',[tick-last,t-tick*.2,fp,True])
+    if queue_view and i in (0,3):
+     print("feet",i,p.evaluate("window.trace"))
+     assert state[5]==(0 if i==0 else n)
     distances.append(state[-1])
     last=tick
     if i%12==0:print(i,state,flush=True)
     p.screenshot(path=Path(temp)/f'{i:04}.jpg',quality=92)
-   if gate or turn or lens or lock:
+   if gate or turn or lens or lock or queue_view:
     assert not errors and state[5]==(0 if gate=='rear' else n)
     if lens:assert state[4]=="乘坐"
-    tag='lock' if lock else gate or ('lens' if lens else 'turn')
+    tag='queue' if queue_view else 'lock' if lock else gate or ('lens' if lens else 'turn')
     filename=f"Dreamscape-{p.evaluate('window.filmVersion')}-{tag}-{k}.mp4"
     subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','4','-i',temp+'/%04d.jpg','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-movflags','faststart',str(out/filename)],check=True)
     continue

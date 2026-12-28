@@ -2,7 +2,7 @@
 import { restraintOpen } from "./restraint.ts";
 import { storyFront } from "./sign.ts";
 import { seatView } from "./ride-motion.ts";
-import { boardingSpace } from "./boarding-space.ts";
+import { boardingSpace, queueOffsets } from "./boarding-space.ts";
 import { opening as fenceOpening, remoteStation } from "./gate.ts";
 import { hasAisle } from "./aisle.ts";
 import { festivalInfo, facility } from "./facilities.ts";
@@ -2471,7 +2471,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.10",
+    "夢境樂園 · 0.6.11",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -3112,6 +3112,7 @@ function frame(now) {
   }
   if (sound && speed) motors.flush();
   const places = new Map();
+  const queueFeet = new Map<object, T.Vector3>();
   for (const b of park.items) {
     if (!queues(b.k)) continue;
     let reserved = 0;
@@ -3119,7 +3120,12 @@ function frame(now) {
       const c = passenger(b, i, acc);
       if (c.phase === "enter" && c.progress < 0.22) reserved = i + 1;
     }
-    queueFor(park, b).forEach((p, i) => places.set(p, i + reserved));
+    const line = queueFor(park, b);
+    line.forEach((p, i) => places.set(p, i + reserved));
+    if (b.k >= 14 && b.k <= 30 && line.length > 1) {
+      const feet = line.map(p => spacing.sample(p, speed ? acc : 0.2, park.time));
+      queueOffsets(feet)?.forEach((v, i) => queueFeet.set(line[i], v));
+    }
   }
   let counts = {};
   if (wideView(low && clearDistance, mode === "管理", dist, wide) !== wide)
@@ -3314,6 +3320,8 @@ function frame(now) {
         dummy.rotation.y = T.MathUtils.lerp(p.fromYaw, p.yaw || 0, acc / 0.2);
       const feet = spacing.sample(p, speed ? acc : 0.2, park.time);
       dummy.position.set(feet.x, 0.11, feet.z);
+      const offset = queueFeet.get(p);
+      if (offset) dummy.position.add(offset);
     }
     if (p.pause && p.state === "walk") pose = "choose";
     if (!draft && !terrain) guests.draw(p, dummy, cam, sound && speed > 0);
@@ -3365,7 +3373,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.10",
+        version: "0.6.11",
         width: canvas.width,
         height: canvas.height,
         quality: low

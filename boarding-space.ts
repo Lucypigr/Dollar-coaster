@@ -7,6 +7,26 @@ import { riderDrop } from "./grip.ts";
 type Origin = { x: number; z: number };
 const rate = 12;
 
+// Use the same lateral clearance for the interpolated queue and the first
+// boarding sample. Never change saved positions, pathfinding or dispatch.
+export function queueOffsets(queue: Origin[]) {
+  let offsets: Vector3[] | undefined;
+  for (let i = 1; i < queue.length; i++)
+    for (let j = 0; j < i; j++) {
+      const x = queue[i].x - queue[j].x,
+        z = queue[i].z - queue[j].z;
+      const squared = x * x + z * z;
+      if (squared >= 0.25 || !squared) continue;
+      const d = Math.sqrt(squared);
+      const delta = new Vector3(x, 0, z).multiplyScalar((0.5 - d) / (2 * d));
+      offsets ??= queue.map(() => new Vector3());
+      offsets[i].add(delta);
+      offsets[j].sub(delta);
+    }
+  offsets?.forEach((v) => v.clampLength(0, 0.04));
+  return offsets;
+}
+
 // Plan once from the stopped vehicle and the actual queue. Work in world
 // space, preserving road coordinates, ticket order and each seat transform.
 export function boardingSpace(
@@ -50,6 +70,11 @@ export function boardingSpace(
   // Smooth in time between passes so near head-on encounters start with
   // a sidestep instead of a one-frame correction at closest approach.
   const delta = new Vector3();
+  if (!exit) {
+    const offsets = queueOffsets(queue);
+    offsets?.forEach((v, i) => changes[i][0].copy(v));
+    moved = !!offsets;
+  }
   // Seed each continuous crossing on a consistent side. Projecting
   // away independently can flip sides at the instant the paths cross.
   if (!b.aisle)
@@ -101,8 +126,8 @@ export function boardingSpace(
         }
     if (!moved) return;
     for (const path of changes) {
-      let x = 0,
-        z = 0;
+      let x = path[0].x,
+        z = path[0].z;
       for (let f = 1; f < steps; f++) {
         const v = path[f],
           next = path[f + 1],
