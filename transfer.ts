@@ -3,6 +3,7 @@ import {
   hasAisle,
   landing as aisleLanding,
   approachBay,
+  steer,
 } from "./aisle.ts";
 import { gates } from "./options.ts";
 import {
@@ -178,7 +179,7 @@ export function transition(
       road.set((b.exitOffset || 0) + end.x, 0.11 - b.h, r + 2 + end.z);
     }
     const gate = entering ? -0.71 : b.exitOffset || 0;
-    const { p, v, blend } = approachBay(
+    const { p, yaw, blend, turnWeight } = approachBay(
       b.k,
       r,
       index,
@@ -189,12 +190,8 @@ export function transition(
       entering,
     );
     actor.position.copy(toWorld(p, b));
-    actor.rotation.set(
-      0,
-      b.a + Math.atan2(v.x, v.z) + (entering ? 0 : Math.PI),
-      0,
-    );
-    actor.quaternion.slerp(turn, blend);
+    actor.rotation.set(0, b.a + yaw + (entering ? 0 : Math.PI), 0);
+    actor.quaternion.slerp(turn, turnWeight);
     return {
       pose: t >= 1 ? "ride" : "walk",
       blend,
@@ -217,12 +214,12 @@ export function transition(
     const blend = MathUtils.smoothstep(t, 0.81, 1);
     w.y = MathUtils.lerp(t < 0.29 ? w.y : 0.32, seat.y, blend);
     actor.position.copy(toWorld(w, b));
-    const v = t < 0.29 ? mid.clone().sub(road) : seat.clone().sub(mid);
-    actor.rotation.set(
-      0,
-      b.a + Math.atan2(v.x, v.z) + (entering ? 0 : Math.PI),
-      0,
+    const yaw = steer(
+      Math.atan2(mid.x - road.x, mid.z - road.z),
+      Math.atan2(seat.x - mid.x, seat.z - mid.z),
+      MathUtils.smoothstep(t, 0.21, 0.37),
     );
+    actor.rotation.set(0, b.a + yaw + (entering ? 0 : Math.PI), 0);
     actor.quaternion.slerp(turn, blend);
     return {
       pose: t >= 1 ? "ride" : "walk",

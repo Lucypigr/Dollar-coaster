@@ -22,6 +22,13 @@ export function landing(index: number, count: number) {
   };
 }
 
+// Ease headings, not velocities. Opposing unit vectors can cancel at a
+// hairpin and make atan2 jump to the other side in a single frame.
+export function steer(from: number, to: number, fraction: number) {
+  const delta = to - from;
+  return from + fraction * Math.atan2(Math.sin(delta), Math.cos(delta));
+}
+
 const polar = (x: number, r: number, a: number, y: number) =>
   new Vector3(x + r * Math.sin(a), y, r * Math.cos(a));
 export function approachBay(
@@ -58,7 +65,7 @@ export function approachBay(
     straight = mouth.distanceTo(bend),
     arc = radius * Math.abs(end - entry);
 
-  // Round corners in time so a turn does not snap the facing direction.
+  // Keep the gate, arc and landing distances independent of body rotation.
   const path = (u: number) => {
     const s = MathUtils.clamp(u / 0.87, 0, 1) * (shared + straight + arc);
     if (s < shared) return start.clone().lerp(mouth, s / shared);
@@ -76,8 +83,40 @@ export function approachBay(
   const p = path(t);
   if (k === 17)
     p.y += (bridgeLevel(p.z) - 0.34) * (1 - MathUtils.smoothstep(t, 0.87, 1));
-  const v = path(t + 0.032).sub(path(t - 0.032));
-  return { p, v, blend: MathUtils.smoothstep(t, 0.865, 1) };
+  const length = shared + straight + arc;
+  const gateTime = (0.87 * shared) / length;
+  const bendTime = (0.87 * (shared + straight)) / length;
+  const straightYaw = Math.atan2(bend.x - mouth.x, bend.z - mouth.z);
+  let finalYaw = straightYaw;
+  let yaw = steer(
+    Math.atan2(mouth.x - start.x, mouth.z - start.z),
+    straightYaw,
+    MathUtils.smoothstep(t, gateTime - 0.05, gateTime + 0.05),
+  );
+  if (arc > 0.0001) {
+    const tangent = (Math.sign(end - entry) * Math.PI) / 2;
+    yaw +=
+      steer(
+        straightYaw,
+        entry + tangent,
+        MathUtils.smoothstep(t, bendTime - 0.05, bendTime + 0.05),
+      ) - straightYaw;
+    finalYaw = end + tangent;
+    yaw +=
+      (end - entry) * MathUtils.clamp((t - bendTime) / (0.87 - bendTime), 0, 1);
+  }
+  // Finish the aisle turn before interpolating to the chair. Keeping a
+  // fixed heading during the sit avoids reversing the quaternion arc.
+  yaw +=
+    steer(finalYaw, end + Math.PI, MathUtils.smoothstep(t, 0.76, 0.87)) -
+    finalYaw;
+  if (t >= 0.87) yaw = end + Math.PI;
+  return {
+    p,
+    yaw,
+    turnWeight: MathUtils.smoothstep(t, 0.87, 1),
+    blend: MathUtils.smoothstep(t, 0.865, 1),
+  };
 }
 
 // The disk rails rise with |x|. At the crossing the outer rail is 1.5 m high.

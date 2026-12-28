@@ -136,3 +136,7 @@ tools/voluntary.mjs 從空園跑正常售票，將當班隊伍的座位序號與
 ### 設施音效與模擬隔離（0.6.4）
 
 音效只能讀取運轉狀態。使用 MotorBus 管理距離與各設施冷卻，禁止消耗遊客決策或經營亂數。需同步動畫時共用路線參數，如 ride-motion.ts 的 driveAngle 與 surge。新增聲源須覆蓋靜音、近距優先與亂數隔離，見 tools/motors-test.mjs 及[觸控與離線驗證](evidence/v064/README.md)。
+
+### 0.6.6 月台方向與位置分開驗證
+
+路線決定行進位置，方向須在轉角連續銜接，接近座位時先固定參考方向再轉身，避免插值中途換側。修改 transfer.ts 或 aisle.ts 時以 npm test 內的 station-turn 及 turn-variants 驗證上下車、轉向、舊座序及兩側出口，並保留自主派車回歸。若要改路線可依實測更新基準，不能把姿勢平順當成淨空已通過。見 [0.6.6](evidence/v066/README.md)。

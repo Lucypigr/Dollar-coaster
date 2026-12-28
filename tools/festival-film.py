@@ -37,6 +37,7 @@ window.sample=(ticks,part,fp,draw)=>{
  return [b.k,b.clock,b.batch,b.earned,mode,park.people.filter(p=>p.state==="ride"&&p.target===b.id&&(!window.filmIds||window.filmIds.includes(p.uid))).length,park.people.length,mode==="乘坐"?0:Math.hypot(b.x-cam.position.x,b.z-cam.position.z)]
 }
 """
+turn=os.getenv('DISK_TURN')=='1'
 live=src.is_file()
 detail=not live and os.getenv('BOARDING')=='1'
 with sync_playwright() as pw:
@@ -56,6 +57,15 @@ with sync_playwright() as pw:
       cam.position.copy(at(-1.23,-.37,-1.63));
       cam.lookAt(at(0,-1.05,-.28));
       cam.updateMatrixWorld();
+   }
+   """+marker)
+  if turn:
+   marker="crowd.reset();"
+   assert source.count(marker)==1
+   source=source.replace(marker,"""if(window.filmRide){
+     cam.position.set(-5.7,3.35,-2.55);
+     cam.lookAt(-2.72,1.78,-.89);
+     cam.updateMatrixWorld();
    }
    """+marker)
   version=re.search(r'夢境樂園 · (\d+\.\d+\.\d+)',source)
@@ -80,6 +90,9 @@ with sync_playwright() as pw:
    # Record arrival, then the complete powered cycle and unload, at 2 Hz.
    times=[i/2 for i in range(2*total+1)]
    if detail:times=[i/4 for i in range(round(4*(dwell+2)))]+[total-dwell-2+i/4 for i in range(round(4*(dwell+2))+1)]
+   if turn:
+    assert k==17 and not live and not detail
+    times=[dwell-2+i/12 for i in range(25)]
    for i,t in enumerate(times):
     tick=int(t*5)
     fp=not detail and dwell+cycle*.36<=t<total-dwell
@@ -89,6 +102,11 @@ with sync_playwright() as pw:
     last=tick
     if i%12==0:print(i,state,flush=True)
     p.screenshot(path=Path(temp)/f'{i:04}.jpg',quality=92)
+   if turn:
+    assert not errors and state[5]==n
+    filename=f"Dreamscape-{p.evaluate('window.filmVersion')}-turn-{k}.mp4"
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','4','-i',temp+'/%04d.jpg','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-movflags','faststart',str(out/filename)],check=True)
+    continue
    state=p.evaluate('sample(1,0,false,false)')
    print(state,errors,flush=True)
    assert not errors and state[5]==0
