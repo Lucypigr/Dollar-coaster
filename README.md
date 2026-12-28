@@ -26,3 +26,5 @@ main 只保存 Pages 成品、發布檢查及精選紀錄。素材雜湊核對�
 [0.6.7 閘口、乘客動線與實測](docs/evidence/v067/README.md)
 
 [0.6.8 登車交會、24 款實測畫面與重播](docs/evidence/v068/README.md)
+
+[0.6.9 搭乘視野與回程彎道](docs/evidence/v069/README.md)

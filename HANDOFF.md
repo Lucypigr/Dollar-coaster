@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.9 第一人稱視野
+
+從 art/stable a2719b1 接續。從「＋ 建造 → 刺激 → 360度翻轉機」接路後搭乘，最低點保持正立，仍完成五圈。擺錘支架外移。鬼屋與室內故事乘騎回程提早對準出口，立面與夜燈後移。纜車預設朝前。詳見 [視線測試、影片及限制](docs/evidence/v069/README.md)。
+
+沿用座位、票價、搭乘時長、存檔及正式素材。新增費用 NT$0。回歸包含 197 項測試、47 組滿載及閘口、52／100／155 人場景、五款觸控搭乘、自由軌道及 120 人合成舊檔。近距離射線僅涵蓋模型和預設方向。後續仍須核對玩家轉頭、全身接觸、最終美術、硬體 GPU 與 iPhone。
+
+art/stable ba451e8 [測試建置](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52248488630)、main 2e5c8ac [部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52248928965)、2019eb8 [正式驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52249071347) 通過。正式站 0.6.9，45 個檔案一致，Chrome 159 觸控與 17 支 MP4 起播成功，頁面無例外。155 人 SwiftShader 短窗 FPS 2.05 → 2.21，未測硬體 GPU 及 iPhone。
+
 ## 2026-12-28 · 0.6.8 乘客交會
 
 從 art/stable 176e2e3 接續。進「＋ 建造 → 家庭 → 迷你飛機」，接路、營業後觀察登車。boarding-space.ts 和 main.ts 依真實座位與排隊位置安排水平側移，不回寫尋路或存檔。17 款、47 組滿載配置皆未取樣到乘客中心間距低於 46 公分。94 班自主客流 531 人、票款 6873 和原版一致，過近取樣從 121 降至 1，剩餘一筆在發車當下。見[重播與實測](docs/evidence/v068/README.md)。
