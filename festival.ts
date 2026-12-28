@@ -1,3 +1,4 @@
+import { midnight } from "./midnight.ts";
 import { dawn } from "./dawn.ts";
 import { chute, tandem, crossfall, launchDock } from "./flume.ts";
 import { Arena, Lanterns, midway } from "./midway.ts";
@@ -521,7 +522,15 @@ export function festival(b: Building, g: T.Group, kit) {
       chute(g, kit, place, paint);
       launchDock(g, kit, b.exitOffset || 0);
     }
-    const N = cable ? 32 : k === 26 ? 0 : 96;
+    if (haunted) {
+      box(g, 0x403850, 0, 0.302, 0, 23.96, 0.058, 23.96);
+      for (const d of [-1, 1]) {
+        box(g, gold, 11.68 * d, 0.334, 0, 0.06, 0.006, 23.4);
+        box(g, gold, 0, 0.334, 11.68 * d, 23.4, 0.006, 0.06);
+      }
+      motions.push(midnight(g, kit, chair, paint, place));
+    }
+    const N = haunted ? 0 : cable ? 32 : k === 26 ? 0 : 96;
     for (let i = 0; i < N; i++) {
       const p = at(i / N),
         q = at((i + 1) / N),
@@ -628,7 +637,7 @@ export function festival(b: Building, g: T.Group, kit) {
         });
       }
     }
-    const cars = train ? 4 : 1;
+    const cars = haunted ? 0 : train ? 4 : 1;
     for (let side = 0; side < (transit ? 2 : 1); side++)
       for (let j = 0; j < cars; j++) {
         const car = group(g),
@@ -687,10 +696,10 @@ export function festival(b: Building, g: T.Group, kit) {
               ball(car, gold, 0, 0.2, L / 2, 0.23);
             }
           }
-          if (k === 27 || k === 29) {
+          if (k === 29) {
             for (const d of [-1, 1]) {
               box(car, gold, d * 1.35, 0.04, 0, 0.08, 0.095, L);
-              ball(car, haunted ? red : gold, d * 0.78, 0.04, L / 2, 0.163);
+              ball(car, gold, d * 0.78, 0.04, L / 2, 0.163);
             }
           }
           if (water) spray(car, 1);
@@ -721,7 +730,7 @@ export function festival(b: Building, g: T.Group, kit) {
                 : t,
             cable ? (side ? -1.75 : 1.75) * (b.reverseCable ? -1 : 1) : 0,
           );
-          if (haunted || k === 29) {
+          if (k === 29) {
             // The carriage turns toward the performers, then aligns for unloading.
             car.rotateY(
               1.28 *

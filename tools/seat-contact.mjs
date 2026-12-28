@@ -19,7 +19,8 @@ for (let k = 14; k <= 30; k++) {
     low = Infinity,
     high = -Infinity,
     worst = 0;
-  const intervals = k === 22 || k === 25 || k === 26 ? 100 : 10;
+  const intervals =
+    k === 22 || k === 25 || k === 26 || k === 27 || k === 29 ? 100 : 10;
   for (let i = 0; i <= intervals; i++) {
     v.tick((b.cycle * i) / intervals);
     v.root.updateMatrixWorld(true);

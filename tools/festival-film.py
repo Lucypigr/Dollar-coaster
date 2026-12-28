@@ -82,6 +82,18 @@ with sync_playwright() as pw:
  def patch(route):
   r=route.fetch()
   source=r.text()
+  if os.getenv("DARK_CAR"):
+   marker="crowd.reset();"
+   assert source.count(marker)==1
+   source=source.replace(marker,"""if(window.filmRide && window.carView){
+     const ride=window.filmRide;
+     const at=(x,y,z)=>new T.Vector3(x,y,z).applyAxisAngle(localUp,ride.a).add(new T.Vector3(ride.x,0,ride.z));
+     const dock=window.carView==="dock";
+     cam.position.copy(dock?at(4.9,3.8,12.7):at(3.8,3.8,-4.9));
+     cam.lookAt(dock?at(0,1.5,9):at(.05,1.37,-8.6));
+     cam.updateMatrixWorld();
+   }
+   """+marker)
   if os.getenv('FOOT_VIEW'):
    marker='if (!draft && !terrain) guests.draw'
    assert marker in source
@@ -152,11 +164,23 @@ with sync_playwright() as pw:
    total,cycle,n=3,3,8
   else:total,cycle,n=p.evaluate('setup',[(src if live else src/f'queue{k}.json').read_text(),detail,k if live else 0])
   dwell=(total-cycle)/2
+  if os.getenv("DARK_CAR"):
+   assert k in (27,29)
+   done=0
+   for label,u in [("dock",0),("approach",.477),("flash",.5),("retreat",.521)]:
+    sec=dwell+cycle*u
+    ticks=int(sec*5)
+    p.evaluate("label=>window.carView=label",label)
+    state=p.evaluate("x=>sample(...x)",[ticks-done,sec-ticks*.2,False,True])
+    assert state[5]==n and not errors
+    p.locator("canvas").first.screenshot(path=out/f"{k}-{label}.jpg")
+    done=ticks
+   continue
   if os.getenv("TRANSIT_SAVE"):
-   assert k in (20,22,30)
+   assert k in (20,22,27,29,30)
    ticks=int(total*2.5)
    p.evaluate("i=>sample(i,0,false,true)",ticks)
-   if k==22:anchors=p.evaluate("flightSeats()")
+   if k in (22,27,29):anchors=p.evaluate("flightSeats()")
    before=p.evaluate("transitSnapshot",k)
    assert before[0]>0 and len(before[3])==n and all(r[4]=="ride" for r in before[3])
    p.locator("#menu").tap()
@@ -168,10 +192,10 @@ with sync_playwright() as pw:
    p.get_by_text("讀檔",exact=True).tap()
    assert p.evaluate("transitSnapshot",k)==before
    assert not p.get_by_text("讀檔",exact=True).is_visible()
-   if k==22:
+   if k in (22,27,29):
     p.evaluate("sample(0,0,false,true)")
     restored=p.evaluate("flightSeats()")
-    assert len(restored)==len(anchors)==8
+    assert len(restored)==len(anchors)==n
     error=max(abs(a-b) for row,other in zip(anchors,restored) for a,b in zip(row,other))
     print("maximum anchor error",error,flush=True)
     assert error<1e-6
@@ -179,7 +203,7 @@ with sync_playwright() as pw:
    p.evaluate("i=>sample(i,0,false,true)",round(total*5)-ticks+1)
    after=p.evaluate("transitSnapshot",k)
    assert after[0]==0 and after[1]==before[1] and len(after[3])==n
-   assert all(r[1] is None and r[3]==1 and (abs(r[6]-12)<2 if k==22 else r[6]<-18) for r in after[3]),after
+   assert all(r[1] is None and r[3]==1 and (abs(r[6]-(12 if k==22 else 16))<2 if k in (22,27,29) else r[6]<-18) for r in after[3]),after
    if k==30:assert after[2] and not before[2]
    assert not errors,errors
    print("restored",k,before,after,flush=True)

@@ -78,3 +78,61 @@ test("Both doorway curtains clear the returning and entering cars", () => {
     }
   }
 });
+
+test("Midnight slides into three cues, stays on the floor and returns to original seats", () => {
+  const b = make(27, 0, 0),
+    car = model(b),
+    luna = model(make(29, 0, 0));
+  const base = car.root.getObjectByName("Midnight chassis");
+  const ring = car.root.getObjectByName("Midnight carriage");
+  assert.ok(base && ring && !luna.root.getObjectByName(base.name));
+  function tick(u) {
+    car.tick(b.cycle * u);
+    car.root.updateMatrixWorld(true);
+  }
+  luna.tick(0);
+  luna.root.updateMatrixWorld(true);
+  let clearance = Infinity,
+    peakStep = 0,
+    last;
+  for (let i = 0; i <= 960; i++) {
+    tick(i / 960);
+    if (!i || i === 960) {
+      for (const [j, seat] of car.seats.entries()) {
+        const old = luna.seats[j];
+        assert.ok(
+          old.matrixWorld.elements.every(
+            (x, l) => Math.abs(x - seat.matrixWorld.elements[l]) < 1e-6,
+          ),
+        );
+      }
+    }
+    for (const x of [-1.27, 1.27])
+      for (const z of [-1.71, 1.71]) {
+        const p = ring.localToWorld(new Vector3(x, -0.624, z));
+        clearance = Math.min(
+          clearance,
+          11.98 - Math.max(Math.abs(p.x), Math.abs(p.z)),
+          p.y - 0.331,
+        );
+      }
+    const q = car.seats[0].getWorldPosition(new Vector3());
+    if (last) peakStep = Math.max(peakStep, q.distanceTo(last));
+    last = q;
+  }
+  console.log({ clearance, peakStep });
+  assert.ok(clearance > 0.12 && peakStep < 0.35);
+  for (const [t, end] of [
+    [0.37, 0.405],
+    [0.48, 0.518],
+    [0.581, 0.612],
+  ]) {
+    tick(t);
+    assert.ok(ring.rotation.y > 1.36 && ring.rotation.x < -0.02);
+    const m = ring.matrixWorld.clone();
+    tick(end);
+    assert.ok(ring.rotation.y <= 1.28);
+    tick(t);
+    assert.ok(ring.matrixWorld.equals(m));
+  }
+});
