@@ -127,6 +127,19 @@ export function bridgeLevel(z: number) {
 // Non-rotor rides release onto the same road tiles as the simulation.
 // Use the stored ticket slot, even when only part of the car is occupied.
 export function roadLanding(index: number, count: number, k = 0) {
+  // Counter visits have batch=0 (no passengers). Space their exits by slot.
+  if (k === 37)
+    return { x: ((index % 5) - 2) * 0.69, z: index < 5 ? -0.45 : 0.45 };
+  if (k === 35)
+    return {
+      x: (Math.floor(index / 2) - 1.5) * 0.72,
+      z: index % 2 ? 0.45 : -0.45,
+    };
+  if (k >= 31 && k <= 36)
+    return {
+      x: (index - (k === 36 ? 0.5 : 1)) * 0.72,
+      z: 0,
+    };
   // The two seats of each train car line up with the same column.
   // At the cable station there are two columns of three passengers.
   if (k === 20)

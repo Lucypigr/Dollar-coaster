@@ -3005,7 +3005,7 @@ export function model(b: Building, platformOnly = false) {
         }
     }
     if (
-      !(festivalInfo[k] && isRide(k)) &&
+      !festivalInfo[k] &&
       k !== 7 &&
       k !== 8 &&
       !(k === 1 && b.gates)

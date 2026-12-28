@@ -168,3 +168,9 @@ boarding-space.ts 透過 station.ts 的 passenger 及 transfer.ts 的 transition
 遊客一旦派車，life.ts 會把乘客移出路面避讓，但走進月台仍需時間。0.6.12 在 main.ts 先更新乘客，將處於上下車階段且低於 0.55 m 的腳部位置交給 gate-space.ts。以現有道路插值腳點、queueOffsets 和 flow.ts 的 pavement 檢查為準，在附近做小幅移動。前四輪同時處理乘客與行人，最後三輪優先讓行人彼此分開。偏移按遊客身份暫存，離開區域後衰減。沒有改動尋路、計費、存檔座標、派車或模型。這是畫面上的避讓，仍可能穿插。
 
 expressions.ts 在記錄可點選位置、處理語音之後，檢查同幀已顯示的台詞。相同台詞只佔一個泡泡。遊客個別狀態照常更新，可點選讀取。詳見[取樣與限制](evidence/v0612/README.md)。
+
+## 0.6.13 商服交接
+
+商服沿用原隊列、預留訂單與 finishVisit。服務中的 seat 是客人序號，batch 為零，不能當成實際用餐人數。例見 facilities.ts 的 service(35, …)、festival.ts 的 servicePlace(35, i) 和 main.ts 的 serviceFrame(b, i, p, ridePhase(b, acc) / b.cycle)。前者把桌椅放在模型局部座標，後者從等待中的 p.x、p.z 出發，依 b.a 旋轉到對應位置。離場使用與 sim.ts 相同的 port(b,true) 和 roadLanding(i,b.batch,b.k)。取樣不修改訂單、金額或存檔。服務姿態由 crowd.ts 處理，收費與需求效果仍由模擬決定。
+
+擴充時同步定義容量與位置、服務動作、入口及離場樣式，將新 ID 納入對應分支及測試。位置測試無法排除動態交叉，另看[七款滿載重播與限制](evidence/v0613/README.md)。

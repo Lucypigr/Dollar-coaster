@@ -77,3 +77,5 @@ npm run dev
 [0.6.11 大型迴旋擺錘排隊與登車回歸](docs/evidence/v0611/README.md)
 
 [0.6.12 月台避讓、對話與 17 款遊具乘坐錄影](docs/evidence/v0612/README.md)
+
+[0.6.13 商服互動與驗收](docs/evidence/v0613/README.md) · 從「＋ 建造 → 商服」選餐廳、商店、急救站或露天舞台，接上步道後開園。

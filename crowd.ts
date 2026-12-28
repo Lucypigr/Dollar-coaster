@@ -606,6 +606,13 @@ export function createCrowd(scene: T.Scene) {
     ball(g, 0xeabe67, 0.057, 0.017, 0.012, 0.024, 0.024, 0.009);
     ball(g, 0x113344, 0.057, 0.017, 0.02, 0.016, 0.016, 0.008);
   });
+  const parcel = prop((g) => {
+    box(g, 0x179b9b, 0, 0, 0, 0.23, 0.19, 0.18);
+    box(g, 0xffd368, 0, 0, 0, 0.043, 0.205, 0.19);
+    box(g, 0xffd368, 0, 0.04, 0, 0.24, 0.038, 0.19);
+    for (const d of [-1, 1])
+      ball(g, 0xffce4b, d * 0.044, 0.124, 0, 0.048, 0.033, 0.03);
+  });
   const snack = prop((g) => {
     drum(g, 0xa05423, 0, 0, 0, 0.099, 0.097);
     drum(g, 0x8eb84b, 0, 0.037, 0, 0.11, 0.021);
@@ -847,13 +854,15 @@ export function createCrowd(scene: T.Scene) {
           state === "shop" &&
           d === 1 &&
           guest?.uid &&
-          servicePose(rideKind) === "eat" &&
+          (servicePose(rideKind) === "eat" || rideKind === 34) &&
           service > 0.28
         ) {
           // Bring the held cone or straw to the mouth with a bent elbow.
           const lift =
-            T.MathUtils.smoothstep(service, 0.3, 0.52) *
-            (1 - T.MathUtils.smoothstep(service, 0.76, 0.92));
+            rideKind === 34
+              ? 0.19
+              : T.MathUtils.smoothstep(service, 0.3, 0.52) *
+                (1 - T.MathUtils.smoothstep(service, 0.76, 0.92));
           const pitch = -0.45 - lift * 0.68;
           add(part(o.upper), upperBody, grip.side, shoulder, 0, pitch, -0.12);
           knee.copy(world);
@@ -870,13 +879,15 @@ export function createCrowd(scene: T.Scene) {
           );
           const drink = guest.intent === "買飲料" || rideKind === 33;
           add(
-            drink
-              ? cup
-              : rideKind === 32
-                ? cake
-                : rideKind >= 31
-                  ? snack
-                  : cone,
+            rideKind === 34
+              ? parcel
+              : drink
+                ? cup
+                : rideKind === 32
+                  ? cake
+                  : rideKind >= 31
+                    ? snack
+                    : cone,
             upperBody,
             0.24 - lift * 0.16,
             1.0 + lift * 0.29,

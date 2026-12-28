@@ -1,3 +1,4 @@
+import { servicePlace, terraceTables } from "./service-floor.ts";
 import { driveAngle, surge, pendulumSpan } from "./ride-motion.ts";
 import { bridgeLevel } from "./aisle.ts";
 import * as T from "three";
@@ -925,22 +926,81 @@ export function festival(b: Building, g: T.Group, kit) {
   if (k >= 31) {
     const stage = k === 37,
       W = r - 0.31,
-      front = r - 0.68,
+      terrace = k === 35,
+      inset = terrace ? 4.57 : stage ? 1.83 : 0,
+      front = r - 0.68 - inset,
       H = stage ? 5 : 3.32;
     box(g, navy, 0, H / 2, -W + 0.26, 2 * W, H, 0.42);
     box(g, paint, 0, 0.39, 0, 2 * W, 0.34, W * 2);
     for (const d of [-1, 1]) {
-      box(g, ivory, d * (W - 0.15), H / 2, 0, 0.24, H, 2 * W - 0.11);
-      box(g, navy, d * (W - 0.15), 1.87, 0.02, 0.26, 1.44, W * 1.26);
+      box(
+        g,
+        ivory,
+        d * (W - 0.15),
+        H / 2,
+        -inset / 2,
+        0.24,
+        H,
+        2 * W - 0.11 - inset,
+      );
+      box(
+        g,
+        navy,
+        d * (W - 0.15),
+        1.87,
+        -inset / 2,
+        0.26,
+        1.44,
+        (W - inset / 2) * 1.26,
+      );
       for (const z of [-0.57, 0, 0.57])
-        box(g, gold, d * (W - 0.15), 1.87, W * z, 0.29, 1.52, 0.052);
+        box(
+          g,
+          gold,
+          d * (W - 0.15),
+          1.87,
+          (W - inset / 2) * z - inset / 2,
+          0.29,
+          1.52,
+          0.052,
+        );
       drum(g, paint, d * (W - 0.14), H / 2, front, 0.128, H);
       drum(g, gold, d * (W - 0.14), 0.81, front, 0.188, 0.5);
     }
-    box(g, paint, 0, H, 0, 2 * W + 0.32, 0.38, 2 * W + 0.27);
-    box(g, gold, 0, H - 0.21, 0, 2 * W + 0.41, 0.101, 2 * W + 0.36);
+    box(g, paint, 0, H, -inset / 2, 2 * W + 0.32, 0.38, 2 * W + 0.27 - inset);
+    box(
+      g,
+      gold,
+      0,
+      H - 0.21,
+      -inset / 2,
+      2 * W + 0.41,
+      0.101,
+      2 * W + 0.36 - inset,
+    );
     box(g, navy, 0, H + 0.24, front + 0.41, 1.9 * W, W * 0.25 + 0.54, 0.22);
     enamel(g, festivalInfo[k].label, 0, H + 0.24, front + 0.535, W * 1.75);
+    if (inset) {
+      box(g, ivory, 0, 0.275, 5.82, 2 * W, 0.25, 0.28);
+      box(
+        g,
+        stage ? red : navy,
+        0,
+        0.568,
+        4.36,
+        stage ? 7.62 : 10.51,
+        0.016,
+        2.58,
+      );
+      for (const d of [-1, 1]) {
+        for (const z of [front, 5.43]) {
+          drum(g, navy, d * 5.54, 1.01, z, 0.086, 0.93);
+          ball(g, gold, d * 5.54, 1.49, z, 0.132);
+        }
+        for (const h of [1.03, 1.37])
+          bar(g, ivory, [d * 5.54, h, front], [d * 5.54, h, 5.43], 0.048);
+      }
+    }
     if (!stage) {
       const bays = Math.ceil(5 * W);
       for (let j = 0; j < bays; j++) {
@@ -985,7 +1045,17 @@ export function festival(b: Building, g: T.Group, kit) {
         drum(g, paint, x, 2.25, z, 0.32, 0.16, 0.26);
         bar(g, ivory, [x - 0.27, 1.71, z], [x - 0.42, 1.48, z + 0.62], 0.104);
       }
-      const icon = group(g, 0, H + 0.29, 0);
+      if (terrace || k === 36) {
+        const base = terrace ? 0.56 : 0.11;
+        for (let i = 0; i < types[k][4]; i++) {
+          const { x, z } = servicePlace(k, i);
+          drum(g, navy, x, base + 0.055, z, 0.23, 0.11);
+          drum(g, gold, x, base + 0.23, z, 0.075, 0.4);
+          drum(g, ivory, x, base + 0.37, z, 0.292, 0.065);
+          drum(g, terrace ? mint : red, x, base + 0.427, z, 0.287, 0.1);
+        }
+      }
+      const icon = group(g, 0, H + 0.29, -inset / 2);
       if (k === 31) {
         for (const [i, C] of [
           0xd98034,
@@ -1034,17 +1104,27 @@ export function festival(b: Building, g: T.Group, kit) {
         for (const d of [0, 1])
           box(icon, red, 0, 1.21, 0, 0.68, 2.36, 0.5).rotation.z = (d * pi) / 2;
       } else {
-        drum(icon, paint, 0, 0.98, 0, 5.73, 2.1, 2.48, 8);
+        drum(icon, paint, 0, 0.98, 0, 3.42, 2.1, 2.48, 8);
         drum(icon, ivory, 0, 3.21, 0, 1.37, 3, 0.89, 12);
         drum(icon, red, 0, 3.46, 0, 1.17, 0.55, 1.09);
         crown(icon, 4.72, 1.46);
         drum(icon, gold, 0, 5.32, 0, 0.87, 1.2);
         drum(icon, paint, 0, 6.41, 0, 1.52, 1.11, 0.05);
-        for (let x of [-3, 0, 3])
-          for (const z of [-3, 0]) {
-            drum(g, ivory, x, 1.36, z, 1.01, 0.16);
-            drum(g, navy, x, 1, z, 0.11, 0.83);
+        for (const x of terraceTables) {
+          box(g, navy, x, 0.93, 3.76, 0.18, 0.76, 0.42);
+          box(g, gold, x, 1.29, 3.76, 2.24, 0.095, 0.96);
+          box(g, ivory, x, 1.36, 3.76, 2.26, 0.07, 0.98);
+          for (const d of [-1, 1]) {
+            const at = x + d * 0.53;
+            box(g, navy, at, 1.404, 3.88, 0.74, 0.016, 0.52);
+            drum(g, ivory, at, 1.427, 3.89, 0.213, 0.032);
+            for (const side of [-1, 1])
+              box(g, gold, at + 0.28 * side, 1.43, 3.89, 0.032, 0.025, 0.31);
+            drum(g, mint, at + 0.22, 1.51, 3.48, 0.077, 0.22);
           }
+          drum(g, red, x, 1.53, 3.56, 0.09, 0.27, 0.055);
+          ball(g, gold, x, 1.73, 3.56, 0.104);
+        }
       }
       batch(icon, true);
       motions.push((a) => (icon.rotation.y = k === 35 ? 0 : 0.24 * sin(a)));

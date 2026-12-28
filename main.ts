@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { serviceFrame } from "./service-floor.ts";
 import { restraintOpen } from "./restraint.ts";
 import { storyFront } from "./sign.ts";
 import { seatView } from "./ride-motion.ts";
@@ -2472,7 +2473,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.12",
+    "夢境樂園 · 0.6.13",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -3156,7 +3157,8 @@ function frame(now) {
   crowd.reset();
   guests.reset();
   gateTraffic.begin();
-  const drawPerson = (p: typeof park.people[number], i: number) => {
+  const drawPerson = (p: (typeof park.people)[number], i: number) => {
+    let serving: number | undefined;
     let opening = 0;
     let b = park.items.find((o) => o.id === p.target);
     dummy.position.set(p.x, 0.11, p.z);
@@ -3171,7 +3173,14 @@ function frame(now) {
       const seatNumber = chairIndex(b, index);
       let seat = views.get(p.target)?.seats[seatNumber];
       counts[p.target] = (counts[p.target] || 0) + 1;
-      if (isService(b?.k)) {
+      if (b?.k >= 31 && b.k <= 37) {
+        const f = serviceFrame(b, index, p, ridePhase(b, acc) / b.cycle);
+        dummy.position.set(f.x, f.y, f.z);
+        dummy.rotation.y = f.yaw;
+        blend = f.blend;
+        pose = f.pose;
+        serving = f.service;
+      } else if (isService(b?.k)) {
         const progress = ridePhase(b, acc) / b.cycle;
         const animation = servicePose(b.k),
           wc = animation === "private",
@@ -3347,10 +3356,11 @@ function frame(now) {
       isRide(b?.k) && p.state === "ride",
       p.state === "ride" ? b?.k : 0,
       p,
-      p.state === "ride" &&
+      serving ??
+        (p.state === "ride" &&
         (servicePose(b?.k) === "eat" || servicePose(b?.k) === "counter")
-        ? (ridePhase(b, acc) / b.cycle - (p.seat ?? 0) * 0.075) / 0.85
-        : 0,
+          ? (ridePhase(b, acc) / b.cycle - (p.seat ?? 0) * 0.075) / 0.85
+          : 0),
       stairs,
       stepScale,
       speed ? acc / 0.2 : 1,
@@ -3398,7 +3408,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.12",
+        version: "0.6.13",
         width: canvas.width,
         height: canvas.height,
         quality: low
