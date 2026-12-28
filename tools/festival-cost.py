@@ -1,7 +1,7 @@
 """Measure submission separately from blocking readback. 844x390 SwiftShader."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import json,sys
+import json,sys,os
 probe="""
 window.mixInit=s=>{
  park=validate(JSON.parse(s));update();speed=0;acc=0;dist=107;focus.set(0,1,0);pitch=.89;yaw=-.4;hud();
@@ -22,10 +22,11 @@ with sync_playwright() as pw:
  def patch(route):
   r=route.fetch();route.fulfill(response=r,body=r.text()+'\n'+probe)
  p.route('**/main.ts*',patch)
- p.goto("http://127.0.0.1:5162",wait_until="networkidle")
+ p.goto(os.getenv("PARK_URL","http://127.0.0.1:5162"),wait_until="networkidle")
  p.wait_for_function('window.mixInit&&debugPark().stone.lightMap.image?.width===1024')
  p.evaluate("mixInit",Path(sys.argv[1]).read_text())
  rows=[p.evaluate('mixFrame()') for _ in range(15)][3:]
  assert all(r['error']==0 for r in rows)
+ if len(sys.argv)>2:p.screenshot(path=sys.argv[2])
  print(json.dumps(rows,indent=2))
  b.close()

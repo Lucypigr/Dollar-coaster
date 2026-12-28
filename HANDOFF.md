@@ -1,3 +1,9 @@
+## 2026-12-28 · 0.6.3 迷你飛機座面與自主班次錄影
+
+接續 art/stable 8c54a51，已備份復原工作區並整合逐班與總量檢查。原始 94 班資料和 main 6a9e70f 保存的 CI 輸出完全一致。兩支 MP4 已解碼並逐幀檢視縮圖。支架偶爾遮住擺錘視野，仍有 9 班近距離取樣。見[自主排隊重播](docs/evidence/v062/flow/README.md)。
+
+從「＋ 建造 → 家庭 → 迷你飛機」接路後搭乘。機身不再高過座面中央，機腹、座位、相機和運轉邏輯維持原樣。npm test 194 項通過，另通過 94 班自主檢查與 113 張座位 1243 筆[中央接觸測量](docs/evidence/v063/README.md)。npm run build 及 Chromium 觸控模擬迷你飛機建造到拆除通過。未增加費用。仍待 iPhone Safari、硬體 GPU、四肢與機構接觸及整體美術驗收。
+
 ## 2026-12-28 · 0.6.2 自主售票補測
 
 基準 dfadddb。新增 tools/voluntary.mjs 與共用平台取樣，納入 npm run test:crowd。見[三種種子與同機效能](docs/evidence/v062/flow-summary.md)。原工作區測量 94 班 531 人次，票收 6873，9 班出現近距離配對。仍待硬體 GPU、iPhone、肢體與車體驗收。遊戲維持 fc1cc07。工作區離線後透過連接器重建測試，遠端結果依本提交 Actions 為準。

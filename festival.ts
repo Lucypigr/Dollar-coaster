@@ -371,7 +371,8 @@ export function festival(b: Building, g: T.Group, kit) {
       if (plane) {
         o.rotation.y = pi / 2;
         chair(o);
-        ball(o, c, 0, -0.39, 0, 0.6, 0.49, 1.77);
+        // Keep the belly at -0.88 m and the crown below the seat shell.
+        ball(o, c, 0, -0.42, 0, 0.6, 0.46, 1.77);
         for (const h of [-0.31, 0.81])
           ball(o, c, 0, h, 0.87, 1.96, 0.076, 0.52);
         for (const d of [-1, 1])

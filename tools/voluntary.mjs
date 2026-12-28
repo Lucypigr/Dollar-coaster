@@ -1,7 +1,7 @@
 import { fresh, make, roads, step, types, conflict } from "../sim.ts";
 import { audit } from "./platform-audit.mjs";
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync } from "node:fs";
 
 const rows = [];
 const check = process.argv[2] === "--check";
@@ -18,7 +18,12 @@ function run(initial) {
   for (let z = 44; z >= -64; z -= 4) put(0, 0, z);
   const rides = [14, 19, 16, 21, 17, 22].map((k, i) => {
     const d = i % 2 ? -1 : 1;
-    return put(k, d * (types[k][1] * 2 + 2), 24 - Math.floor(i / 2) * 32, -d * Math.PI / 2);
+    return put(
+      k,
+      d * (types[k][1] * 2 + 2),
+      24 - Math.floor(i / 2) * 32,
+      (-d * Math.PI) / 2,
+    );
   });
   const net = roads(s);
   s.open = true;
@@ -38,7 +43,11 @@ function run(initial) {
           .sort((a, b) => a.seat - b.seat);
         assert.equal(queue.length, b.batch);
         assert.equal(paid, b.batch * b.price);
-        assert(queue.every((p, j) => p.seat === j && p.uid && Number.isFinite(p.x + p.z)));
+        assert(
+          queue.every(
+            (p, j) => p.seat === j && p.uid && Number.isFinite(p.x + p.z),
+          ),
+        );
         served.add(b.k);
         // Render object construction must not alter later simulation choices.
         const saved = seed;
@@ -49,7 +58,13 @@ function run(initial) {
         console.log(JSON.stringify(row));
         assert.equal(result.intrusions, 0);
         assert(result.peakStep < 0.18);
-        if (initial === 83 && tick === 577 && b.k === 14 && !check && process.argv[2])
+        if (
+          initial === 83 &&
+          tick === 577 &&
+          b.k === 14 &&
+          !check &&
+          process.argv[2]
+        )
           writeFileSync(process.argv[2], JSON.stringify(s));
       }
     }
@@ -61,16 +76,28 @@ function run(initial) {
 for (const seed of [83, 913, 3742]) run(seed);
 
 if (check) {
+  const baseline = readFileSync(
+    new URL("../docs/evidence/v062/flow/current.log", import.meta.url),
+    "utf8",
+  )
+    .trim()
+    .split("\n")
+    .map(JSON.parse);
+  const sales = ({ seed, tick, k, n, paid }) => [seed, tick, k, n, paid];
+  assert.deepEqual(rows.map(sales), baseline.map(sales));
   // Review the paired baselines when intentionally changing AI or ticket rules.
-  const totals = rows.reduce((a, r) => {
-    a.riders += r.n;
-    a.paid += r.paid;
-    a.samples += r.samples;
-    a.close += r.overlaps;
-    a.affected += Number(r.overlaps > 0);
-    a.exit += r.close.leaving;
-    return a;
-  }, { riders: 0, paid: 0, samples: 0, close: 0, affected: 0, exit: 0 });
+  const totals = rows.reduce(
+    (a, r) => {
+      a.riders += r.n;
+      a.paid += r.paid;
+      a.samples += r.samples;
+      a.close += r.overlaps;
+      a.affected += Number(r.overlaps > 0);
+      a.exit += r.close.leaving;
+      return a;
+    },
+    { riders: 0, paid: 0, samples: 0, close: 0, affected: 0, exit: 0 },
+  );
   console.log("Voluntary departures", rows.length, JSON.stringify(totals));
   assert.equal(rows.length, 94);
   assert.equal(totals.riders, 531);

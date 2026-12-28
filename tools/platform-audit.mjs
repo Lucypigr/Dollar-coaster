@@ -33,10 +33,17 @@ export function audit(k, offset = 0, load = types[k][4], departure) {
         actor.translateY(-riderDrop(k));
         const c = passenger(b, j);
         if (c.phase !== "seated")
-          transition(actor, b, j, c, 0, departure?.queue[j] ?? {
-            x: b.x + types[k][1] * 2 + 0.56 + Math.floor(j / 4) * 0.8,
-            z: b.z - ((j % 4) - 1.5) * 0.81,
-          });
+          transition(
+            actor,
+            b,
+            j,
+            c,
+            0,
+            departure?.queue[j] ?? {
+              x: b.x + types[k][1] * 2 + 0.56 + Math.floor(j / 4) * 0.8,
+              z: b.z - ((j % 4) - 1.5) * 0.81,
+            },
+          );
         const pos = actor.position
           .clone()
           .sub(new Vector3(b.x, 0, b.z))

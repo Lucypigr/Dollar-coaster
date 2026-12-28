@@ -130,3 +130,5 @@ station.passenger 依售票順序相隔 0.24 秒進站，離座則反向相隔 0
 ### 自主排隊回歸
 
 tools/voluntary.mjs 從空園跑正常售票，將當班隊伍的座位序號與實際座標交給 platform-audit.mjs。測量使用設施副本並復原亂數狀態。重播分別統計售票當下、進站與離場。見[0.6.2 實測](evidence/v062/flow-summary.md)。中心距離無法取代肢體、機構和其他路人的近景檢查。
+
+復原後的[原始資料、重播存檔及量測方式](evidence/v062/flow/README.md)納入工程版。自主驗收同時核對逐班種子、步號、設施、人數與售票金額及整體指標。tools/seat-contact.mjs 使用實際座椅局部軸和角色網格，補充座位錨點與握把測試。見 [0.6.3 檢查範圍](evidence/v063/README.md)。

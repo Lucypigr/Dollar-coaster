@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         page.locator("aside").wait_for()
         menu = page.locator("aside").inner_text()
         print("營業中", menu.splitlines()[0])
-        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.6.2"
+        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.6.3"
         page.screenshot(path="live-version.jpg")
         def tap(label):
             page.get_by_text(label, exact=True).tap()
@@ -75,6 +75,8 @@ with sync_playwright() as pw:
             "24": ("0.6.0", 43),
             "17": ("0.6.1", 24),
             "16": ("0.6.2", 24),
+            "flow-14": ("0.6.2", 48),
+            "21": ("0.6.3", 30),
         }
         for clip, (version, minimum) in recordings.items():
             src = page.url + "video/Dreamscape-" + version + "-" + clip + ".mp4"

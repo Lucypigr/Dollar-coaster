@@ -1,15 +1,24 @@
 """Record the simulation clock, not the speed of the software renderer."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import sys, subprocess, tempfile, json, os
+import sys, subprocess, tempfile, json, os, re
 src,out=map(Path,sys.argv[1:3])
 out.mkdir(exist_ok=True,parents=True)
 probe="""
-window.setup=([raw,detail])=>{
+window.setup=([raw,detail,liveRide])=>{
  mode="管理";park=validate(JSON.parse(raw));speed=1;acc=0;focus.set(0,4,0);pitch=.53;yaw=-.44;dist=35;
  if(detail){focus.set(0,1.4,3);dist=19;pitch=.87;yaw=-.28}
  update();hud();
- const b=park.items.at(-1);
+ window.filmRide=liveRide?park.items.find(o=>o.k===liveRide):park.items.at(-1);
+ const b=window.filmRide;
+ if(liveRide){
+   focus.set(b.x-5,2,b.z);yaw=-1.34;pitch=.83;dist=27;
+   let seed=83;Math.random=()=> (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32;
+   const riders=park.people.filter(p=>p.target===b.id&&p.state==="ride");
+   if(!riders.length||riders.length!==b.batch)throw Error("missing departure");
+   window.filmIds=riders.map(p=>p.uid);
+   return [b.clock,b.cycle,b.batch]
+ }
  const base=park.people[0];
  for(let j=1;j<types[b.k][4];j++)park.people.push({...structuredClone(base),uid:park.nextGuest++,outfit:j%5,wait:base.wait-j*.08});
  if(detail)park.people.forEach((p,i)=>{p.x=((i%4)-1.5)*.81;p.z=types[b.k][1]*2+.56+Math.floor(i/4)*.8});
@@ -19,28 +28,33 @@ window.setup=([raw,detail])=>{
  return [b.clock,b.cycle,b.batch]
 }
 window.sample=(ticks,part,fp,draw)=>{
- const b=park.items.at(-1)
+ const b=window.filmRide
  for(let i=0;i<ticks;i++){spacing.remember(park);step(park,net,.2)}
  acc=part
  if(fp&&mode!=="乘坐")enter(b.id)
  if(draw){hud();frame(last);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}
  if(!cam.position.toArray().every(Number.isFinite)||gl.getError())throw Error("draw")
- return [b.k,b.clock,b.batch,b.earned,mode,park.people.filter(p=>p.state==="ride").length]
+ return [b.k,b.clock,b.batch,b.earned,mode,park.people.filter(p=>p.state==="ride"&&p.target===b.id&&(!window.filmIds||window.filmIds.includes(p.uid))).length,park.people.length]
 }
 """
-detail=os.getenv('BOARDING')=='1'
+live=src.is_file()
+detail=not live and os.getenv('BOARDING')=='1'
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader','--use-angle=swiftshader'])
  p=b.new_page(viewport=dict(width=844,height=390),has_touch=True,is_mobile=True)
  errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
  p.add_init_script('''{const raf=requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>cb.name==="frame"?0:raf(cb)}''')
  def patch(route):
-  r=route.fetch();route.fulfill(response=r,body=r.text()+'\n'+probe)
+  r=route.fetch()
+  source=r.text()
+  version=re.search(r'夢境樂園 · (\d+\.\d+\.\d+)',source)
+  assert version, 'Missing game version'
+  route.fulfill(response=r,body=source+'\nwindow.filmVersion='+json.dumps(version.group(1))+';\n'+probe)
  p.route('**/main.ts*',patch)
  p.goto(os.getenv("PARK_URL","http://127.0.0.1:5160"),wait_until='networkidle')
  p.wait_for_function('window.setup&&debugPark().stone.lightMap.image?.width===1024')
  for k in map(int,sys.argv[3:]):
-  total,cycle,n=p.evaluate('setup',[(src/f'queue{k}.json').read_text(),detail])
+  total,cycle,n=p.evaluate('setup',[(src if live else src/f'queue{k}.json').read_text(),detail,k if live else 0])
   dwell=(total-cycle)/2
   print(k,total,cycle,n,flush=True)
   with tempfile.TemporaryDirectory() as temp:
@@ -59,5 +73,7 @@ with sync_playwright() as pw:
    state=p.evaluate('sample(1,0,false,false)')
    print(state,errors,flush=True)
    assert not errors and state[5]==0
-   subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','4' if detail else '2','-i',temp+'/%04d.jpg','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-movflags','faststart',str(out/(f'Dreamscape-0.6.2-{k}.mp4' if detail else f'Dreamscape-0.6.0-{k}.mp4'))],check=True)
+   tag = 'flow-' if live else 'boarding-' if detail else ''
+   filename = f"Dreamscape-{p.evaluate('window.filmVersion')}-{tag}{k}.mp4"
+   subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','4' if detail else '2','-i',temp+'/%04d.jpg','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-movflags','faststart',str(out/filename)],check=True)
  b.close()
