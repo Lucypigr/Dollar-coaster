@@ -34,7 +34,7 @@ window.sample=(ticks,part,fp,draw)=>{
  if(fp&&mode!=="乘坐")enter(b.id)
  if(draw){hud();frame(last);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(4))}
  if(!cam.position.toArray().every(Number.isFinite)||gl.getError())throw Error("draw")
- return [b.k,b.clock,b.batch,b.earned,mode,park.people.filter(p=>p.state==="ride"&&p.target===b.id&&(!window.filmIds||window.filmIds.includes(p.uid))).length,park.people.length]
+ return [b.k,b.clock,b.batch,b.earned,mode,park.people.filter(p=>p.state==="ride"&&p.target===b.id&&(!window.filmIds||window.filmIds.includes(p.uid))).length,park.people.length,mode==="乘坐"?0:Math.hypot(b.x-cam.position.x,b.z-cam.position.z)]
 }
 """
 live=src.is_file()
@@ -58,6 +58,7 @@ with sync_playwright() as pw:
   dwell=(total-cycle)/2
   print(k,total,cycle,n,flush=True)
   with tempfile.TemporaryDirectory() as temp:
+   distances=[]
    last=0
    # Record arrival, then the complete powered cycle and unload, at 2 Hz.
    times=[i/2 for i in range(2*total+1)]
@@ -67,6 +68,7 @@ with sync_playwright() as pw:
     fp=not detail and dwell+cycle*.36<=t<total-dwell
     if not detail and t>=total-dwell:p.evaluate('if(debugPark().mode==="乘坐")document.querySelector("footer button").click()')
     state=p.evaluate('x=>sample(...x)',[tick-last,t-tick*.2,fp,True])
+    distances.append(state[-1])
     last=tick
     if i%12==0:print(i,state,flush=True)
     p.screenshot(path=Path(temp)/f'{i:04}.jpg',quality=92)
@@ -75,5 +77,8 @@ with sync_playwright() as pw:
    assert not errors and state[5]==0
    tag = 'flow-' if live else 'boarding-' if detail else ''
    filename = f"Dreamscape-{p.evaluate('window.filmVersion')}-{tag}{k}.mp4"
+   if os.getenv("RIDE_AUDIO")=="1":
+    assert not detail and not live, 'Use a single complete ride for the isolated effects track'
+    (out/(filename+'.json')).write_text(json.dumps(dict(k=k,cycle=cycle,dwell=dwell,distances=distances)))
    subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','4' if detail else '2','-i',temp+'/%04d.jpg','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-movflags','faststart',str(out/filename)],check=True)
  b.close()

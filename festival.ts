@@ -1,3 +1,4 @@
+import { driveAngle, surge } from "./ride-motion.ts";
 import { bridgeLevel } from "./aisle.ts";
 import * as T from "three";
 import { festivalInfo, types, seatLens } from "./facilities.ts";
@@ -608,7 +609,7 @@ export function festival(b: Building, g: T.Group, kit) {
         }
         batch(wave, true);
         motions.push((a) => {
-          const h = Math.exp(-(((a / tau - 0.808) / 0.054) ** 2));
+          const h = surge(a);
           wave.visible = h > 0.04;
           wave.scale.y = 2.5 * h;
         });
@@ -1057,7 +1058,7 @@ export function festival(b: Building, g: T.Group, kit) {
   }
   return (time: number) => {
     const u = Math.min(1, time / b.cycle),
-      a = tau * u - sin(tau * u),
+      a = driveAngle(u),
       e = sin(pi * u) ** 2;
     for (const run of motions) run(a, u, e);
   };

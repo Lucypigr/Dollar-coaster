@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { hasAisle } from "./aisle.ts";
 import { festivalInfo, facility } from "./facilities.ts";
-import { motorSound, enableMotors } from "./motors.ts";
+import { motors, enableMotors } from "./motors.ts";
 import {
   isRide,
   isService,
@@ -2457,7 +2457,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.3",
+    "夢境樂園 · 0.6.4",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -3081,14 +3081,17 @@ function frame(now) {
     const live = ridePhase(b, acc);
     v.tick(live, acc);
     if (sound && speed && b.k >= 14 && b.clock)
-      motorSound(
+      motors.offer(
+        b,
         b.k,
         live / b.cycle,
-        Math.hypot(b.x - cam.position.x, b.z - cam.position.z),
-        b.id,
+        mode === "乘坐" && b.id === riding
+          ? 0
+          : Math.hypot(b.x - cam.position.x, b.z - cam.position.z),
       );
     if (b.incident) effects.show(b, v.seats[0], acc, sound);
   }
+  if (sound && speed) motors.flush();
   const places = new Map();
   for (const b of park.items) {
     if (!queues(b.k)) continue;
@@ -3323,7 +3326,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.3",
+        version: "0.6.4",
         width: canvas.width,
         height: canvas.height,
         quality: low
@@ -3377,6 +3380,7 @@ $("#audio").onclick = async () => {
     train.pause();
     say("聲音播放受限");
   }
+  if (!sound) motors?.mute(true);
   $("#audio").classList.toggle("active", sound);
 };
 resize();

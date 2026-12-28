@@ -1,35 +1,142 @@
-// Short mechanical transients. Limit overlapping voices across a busy park.
+import { driveAngle, surge } from "./ride-motion.ts";
+
+export function motorProfile(k: number, t: number) {
+  if (t <= 0 || t >= 1 || k < 14 || (k > 30 && k !== 37)) return;
+  const speed = Math.sin(Math.PI * t) ** 2;
+  const angle = driveAngle(t);
+  if (k >= 23 && k <= 26) {
+    const impact = k === 24 || k === 26 ? surge(angle) : 0;
+    const chop = k === 23 ? Math.abs(Math.sin(17 * angle)) : 0;
+    return {
+      type: "wash",
+      pitch: 540 + 810 * speed + 2300 * impact + 420 * chop,
+      level: 0.057 + 0.053 * speed + 0.29 * impact + 0.042 * chop,
+      duration: 0.32,
+      gap: 0.128 - 0.058 * speed,
+    };
+  }
+  // Wheel joints, spinning propellers, audience claps and pneumatic brakes.
+  if (k === 20)
+    return {
+      type: "rail",
+      pitch: 760 + 340 * speed,
+      level: 0.18,
+      duration: 0.105,
+      gap: 0.32 - 0.21 * speed,
+    };
+  if (k === 37)
+    return {
+      type: "clap",
+      pitch: 1750,
+      level: 0.19,
+      duration: 0.095,
+      gap: 0.24 - 0.13 * speed,
+    };
+  const swing = k === 14 ? Math.abs(Math.cos(10 * Math.PI * t)) : 1;
+  const intensity = speed * swing;
+  const prop = k === 21;
+  const enclosed = k === 27 || k === 29;
+  return {
+    type: prop ? "prop" : enclosed ? "breath" : "motor",
+    pitch: enclosed
+      ? 300 + 380 * intensity
+      : 57 + 3 * (k - 14) + 74 * intensity,
+    level: (enclosed ? 0.135 : 0.052) * (0.5 + 0.5 * intensity),
+    duration: prop ? 0.26 : 0.46,
+    gap: prop ? 0.17 - 0.09 * speed : 0.46 - 0.12 * intensity,
+  };
+}
+
+// One shared noise buffer per context. Neither its contents nor the offset
+// of each shot consume any random numbers from the park simulation.
+export class MotorBus {
+  private readonly noise: AudioBuffer;
+  private readonly output: GainNode;
+  private offset = 0;
+  private next = 0;
+  private last = new WeakMap<object, number>();
+  private best?: { ride: object; k: number; t: number; d: number };
+  private readonly ctx: BaseAudioContext;
+  constructor(ctx: BaseAudioContext) {
+    this.ctx = ctx;
+    this.output = ctx.createGain();
+    this.output.connect(ctx.destination);
+    this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const data = this.noise.getChannelData(0);
+    let seed = 6117;
+    for (let i = 0; i < data.length; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      data[i] = seed / 2147483648 - 1;
+    }
+  }
+  mute(value: boolean) {
+    const g = this.output.gain,
+      now = this.ctx.currentTime;
+    g.cancelScheduledValues(now);
+    g.setTargetAtTime(value ? 0 : 1, now, 0.006);
+    this.best = undefined;
+  }
+  offer(
+    ride: object,
+    k: number,
+    t: number,
+    d: number,
+    now = this.ctx.currentTime,
+  ) {
+    if (!(d >= 0 && d < 46 && t > 0 && t < 1) || k < 14 || (k > 30 && k !== 37))
+      return;
+    if (now < this.next || now < (this.last.get(ride) ?? 0)) return;
+    if (!this.best || d < this.best.d) this.best = { ride, k, t, d };
+  }
+  flush(now = this.ctx.currentTime) {
+    const best = this.best;
+    this.best = undefined;
+    if (!best || now < this.next) return;
+    const { ride, k, t, d } = best;
+    const p = motorProfile(k, t);
+    if (!p) return;
+    this.next = now + 0.053;
+    this.last.set(ride, now + p.gap);
+    const ctx = this.ctx,
+      gain = ctx.createGain(),
+      filter = ctx.createBiquadFilter();
+    const end = now + p.duration;
+    const noisy = p.type !== "motor" && p.type !== "prop";
+    filter.type =
+      p.type === "clap" || p.type === "rail" ? "bandpass" : "lowpass";
+    filter.frequency.value = noisy ? p.pitch : Math.min(1100, p.pitch * 5);
+    filter.Q.value = 0.72;
+    gain.gain.setValueAtTime(0.00001, now);
+    gain.gain.linearRampToValueAtTime(
+      p.level * (1 - d / 46),
+      now + Math.min(0.021, p.duration * 0.1),
+    );
+    gain.gain.exponentialRampToValueAtTime(0.00001, end);
+    filter.connect(gain).connect(this.output);
+    if (noisy) {
+      const src = ctx.createBufferSource();
+      src.buffer = this.noise;
+      this.offset = (this.offset + 0.137) % 0.5;
+      src.connect(filter);
+      src.start(now, this.offset, p.duration);
+    } else {
+      const src = ctx.createOscillator();
+      src.type = p.type === "prop" ? "sawtooth" : "triangle";
+      src.frequency.setValueAtTime(p.pitch, now);
+      src.frequency.exponentialRampToValueAtTime(p.pitch * 0.78, end);
+      src.connect(filter);
+      src.start(now);
+      src.stop(end);
+    }
+    return k;
+  }
+}
+
 let audio: AudioContext;
-const last = new Map<number, number>();
-let next = 0;
+export let motors: MotorBus;
 export function enableMotors() {
   audio ??= new AudioContext();
+  motors ??= new MotorBus(audio);
+  motors.mute(false);
   void audio.resume();
-}
-export function motorSound(k: number, t: number, d: number, id: number) {
-  if (!audio || d > 46 || t <= 0 || t >= 1 || (k > 30 && k !== 37)) return;
-  const now = audio.currentTime;
-  if (now < next || now < (last.get(id) ?? 0)) return;
-  const water = k >= 23 && k <= 26,
-    rate = Math.sin(Math.PI * t);
-  next = now + 0.053;
-  last.set(id, now + (water ? 0.13 : k === 20 ? 0.24 : 0.46) - rate * 0.08);
-  const g = audio.createGain(),
-    f = audio.createBiquadFilter(),
-    duration = k === 20 ? 0.12 : 0.46;
-  f.frequency.value = water ? 940 : 410;
-  const src = audio.createOscillator();
-  src.type = water ? "sawtooth" : k === 20 ? "square" : "triangle";
-  const hz = water ? 100 + Math.random() * 290 : 46 + 3 * (k - 14) + 47 * rate;
-  src.frequency.setValueAtTime(hz, now);
-  src.frequency.exponentialRampToValueAtTime(
-    hz * (water ? 0.36 : 0.78),
-    now + duration,
-  );
-  g.gain.setValueAtTime(0.00001, now);
-  g.gain.linearRampToValueAtTime(0.038 * (1 - d / 46), now + 0.021);
-  g.gain.exponentialRampToValueAtTime(0.00001, now + duration);
-  src.connect(f).connect(g).connect(audio.destination);
-  src.start(now);
-  src.stop(now + duration);
 }
