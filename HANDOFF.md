@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.16 月台交會
+
+從 art/stable 01c35d9 接續。大型迴旋擺錘等遊具的路人在連續讓路 0.8 秒後可多挪 35 cm，仍須留在步道上。只有畫面位移，未改 AI、費用、存檔、遊客上限或畫質。新增支出 NT$0。
+
+[實拍與重播](docs/evidence/v0616/README.md)記錄 15、30、60 Hz 交會取樣、路人步幅及失敗方案。30 Hz 過近配對幀 83 → 71，仍有短暫交錯。下一步按全部設施的實際畫面核對最終美術、上下車及第一人稱缺口，不反覆調整單一場景。硬體 GPU 與 iPhone 真機待驗。
+
+工程 [45f7b43](https://github.com/Lucypigr/Dollar-coaster/commit/45f7b4337d2626422e013658180b52e0a4544648)，[工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52271540267)、[Pages 部署 4831f8c](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52272060333)、[正式站驗證 ccf9fee](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52272216657) 通過。[正式站](https://lucypigr.github.io/Dollar-coaster/) HTTP 200，Chrome 159 顯示 0.6.16，53 檔雜湊相符，觸控流程與 25 支 MP4 起播成功，頁面錯誤為零。CI 提醒部分官方動作已改由 Node 24 執行。
+
 ## 2026-12-28 · 0.6.15 交通驗收
 
 基準 e471fd9。新增 [交通回歸與兩段 MP4](docs/evidence/v0615/transit/README.md)。四向 16 班 112 人次均到站離園，兩款途中觸控存讀成功。npm test 加入 tools/transit.mjs，tools/festival-film.py 新增 TRANSIT_SAVE。遊戲檔案未變，維持部署 9919159。尚待跨群交會、最終美術及 iPhone 實機。新增支出 NT$0。
