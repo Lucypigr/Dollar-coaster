@@ -54,3 +54,5 @@ main 只保存 Pages 成品、發布檢查及精選紀錄。素材雜湊核對�
 [0.6.21 雙人滑筏登乘](docs/evidence/v0621/README.md) · 水上滑道停靠時伸出踏板，兩位遊客交替落腳再入座。
 
 [0.6.22 手機試玩](https://lucypigr.github.io/Dollar-coaster/?trial=mixed) · 開啟後保持前景約 18 秒，查看本機效能。試玩園區存檔獨立。[其他人數與量測說明](docs/evidence/v0622/README.md)
+
+[全 24 種同園試玩](https://lucypigr.github.io/Dollar-coaster/?trial=all24) · 入口有茶杯和迷你飛機，往內可搭小火車或纜車到中央步道，再去水上區與劇場。[驗收資料](docs/evidence/v0623/README.md)
