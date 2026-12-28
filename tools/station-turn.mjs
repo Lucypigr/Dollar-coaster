@@ -1,3 +1,4 @@
+import { restraintOpen } from "../restraint.ts";
 import { Object3D, Vector3, Matrix4, Scene } from "three";
 import { model } from "../art.ts";
 import { make, types } from "../sim.ts";
@@ -73,6 +74,7 @@ for (let k = 14; k <= 30; k++) {
           0,
           undefined,
           motion.stepScale,
+          1, undefined, restraintOpen(phase,phase==="enter"?t:1-t)*Math.PI/2,
         );
         crowd.finish();
         for (const m of scene.children) {

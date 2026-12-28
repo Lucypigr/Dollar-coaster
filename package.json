@@ -11,7 +11,7 @@
   "scripts": {
     "build": "tsc --noEmit && vite build --base=./",
     "dev": "vite",
-    "test": "node --experimental-strip-types tools/test.mjs && npm run test:crowd && node --experimental-strip-types tools/festival-test.mjs && node tools/seat-contact.mjs && node tools/station-turn.mjs && node tools/turn-variants.mjs && node tools/festival-gate.mjs && node tools/boarding-replay.mjs && node tools/full-load.mjs && node tools/ride-clearance.mjs && node tools/ride-view.mjs 14 15 27 29 30",
+    "test": "node --experimental-strip-types tools/test.mjs && npm run test:crowd && node --experimental-strip-types tools/festival-test.mjs && node tools/seat-contact.mjs && node tools/station-turn.mjs && node tools/turn-variants.mjs && node tools/festival-gate.mjs && node tools/boarding-replay.mjs && node tools/full-load.mjs && node tools/ride-clearance.mjs && node tools/ride-view.mjs 14 15 27 29 30 && node tools/restraint.mjs",
     "test:crowd": "node --experimental-strip-types tools/facility-test.mjs && node --experimental-strip-types tools/crowd-test.mjs && node tools/voluntary.mjs --check"
   }
 }

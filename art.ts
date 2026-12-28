@@ -1,3 +1,4 @@
+import {restraints,latch} from "./restraint.ts";
 import { festival } from "./festival.ts";
 import { festivalInfo } from "./facilities.ts";
 import { isRide, queues } from "./facilities.ts";
@@ -1509,7 +1510,20 @@ function seatBack(g: T.Group, x: number, y: number, z: number, ship: boolean) {
   }
   for (const m of g.children.slice(begin)) m.userData.nearOnly = true;
 }
-function seat(g, c, x, y, z, tide = false) {
+function lockLeaf(){
+ const g=new T.Group();
+ const pipe=(start:number,end:number,r:number,color:number,sides=12)=>{
+   drum(g,color,(start+end)/2,0,0,r,end-start,r,sides).rotation.z=Math.PI/2;
+ };
+ const p=latch.pivot;
+ pipe(0,p,grip.radius,gold);
+ pipe(p-.345,p-.178,latch.sleeve,0x245667);
+ pipe(p-.18,p-.169,.056,0xa9babb);
+ pipe(p-.035,p-.002,.058,navy);
+ batch(g);
+ return g.children[0] as T.Mesh;
+}
+function seat(g, c, x, y, z, tide = false, folding=false) {
   const shell = new T.Shape();
   shell.moveTo(-0.43, -0.11);
   shell.lineTo(0.173, -0.11);
@@ -1563,7 +1577,7 @@ function seat(g, c, x, y, z, tide = false) {
     mesh(g, tube, color, x + (a + b) / 2, y + up, z + forward).rotation.z =
       Math.PI / 2;
   }
-  axle(-0.397, 0.397, grip.radius, gold);
+  if(!folding) axle(-0.397, 0.397, grip.radius, gold);
   for (const d of [-1, 1]) {
     flank(
       d,
@@ -1639,6 +1653,7 @@ function seat(g, c, x, y, z, tide = false) {
     axle(d * 0.351, d * 0.443, 0.067, navy);
     axle(d * 0.443, d * 0.451, 0.046, gold);
     axle(d * 0.451, d * 0.455, 0.027, 0xa9babb);
+    if(folding) continue;
     axle(d * 0.178, d * 0.345, grip.radius + 0.002, 0x245667);
     axle(d * 0.169, d * 0.18, 0.056, 0xa9babb);
   }
@@ -1666,7 +1681,7 @@ function seat(g, c, x, y, z, tide = false) {
       0.045,
     );
   }
-  bar(
+  if(!folding)bar(
     g,
     gold,
     [x - 0.44, y + grip.y, z + grip.z],
@@ -3813,6 +3828,13 @@ export function model(b: Building, platformOnly = false) {
       mesh,
       lathe,
     });
+  if (festivalInfo[k] && isRide(k)) {
+    const move = tick, updateLocks = restraints(g,b,seats,lockLeaf());
+    tick = (time,acc=0) => {
+      move(time,acc);
+      updateLocks(time,acc);
+    };
+  }
   if (k === 7 || k === 8) promenade(g, k, { mesh, box, ball, drum });
   if (k === 9) {
     for (let x of [-1, 1]) box(g, navy, x, 0.28, 0, 0.15, 0.56, 0.76);

@@ -1,3 +1,4 @@
+import { settled } from "./restraint.ts";
 import {
   bayFor,
   hasAisle,
@@ -106,7 +107,8 @@ export function transition(
   guest?: { x: number; z: number },
 ) {
   const entering = crossing.phase === "enter";
-  const t = entering ? crossing.progress : 1 - crossing.progress;
+  const progress = entering ? crossing.progress : 1 - crossing.progress;
+  const t = b.k >= 14 && b.k <= 30 ? Math.min(1, progress / settled) : progress;
   const r = types[b.k][1] * 2;
   const turn = actor.quaternion.clone();
   seat.copy(actor.position);

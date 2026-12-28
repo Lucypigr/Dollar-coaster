@@ -1,3 +1,4 @@
+import { latch } from "./restraint.ts";
 import { servicePose } from "./facilities.ts";
 import { crossingLeg } from "./mount.ts";
 import { satchel, pocket } from "./satchel.ts";
@@ -8,6 +9,7 @@ import {
   reach,
   grip,
   hipPivot,
+  hipLift,
   shoulder,
   upperAngle,
   lowerAngle,
@@ -124,7 +126,22 @@ function hands(scene: T.Scene) {
       ],
       0.019,
     );
-    return form(scene, g);
+    const held=form(scene,g);
+    // Fit both rendered meshes to the padded sleeve in the wrist frame.
+    // Preserve the forearm length, knuckles and the closed grasp target.
+    for (const geo of [held.geometry,held.geometry.userData.detail]) {
+      if(!geo)continue;
+      const pos=geo.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        const y=pos.getY(i)+reach,z=pos.getZ(i),r=Math.hypot(y,z);
+        if(r>=grip.radius+.002 || !r)continue;
+        const scale=(grip.radius+.002)/r;
+        pos.setY(i,y*scale-reach);
+        pos.setZ(i,z*scale);
+      }
+      geo.computeVertexNormals();
+    }
+    return held;
   }
 
   // Straight index and three flexed fingers for choosing a flavour.
@@ -520,6 +537,27 @@ export function createCrowd(scene: T.Scene) {
     rest.setFromRotationMatrix(base).slerp(end.setFromRotationMatrix(goal), w);
     m.setMatrixAt(m.count - 1, blended.compose(a, rest, unit));
   }
+  // Two-link reach toward the moving sleeve. Reuse scratch space for both arms.
+  const delta = new T.Vector3(), pole = new T.Vector3(), elbow = new T.Vector3();
+  const xAxis = new T.Vector3(), yAxis = new T.Vector3(), zAxis = new T.Vector3();
+  const arm = new T.Matrix4(), rotation = new T.Quaternion();
+  function pull(upper:T.InstancedMesh, lower:T.InstancedMesh, d:number, angle:number, w:number) {
+    const c=Math.cos(angle), s=Math.sin(angle), radius=latch.pivot-grip.side;
+    delta.set(d*radius*(1-c), hipPivot+grip.y-hipLift-shoulder+radius*s, grip.z);
+    const l2=delta.lengthSq(), projection=(upperLength**2+l2-reach**2)/(2*l2);
+    pole.set(d*.6*s,-1,0);
+    pole.addScaledVector(delta,-pole.dot(delta)/l2).normalize();
+    elbow.copy(delta).multiplyScalar(projection)
+      .addScaledVector(pole,Math.sqrt(Math.max(0,upperLength**2-projection**2*l2)));
+    rotation.setFromUnitVectors(yAxis.set(0,-1,0),xAxis.copy(elbow).normalize());
+    arm.makeRotationFromQuaternion(rotation).setPosition(d*grip.side,shoulder,0);
+    blendLast(upper,knee,arm.premultiply(upright),w);
+    yAxis.subVectors(elbow,delta).normalize();
+    zAxis.crossVectors(xAxis.set(c,-d*s,0),yAxis).normalize();
+    xAxis.crossVectors(yAxis,zAxis);
+    arm.makeBasis(xAxis,yAxis,zAxis).setPosition(d*grip.side+elbow.x,shoulder+elbow.y,elbow.z);
+    blendLast(lower,world,arm.premultiply(upright),w);
+  }
   const outfits = shirts.map((_, i) => outfit(scene, i));
   for (const o of outfits) {
     o.upper.name = "rider-upper";
@@ -639,6 +677,7 @@ export function createCrowd(scene: T.Scene) {
       stepScale = 1,
       fraction = 1,
       bin?: { x: number; z: number },
+      opening = 0,
     ) {
       const o = outfits[index % 5],
         sitting = blend;
@@ -922,6 +961,8 @@ export function createCrowd(scene: T.Scene) {
                   (1 - T.MathUtils.smoothstep(blend, 0.62, 0.91))
                 : 0),
           );
+          if (opening && blend > .55)
+            pull(part(o.upper),forearm,d,opening,T.MathUtils.smoothstep(blend,.55,1));
         } else
           add(
             part(o.arm),

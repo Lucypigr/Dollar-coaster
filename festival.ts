@@ -85,7 +85,7 @@ export function festival(b: Building, g: T.Group, kit) {
     }
   }
   function chair(o, x = 0, y = 0, z = 0, c = paint) {
-    seat(o, c, x, y, z);
+    seat(o, c, x, y, z, false, true);
     eye(o, x, y + seatLens[k], z);
     box(o, navy, x, y - 0.35, z, 0.25, 0.48, 0.25);
     box(o, navy, x, y - 0.6, z + 0.12, 0.94, 0.09, 1.21);

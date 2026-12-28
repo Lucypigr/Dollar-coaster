@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { restraintOpen } from "./restraint.ts";
 import { storyFront } from "./sign.ts";
 import { seatView } from "./ride-motion.ts";
 import { boardingSpace } from "./boarding-space.ts";
@@ -2470,7 +2471,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.9",
+    "夢境樂園 · 0.6.10",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -3147,6 +3148,7 @@ function frame(now) {
   crowd.reset();
   guests.reset();
   park.people.forEach((p, i) => {
+    let opening = 0;
     let b = park.items.find((o) => o.id === p.target);
     dummy.position.set(p.x, 0.11, p.z);
     dummy.rotation.set(0, p.yaw || 0, 0);
@@ -3217,6 +3219,7 @@ function frame(now) {
         dummy.rotateY(Math.PI);
         dummy.translateY(-riderDrop(b.k));
         const crossing = passenger(b, index, acc);
+        if (b.k >= 14 && b.k <= 30) opening = restraintOpen(crossing.phase, crossing.progress) * Math.PI / 2;
         if (b.incident) {
           const t =
               b.incident.stopped == null
@@ -3334,6 +3337,7 @@ function frame(now) {
       stepScale,
       speed ? acc / 0.2 : 1,
       p.disposing ? park.items.find((o) => o.id === p.focusId) : undefined,
+      opening,
     );
   });
   crowd.finish(cam);
@@ -3361,7 +3365,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.9",
+        version: "0.6.10",
         width: canvas.width,
         height: canvas.height,
         quality: low

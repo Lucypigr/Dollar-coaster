@@ -37,6 +37,7 @@ window.sample=(ticks,part,fp,draw)=>{
  return [b.k,b.clock,b.batch,b.earned,mode,park.people.filter(p=>p.state==="ride"&&p.target===b.id&&(!window.filmIds||window.filmIds.includes(p.uid))).length,park.people.length,mode==="乘坐"?0:Math.hypot(b.x-cam.position.x,b.z-cam.position.z)]
 }
 """
+lock=os.getenv("LOCK_VIEW")=="1"
 lens=os.getenv('LENS_VIEW')=='1'
 turn=os.getenv('DISK_TURN')=='1'
 gate=os.getenv('GATE_VIEW')
@@ -71,6 +72,17 @@ with sync_playwright() as pw:
      const at=(x,y,z)=>new T.Vector3(x,y,sign*(r+z)).applyAxisAngle(localUp,ride.a).add(new T.Vector3(ride.x,0,ride.z));
      cam.position.copy(at(3.1,window.aisle?6.7:3.1,4.5));
      cam.lookAt(at(0,1.13,window.aisle ? .4:-.55));
+     cam.updateMatrixWorld();
+   }
+   """+marker)
+  if lock:
+   marker="crowd.reset();"
+   assert source.count(marker)==1
+   source=source.replace(marker,"""if(window.filmRide){
+     const seat=views.get(window.filmRide.id).seats[0];
+     const at=(x,y,z)=>seat.localToWorld(cam.position.clone().set(x,y,z));
+     cam.position.copy(at(1.1,.10,-1.96));
+     cam.lookAt(at(0,-.49,-.17));
      cam.updateMatrixWorld();
    }
    """+marker)
@@ -112,6 +124,9 @@ with sync_playwright() as pw:
     assert not turn and ((live and gate=="aisle") or (not live and detail))
     p.evaluate('tag=>{window.rear=tag==="rear";window.aisle=tag==="aisle"}',gate)
     times=[(total-3 if gate=='rear' else 0)+i/8 for i in range(25)]
+   if lock:
+    assert detail
+    times=[dwell-1.7+i/12 for i in range(25)]
    if lens:
     assert not (turn or gate or detail or live)
     center={14:.77,15:.5,27:.71,29:.71,30:.43}[k]
@@ -125,10 +140,10 @@ with sync_playwright() as pw:
     last=tick
     if i%12==0:print(i,state,flush=True)
     p.screenshot(path=Path(temp)/f'{i:04}.jpg',quality=92)
-   if gate or turn or lens:
+   if gate or turn or lens or lock:
     assert not errors and state[5]==(0 if gate=='rear' else n)
     if lens:assert state[4]=="乘坐"
-    tag=gate or ('lens' if lens else 'turn')
+    tag='lock' if lock else gate or ('lens' if lens else 'turn')
     filename=f"Dreamscape-{p.evaluate('window.filmVersion')}-{tag}-{k}.mp4"
     subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','4','-i',temp+'/%04d.jpg','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-movflags','faststart',str(out/filename)],check=True)
     continue
