@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.17 雙人滑筏
+
+從 art/stable 45f7b43 接續。玩家由「＋ 建造 → 水上 → 水上滑道」建造，接路後搭乘。26 號使用獨立的雙人充氣筏、三處側傾、兩段天窗隧道、升高的登筏平台和八階踏步。保留 24 號泛木、兩人容量、路線、聲音、票款、配色、ID 與存檔。新增支出 NT$0。
+
+[24 款核對、限制及重播](docs/evidence/v0617/README.md)包含 17 款首席視線、113 席固定模型距離與實拍。node tools/eye-clearance.mjs 另行執行。近期缺口為飛機與熱氣球共用升降臂、兩款暗乘共用底盤和店屋重複。後續優先改善機構及可玩差異，保留正式美術。全身交錯、硬體 GPU、iPhone 實機及最終美術待確認。
+
+工程 [ac32f51](https://github.com/Lucypigr/Dollar-coaster/commit/ac32f517c89de9a904ac91306ec62db6e257f48c)，[工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52274971215)、[Pages 部署 2442e14](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52275457372)、[正式站驗證 d1b12c1](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52275581109) 通過。[正式站](https://lucypigr.github.io/Dollar-coaster/) HTTP 200，Chrome 159 顯示 0.6.17，54 檔雜湊相符，觸控流程與 26 支 MP4 起播成功，頁面錯誤為零。CI 提醒部分官方動作已改由 Node 24 執行。
+
 ## 2026-12-28 · 0.6.16 月台交會
 
 從 art/stable 01c35d9 接續。大型迴旋擺錘等遊具的路人在連續讓路 0.8 秒後可多挪 35 cm，仍須留在步道上。只有畫面位移，未改 AI、費用、存檔、遊客上限或畫質。新增支出 NT$0。

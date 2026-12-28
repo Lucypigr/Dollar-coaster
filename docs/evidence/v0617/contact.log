@@ -1,0 +1,18 @@
+using deprecated parameters for the initialization function; pass a single object instead
+{"k":14,"samples":132,"gap":[0,0],"footProbes":792,"low":0.078,"high":0.078,"worst":0.014}
+{"k":15,"samples":66,"gap":[0,0],"footProbes":396,"low":0.078,"high":0.078,"worst":0.014}
+{"k":16,"samples":132,"gap":[0,0],"footProbes":792,"low":0.078,"high":0.078,"worst":0.014}
+{"k":17,"samples":110,"gap":[0,0],"footProbes":660,"low":0.078,"high":0.078,"worst":0.014}
+{"k":18,"samples":66,"gap":[0,0],"footProbes":396,"low":0.078,"high":0.078,"worst":0.014}
+{"k":19,"samples":110,"gap":[0,0],"footProbes":660,"low":0.078,"high":0.078,"worst":0.014}
+{"k":20,"samples":88,"gap":[0,0],"footProbes":528,"low":0.078,"high":0.078,"worst":0.014}
+{"k":21,"samples":66,"gap":[0,0],"footProbes":396,"low":0.078,"high":0.078,"worst":0.014}
+{"k":22,"samples":88,"gap":[0,0],"footProbes":528,"low":0.078,"high":0.078,"worst":0.014}
+{"k":23,"samples":66,"gap":[0,0],"footProbes":396,"low":0.078,"high":0.078,"worst":0.014}
+{"k":24,"samples":44,"gap":[0,0],"footProbes":264,"low":0.078,"high":0.078,"worst":0.014}
+{"k":25,"samples":505,"gap":[0,0],"footProbes":3030,"low":0.078,"high":0.078,"worst":0.014}
+{"k":26,"samples":202,"gap":[0,0],"footProbes":1212,"low":0.078,"high":0.078,"worst":0.014}
+{"k":27,"samples":44,"gap":[0,0],"footProbes":264,"low":0.078,"high":0.078,"worst":0.014}
+{"k":28,"samples":44,"gap":[0,0],"footProbes":264,"low":0.078,"high":0.078,"worst":0.014}
+{"k":29,"samples":44,"gap":[0,0],"footProbes":264,"low":0.078,"high":0.078,"worst":0.014}
+{"k":30,"samples":66,"gap":[0,0],"footProbes":396,"low":0.078,"high":0.078,"worst":0.014}
