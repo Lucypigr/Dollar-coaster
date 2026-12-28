@@ -63,3 +63,7 @@
 - 擴充旋轉月台須核對派車順序、實體座位、下車落點與舊檔在途批次。以 [0.6.1 測量](docs/evidence/v061/README.md) 檢查滿載及分離出口，改善後保留同條件數據。可依實測更換行走及分流方法。
 
 - 修改月台時執行 node tools/compare-platform.mjs 和加上 --partial 的版本，保存[同條件距離數據](docs/evidence/v062/README.md)及上下車錄影。中心距離與肢體接觸分開驗證。可採用經同場景驗收的更佳演算法。
+
+- 旋轉月台除固定隊形外須重播[自主派車](docs/evidence/v062/flow-summary.md)，同時驗證營運與距離。可依同條件實測和授權玩法更新基準，保留前版數據。
+
+- 共用座椅或車體變更須跑 node tools/seat-contact.mjs，配合握把與上車檢查及近景親乘驗收。不同座型用實際座面建立基準，不以鏡頭錨點代替座面。見 [0.6.3](docs/evidence/v063/README.md)。

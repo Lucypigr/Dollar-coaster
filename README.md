@@ -12,3 +12,7 @@ main 只保存 Pages 成品、發布檢查及精選紀錄。素材雜湊核對�
 [0.6.1 旋轉月台驗證](docs/evidence/v061/README.md) · [高速迴旋盤上下車 MP4](https://lucypigr.github.io/Dollar-coaster/video/Dreamscape-0.6.1-17.mp4)
 
 [0.6.2 旋轉月台分流](docs/evidence/v062/README.md)
+
+[0.6.2 自主人流驗收與效能](docs/evidence/v062/flow/README.md)
+
+[0.6.3 座面驗收](docs/evidence/v063/README.md)

@@ -1,3 +1,15 @@
+## 2026-12-28 · 0.6.3 迷你飛機座面與自主班次錄影
+
+接續 art/stable 8c54a51，已備份復原工作區並整合逐班與總量檢查。原始 94 班資料和 main 6a9e70f 保存的 CI 輸出完全一致。兩支 MP4 已解碼並逐幀檢視縮圖。支架偶爾遮住擺錘視野，仍有 9 班近距離取樣。見[自主排隊重播](docs/evidence/v062/flow/README.md)。
+
+從「＋ 建造 → 家庭 → 迷你飛機」接路後搭乘。機身不再高過座面中央，機腹、座位、相機和運轉邏輯維持原樣。npm test 194 項通過，另通過 94 班自主檢查與 113 張座位 1243 筆[中央接觸測量](docs/evidence/v063/README.md)。npm run build 及 Chromium 觸控模擬迷你飛機建造到拆除通過。未增加費用。仍待 iPhone Safari、硬體 GPU、四肢與機構接觸及整體美術驗收。
+
+[遊戲](https://lucypigr.github.io/Dollar-coaster/) · [工程 bc657a2](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52234721446) · [Pages 047fde6](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52234966590) · [正式入口驗證 28395e2](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52235051062)
+
+工程 CI、部署與正式站 37 檔校驗成功。ZIP 自由軌道試車、存讀、0.4.58 合成舊檔 120 人和錯誤月台拒絕保護均通過。已保存原始資料與兩支等速、無聲、每模擬秒 2 幀的影片。新增測試不改營運與存檔格式。
+
+Chrome 159 正式站觸控驗證成功，HTTP 200、0.6.3、37 個檔案雜湊、自由軌道雙模式、親乘入口及九支 MP4 首幀均通過。擺錘 48.5 秒，迷你飛機 39.5 秒。無頁面錯誤。工程交接 35b9b4e。Actions 部分官方動作仍提示 Node 20 棄用，目前以 Node 24 執行。
+
 ## 2026-12-28 · 0.6.2 自主隊伍遠端回歸
 
 [工程 8c54a51](https://github.com/Lucypigr/Dollar-coaster/commit/8c54a5184a347e2b9d8ed4a5e291c28b75010dcf) 透過連接器重建自主售票檢查。[Park checks 52157038803](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52157038803) 通過 194 項既有測試、自主派車檢查與建置。從 CI 保存[逐班輸出](docs/evidence/v062/flow-ci.jsonl)。94 班、531 人次、票收 6873、287022 筆位置，9 班出現 121 筆近距離配對，離場 0 筆。維持 fc1cc07 遊戲內容。

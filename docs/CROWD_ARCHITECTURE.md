@@ -126,3 +126,9 @@ transfer 在有遊客座標時從實際排隊位置出發，approachBay 計算�
 ### 0.6.2 旋轉月台的分流與停步
 
 station.passenger 依售票順序相隔 0.24 秒進站，離座則反向相隔 0.16 秒。每人離場行程同長，先到者在 landing 等待共用模擬交接。aisle.approachBay 提前對準落點並向外多留 0.23 公尺。transfer 在等待時停止擺步。未新增尋路、碰撞解算、收費或存檔欄位。擴充座數時須確認最晚出發者仍有足夠的停站時間，重跑[所有載客量與出口配置](evidence/v062/README.md)。
+
+### 自主排隊回歸
+
+tools/voluntary.mjs 從空園跑正常售票，將當班隊伍的座位序號與實際座標交給 platform-audit.mjs。測量使用設施副本並復原亂數狀態。重播分別統計售票當下、進站與離場。見[0.6.2 實測](evidence/v062/flow-summary.md)。中心距離無法取代肢體、機構和其他路人的近景檢查。
+
+復原後的[原始資料、重播存檔及量測方式](evidence/v062/flow/README.md)納入工程版。自主驗收同時核對逐班種子、步號、設施、人數與售票金額及整體指標。tools/seat-contact.mjs 使用實際座椅局部軸和角色網格，補充座位錨點與握把測試。見 [0.6.3 檢查範圍](evidence/v063/README.md)。
