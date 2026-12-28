@@ -4,6 +4,10 @@
 
 從「＋ 建造 → 家庭 → 迷你飛機」接路後搭乘。機身不再高過座面中央，機腹、座位、相機和運轉邏輯維持原樣。npm test 194 項通過，另通過 94 班自主檢查與 113 張座位 1243 筆[中央接觸測量](docs/evidence/v063/README.md)。npm run build 及 Chromium 觸控模擬迷你飛機建造到拆除通過。未增加費用。仍待 iPhone Safari、硬體 GPU、四肢與機構接觸及整體美術驗收。
 
+[遊戲](https://lucypigr.github.io/Dollar-coaster/) · [工程 bc657a2](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52234721446) · [Pages 047fde6](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52234966590) · [正式入口驗證 28395e2](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52235051062)
+
+工程 CI、部署與正式站 37 檔校驗成功。ZIP 自由軌道試車、存讀、0.4.58 合成舊檔 120 人和錯誤月台拒絕保護均通過。已保存原始資料與兩支等速、無聲、每模擬秒 2 幀的影片。新增測試不改營運與存檔格式。
+
 ## 2026-12-28 · 0.6.2 自主售票補測
 
 基準 dfadddb。新增 tools/voluntary.mjs 與共用平台取樣，納入 npm run test:crowd。見[三種種子與同機效能](docs/evidence/v062/flow-summary.md)。原工作區測量 94 班 531 人次，票收 6873，9 班出現近距離配對。仍待硬體 GPU、iPhone、肢體與車體驗收。遊戲維持 fc1cc07。工作區離線後透過連接器重建測試，遠端結果依本提交 Actions 為準。
