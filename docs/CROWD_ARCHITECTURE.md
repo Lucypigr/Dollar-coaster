@@ -174,3 +174,7 @@ expressions.ts 在記錄可點選位置、處理語音之後，檢查同幀已�
 商服沿用原隊列、預留訂單與 finishVisit。服務中的 seat 是客人序號，batch 為零，不能當成實際用餐人數。例見 facilities.ts 的 service(35, …)、festival.ts 的 servicePlace(35, i) 和 main.ts 的 serviceFrame(b, i, p, ridePhase(b, acc) / b.cycle)。前者把桌椅放在模型局部座標，後者從等待中的 p.x、p.z 出發，依 b.a 旋轉到對應位置。離場使用與 sim.ts 相同的 port(b,true) 和 roadLanding(i,b.batch,b.k)。取樣不修改訂單、金額或存檔。服務姿態由 crowd.ts 處理，收費與需求效果仍由模擬決定。
 
 擴充時同步定義容量與位置、服務動作、入口及離場樣式，將新 ID 納入對應分支及測試。位置測試無法排除動態交叉，另看[七款滿載重播與限制](evidence/v0613/README.md)。
+
+## 0.6.14 共用乘坐時鐘
+
+鬼屋 27 和室內故事乘騎 29 仍由 facilities.ts 註冊，四席共用既有派車及上下車。sim.ts 的 ridePhase 排除上下車時間，festival.ts 用運轉秒數除以 b.cycle，theatre.ts 和 motors.ts 根據這個進度直接取樣。新增演出不持有另一個計時器，不改動人群 RNG、隊列、收入或存檔。參見[測試與限制](evidence/v0614/README.md)。

@@ -77,3 +77,5 @@
 - 月台交會或對話變更需跑 tools/gate-traffic.mjs、tools/speech-test.mjs 與 [0.6.12 跨群重播](docs/evidence/v0612/README.md)。分別量測乘客對路人與路人彼此的間距、最長持續時間、步幅及道路邊界。保留個別遊客點選與語音，避免同一句話佔滿畫面。可用同場景實測證明更好的方法取代。
 
 - 商服設施須沿用 facilities.ts 的註冊、共用客流與結算。修改服務位置、手持品或入口時，執行 node tools/service-floor.mjs 及[滿載重播](docs/evidence/v0613/README.md)。檢查四方向、首末位動作、座具接觸、離場分流、一次結帳及免費服務，保留同鏡頭與手機驗收證據。允許以實測較佳的方案替換。
+
+- 修改室內乘騎、車廂視向或演出時，需跑 tools/theatre.mjs、tools/ride-view.mjs 27 29 與 [0.6.14 第一人稱重播](docs/evidence/v0614/README.md)。保護全席視向、門幕淨空、停機歸零和讀檔後的事件順序。以同一時相的日暮夜及實際乘坐影片核對角色、照明與音效，允許實測較佳的替代技術。
