@@ -29,6 +29,7 @@ window.setupQueue=raw=>{
 window.setup=([raw,detail,liveRide])=>{
  mode="管理";park=validate(JSON.parse(raw));speed=1;acc=0;focus.set(0,4,0);pitch=.53;yaw=-.44;dist=35;
  if(detail){focus.set(0,1.4,3);dist=19;pitch=.87;yaw=-.28}
+ if(detail&&park.items.at(-1).k===26){focus.set(0,1.52,11.6);dist=8.4;pitch=.63;yaw=-1.93}
  update();hud();
  window.filmRide=liveRide?park.items.find(o=>o.k===liveRide):park.items.at(-1);
  const b=window.filmRide;

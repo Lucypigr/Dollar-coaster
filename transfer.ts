@@ -1,3 +1,4 @@
+import { landingHeight } from "./flume.ts";
 import { settled } from "./restraint.ts";
 import {
   bayFor,
@@ -224,6 +225,10 @@ export function transition(
         : mid.clone().lerp(seat, Math.min(1, (t - 0.29) / 0.71));
     const blend = MathUtils.smoothstep(t, 0.81, 1);
     w.y = MathUtils.lerp(t < 0.29 ? w.y : mid.y, seat.y, blend);
+    if (b.k === 26 && w.z < r) {
+      const ramp = MathUtils.smoothstep(r - w.z, 0, 0.28);
+      w.y = MathUtils.lerp(w.y, MathUtils.lerp(landingHeight(w.z), seat.y, blend), ramp);
+    }
     if (transit && t < 0.29) {
       const depth = r - sign * w.z;
       w.y =

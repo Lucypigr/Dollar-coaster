@@ -1,0 +1,5 @@
+['乘坐', False, 0]
+['乘坐', True, 1]
+['乘坐', False, 1]
+['乘坐', True, 2]
+['running', 'running'] []

@@ -71,7 +71,7 @@ with sync_playwright() as pw:
     page.evaluate('removeTest()')
    else:pose=None
    draw(.37);shot(f'park{k}')
-   if k in (14,23,29,37):draw(.54,2);shot(f'night{k}')
+   if k in (14,23,26,29,37):draw(.54,2);shot(f'night{k}')
    page.evaluate('removeTest()');hit('拆除')
    assert page.evaluate('debugPark().park.items.at(-1).k===0')
    assert not errors,errors

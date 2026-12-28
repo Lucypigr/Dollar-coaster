@@ -12,7 +12,7 @@ window.showInit=raw=>{
  const b=park.items.at(-1);
  Math.random=()=>.99;
  spacing.remember(park);step(park,net,.2);
- if(![18,25,27,28,29].includes(b.k)||!b.clock)throw Error("dispatch");
+ if(![18,25,26,27,28,29].includes(b.k)||!b.clock)throw Error("dispatch");
  enter(b.id);speed=0;
  const middle=b.clock/2,steps=Math.floor(middle*5)-15;acc=middle-(steps+15)*.2;
  for(let i=0;i<steps;i++){spacing.remember(park);step(park,net,.2)}

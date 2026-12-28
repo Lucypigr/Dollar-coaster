@@ -1,3 +1,4 @@
+import { chute, tandem, crossfall, launchDock } from "./flume.ts";
 import { Arena, Lanterns, midway } from "./midway.ts";
 import { theatre } from "./theatre.ts";
 import { servicePlace, terraceTables } from "./service-floor.ts";
@@ -527,11 +528,15 @@ export function festival(b: Building, g: T.Group, kit) {
       o.rotation.set(
         cable ? 0 : -Math.asin(v.y),
         Math.atan2(v.x, v.z),
-        0,
+        k === 26 ? -crossfall(t) : 0,
         "YXZ",
       );
     };
-    const N = cable ? 32 : 96;
+    if (k === 26) {
+      chute(g, kit, place, paint);
+      launchDock(g, kit, b.exitOffset || 0);
+    }
+    const N = cable ? 32 : k === 26 ? 0 : 96;
     for (let i = 0; i < N; i++) {
       const p = at(i / N),
         q = at((i + 1) / N),
@@ -550,7 +555,7 @@ export function festival(b: Building, g: T.Group, kit) {
             0.058,
           );
       } else {
-        const W = k === 23 ? 4.7 : k === 26 ? 3.65 : 3.27;
+        const W = k === 23 ? 4.7 : 3.27;
         if (water) {
           box(frame, 0x29c1d1, 0, -0.79, 0, W, 0.18, len + 0.11);
           for (const d of [-1, 1]) {
@@ -669,15 +674,7 @@ export function festival(b: Building, g: T.Group, kit) {
                 [d * 0.82, -0.24, L / 2],
                 0.27,
               );
-            else if (k === 26)
-              bar(
-                car,
-                gold,
-                [d * 0.85, -0.23, -L / 2],
-                [d * 0.85, -0.23, L / 2],
-                0.27,
-              );
-            else {
+            else if (k !== 26) {
               box(car, paint, (d * W) / 2, -0.12, 0, 0.12, 0.74, L);
               box(car, gold, (d * W) / 2, 0.26, 0, 0.14, 0.07, L);
               for (const s of [-1, 1]) {
@@ -694,6 +691,7 @@ export function festival(b: Building, g: T.Group, kit) {
               }
             }
           }
+          if (k === 26) tandem(car, kit, paint);
           if (transit) {
             box(car, ivory, 0, 1.71, 0, W + 0.25, 0.14, L + 0.15);
             box(car, paint, 0, 1.83, 0, W + 0.15, 0.14, L + 0.07);
@@ -747,7 +745,7 @@ export function festival(b: Building, g: T.Group, kit) {
             );
           }
           if (water) {
-            car.rotation.z = 0.1 * e * sin(13 * a);
+            car.rotation.z += (k === 26 ? 0.042 : 0.1) * e * sin(13 * a);
             car.position.y += 0.068 * e * sin(17 * a);
             if (raft) car.rotateY(2 * a);
           }
