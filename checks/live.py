@@ -21,7 +21,7 @@ with sync_playwright() as pw:
         page.locator("aside").wait_for()
         menu = page.locator("aside").inner_text()
         print("營業中", menu.splitlines()[0])
-        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.6.14"
+        assert menu.splitlines()[0].strip() == "夢境樂園 · 0.6.15"
         page.screenshot(path="live-version.jpg")
         def tap(label):
             page.get_by_text(label, exact=True).tap()
@@ -86,6 +86,7 @@ with sync_playwright() as pw:
             "tour": ("0.6.12", 106),
             "service": ("0.6.13", 27),
             "theatre": ("0.6.14", 24),
+            "midway": ("0.6.15", 36),
             "speech-14": ("0.6.12", 6),
             "queue-14": ("0.6.11", 6),
             "lock-15": ("0.6.10", 6),
@@ -98,7 +99,7 @@ with sync_playwright() as pw:
             player.wait_for_function("document.querySelector('video').currentTime > 0", timeout=20000)
             info = player.locator("video").evaluate("v=>[v.videoWidth,v.videoHeight,v.duration]")
             print("MP4", src, info)
-            assert info[:2] == [844, 456 if clip in ("tour", "service", "theatre") else 390] and info[2] >= minimum
+            assert info[:2] == [844, 456 if clip in ("tour", "service", "theatre", "midway") else 390] and info[2] >= minimum
     finally:
         print("Page errors", errors)
         page.screenshot(path="live-menu.jpg")
