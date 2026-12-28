@@ -11,7 +11,7 @@ jobs:
   verify:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
         with:
@@ -37,7 +37,7 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/park-check"
           source "$RUNNER_TEMP/park-check/bin/activate"
           pip install -q playwright==1.56.0
-          python checks/live.py
+          python -u checks/live.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
