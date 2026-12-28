@@ -1,3 +1,4 @@
+import { theatre } from "./theatre.ts";
 import { servicePlace, terraceTables } from "./service-floor.ts";
 import { driveAngle, surge, pendulumSpan } from "./ride-motion.ts";
 import { bridgeLevel } from "./aisle.ts";
@@ -834,60 +835,7 @@ export function festival(b: Building, g: T.Group, kit) {
       // The sign bridges the two turrets, in front of their curved shells.
       box(g, wall, 0, 5.2, frontZ + 1.45, 6.4, 1.13, 0.22);
       enamel(g, haunted ? "MIDNIGHT" : "LUNA", 0, 5.2, frontZ + 1.59, 6.3);
-      for (let i = 0; i < 40; i++)
-        ball(
-          g,
-          i % 2 ? ivory : gold,
-          10 * sin(i * 34),
-          4.68 + 2.7 * cos(i * 21),
-          -11.99,
-          0.081,
-        );
-      for (let i = 0; i < 3; i++) {
-        const x = (1 - i) * 4.73,
-          z = i === 1 ? -5 : -1.64,
-          actor = group(g, x, 1, z);
-        drum(g, wall, x, 0.79, z, 1.43, 1.04, 1.13, 7);
-        ball(actor, ivory, 0, 1, 0, 1, 1.06, 1);
-        if (haunted) drum(actor, ivory, 0, 0.19, 0, 1.27, 1.68, 0.91);
-        else
-          for (const d of [-1, 1])
-            ball(actor, ivory, d * 0.45, 2, 0, 0.26, 1, 0.29);
-        for (const d of [-1, 1])
-          ball(
-            actor,
-            haunted ? red : navy,
-            d * 0.36,
-            1,
-            0.92,
-            0.12,
-            0.19,
-            0.103,
-          );
-        if (haunted) ball(actor, navy, 0, 0.54, 0.91, 0.25, 0.34, 0.12);
-        else {
-          ball(actor, 0xf88999, 0, 0.81, 1.019, 0.18, 0.107, 0.09);
-          for (const d of [-1, 1])
-            ball(actor, 0xf8b1a5, d * 0.45, 2.2, 0.19, 0.131, 0.65, 0.128);
-        }
-        actor.scale.setScalar(0.82);
-        const light = new T.PointLight(haunted ? 0xd069ff : 0xffc971, 0, 12);
-        if (i === 1) actor.add(light);
-        light.position.y = 2.3;
-        batch(actor, true);
-        motions.push((a, u) => {
-          const v = Math.exp(-((u - 0.36 - i * 0.14) ** 2) / 0.009);
-          actor.position.y = 0.42 + 1.43 * v;
-          actor.rotation.y = pi / 2 + (i * pi) / 2 + 0.4 * sin(a * 4);
-          light.intensity = v * 69;
-        });
-      }
-      if (!haunted) {
-        const moon = group(g, 0, 3, -11.39);
-        ball(moon, gold, 0, 0, 0, 1.72, 1.72, 0.48);
-        batch(moon, true);
-        motions.push((a) => (moon.position.y = 2.5 + (3 * (1 - cos(a))) / 2));
-      }
+      motions.push(theatre(g, kit, haunted));
     }
     if (water || train) {
       for (let j = 0; j < 19; j++) {

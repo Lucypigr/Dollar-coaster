@@ -172,7 +172,8 @@ with sync_playwright() as pw:
     assert not (queue_view or detail or live or gate or lens or lock or turn)
     p.evaluate("pickRide()")
     p.get_by_text("搭乘",exact=True).tap()
-    times=[dwell+cycle*i/24 for i in range(25)]
+    intervals=int(os.getenv("TOUR_INTERVALS","24"))
+    times=[dwell+cycle*i/intervals for i in range(intervals+1)]
    for i,t in enumerate(times):
     tick=int(t*5)
     fp=not tour and not queue_view and not detail and dwell+cycle*.36<=t<total-dwell

@@ -1,3 +1,4 @@
+import { theatreCue } from "./theatre.ts";
 import { driveAngle, surge } from "./ride-motion.ts";
 
 export function motorProfile(k: number, t: number) {
@@ -35,13 +36,29 @@ export function motorProfile(k: number, t: number) {
   const swing = k === 14 ? Math.abs(Math.cos(10 * Math.PI * t)) : 1;
   const intensity = speed * swing;
   const prop = k === 21;
-  const enclosed = k === 27 || k === 29;
+  if (k === 27 || k === 29) {
+    const { light, rise } = theatreCue(k === 27, t);
+    // Shape the existing filtered noise voice, with no extra audio sources.
+    return k === 27
+      ? {
+          type: "breath",
+          pitch: 240 + 1080 * light,
+          level: 0.06 + 0.19 * light,
+          duration: 0.52,
+          gap: 0.39 - 0.18 * light,
+        }
+      : {
+          type: "wind",
+          pitch: 510 + 910 * rise,
+          level: 0.037 + 0.065 * light,
+          duration: 0.48,
+          gap: 0.31,
+        };
+  }
   return {
-    type: prop ? "prop" : enclosed ? "breath" : "motor",
-    pitch: enclosed
-      ? 300 + 380 * intensity
-      : 57 + 3 * (k - 14) + 74 * intensity,
-    level: (enclosed ? 0.135 : 0.052) * (0.5 + 0.5 * intensity),
+    type: prop ? "prop" : "motor",
+    pitch: 57 + 3 * (k - 14) + 74 * intensity,
+    level: 0.052 * (0.5 + 0.5 * intensity),
     duration: prop ? 0.26 : 0.46,
     gap: prop ? 0.17 - 0.09 * speed : 0.46 - 0.12 * intensity,
   };
