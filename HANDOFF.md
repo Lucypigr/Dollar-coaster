@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.12 月台行人與對話
+
+從 art/stable 33a799c 接續。「＋ 建造 → 刺激 → 大型迴旋擺錘」接路後觀察遊客上車。對話泡泡排除同幀重複台詞，仍能點選遊客。gate-space.ts 使用上下車者的畫面位置，讓附近路人避讓。沒有變更尋路、派車、票款或存檔。新增支出 NT$0。
+
+[實拍、回歸與限制](docs/evidence/v0612/README.md)含 17 款第一人稱快轉、24 款觸控、擺錘同場景對照。30 Hz 跨群重播過近取樣 286 → 83，局部路人彼此 238 → 14。仍有穿插，未證明其他入口、跨班或全部姿態沒有接觸。最終美術及 iPhone 實機待驗收。不要以軟體渲染數字判斷真機。
+
+art/stable db8d2f3 [測試建置](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52257366395)、main 65b0e4a [部署](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52257695851)、008b58c [正式驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52257817709) 通過。正式站 0.6.12，49 個檔案一致，Chrome 159 觸控與 21 支 MP4 起播成功，頁面無例外。155 人 SwiftShader 短測 2.14 → 2.27 FPS，P95 558.2 → 499.1 ms，未測硬體 GPU 與 iPhone。
+
 ## 2026-12-28 · 0.6.11 排隊交接
 
 從 art/stable e70adca 接續。進入「＋ 建造 → 刺激 → 大型迴旋擺錘」，接路營業後近看登車。main.ts 與 boarding-space.ts 共用畫面站位修正，不修改人群模擬、票款、班次或存檔。重播 94 班、531 人、票款 6873，過近取樣從 1 降至 0。已將擺錘存檔與逐班檢查納入 npm test。見[驗證與限制](docs/evidence/v0611/README.md)。
