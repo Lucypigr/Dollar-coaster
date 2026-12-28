@@ -178,3 +178,9 @@ expressions.ts 在記錄可點選位置、處理語音之後，檢查同幀已�
 ## 0.6.14 共用乘坐時鐘
 
 鬼屋 27 和室內故事乘騎 29 仍由 facilities.ts 註冊，四席共用既有派車及上下車。sim.ts 的 ridePhase 排除上下車時間，festival.ts 用運轉秒數除以 b.cycle，theatre.ts 和 motors.ts 根據這個進度直接取樣。新增演出不持有另一個計時器，不改動人群 RNG、隊列、收入或存檔。參見[測試與限制](evidence/v0614/README.md)。
+
+## 0.6.15 乘坐互動
+
+碰碰車 18、碰碰船 25 和迷宮 28 繼續由 facilities.ts 註冊。遊客判斷、預約、收費及隊列歸原系統管理。festival.ts 為每個模型的 root 註冊一份 midway.ts 互動狀態，main.ts 的 challenge() 只讀取當前第一人稱的設施。例見 dock() 的 add("內線", "inner") 和 playAction("inner")。返回管理釋放線路選擇與衝刺，停機回捲時清場。狀態由 WeakMap 按模型隔離，不佔用玩家存檔欄位。
+
+Arena 依 ridePhase 以每秒 60 個物理步計算追逐目標、轉向、圓形防撞圈與等質量碰撞。小船響應較慢，回彈較弱。碰撞次數統計首席的有效接觸，同次反彈有 0.45 秒去重。Lanterns 依 driveAngle 計算前方四盞花燈的接近區段。這些是當次乘坐的局部挑戰，重建視圖或重讀中途存檔後回到自動運行，分數不換取遊戲貨幣。詳見[限制及重播](evidence/v0615/README.md)。

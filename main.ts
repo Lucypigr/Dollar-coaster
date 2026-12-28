@@ -2,6 +2,7 @@
 import { serviceFrame } from "./service-floor.ts";
 import { restraintOpen } from "./restraint.ts";
 import { storyFront } from "./sign.ts";
+import { Arena, Lanterns, midway, type Action } from "./midway.ts";
 import { seatView } from "./ride-motion.ts";
 import { gateSpace } from "./gate-space.ts";
 import { boardingSpace, queueOffsets } from "./boarding-space.ts";
@@ -698,6 +699,24 @@ function show(title, body = "") {
   panel.hidden = false;
   panel.innerHTML = "<h2>" + title + "</h2><p>" + body + "</p>";
 }
+function challenge() {
+  return mode === "乘坐" ? midway.get(views.get(riding)?.root) : undefined;
+}
+function playAction(action: Action) {
+  const game = challenge();
+  if (!game || !speed) return;
+  if (game.act(action)) refreshChallenge(game);
+}
+function refreshChallenge(game: Arena | Lanterns) {
+  const hint = $("#hint");
+  if (hint.textContent !== game.status) hint.textContent = game.status;
+  for (const control of Array.from(footer.querySelectorAll<HTMLButtonElement>("[data-action]"))) {
+    const disabled = !speed || (game instanceof Arena
+      ? !game.active || (control.dataset.action === "boost" && !game.canBoost)
+      : game.target < 0);
+    if (control.disabled !== disabled) control.disabled = disabled;
+  }
+}
 function dock() {
   footer.replaceChildren();
   if (mode !== "管理") {
@@ -705,6 +724,8 @@ function dock() {
       button(
         "↩ 返回管理",
         () => {
+          const game = challenge();
+          if (game instanceof Arena) game.release();
           mode = "管理";
           speed = paused;
           $("#pad").hidden = true;
@@ -714,6 +735,21 @@ function dock() {
         "primary",
       ),
     );
+    const game = challenge();
+    if (game) {
+      const add = (name: string, action: Action) => {
+        const control = button(name, () => playAction(action), "midway");
+        control.dataset.action = action;
+        footer.append(control);
+      };
+      if (game instanceof Lanterns) add("點燈", "collect");
+      else {
+        add("內線", "inner");
+        add("外線", "outer");
+        add("衝刺", "boost");
+      }
+      refreshChallenge(game);
+    }
     return;
   }
   footer.append(
@@ -2473,7 +2509,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.14",
+    "夢境樂園 · 0.6.15",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -2917,7 +2953,13 @@ pad.onpointermove = (e) => {
   }
 };
 pad.onlostpointercapture = () => stick.set(0, 0);
-onkeydown = (e) => keys.add(e.code);
+onkeydown = (e) => {
+  keys.add(e.code);
+  if (e.repeat || !challenge()) return;
+  if (e.code === "KeyA") playAction("inner");
+  if (e.code === "KeyD") playAction("outer");
+  if (e.code === "KeyF") playAction(challenge() instanceof Arena ? "boost" : "collect");
+};
 onkeyup = (e) => keys.delete(e.code);
 onblur = () => {
   keys.clear();
@@ -3389,6 +3431,14 @@ function frame(now) {
     hud();
     nextHud = now + 240;
   }
+  const game = challenge();
+  if (game && !bench.active) {
+    const b = park.items.find(o => o.id === riding);
+    if (b?.clock || b?.test) refreshChallenge(game);
+    else {
+      for (const c of Array.from(footer.querySelectorAll<HTMLButtonElement>("[data-action]"))) c.disabled = true;
+    }
+  }
   clock.value = park.time + acc;
   grass.draw(cam, park.items);
   canopyMesh?.userData.update(cam.position);
@@ -3408,7 +3458,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.14",
+        version: "0.6.15",
         width: canvas.width,
         height: canvas.height,
         quality: low

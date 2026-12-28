@@ -10,7 +10,7 @@ export const surge = (angle: number) =>
 export function seatView(k: number) {
   return {
     yaw: 0,
-    pitch: k === 27 || k === 29 ? 0.14 : k === 21 ? 0.03 : -0.18,
+    pitch: k === 28 ? 0.08 : k === 27 || k === 29 ? 0.14 : k === 21 ? 0.03 : -0.18,
   };
 }
 export const pendulumSpan = 5.85;

@@ -1,3 +1,4 @@
+import { Arena, Lanterns, midway } from "./midway.ts";
 import { theatre } from "./theatre.ts";
 import { servicePlace, terraceTables } from "./service-floor.ts";
 import { driveAngle, surge, pendulumSpan } from "./ride-motion.ts";
@@ -280,7 +281,7 @@ export function festival(b: Building, g: T.Group, kit) {
     return m;
   }
   function spray(o, width) {
-    const s = group(o, 0, 0.26, -1.18);
+    const s = group(o, 0, k === 25 ? -0.55 : 0.26, -1.18);
     for (let i = 0; i < 18; i++) {
       const side = i % 2 ? 1 : -1;
       ball(
@@ -298,9 +299,13 @@ export function festival(b: Building, g: T.Group, kit) {
     motions.push(
       (a, u, e) => (s.scale.y = 0.035 + e * (1.5 + 0.48 * sin(43 * a))),
     );
+    return s;
   }
   if (k === 18 || k === 25) {
     const boat = k === 25;
+    const arena = new Arena(k, b.cycle, n);
+    midway.set(g.parent!, arena);
+    motions.push((a, u) => arena.tick(u * b.cycle));
     drum(g, boat ? 0x39bbc7 : 0x537781, 0, 0.39, 0, 8.42, 0.1, 8.42, 64);
     hoop(g, navy, 0.59, 8.38, 0.21);
     for (let i = 0; i < 12; i++) {
@@ -328,42 +333,43 @@ export function festival(b: Building, g: T.Group, kit) {
       const o = group(g),
         c = [red, mint, gold, 0x417dd3, 0xd461a5, ivory][i];
       chair(o, 0, 0, 0, c);
-      hoop(o, navy, -0.42, boat ? 1.08 : 0.9, 0.23).scale.y = boat ? 1 : 1.34;
+      hoop(o, navy, -0.42, boat ? 1.08 : 1.11, 0.23).scale.y = boat ? 1 : 1.34;
       if (boat) {
         drum(o, c, 0, -0.405, 0, 1, 0.35, 1.09);
         hoop(o, ivory, -0.12, 1.08, 0.067);
-        spray(o, 0.8);
+        const wake = spray(o, 0.8);
+        // Compress the wake while hulls meet. Reserve the neighbouring
+        // cockpit and shoe envelope even if the stern faces it directly.
+        motions.push(() => {
+          let clearance = 5;
+          for (const other of arena.cars) {
+            if (other !== p)
+              clearance = Math.min(
+                clearance,
+                Math.hypot(other.x - p.x, other.z - p.z),
+              );
+          }
+          const spread = T.MathUtils.smoothstep(clearance, 2.62, 4.8);
+          wake.scale.x = 0.65 + 0.35 * spread;
+          wake.scale.z = 0.13 + 0.87 * spread;
+        });
       } else {
         ball(o, c, 0, -0.2, 0.98, 0.83, 0.36, 0.36);
         box(o, c, 0, -0.17, -0.71, 1.4, 0.56, 0.52);
-        bar(o, navy, [0.62, 0, -0.78], [0.62, 2.52, -0.78], 0.031);
-        ball(o, gold, 0.62, 2.52, -0.78, 0.105);
+        bar(o, navy, [0, 0, -0.81], [0, 2.52, -0.81], 0.031);
+        ball(o, gold, 0, 2.52, -0.81, 0.105);
         for (const d of [-1, 1])
           ball(o, ivory, d * 0.43, -0.11, 1.18, 0.145, 0.122, 0.09);
       }
       batch(o, true);
+      const p = arena.cars[i];
       motions.push((a, u, e) => {
-        const t = (boat ? 1 : 2) * a + (i * tau) / n,
-          // Adjacent pairs close on their rubber collars, rebound, then separate.
-          contact =
-            i === 4 && boat
-              ? 0
-              : Math.max(0, cos(3 * a + Math.floor(i / 2) * 2.1)) ** 4,
-          R = 5.22 + 1.34 * sin(3 * t + i * 1.9) * (1 - contact),
-          delta =
-            (i % 2 ? -1 : 1) *
-            contact *
-            (pi / n - Math.asin((boat ? 1.31 : 1.32) / 5.22)),
-          heading = t + delta;
-        o.position.set(
-          R * sin(heading),
-          1.11 + (boat ? 0.09 * sin(11 * t) * e : 0),
-          R * cos(heading),
-        );
+        const bob = boat ? 0.084 * sin(11 * a + i) * e : 0;
+        o.position.set(p.x, 1.11 + bob + 0.046 * p.kick, p.z);
         o.rotation.set(
-          0,
-          t + pi / 2 - 0.72 * cos(3 * t + i * 1.9),
-          boat ? 0.11 * sin(9 * t) * e : 0,
+          -0.046 * p.kick,
+          p.yaw,
+          boat ? 0.086 * sin(9 * a + i) * e + 0.08 * p.kick : 0,
           "YXZ",
         );
       });
@@ -749,6 +755,52 @@ export function festival(b: Building, g: T.Group, kit) {
       }
     const pathLength = path.getLength();
     if (maze) {
+      const hunt = new Lanterns();
+      midway.set(g.parent!, hunt);
+      motions.push((a, u) => hunt.tick(u));
+      hunt.stops.forEach((s, i) => {
+        const lamp = group(g),
+          p = at(s);
+        lamp.name = "garden-light-" + i;
+        const color = [red, mint, gold, 0xed7aaa][i];
+        drum(lamp, gold, 0, 0, 0, 0.21, 0.53, 0.21, 10);
+        for (let j = 0; j < 8; j++) {
+          const angle = (j * pi) / 4;
+          ball(
+            lamp,
+            color,
+            0.18 * sin(angle),
+            0,
+            0.18 * cos(angle),
+            0.118,
+            0.255,
+            0.118,
+          );
+        }
+        for (const y of [-0.26, 0.26])
+          drum(lamp, navy, 0, y, 0, 0.16, 0.075, 0.16, 10);
+        drum(lamp, gold, 0, -0.38, 0, 0.047, 0.2, 0.017, 8);
+        ball(lamp, ivory, 0, 0.34, 0, 0.083);
+        batch(lamp, true);
+        const glow = group(lamp);
+        ball(glow, 0xffdc69, 0, 0, 0, 0.32, 0.28, 0.32);
+        for (let j = 0; j < 8; j++) {
+          const angle = (j * pi) / 4;
+          ball(glow, ivory, 0.51 * sin(angle), 0.44 * cos(angle), 0, 0.047);
+        }
+        batch(glow, true);
+        motions.push((a) => {
+          const lit = !!(hunt.mask & (1 << i));
+          glow.visible = lit;
+          lamp.position.set(
+            p.x,
+            3.28 + 0.085 * sin(9 * a + i) + (lit ? 1.2 : 0),
+            p.z,
+          );
+          lamp.rotation.y = 2 * a;
+          lamp.scale.setScalar(lit ? 1 : hunt.target === i ? 1.23 : 1);
+        });
+      });
       for (const [x, z, w, d] of [
         [0, 6, 11, 0.6],
         [3.6, 0, 11, 0.6],

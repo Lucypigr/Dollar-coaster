@@ -12,14 +12,14 @@ window.showInit=raw=>{
  const b=park.items.at(-1);
  Math.random=()=>.99;
  spacing.remember(park);step(park,net,.2);
- if(![27,29].includes(b.k)||!b.clock)throw Error("dispatch");
+ if(![18,25,27,28,29].includes(b.k)||!b.clock)throw Error("dispatch");
  enter(b.id);speed=0;
- const steps=Math.round(((b.clock-b.cycle)/2+b.cycle*.5)/.2)-15;
+ const middle=b.clock/2,steps=Math.floor(middle*5)-15;acc=middle-(steps+15)*.2;
  for(let i=0;i<steps;i++){spacing.remember(park);step(park,net,.2)}
 };
 window.nightFrame=phaseIndex=>{
  const b=park.items.at(-1);
- if(mode!=="乘坐"||Math.abs(ridePhase(b)/b.cycle-.5)>.001)throw Error("phase");
+ if(mode!=="乘坐"||Math.abs(ridePhase(b,acc)/b.cycle-.5)>.001)throw Error("phase");
  phase=phaseIndex;light();hud();frame(last);
  if(gl.getError())throw Error("draw");
 };
@@ -46,7 +46,7 @@ with sync_playwright() as pw:
  if len(sys.argv)>2:p.screenshot(path=sys.argv[2])
  print(json.dumps(rows,indent=2))
  if len(sys.argv)>3:
-  for k in [27,29]:
+  for k in [int(k) for k in os.getenv("COST_RIDES","27,29").split(",")]:
    p.evaluate("showInit",(Path(sys.argv[3])/f'queue{k}.json').read_text())
    rows=[p.evaluate('mixFrame()') for _ in range(15)][3:]
    assert all(r['error']==0 for r in rows)

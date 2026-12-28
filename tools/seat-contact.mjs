@@ -19,8 +19,9 @@ for (let k = 14; k <= 30; k++) {
     low = Infinity,
     high = -Infinity,
     worst = 0;
-  for (let i = 0; i <= 10; i++) {
-    v.tick((b.cycle * i) / 10);
+  const intervals = k === 25 ? 100 : 10;
+  for (let i = 0; i <= intervals; i++) {
+    v.tick((b.cycle * i) / intervals);
     v.root.updateMatrixWorld(true);
     for (const [j, seat] of v.seats.entries()) {
       const eye = seat.getWorldPosition(new Vector3());
@@ -87,7 +88,7 @@ for (let k = 14; k <= 30; k++) {
       samples++;
     }
   }
-  assert.equal(samples, 11 * types[k][4]);
+  assert.equal(samples, (intervals + 1) * types[k][4]);
   const row = {
     k,
     samples,

@@ -236,3 +236,14 @@ aside p.possible{background:#daf4e7;border-left:4px solid #128576;padding:5px 8p
  border:1px solid white; padding:5px 10px; white-space:nowrap
 }
 #guestInfo {white-space:pre-line; line-height:1.8; font-variant-numeric:tabular-nums}
+footer .midway {
+  background: #12685e;
+  color: white;
+  padding-inline: 10px;
+  min-height: 44px;
+}
+footer .midway:disabled {
+  background: #d9e4dc;
+  color: #49615c;
+  cursor: default;
+}

@@ -53,6 +53,7 @@ window.sample=(ticks,part,fp,draw)=>{
  return [b.k,b.clock,b.batch,b.earned,mode,park.people.filter(p=>p.state==="ride"&&p.target===b.id&&(!window.filmIds||window.filmIds.includes(p.uid))).length,park.people.length,mode==="乘坐"?0:Math.hypot(b.x-cam.position.x,b.z-cam.position.z)]
 }
 """
+midway_test=os.getenv("MIDWAY_VIEW")=="1"
 tour=os.getenv("TOUR_VIEW")=="1"
 speech=os.getenv("SPEECH_VIEW")=="1"
 queue_view=speech or os.getenv("QUEUE_VIEW")=="1"
@@ -140,6 +141,29 @@ with sync_playwright() as pw:
    total,cycle,n=3,3,8
   else:total,cycle,n=p.evaluate('setup',[(src if live else src/f'queue{k}.json').read_text(),detail,k if live else 0])
   dwell=(total-cycle)/2
+  if os.getenv('MIDWAY_KEYS'):
+   p.evaluate("pickRide()")
+   p.get_by_text("搭乘",exact=True).tap()
+   t=dwell+cycle*(9 if k==28 else 6)/48
+   tick=int(t*5)
+   p.evaluate("x=>sample(...x)",[tick,t-tick*.2,False,True])
+   controls=p.locator("footer [data-action]")
+   assert controls.count()==(1 if k==28 else 3)
+   for _ in range(3):p.locator("#speed").tap()
+   p.evaluate("sample(0,0,false,true)")
+   assert not p.locator("footer [data-action]:enabled").count()
+   p.keyboard.press("f")
+   p.locator("#speed").tap()
+   p.evaluate("sample(0,0,false,true)")
+   assert p.locator("footer [data-action]:enabled").count()==controls.count()
+   for key,expected in ([("f","花燈 1/4")] if k==28 else [("a","內線"),("d","外線"),("f","衝刺中")]):
+    p.keyboard.press(key)
+    label=p.locator("#hint").inner_text()
+    assert expected in label,(k,label)
+    print(k,key,label,flush=True)
+   p.locator("footer button").first.tap()
+   assert not errors and not controls.count()
+   continue
   print(k,total,cycle,n,flush=True)
   if os.getenv('FOOT_VIEW'):
    p.evaluate("window.footView=true")
@@ -182,6 +206,28 @@ with sync_playwright() as pw:
     if tour:
      phase,gap,norm=p.evaluate("seatCheck()")
      assert state[4]=="乘坐" and state[5]==n and abs(phase-(t-dwell))<.001 and gap<.001 and abs(1-norm)<.001,(k,i,state,phase,gap,norm)
+    if midway_test:
+     assert tour and intervals==48
+     controls=p.locator("footer [data-action]")
+     assert controls.count()==(1 if k==28 else 3)
+     if k==28:
+      lamp=p.locator('[data-action="collect"]')
+      if i in (9,19,25,31):
+       assert lamp.is_enabled(),i
+       p.screenshot(path=out/f"light-{i}.jpg",quality=92)
+       lamp.tap()
+       assert lamp.is_disabled()
+     elif i in (6,12,18,24,30):
+      key={6:"inner",12:"boost",18:"outer",24:"boost",30:"inner"}[i]
+      control=p.locator(f'[data-action="{key}"]')
+      control.tap(timeout=5000)
+      if key=="boost":assert control.is_disabled()
+     if i in (6,9,12,18,19,24,25,30,31,35,48):
+      print("action",k,i,p.locator("#hint").inner_text(),flush=True)
+     if i==35:
+      label=p.locator("#hint").inner_text()
+      assert ("4/4" in label if k==28 else re.search(r"碰撞 [1-9]",label)),(k,label)
+     if i==48:assert not p.locator("footer [data-action]:enabled").count()
     if speech:
      texts=p.locator(".thought:visible").all_text_contents()
      print("captions",i,texts)
@@ -206,6 +252,7 @@ with sync_playwright() as pw:
      p.get_by_text("關閉",exact=True).tap()
    if tour:
     p.locator("footer button").first.tap()
+    if midway_test:assert not p.locator("footer [data-action]").count()
     final=p.evaluate("x=>sample(x,0,false,false)",round((total-times[-1])*5)+1)
     assert not errors and final[4]=="管理" and final[5]==0,(errors,final)
     print("returned",final)
