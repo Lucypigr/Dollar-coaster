@@ -2,6 +2,7 @@
 import { restraintOpen } from "./restraint.ts";
 import { storyFront } from "./sign.ts";
 import { seatView } from "./ride-motion.ts";
+import { gateSpace } from "./gate-space.ts";
 import { boardingSpace, queueOffsets } from "./boarding-space.ts";
 import { opening as fenceOpening, remoteStation } from "./gate.ts";
 import { hasAisle } from "./aisle.ts";
@@ -2471,7 +2472,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.11",
+    "夢境樂園 · 0.6.12",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -3074,6 +3075,7 @@ let last = performance.now(),
   acc = 0,
   nextHud = 0;
 const spacing = createSpacing();
+const gateTraffic = gateSpace();
 const dummy = new T.Object3D();
 const boardingPlans = new WeakMap<Building, {
   finish: number;
@@ -3153,7 +3155,8 @@ function frame(now) {
   );
   crowd.reset();
   guests.reset();
-  park.people.forEach((p, i) => {
+  gateTraffic.begin();
+  const drawPerson = (p: typeof park.people[number], i: number) => {
     let opening = 0;
     let b = park.items.find((o) => o.id === p.target);
     dummy.position.set(p.x, 0.11, p.z);
@@ -3297,6 +3300,8 @@ function frame(now) {
             }
             plan.apply?.(dummy.position, index, (exit ? dwell(b) : span(b)) - b.clock + acc);
           }
+          if (b.k >= 14 && b.k <= 30 && dummy.position.y < .55)
+            gateTraffic.block(dummy.position);
           if (crossing.phase === "exit")
             spacing.leave(p, dummy.position, park.time + acc);
           pose = movement.pose;
@@ -3323,6 +3328,11 @@ function frame(now) {
       const offset = queueFeet.get(p);
       if (offset) dummy.position.add(offset);
     }
+    const sideStep = gateTraffic.offsets.get(p);
+    if (sideStep) {
+      dummy.position.x += sideStep.x;
+      dummy.position.z += sideStep.z;
+    }
     if (p.pause && p.state === "walk") pose = "choose";
     if (!draft && !terrain) guests.draw(p, dummy, cam, sound && speed > 0);
     crowd.draw(
@@ -3347,7 +3357,22 @@ function frame(now) {
       p.disposing ? park.items.find((o) => o.id === p.focusId) : undefined,
       opening,
     );
-  });
+  };
+  // Resolve passenger transforms first so walkers see the same landing
+  // position as the rendered riders, independent of guest creation order.
+  park.people.forEach((p,i) => { if (p.state === "ride") drawPerson(p,i); });
+  const nowAtGate = park.time + acc;
+  if (gateTraffic.active()) {
+    for (const p of park.people) {
+      if (!p.flow || p.state === "ride" || p.state === "out") continue;
+      const feet = p.state === "walk" || p.state === "queue"
+        ? spacing.sample(p, speed ? acc : 0.2, park.time) : p;
+      const offset = queueFeet.get(p);
+      gateTraffic.include(offset ? {x:feet.x+offset.x,z:feet.z+offset.z} : feet,p,nowAtGate);
+    }
+    gateTraffic.solve(net,nowAtGate);
+  }
+  park.people.forEach((p,i) => { if (p.state !== "ride") drawPerson(p,i); });
   crowd.finish(cam);
   guests.finish();
   if (now > nextHud) {
@@ -3373,7 +3398,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.11",
+        version: "0.6.12",
         width: canvas.width,
         height: canvas.height,
         quality: low

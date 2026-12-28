@@ -5,6 +5,16 @@ import sys, subprocess, tempfile, json, os, re
 src,out=map(Path,sys.argv[1:3])
 out.mkdir(exist_ok=True,parents=True)
 probe="""
+window.pickRide=()=>inspect(window.filmRide);
+window.seatCheck=()=>{
+ const b=window.filmRide;
+ return [ridePhase(b,acc),cam.position.distanceTo(views.get(b.id).seats[0].getWorldPosition(new T.Vector3())),cam.quaternion.length()];
+};
+window.guestTap=uid=>{
+ const p=park.people.find(p=>p.uid===uid);
+ const q=new T.Vector3(p.x,1.23,p.z).project(cam);
+ return [(1+q.x)*innerWidth/2,(1-q.y)*innerHeight/2,p.thought];
+};
 window.setupQueue=raw=>{
     mode="管理";park=validate(JSON.parse(raw));speed=1;acc=0;update();hud();
     window.filmRide=park.items.find(b=>b.k===14);
@@ -43,7 +53,9 @@ window.sample=(ticks,part,fp,draw)=>{
  return [b.k,b.clock,b.batch,b.earned,mode,park.people.filter(p=>p.state==="ride"&&p.target===b.id&&(!window.filmIds||window.filmIds.includes(p.uid))).length,park.people.length,mode==="乘坐"?0:Math.hypot(b.x-cam.position.x,b.z-cam.position.z)]
 }
 """
-queue_view=os.getenv("QUEUE_VIEW")=="1"
+tour=os.getenv("TOUR_VIEW")=="1"
+speech=os.getenv("SPEECH_VIEW")=="1"
+queue_view=speech or os.getenv("QUEUE_VIEW")=="1"
 lock=os.getenv("LOCK_VIEW")=="1"
 lens=os.getenv('LENS_VIEW')=='1'
 turn=os.getenv('DISK_TURN')=='1'
@@ -156,11 +168,25 @@ with sync_playwright() as pw:
     center={14:.77,15:.5,27:.71,29:.71,30:.43}[k]
     times=[dwell+cycle*center+(i-12)/8 for i in range(25)]
    if queue_view:times=[i/12 for i in range(25)]
+   if tour:
+    assert not (queue_view or detail or live or gate or lens or lock or turn)
+    p.evaluate("pickRide()")
+    p.get_by_text("搭乘",exact=True).tap()
+    times=[dwell+cycle*i/24 for i in range(25)]
    for i,t in enumerate(times):
     tick=int(t*5)
-    fp=not queue_view and not detail and dwell+cycle*.36<=t<total-dwell
-    if not detail and t>=total-dwell:p.evaluate('if(debugPark().mode==="乘坐")document.querySelector("footer button").click()')
+    fp=not tour and not queue_view and not detail and dwell+cycle*.36<=t<total-dwell
+    if not tour and not detail and t>=total-dwell:p.evaluate('if(debugPark().mode==="乘坐")document.querySelector("footer button").click()')
     state=p.evaluate('x=>sample(...x)',[tick-last,t-tick*.2,fp,True])
+    if tour:
+     phase,gap,norm=p.evaluate("seatCheck()")
+     assert state[4]=="乘坐" and state[5]==n and abs(phase-(t-dwell))<.001 and gap<.001 and abs(1-norm)<.001,(k,i,state,phase,gap,norm)
+    if speech:
+     texts=p.locator(".thought:visible").all_text_contents()
+     print("captions",i,texts)
+     if not os.getenv("BASELINE"):
+      assert len(texts)==len(set(texts)) and all(texts)
+      if not i:assert texts
     if queue_view and i in (0,3):
      print("feet",i,p.evaluate("window.trace"))
      assert state[5]==(0 if i==0 else n)
@@ -168,10 +194,24 @@ with sync_playwright() as pw:
     last=tick
     if i%12==0:print(i,state,flush=True)
     p.screenshot(path=Path(temp)/f'{i:04}.jpg',quality=92)
-   if gate or turn or lens or lock or queue_view:
+    if speech and not i:
+     x,y,thought=p.evaluate("guestTap",120)
+     p.touchscreen.tap(x,y)
+     p.locator("#guestInfo").wait_for(timeout=5000)
+     assert "遊客 #120" in p.locator("h2").inner_text()
+     assert thought in p.locator("#guestInfo").inner_text()
+     print("guest",120,thought)
+     p.screenshot(path=out/("guest-"+p.evaluate("window.filmVersion")+".jpg"))
+     p.get_by_text("關閉",exact=True).tap()
+   if tour:
+    p.locator("footer button").first.tap()
+    final=p.evaluate("x=>sample(x,0,false,false)",round((total-times[-1])*5)+1)
+    assert not errors and final[4]=="管理" and final[5]==0,(errors,final)
+    print("returned",final)
+   if gate or turn or lens or lock or queue_view or tour:
     assert not errors and state[5]==(0 if gate=='rear' else n)
     if lens:assert state[4]=="乘坐"
-    tag='queue' if queue_view else 'lock' if lock else gate or ('lens' if lens else 'turn')
+    tag='tour' if tour else 'speech' if speech else 'queue' if queue_view else 'lock' if lock else gate or ('lens' if lens else 'turn')
     filename=f"Dreamscape-{p.evaluate('window.filmVersion')}-{tag}-{k}.mp4"
     subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','4','-i',temp+'/%04d.jpg','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-movflags','faststart',str(out/filename)],check=True)
     continue

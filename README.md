@@ -75,3 +75,5 @@ npm run dev
 [0.6.10 上下車與雙葉安全桿實測](docs/evidence/v0610/README.md)
 
 [0.6.11 大型迴旋擺錘排隊與登車回歸](docs/evidence/v0611/README.md)
+
+[0.6.12 月台避讓、對話與 17 款遊具乘坐錄影](docs/evidence/v0612/README.md)

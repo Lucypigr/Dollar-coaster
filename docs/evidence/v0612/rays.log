@@ -1,0 +1,18 @@
+using deprecated parameters for the initialization function; pass a single object instead
+{"k":14,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":15,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":16,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":17,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":18,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":19,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":20,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":21,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":22,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":23,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":24,"hits":5,"center":0,"peak":3,"bendCenter":0,"min":1.918,"worst":[65,-8.76,0.35,3.92]}
+{"k":25,"hits":8,"center":0,"peak":3,"bendCenter":0,"min":0.788,"worst":[42,3.38,1.83,-4.93]}
+{"k":26,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":27,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":28,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":29,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}
+{"k":30,"hits":0,"center":0,"peak":0,"bendCenter":0,"min":2}

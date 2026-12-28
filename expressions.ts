@@ -145,16 +145,17 @@ export function guestView() {
       if (used >= bubbles.length || x < 72 || x > innerWidth - 72) return;
       const top = y - (innerHeight * 1.16) / dist - 32;
       if (top < 63 || top > innerHeight - 90) return;
-      if (
-        bubbles
-          .slice(0, used)
-          .some(
-            (el) =>
-              Math.abs(parseFloat(el.style.left) - x) < 164 &&
-              Math.abs(parseFloat(el.style.top) - top) < 41,
-          )
-      )
-        return;
+      // Keep the other guests selectable and audible. Deduplicate only
+      // this frame's captions, before using a slot for the next speaker.
+      if (!p.thought) return;
+      for (let i = 0; i < used; i++) {
+        const shown = bubbles[i];
+        if (shown.textContent === p.thought) return;
+        if (
+          Math.abs(parseFloat(shown.style.left) - x) < 164 &&
+          Math.abs(parseFloat(shown.style.top) - top) < 41
+        ) return;
+      }
       const el = bubbles[used++];
       el.style.left = x + "px";
       el.style.top = top + "px";
