@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.20 商服街景
+
+從 art/stable c8087d5 接續。＋ 建造 → 商服，選色、放置、接路。新 storefront.ts 為五種小店加入不同簷口、屋形及商品設備。festival.ts 加入餐廳救生圈與舞台扇形冠。沿用原有服務座標、金流及存檔。新增支出 NT$0。
+
+[七款實拍、測試與限制](evidence/v0620/README.md)含全店招牌射線、日夜與滿載服務。後續依滑筏跨步、跨群短暫交錯與最終玩家體驗證據判定剩餘工作，不追逐軟體繪製 FPS。硬體 GPU、iPhone 與最終美術待驗。
+
+工程 [7f977d7](https://github.com/Lucypigr/Dollar-coaster/commit/7f977d7a24c640d43736e562c13c6e1d57a1ee2b)，[工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52283587434)、[Pages 部署 64c7c9f](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52284243083)、[正式站驗證 0d79fd1](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52284990420) 通過。[正式站](https://lucypigr.github.io/Dollar-coaster/) HTTP 200，Chrome 159 顯示 0.6.20，57 檔雜湊相符，觸控流程與 29 支 MP4 起播成功，頁面錯誤為零。CI 提醒部分官方動作已改由 Node 24 執行。 [首輪驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52284411635)誤用 390 高度，實際有字幕列為 456。逐檔指定尺寸後[工程 1818026](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52284987505)通過，遊戲與影片未更動。
+
 ## 2026-12-28 · 0.6.19 午夜無軌車
 
 從 art/stable 1f75eed 接續。＋ 建造 → 沉浸 → 鬼屋，接路後點搭乘。midnight.ts 讓四人無軌座艙滑向演出，再隨三次現身後退傾斜，29 號月兔故事車保留原軌道。票價、座號、上下車、收費及存檔沿用。新增支出 NT$0。
