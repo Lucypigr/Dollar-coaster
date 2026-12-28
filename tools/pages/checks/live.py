@@ -68,43 +68,43 @@ with sync_playwright() as pw:
         # Check the first decoded frame on the public URLs, independently of game assets.
         player = browser.new_page()
         recordings = {
-            "park": ("0.5.9", 65),
-            "photo": ("0.5.8", 6),
-            "toss": ("0.5.8", 5),
-            "14": ("0.6.0", 48),
-            "24": ("0.6.0", 43),
-            "17": ("0.6.1", 24),
-            "16": ("0.6.2", 24),
-            "flow-14": ("0.6.2", 48),
-            "21": ("0.6.3", 30),
-            "24-water": ("0.6.4", 43),
-            "18": ("0.6.5", 40),
-            "turn-17": ("0.6.6", 6),
-            "gate-14": ("0.6.7", 6),
-            "rear-20": ("0.6.7", 6),
-            "aisle-21": ("0.6.8", 6),
-            "tour": ("0.6.12", 106),
-            "service": ("0.6.13", 27),
-            "theatre": ("0.6.14", 24),
-            "midway": ("0.6.15", 36),
-            "crossing": ("0.6.16", 6),
-            "slide": ("0.6.17", 34),
-            "dawn": ("0.6.18", 40),
-            "midnight": ("0.6.19", 40),
-            "shops": ("0.6.20", 27),
-            "speech-14": ("0.6.12", 6),
-            "queue-14": ("0.6.11", 6),
-            "lock-15": ("0.6.10", 6),
-            "lens-15": ("0.6.9", 6),
-            "lens-27": ("0.6.9", 6),
+            "park": ("0.5.9", 65, 390),
+            "photo": ("0.5.8", 6, 390),
+            "toss": ("0.5.8", 5, 390),
+            "14": ("0.6.0", 48, 390),
+            "24": ("0.6.0", 43, 390),
+            "17": ("0.6.1", 24, 390),
+            "16": ("0.6.2", 24, 390),
+            "flow-14": ("0.6.2", 48, 390),
+            "21": ("0.6.3", 30, 390),
+            "24-water": ("0.6.4", 43, 390),
+            "18": ("0.6.5", 40, 390),
+            "turn-17": ("0.6.6", 6, 390),
+            "gate-14": ("0.6.7", 6, 390),
+            "rear-20": ("0.6.7", 6, 390),
+            "aisle-21": ("0.6.8", 6, 390),
+            "tour": ("0.6.12", 106, 456),
+            "service": ("0.6.13", 27, 456),
+            "theatre": ("0.6.14", 24, 456),
+            "midway": ("0.6.15", 36, 456),
+            "crossing": ("0.6.16", 6, 390),
+            "slide": ("0.6.17", 34, 390),
+            "dawn": ("0.6.18", 40, 390),
+            "midnight": ("0.6.19", 40, 390),
+            "shops": ("0.6.20", 27, 456),
+            "speech-14": ("0.6.12", 6, 390),
+            "queue-14": ("0.6.11", 6, 390),
+            "lock-15": ("0.6.10", 6, 390),
+            "lens-15": ("0.6.9", 6, 390),
+            "lens-27": ("0.6.9", 6, 390),
         }
-        for clip, (version, minimum) in recordings.items():
+        for clip, (version, minimum, height) in recordings.items():
             src = page.url + "video/Dreamscape-" + version + "-" + clip + ".mp4"
             player.set_content(f'<video muted playsinline autoplay src="{src}"></video>')
             player.wait_for_function("document.querySelector('video').currentTime > 0", timeout=20000)
             info = player.locator("video").evaluate("v=>[v.videoWidth,v.videoHeight,v.duration]")
             print("MP4", src, info)
-            assert info[:2] == [844, 456 if clip in ("tour", "service", "theatre", "midway") else 390] and info[2] >= minimum
+            assert info[:2] == [844, height] and info[2] >= minimum
     finally:
         print("Page errors", errors)
         page.screenshot(path="live-menu.jpg")
