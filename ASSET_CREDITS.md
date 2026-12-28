@@ -285,3 +285,7 @@ storefront.ts、festival.ts 的五款小店屋頂與陳列、露台救生圈及�
 
 ## 0.6.21 · 雙人滑筏
 伸縮踏板、踏面與跨步動畫均為本專案原創程序內容，使用 flume.ts、raft-walk.ts、stair.ts 與既有 Three.js 元件。側面錄影來自遊戲，不含配樂或外部素材。新增費用 NT$0。
+
+### 0.6.22 手機試玩
+
+試玩場景取自專案原有 docs/crowd-scenes/park52.json、park100.json、park155.json 及 docs/evidence/v060/mixed.json，依原專案條款隨 Web 版發行。無新增外部模型、貼圖、音樂、授權或費用。
