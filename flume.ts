@@ -237,3 +237,49 @@ export function launchDock(g: T.Group, kit, exit: number) {
     bar(g, ink, [u, 0.39, start], [u, top - 0.18, edge], 0.109);
   }
 }
+
+// Two sliding gangways clear the handles as the raft leaves. The last
+// platform panel covers their retracted position.
+export const gangwayY = 1.59;
+export function gangways(g: T.Group, kit, place) {
+  const { box, group, batch } = kit;
+  const slide = group(g);
+  slide.name = "Slide gangways";
+  const origin = new T.Group();
+  place(origin, 0);
+  for (const side of [-1, 1]) {
+    const seat = origin.localToWorld(new T.Vector3(0, 0, side * 0.64));
+    const x = seat.x + 0.28,
+      edge = seat.z + 0.41,
+      depth = 10.45 - edge;
+    box(slide, ink, x, gangwayY - 0.044, edge + depth / 2, 0.79, 0.078, depth);
+    for (let j = 0; j < 6; j++)
+      box(
+        slide,
+        j === 0 ? melon : pearl,
+        x,
+        gangwayY - 0.009,
+        edge + ((j + 0.5) * depth) / 6,
+        0.76,
+        0.018,
+        depth / 6 - 0.014,
+      );
+    for (const s of [-1, 1])
+      box(
+        slide,
+        melon,
+        x + s * 0.381,
+        gangwayY - 0.03,
+        edge + depth / 2,
+        0.036,
+        0.064,
+        depth,
+      );
+  }
+  batch(slide, true);
+  return (_a: number, u: number) => {
+    const retract = step(Math.min(u, 1 - u), 0, 0.026);
+    slide.position.z = 1.09 * retract;
+    slide.visible = retract < 1;
+  };
+}

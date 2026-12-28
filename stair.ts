@@ -7,6 +7,10 @@ export const stepAt = (r: number) => (origin - r) / landing.run;
 export const railAngle = (gate: number, turn: number, q: number) =>
   gate + 0.085 * turn * smoothstep(q, 0, 10);
 export type Flight = {
+  raft?: {
+    feet: { x: number; y: number; z: number; angle: number }[];
+    blend: number;
+  };
   wheelSlope?: number;
   tower?: Crossing;
   towerRest?: number;
@@ -112,6 +116,12 @@ function towerTarget(
 // for descent so the heel clears the brass lip before lowering.
 function target(f: Flight, d: number, out: ReturnType<typeof leg>) {
   const odd = d > 0 ? 1 : 0;
+  if (f.raft) {
+    const foot = f.raft.feet[odd];
+    out.angle = foot.angle;
+    out.ankle.set(foot.x, foot.y + sole, foot.z);
+    return;
+  }
   const start = 2 * Math.floor((f.q + 0.5 - odd) / 2) + odd;
   const t = clamp(f.q - start - 0.5, 0, 1);
   if (f.tower !== undefined) return towerTarget(f, d, out, start, t);
@@ -164,6 +174,9 @@ export function stairSolver() {
             0.666 -
             0.023 * Math.abs(f.wheelSlope) +
             0.009 * Math.cos(Math.PI * 2 * f.q));
+    // The sitting animation lowers the hip pivot relative to the actor.
+    const shift = f.raft ? 0.78 * f.raft.blend : 0;
+    if (f.raft) y = actor.position.y + pivot - shift;
     for (const [i, l] of legs.entries()) {
       const side = 2 * i - 1;
       target(f, side, l);
@@ -205,7 +218,7 @@ export function stairSolver() {
         .makeRotationY(l.angle)
         .setPosition(l.ankle.x, l.ankle.y + lower, l.ankle.z);
     }
-    actor.position.y = lerp(actor.position.y, y - pivot, f.weight);
+    actor.position.y = lerp(actor.position.y, y - pivot + shift, f.weight);
     return legs;
   };
 }

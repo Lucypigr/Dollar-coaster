@@ -124,7 +124,7 @@ for (let k = 14; k <= 30; k++) {
             k,
             undefined,
             0,
-            undefined,
+            motion.stairs,
             motion.stepScale,
           );
           crowd.finish();

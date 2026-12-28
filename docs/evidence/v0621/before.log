@@ -1,0 +1,27 @@
+{
+  offset: 0,
+  samples: 419,
+  unsupported: 304,
+  maxGap: 1.0648448303173452,
+  peak: 0.19573213591688687,
+  penetration: 0.600087872496154,
+  first: { i: 0, leaving: false, time: 6.5, gap: 0.24612926059961326 }
+}
+{
+  offset: 4,
+  samples: 419,
+  unsupported: 304,
+  maxGap: 1.1778111870757846,
+  peak: 0.1979480083239646,
+  penetration: 0.35577440347229494,
+  first: { i: 0, leaving: false, time: 6.5, gap: 0.24612926059961326 }
+}
+{
+  offset: -4,
+  samples: 419,
+  unsupported: 296,
+  maxGap: 1.3164201413486796,
+  peak: 0.20472141070322222,
+  penetration: 0.47735818255528484,
+  first: { i: 0, leaving: false, time: 6.5, gap: 0.24612926059961326 }
+}

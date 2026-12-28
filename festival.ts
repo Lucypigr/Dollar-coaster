@@ -1,7 +1,7 @@
 import { storefront } from "./storefront.ts";
 import { midnight } from "./midnight.ts";
 import { dawn } from "./dawn.ts";
-import { chute, tandem, crossfall, launchDock } from "./flume.ts";
+import { chute, tandem, crossfall, launchDock, gangways } from "./flume.ts";
 import { Arena, Lanterns, midway } from "./midway.ts";
 import { theatre } from "./theatre.ts";
 import { servicePlace, terraceTables } from "./service-floor.ts";
@@ -522,6 +522,7 @@ export function festival(b: Building, g: T.Group, kit) {
     if (k === 26) {
       chute(g, kit, place, paint);
       launchDock(g, kit, b.exitOffset || 0);
+      motions.push(gangways(g, kit, place));
     }
     if (haunted) {
       box(g, 0x403850, 0, 0.302, 0, 23.96, 0.058, 23.96);

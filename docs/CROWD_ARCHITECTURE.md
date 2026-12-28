@@ -202,3 +202,6 @@ gate-space.ts 使用 WeakMap 記錄同一遊客連續讓路的起點。只在畫
 
 ### 0.6.20 店面與服務點
 31 至 37 的訂單、價格、需求回補與預留沿用 facilities.ts 與共用結算。以 33 為例，storefront.ts 繪製磨豆機和櫃檯樣品，排隊客由 servicePlace 和 serviceFrame 定位。顧客手持品、付款與離場仍由原有系統驅動，櫃檯樣品不另產生交易。保留 35 餐桌、36 座位與 37 觀眾動線。[滿載與觸控重播](evidence/v0620/README.md)
+
+### 0.6.21 滑筏支撐
+26 號沿用 passenger 的進度、chairIndex、boardingSpace、共用隊伍和收費。transfer.transition 在停筏階段呼叫 raftWalk，依座椅世界姿態、設施原點和相位決定兩腳接觸點。stairSolver 的 Flight.raft 選用這些落點並補償入座時的骨盆位移。遠景代理沿用原分級，不額外建立人群或計時器。沒有新增存檔欄位，舊版途中存檔讀回後依原座號、進度套用新動作。[驗收與限制](evidence/v0621/README.md)

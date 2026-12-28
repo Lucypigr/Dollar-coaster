@@ -72,21 +72,21 @@ for (let k = 14; k <= 30; k++) {
           k,
           undefined,
           0,
-          undefined,
+          motion.stairs,
           motion.stepScale,
           1, undefined, restraintOpen(phase,phase==="enter"?t:1-t)*Math.PI/2,
         );
         crowd.finish();
         for (const m of scene.children) {
           if (!m.visible) continue;
-          const leg = m.name === "lower-leg";
+          const leg = m.name === "lower-leg" || m.name === "stair-shoe";
           if (!leg && !["rider-left", "rider-right"].includes(m.name)) continue;
           for (let a = 0; a < m.count; a++) {
             m.getMatrixAt(a, matrix);
             const tip = (
               leg ? new Vector3(0, -0.393, 0.15) : new Vector3(0, -0.344, 0)
             ).applyMatrix4(matrix);
-            const key = m.name + a;
+            const key = (leg ? "lower-leg" : m.name) + a;
             const distance = points[key] ? tip.distanceTo(points[key]) : 0;
             if (leg) foot = Math.max(foot, distance);
             else hand = Math.max(hand, distance);

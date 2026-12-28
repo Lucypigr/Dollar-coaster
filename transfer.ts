@@ -1,3 +1,4 @@
+import { raftWalk } from "./raft-walk.ts";
 import { landingHeight } from "./flume.ts";
 import { settled } from "./restraint.ts";
 import {
@@ -227,13 +228,47 @@ export function transition(
     w.y = MathUtils.lerp(t < 0.29 ? w.y : mid.y, seat.y, blend);
     if (b.k === 26 && w.z < r) {
       const ramp = MathUtils.smoothstep(r - w.z, 0, 0.28);
-      w.y = MathUtils.lerp(w.y, MathUtils.lerp(landingHeight(w.z), seat.y, blend), ramp);
+      w.y = MathUtils.lerp(
+        w.y,
+        MathUtils.lerp(landingHeight(w.z), seat.y, blend),
+        ramp,
+      );
     }
     if (transit && t < 0.29) {
       const depth = r - sign * w.z;
       w.y =
         MathUtils.lerp(road.y, 0.35, MathUtils.smoothstep(depth, -0.6, 0.05)) +
         0.31 * MathUtils.smoothstep(depth, 0.32, 0.85);
+    }
+    if (b.k === 26 && t > 0.29) {
+      const { p, stairs, blend, yaw } = raftWalk(t, seat, turn, b);
+      const f = MathUtils.smoothstep(t, 0.29, 0.65);
+      const approach = steer(
+        Math.atan2(mid.x - road.x, mid.z - road.z),
+        Math.atan2(seat.x - mid.x, seat.z - mid.z),
+        MathUtils.smoothstep(t, 0.21, 0.37),
+      );
+      w.x = MathUtils.lerp(mid.x, p.x, f);
+      w.z = MathUtils.lerp(mid.z, p.z, f);
+      w.y = t < 0.65 ? landingHeight(w.z) : p.y;
+      actor.position.copy(toWorld(w, b));
+      actor.rotation.set(
+        0,
+        b.a +
+          steer(
+            approach + (entering ? 0 : Math.PI),
+            yaw,
+            MathUtils.smoothstep(t, 0.43, 0.67),
+          ),
+        0,
+      );
+      actor.quaternion.slerp(turn, MathUtils.smoothstep(t, 0.962, 1));
+      return {
+        pose: t >= 1 ? "ride" : "walk",
+        blend,
+        stairs: stairs.weight > 0 ? stairs : undefined,
+        stepScale: 1 - MathUtils.smoothstep(t, 0.57, 0.68),
+      };
     }
     actor.position.copy(toWorld(w, b));
     const yaw = steer(
