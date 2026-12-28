@@ -2,7 +2,7 @@
 
 從 art/stable bda9b69 接續。[一鍵試玩](https://lucypigr.github.io/Dollar-coaster/?trial=all24)可在同一座園區查看 17 款遊具與 7 款商服。沿用 0.6.22 的試玩專用存檔、藍圖與本機量測，保留原有四個入口。一般遊戲不下載此場景。不改畫質、需求、票價、容量、路網演算法或存檔格式。新增支出 NT$0。
 
-[同園驗收](docs/evidence/v0623/README.md)含重播、收支與限制。三個種子各 600 秒，均有 24 種完成使用。硬體 GPU、iPhone Safari 新版流暢度與最終玩家觀感待驗。保留擁擠路口短暫交錯限制。使用者提供試玩報告後按裝置及場景判讀，避免對雲端軟體渲染重複調整。
+[同園驗收](docs/evidence/v0623/README.md)含重播、收支與限制。三個種子各 600 秒，均有 24 種完成使用。玩家試玩後回覆「遊玩沒什麼問題」。本次整體遊玩回饋良好，保留現行版本。未取得裝置型號、iPhone Safari 的 FPS、P95 或硬體 GPU 量測。擁擠路口仍可能短暫交錯。
 
 [工程 704c8e4](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52296292154)、[部署 2021058](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52296895296)通過。[首輪驗證](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52297062087)在 Chrome 步驟超過 5 分鐘被取消。時限延長為 10 分鐘並即時輸出，保留全部斷言。[工程 0d927a3](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52298075038)與[正式站複驗 fc0abd2](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52298070823)通過。Chrome 159 顯示 0.6.23，兩個混合試玩入口正常、65 檔雜湊相符、32 支 MP4 起播、頁面錯誤為零。複驗用時 4 分 35 秒。工作流程異動未更動站台檔案。CI 提示部分官方動作改由 Node 24 執行。
 
