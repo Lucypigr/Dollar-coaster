@@ -79,3 +79,5 @@
 - 修改室內乘騎、車廂視向或演出時，需跑 tools/theatre.mjs、tools/ride-view.mjs 27 29 與 [0.6.14 第一人稱重播](docs/evidence/v0614/README.md)。保護全席視向、門幕淨空、停機歸零和讀檔後的事件順序。以同一時相的日暮夜及實際乘坐影片核對角色、照明與音效，允許實測較佳的替代技術。
 
 - 更動互動乘騎時執行 node tools/midway.mjs、全席上下車、鏡頭淨空及[觸控重播](docs/evidence/v0615/README.md)。保留無操作時的正常運轉，確認切線、冷卻、點燈、回站、控制離場、票款與存檔互不干擾。可用同規模驗證證明更好的替代方案。
+
+- 更動交通設施時執行 node tools/transit.mjs 及[途中存讀](docs/evidence/v0615/transit/README.md)，驗證各朝向、兩端斷路、滿載換班、扣款、抵達與離園。路線設計變更可用同等或更完整的實測替換。

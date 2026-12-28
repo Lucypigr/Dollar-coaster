@@ -5,6 +5,11 @@ import sys, subprocess, tempfile, json, os, re
 src,out=map(Path,sys.argv[1:3])
 out.mkdir(exist_ok=True,parents=True)
 probe="""
+window.transitSnapshot=k=>{
+ const b=park.items.find(o=>o.k===k);
+ window.filmRide=b;
+ return [b.clock,b.earned,b.reverseCable,park.people.map(p=>[p.uid,p.seat,p.money,p.visits,p.state,p.x,p.z])];
+};
 window.pickRide=()=>inspect(window.filmRide);
 window.seatCheck=()=>{
  const b=window.filmRide;
@@ -141,6 +146,31 @@ with sync_playwright() as pw:
    total,cycle,n=3,3,8
   else:total,cycle,n=p.evaluate('setup',[(src if live else src/f'queue{k}.json').read_text(),detail,k if live else 0])
   dwell=(total-cycle)/2
+  if os.getenv("TRANSIT_SAVE"):
+   assert k in (20,30)
+   ticks=int(total*2.5)
+   p.evaluate("i=>sample(i,0,false,true)",ticks)
+   before=p.evaluate("transitSnapshot",k)
+   assert before[0]>0 and len(before[3])==n and all(r[4]=="ride" for r in before[3])
+   p.locator("#menu").tap()
+   p.get_by_text("存檔",exact=True).tap()
+   assert p.evaluate("!!localStorage['dreamscape.v1']")
+   p.reload(wait_until="networkidle")
+   p.wait_for_function("window.setup&&debugPark().stone.lightMap.image?.width===1024")
+   p.locator("#menu").tap()
+   p.get_by_text("讀檔",exact=True).tap()
+   assert p.evaluate("transitSnapshot",k)==before
+   assert not p.get_by_text("讀檔",exact=True).is_visible()
+   p.evaluate("Math.random=()=>.99")
+   p.evaluate("i=>sample(i,0,false,true)",round(total*5)-ticks+1)
+   after=p.evaluate("transitSnapshot",k)
+   assert after[0]==0 and after[1]==before[1] and len(after[3])==n
+   assert all(r[1] is None and r[3]==1 and r[6]<-18 for r in after[3]),after
+   if k==30:assert after[2] and not before[2]
+   assert not errors,errors
+   print("restored",k,before,after,flush=True)
+   p.screenshot(path=out/f"arrival-{k}.jpg",quality=92)
+   continue
   if os.getenv('MIDWAY_KEYS'):
    p.evaluate("pickRide()")
    p.get_by_text("搭乘",exact=True).tap()
