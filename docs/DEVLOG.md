@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.19 午夜無軌車
+
+從 art/stable 1f75eed 接續。＋ 建造 → 沉浸 → 鬼屋，接路後點搭乘。midnight.ts 讓四人無軌座艙滑向演出，再隨三次現身後退傾斜，29 號月兔故事車保留原軌道。票價、座號、上下車、收費及存檔沿用。新增支出 NT$0。
+
+[實拍、測試及限制](evidence/v0619/README.md)含兩版室內對照、滿載途中存讀與日夜視角。下一步檢查商服店屋差異，保留滑筏跨步、跨群交錯、最終美術及 iPhone 硬體驗收待辦。
+
+工程 [c8087d5](https://github.com/Lucypigr/Dollar-coaster/commit/c8087d5bc403893e1e94b0029bd6e017bc08a61f)，[工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52280390211)、[Pages 部署 bbbfccb](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52280970327)、[正式站驗證 6b6e831](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52281100167) 通過。[正式站](https://lucypigr.github.io/Dollar-coaster/) HTTP 200，Chrome 159 顯示 0.6.19，56 檔雜湊相符，觸控流程與 28 支 MP4 起播成功，頁面錯誤為零。CI 提醒部分官方動作已改由 Node 24 執行。
+
 ## 2026-12-28 · 0.6.18 晨曦熱氣球
 
 由 art/stable ac32f51 接續。玩家從「＋ 建造 → 家庭 → 旋轉熱氣球」選色並接路，搭乘時會升空、外擺、緩轉觀景。dawn.ts 建立中央升降塔、四組懸吊氣球及反轉籃，motors.ts 接入風聲。保留原 ID 22、八席、站位、票價、週期、存檔、壓桿及迷你飛機。新增支出 NT$0。

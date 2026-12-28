@@ -1,0 +1,122 @@
+[
+  {
+    "people": 1,
+    "sim": 0.19999999925494194,
+    "submit": 2.5,
+    "elapsed": 636.5999999977648,
+    "calls": 20,
+    "triangles": 79490,
+    "error": 0,
+    "heap": 57835109
+  },
+  {
+    "people": 1,
+    "sim": 0.20000000298023224,
+    "submit": 2.399999998509884,
+    "elapsed": 622.3000000007451,
+    "calls": 20,
+    "triangles": 79826,
+    "error": 0,
+    "heap": 57946289
+  },
+  {
+    "people": 1,
+    "sim": 0.10000000149011612,
+    "submit": 2.100000001490116,
+    "elapsed": 723,
+    "calls": 22,
+    "triangles": 97036,
+    "error": 0,
+    "heap": 58065065
+  },
+  {
+    "people": 1,
+    "sim": 0.09999999776482582,
+    "submit": 2.300000000745058,
+    "elapsed": 740.5,
+    "calls": 23,
+    "triangles": 96450,
+    "error": 0,
+    "heap": 59122701
+  },
+  {
+    "people": 1,
+    "sim": 0.10000000149011612,
+    "submit": 1.699999999254942,
+    "elapsed": 660,
+    "calls": 23,
+    "triangles": 96384,
+    "error": 0,
+    "heap": 59221005
+  },
+  {
+    "people": 1,
+    "sim": 0.09999999776482582,
+    "submit": 1.5,
+    "elapsed": 588.6999999992549,
+    "calls": 23,
+    "triangles": 97148,
+    "error": 0,
+    "heap": 59319405
+  },
+  {
+    "people": 1,
+    "sim": 0.09999999776482582,
+    "submit": 2,
+    "elapsed": 676.5999999977648,
+    "calls": 23,
+    "triangles": 98504,
+    "error": 0,
+    "heap": 60361421
+  },
+  {
+    "people": 1,
+    "sim": 0.5,
+    "submit": 2.099999997764826,
+    "elapsed": 649.1999999992549,
+    "calls": 23,
+    "triangles": 99086,
+    "error": 0,
+    "heap": 60508777
+  },
+  {
+    "people": 1,
+    "sim": 0,
+    "submit": 3,
+    "elapsed": 643.1999999992549,
+    "calls": 23,
+    "triangles": 100156,
+    "error": 0,
+    "heap": 60608865
+  },
+  {
+    "people": 1,
+    "sim": 0,
+    "submit": 2.199999999254942,
+    "elapsed": 689.4000000022352,
+    "calls": 23,
+    "triangles": 100696,
+    "error": 0,
+    "heap": 61665317
+  },
+  {
+    "people": 1,
+    "sim": 0.09999999776482582,
+    "submit": 2.100000001490116,
+    "elapsed": 585.3000000007451,
+    "calls": 23,
+    "triangles": 101004,
+    "error": 0,
+    "heap": 61762457
+  },
+  {
+    "people": 1,
+    "sim": 0.09999999776482582,
+    "submit": 1.5,
+    "elapsed": 579.8999999985099,
+    "calls": 23,
+    "triangles": 101570,
+    "error": 0,
+    "heap": 61862049
+  }
+]

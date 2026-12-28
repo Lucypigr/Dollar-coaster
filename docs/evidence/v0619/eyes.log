@@ -1,0 +1,17 @@
+{"k":14,"seats":12,"meshes":6,"samples":2892,"min":1.7043,"worst":[1,205,0.08,0.34,-0.15]}
+{"k":15,"seats":6,"meshes":6,"samples":1446,"min":1.527,"worst":[0,44,-4.03,3.04,-1.99]}
+{"k":16,"seats":12,"meshes":6,"samples":2892,"min":2.2867,"worst":[1,0,-6.08,0.35,1.11]}
+{"k":17,"seats":10,"meshes":6,"samples":2410,"min":1.776,"worst":[3,215,2,0.84,-0.09]}
+{"k":18,"seats":6,"meshes":6,"samples":1446,"min":1.5587,"worst":[5,173,0.06,2.61,-8.29]}
+{"k":19,"seats":10,"meshes":6,"samples":2410,"min":1.745,"worst":[0,0,-0.51,0.69,5.3]}
+{"k":20,"seats":8,"meshes":7,"samples":1928,"min":1.6587,"worst":[1,41,5,2.47,16.55]}
+{"k":21,"seats":6,"meshes":6,"samples":1446,"min":1.745,"worst":[0,0,0,0.69,5.3]}
+{"k":22,"seats":8,"meshes":6,"samples":1928,"min":1.745,"worst":[0,0,-0.51,0.69,5.3]}
+{"k":23,"seats":6,"meshes":6,"samples":1446,"min":1.5648,"worst":[3,136,-8.31,1.15,-8.91]}
+{"k":24,"seats":4,"meshes":6,"samples":964,"min":1.277,"worst":[3,160,-9.19,1.28,-0.37]}
+{"k":25,"seats":5,"meshes":6,"samples":1205,"min":1.6222,"worst":[1,121,-4.03,0.44,-3.68]}
+{"k":26,"seats":2,"meshes":6,"samples":482,"min":1.0346,"worst":[1,111,6.12,9.84,-7.28]}
+{"k":27,"seats":4,"meshes":7,"samples":964,"min":1.9686,"worst":[3,116,2.36,0.33,-9.27]}
+{"k":28,"seats":4,"meshes":6,"samples":964,"min":0.3668,"worst":[3,137,-0.5,2.27,-11.66]}
+{"k":29,"seats":4,"meshes":7,"samples":964,"min":1.7486,"worst":[0,129,-3.23,0.58,-8.14]}
+{"k":30,"seats":6,"meshes":7,"samples":1446,"min":0.606,"worst":[4,65,1.71,5.06,12.7]}
