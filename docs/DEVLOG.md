@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.13 商服滿載互動
+
+從 art/stable db8d2f3 接續。在「＋ 建造 → 商服」選擇並接路。service-floor.ts 與 festival.ts 共用桌椅座標，main.ts 以實際隊列位置入場。急救站有兩席，餐廳四桌八席，舞台十人分兩排。紀念品有禮盒，餐點動作依共同時段進行。修正 batch=0 導致多人重疊離場的問題。沒有更改存檔格式、消費結算、遊客數或渲染精度，新增支出 NT$0。
+
+[測試、實拍與限制](evidence/v0613/README.md)含 205 項測試、24 款觸控模擬、七款商服實拍、舊檔保護與混合園區對照。七款滿載 32 人結算 268。仍有交叉路徑、道具與身體接觸、導覽式迷宮和室內故事差異待驗收。下一步優先檢查鬼屋與故事乘騎的場景事件。勿以軟體渲染代替硬體 GPU 或 iPhone Safari 驗收。
+
+工程 [240acd4](https://github.com/Lucypigr/Dollar-coaster/commit/240acd4006bce75c88e17c41637189930d0a1b6d)，[工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52260235133)、[Pages 部署 36c0ef4](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52260652700)、[正式站驗證 6ee7ca8](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52260769899) 通過。[正式站](https://lucypigr.github.io/Dollar-coaster/) HTTP 200，Chrome 159 顯示 0.6.13，50 檔雜湊相符，觸控流程與 22 支 MP4 起播成功，頁面錯誤為零。Actions 提醒部分官方動作已改由 Node 24 執行。
+
 ## 2026-12-28 · 0.6.12 月台行人與對話
 
 從 art/stable 33a799c 接續。「＋ 建造 → 刺激 → 大型迴旋擺錘」接路後觀察遊客上車。對話泡泡排除同幀重複台詞，仍能點選遊客。gate-space.ts 使用上下車者的畫面位置，讓附近路人避讓。沒有變更尋路、派車、票款或存檔。新增支出 NT$0。
