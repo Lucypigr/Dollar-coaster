@@ -1,3 +1,9 @@
+## 2026-12-28 · 0.6.15 交通驗收
+
+基準 e471fd9。新增 [交通回歸與兩段 MP4](evidence/v0615/transit/README.md)。四向 16 班 112 人次均到站離園，兩款途中觸控存讀成功。npm test 加入 tools/transit.mjs，tools/festival-film.py 新增 TRANSIT_SAVE。遊戲檔案未變，維持部署 9919159。尚待跨群交會、最終美術及 iPhone 實機。新增支出 NT$0。
+
+工程 [01c35d9](https://github.com/Lucypigr/Dollar-coaster/commit/01c35d998a675dc3d11aee0670bf8be9c5f67f1d) 的 [Park checks](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52269386294) 完整測試與建置成功。
+
 ## 2026-12-28 · 0.6.15 乘坐互動
 
 從 art/stable c199ab1 接續。選「＋ 建造 → 家庭／水上／沉浸」，在碰碰車和船的第一人稱用內線、外線及衝刺，或在迷宮導覽車沿途點亮四盞花燈。midway.ts 依原有運轉時相模擬局部碰撞和挑戰。沒有操作仍可自動完成。分數不跨局保存，不另行收費，原遊客、票款、存檔和烘焙沿用。新增支出 NT$0。

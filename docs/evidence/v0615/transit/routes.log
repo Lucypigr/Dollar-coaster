@@ -1,0 +1,103 @@
+using deprecated parameters for the initialization function; pass a single object instead
+{
+  k: 20,
+  turn: 0,
+  run: 0,
+  cap: 8,
+  earned: 96,
+  time: 113.20000000000107
+}
+{
+  k: 20,
+  turn: 0,
+  run: 1,
+  cap: 8,
+  earned: 192,
+  time: 226.79999999999566
+}
+{ k: 20, turn: 1, run: 0, cap: 8, earned: 96, time: 90.20000000000074 }
+{
+  k: 20,
+  turn: 1,
+  run: 1,
+  cap: 8,
+  earned: 192,
+  time: 181.19999999999825
+}
+{ k: 20, turn: 2, run: 0, cap: 8, earned: 96, time: 67.20000000000041 }
+{
+  k: 20,
+  turn: 2,
+  run: 1,
+  cap: 8,
+  earned: 192,
+  time: 134.6000000000009
+}
+{ k: 20, turn: 3, run: 0, cap: 8, earned: 96, time: 90.20000000000074 }
+{
+  k: 20,
+  turn: 3,
+  run: 1,
+  cap: 8,
+  earned: 192,
+  time: 179.79999999999833
+}
+{
+  k: 30,
+  turn: 0,
+  run: 0,
+  cap: 6,
+  earned: 84,
+  time: 114.80000000000109
+}
+{
+  k: 30,
+  turn: 0,
+  run: 1,
+  cap: 6,
+  earned: 168,
+  time: 227.7999999999956
+}
+{ k: 30, turn: 1, run: 0, cap: 6, earned: 84, time: 93.00000000000078 }
+{
+  k: 30,
+  turn: 1,
+  run: 1,
+  cap: 6,
+  earned: 168,
+  time: 184.19999999999808
+}
+{ k: 30, turn: 2, run: 0, cap: 6, earned: 84, time: 71.00000000000047 }
+{
+  k: 30,
+  turn: 2,
+  run: 1,
+  cap: 6,
+  earned: 168,
+  time: 141.6000000000005
+}
+{ k: 30, turn: 3, run: 0, cap: 6, earned: 84, time: 92.20000000000077 }
+{
+  k: 30,
+  turn: 3,
+  run: 1,
+  cap: 6,
+  earned: 168,
+  time: 183.39999999999813
+}
+✔ 觀光小火車 · 兩端接駁 0° (2411.132082ms)
+✔ 觀光小火車 · 兩端接駁 90° (1461.626041ms)
+✔ 觀光小火車 · 兩端接駁 180° (1468.643446ms)
+✔ 觀光小火車 · 兩端接駁 270° (1381.86598ms)
+✔ 觀光纜車 · 兩端接駁 0° (991.23404ms)
+✔ 觀光纜車 · 兩端接駁 90° (913.469987ms)
+✔ 觀光纜車 · 兩端接駁 180° (967.276378ms)
+✔ 觀光纜車 · 兩端接駁 270° (966.175917ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10582.997291
