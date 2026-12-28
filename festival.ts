@@ -89,7 +89,10 @@ export function festival(b: Building, g: T.Group, kit) {
     eye(o, x, y + seatLens[k], z);
     box(o, navy, x, y - 0.35, z, 0.25, 0.48, 0.25);
     box(o, navy, x, y - 0.6, z + 0.12, 0.94, 0.09, 1.21);
-    box(o, gold, x, y - 0.54, z + 0.65, 0.88, 0.04, 0.095);
+    // Shoe sole is 393 mm below the seated knee (+183 mm).
+    // Cantilever from the seat post, keeping the lower chassis intact.
+    box(o, navy, x, y - 0.245, z + 0.32, 0.54, 0.07, 0.55);
+    box(o, gold, x, y - 0.245, z + 0.6, 0.55, 0.07, 0.035);
   }
   function crown(o, y, R, N = 16) {
     drum(o, navy, 0, y, 0, R, 0.23);
@@ -313,11 +316,11 @@ export function festival(b: Building, g: T.Group, kit) {
       chair(o, 0, 0, 0, c);
       hoop(o, navy, -0.42, boat ? 1.08 : 0.9, 0.23).scale.y = boat ? 1 : 1.34;
       if (boat) {
-        drum(o, c, 0, -0.35, 0, 1, 0.46, 1.09);
+        drum(o, c, 0, -0.405, 0, 1, 0.35, 1.09);
         hoop(o, ivory, -0.12, 1.08, 0.067);
         spray(o, 0.8);
       } else {
-        ball(o, c, 0, -0.2, 0.73, 0.83, 0.36, 0.61);
+        ball(o, c, 0, -0.2, 0.98, 0.83, 0.36, 0.36);
         box(o, c, 0, -0.17, -0.71, 1.4, 0.56, 0.52);
         bar(o, navy, [0.62, 0, -0.78], [0.62, 2.52, -0.78], 0.031);
         ball(o, gold, 0.62, 2.52, -0.78, 0.105);
@@ -373,7 +376,7 @@ export function festival(b: Building, g: T.Group, kit) {
         o.rotation.y = pi / 2;
         chair(o);
         // Keep the belly at -0.88 m and the crown below the seat shell.
-        ball(o, c, 0, -0.42, 0, 0.6, 0.46, 1.77);
+        ball(o, c, 0, -0.56, 0, 0.6, 0.32, 1.77);
         for (const h of [-0.31, 0.81])
           ball(o, c, 0, h, 0.87, 1.96, 0.076, 0.52);
         for (const d of [-1, 1])
@@ -691,7 +694,7 @@ export function festival(b: Building, g: T.Group, kit) {
         }
         function ringForRaft() {
           drum(car, navy, 0, -0.59, 0, 1.83, 0.26);
-          hoop(car, paint, -0.29, 1.83, 0.29);
+          hoop(car, paint, -0.29, 1.88, 0.21);
           hoop(car, gold, -0.035, 1.82, 0.068);
           for (let i = 0; i < 6; i++) {
             const o = group(car);

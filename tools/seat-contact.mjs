@@ -14,6 +14,7 @@ const ray = new Raycaster(),
 for (let k = 14; k <= 30; k++) {
   const b = make(k, 0, 0),
     v = model(b);
+  const gaps = [];
   let samples = 0,
     low = Infinity,
     high = -Infinity,
@@ -60,6 +61,29 @@ for (let k = 14; k <= 30; k++) {
       low = Math.min(low, surface);
       high = Math.max(high, surface);
       worst = Math.max(worst, Math.abs(hip.y - surface));
+      const legs = scene.children.filter(
+        (o) => o.visible && o.name === "lower-leg",
+      );
+      assert.equal(legs.length, 1);
+      assert.equal(legs[0].count, 2);
+      const leg = legs[0];
+      if (!leg.geometry.boundingBox) leg.geometry.computeBoundingBox();
+      const sole = leg.geometry.boundingBox.min.y;
+      for (let side = 0; side < 2; side++) {
+        leg.getMatrixAt(side, instance);
+        // Probe heel, ankle axis and toe in the actual shin frame.
+        for (const z of [-0.05, 0, 0.15]) {
+          ray.set(
+            new Vector3(0, 0, z).applyMatrix4(instance),
+            new Vector3(0, -1, 0).transformDirection(instance),
+          );
+          ray.far = 1.5;
+          const floor = ray
+            .intersectObject(v.root, true)
+            .find((h) => h.object.visible);
+          gaps.push(floor ? Math.round(1000 * (floor.distance + sole)) : 9999);
+        }
+      }
       samples++;
     }
   }
@@ -67,6 +91,8 @@ for (let k = 14; k <= 30; k++) {
   const row = {
     k,
     samples,
+    gap: [Math.min(...gaps), Math.max(...gaps)],
+    footProbes: gaps.length,
     low: +low.toFixed(5),
     high: +high.toFixed(5),
     worst: +worst.toFixed(5),
@@ -77,6 +103,8 @@ for (let k = 14; k <= 30; k++) {
   if (
     Math.abs(low - 0.078) > 0.001 ||
     Math.abs(high - 0.078) > 0.001 ||
+    gaps.length !== 6 * samples ||
+    gaps.some((mm) => Math.abs(mm) > 1) ||
     worst > 0.02
   )
     process.exitCode = 1;

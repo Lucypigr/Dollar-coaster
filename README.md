@@ -61,3 +61,5 @@ npm run dev
 [0.6.3 座面驗收](docs/evidence/v063/README.md)
 
 [0.6.4 水上設施音效與測試](docs/evidence/v064/README.md)
+
+[0.6.5 遊具腳踏與乘坐近景](docs/evidence/v065/README.md)

@@ -47,6 +47,17 @@ with sync_playwright() as pw:
  def patch(route):
   r=route.fetch()
   source=r.text()
+  if os.getenv('FOOT_VIEW'):
+   marker='if (!draft && !terrain) guests.draw'
+   assert marker in source
+   source=source.replace(marker,"""if(window.footView){
+      const seat=views.get(window.filmRide.id).seats[0];
+      const at=(x,y,z)=>seat.localToWorld(cam.position.clone().set(x,y,z));
+      cam.position.copy(at(-1.23,-.37,-1.63));
+      cam.lookAt(at(0,-1.05,-.28));
+      cam.updateMatrixWorld();
+   }
+   """+marker)
   version=re.search(r'夢境樂園 · (\d+\.\d+\.\d+)',source)
   assert version, 'Missing game version'
   route.fulfill(response=r,body=source+'\nwindow.filmVersion='+json.dumps(version.group(1))+';\n'+probe)
@@ -57,6 +68,12 @@ with sync_playwright() as pw:
   total,cycle,n=p.evaluate('setup',[(src if live else src/f'queue{k}.json').read_text(),detail,k if live else 0])
   dwell=(total-cycle)/2
   print(k,total,cycle,n,flush=True)
+  if os.getenv('FOOT_VIEW'):
+   p.evaluate("window.footView=true")
+   print(p.evaluate('ticks=>sample(ticks,0,false,true)',int((dwell+1)*5)))
+   p.locator("canvas").first.screenshot(path=out/f"{k}.jpg")
+   assert not errors,errors
+   continue
   with tempfile.TemporaryDirectory() as temp:
    distances=[]
    last=0
