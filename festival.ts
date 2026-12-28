@@ -1,9 +1,9 @@
-import { driveAngle, surge } from "./ride-motion.ts";
+import { driveAngle, surge, pendulumSpan } from "./ride-motion.ts";
 import { bridgeLevel } from "./aisle.ts";
 import * as T from "three";
 import { festivalInfo, types, seatLens } from "./facilities.ts";
 import type { Building } from "./sim.ts";
-import { enamel } from "./sign.ts";
+import { enamel, storyFront } from "./sign.ts";
 const pi = Math.PI,
   tau = 2 * pi,
   { sin, cos } = Math,
@@ -152,10 +152,12 @@ export function festival(b: Building, g: T.Group, kit) {
     }
   }
   if (k === 14) {
-    for (const s of [-1, 1]) legs(4.4 * s, 10.4, 6);
+    // Keep the A-frames clear of the outward-facing riders at the low pass.
+    const halfAxle = pendulumSpan;
+    for (const s of [-1, 1]) legs(halfAxle * s, 10.4, 6);
     const arm = group(g, 0, 10.4, 0),
       disc = group(arm, 0, -9, 0);
-    bar(arm, navy, [-4.4, 0, 0], [4.4, 0, 0], 0.29);
+    bar(arm, navy, [-halfAxle, 0, 0], [halfAxle, 0, 0], 0.29);
     for (let s of [-1, 1]) {
       bar(arm, paint, [s * 2.9, 0, 0], [s * 0.33, -8.5, 0], 0.21);
       bar(arm, gold, [s * 2.9, 0, 0], [0, -4, 0], 0.105);
@@ -187,9 +189,19 @@ export function festival(b: Building, g: T.Group, kit) {
     for (let i = 0; i < n; i++) chair(car, i - 2.5);
     batch(axle, true);
     batch(car, true);
-    motions.push((a) => {
+    // Integrate a trapezoidal speed profile. The cabin levels out before
+    // returning to the deck, retaining two axle circuits and five flips.
+    function turn(t: number) {
+      const ramp = 0.16,
+        x = T.MathUtils.clamp(t, 0, 1);
+      if (x < ramp) return (x * x) / (2 * ramp * (1 - ramp));
+      if (x > 1 - ramp) return 1 - (1 - x) ** 2 / (2 * ramp * (1 - ramp));
+      return (x - ramp / 2) / (1 - ramp);
+    }
+    motions.push((a, u) => {
       axle.rotation.x = a * 2;
-      car.rotation.x = a * 3;
+      const rolls = 2 * turn((u - 0.17) / 0.33) + 3 * turn((u - 0.5) / 0.33);
+      car.rotation.x = tau * rolls - axle.rotation.x;
     });
   }
   if (k === 16) {
@@ -723,7 +735,7 @@ export function festival(b: Building, g: T.Group, kit) {
             car.rotateY(
               1.28 *
                 T.MathUtils.smoothstep(t, 0.06, 0.23) *
-                (1 - T.MathUtils.smoothstep(t, 0.76, 0.94)),
+                (1 - T.MathUtils.smoothstep(t, 0.66, 0.825)),
             );
           }
           if (water) {
@@ -768,22 +780,34 @@ export function festival(b: Building, g: T.Group, kit) {
       const wall = haunted ? 0x382946 : 0x194773;
       box(g, wall, 0, 4, -12.38, 25, 7.7, 0.36);
       box(g, wall, 0, 7.87, -2.9, 25, 0.41, 19.6);
+      // Recess the complete facade behind the turning envelope, including
+      // the roof spires and lit windows. Keep the doors open at both ends.
+      const { towerX, frontZ, windowDepth } = storyFront;
+      box(g, wall, 0, 4.1, frontZ, 2 * towerX, 7.6, 0.37);
       for (const d of [-1, 1]) {
         box(g, wall, d * 12.33, 4, -3, 0.35, 7.7, 19);
-        if (d === 1) box(g, wall, 0, 4.1, 5.52, 13, 7.6, 0.37);
         for (const z of [-11.5, -8, -4, 0, 4]) {
           box(g, paint, d * 12.55, 4, z, 0.48, 8.33, 0.53);
           box(g, gold, d * 12.55, 8.23, z, 0.54, 0.23, 0.68);
         }
-        drum(g, wall, d * 5, 5, 5.46, 1.7, 9.62, 1.5, 8);
-        drum(g, paint, d * 5, 11.87, 5.46, 1.94, 4.3, 0.06, 8);
-        ball(g, gold, d * 5, 14.09, 5.46, 0.22);
+        drum(g, wall, d * towerX, 5, frontZ, 1.7, 9.62, 1.5, 8);
+        drum(g, paint, d * towerX, 11.87, frontZ, 1.94, 4.3, 0.06, 8);
+        ball(g, gold, d * towerX, 14.09, frontZ, 0.22);
         for (let j = 0; j < 3; j++)
-          box(g, gold, d * 5, 3 + 2.23 * j, 7.01, 0.49, 1.09, 0.14);
+          box(
+            g,
+            gold,
+            d * towerX,
+            3 + 2.23 * j,
+            frontZ + windowDepth,
+            0.49,
+            1.09,
+            0.14,
+          );
       }
       if (haunted) {
         for (let i = -6; i <= 6; i++)
-          box(g, wall, i * 1.85, 8.57, 6.32, 0.96, 1.17, 0.63);
+          box(g, wall, i * 1.85, 8.57, frontZ + 0.8, 0.96, 1.17, 0.63);
         for (const x of [-3, 0, 3]) {
           box(g, 0x6c637e, x, 0.98, -0.13, 1.48, 1.4, 0.46);
           ball(g, 0x6c637e, x, 1.64, -0.13, 0.74, 0.71, 0.23);
@@ -806,7 +830,9 @@ export function festival(b: Building, g: T.Group, kit) {
         for (let i = 0; i < 5; i++)
           box(g, gold, 0, 13.54, -2, 0.23, 2, 0.26).rotation.z = (i * pi) / 5;
       }
-      enamel(g, haunted ? "MIDNIGHT" : "LUNA", 0, 5.2, 5.76, 6.3);
+      // The sign bridges the two turrets, in front of their curved shells.
+      box(g, wall, 0, 5.2, frontZ + 1.45, 6.4, 1.13, 0.22);
+      enamel(g, haunted ? "MIDNIGHT" : "LUNA", 0, 5.2, frontZ + 1.59, 6.3);
       for (let i = 0; i < 40; i++)
         ball(
           g,

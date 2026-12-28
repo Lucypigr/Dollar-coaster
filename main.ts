@@ -1,4 +1,6 @@
 /// <reference types="vite/client" />
+import { storyFront } from "./sign.ts";
+import { seatView } from "./ride-motion.ts";
 import { boardingSpace } from "./boarding-space.ts";
 import { opening as fenceOpening, remoteStation } from "./gate.ts";
 import { hasAisle } from "./aisle.ts";
@@ -284,7 +286,12 @@ function highlights() {
             );
         if (b.k === 27 || b.k === 29)
           for (let j = 0; j < 3; j++)
-            add(d * 5, 3 + 2.23 * j, 7.13, b.k === 27 ? rose : amber);
+            add(
+              d * storyFront.towerX,
+              3 + 2.23 * j,
+              storyFront.frontZ + storyFront.windowDepth + 0.12,
+              b.k === 27 ? rose : amber,
+            );
       }
     }
     if (isRide(b.k)) {
@@ -2082,8 +2089,9 @@ function enter(id) {
   look = ride === 4 ? 1.12 : ride === 5 ? -0.67 : ride === 6 ? -0.18 : 0;
   tilt = ride === 2 ? -0.15 : ride === 5 ? -0.08 : ride === 6 ? 0.085 : 0;
   if (festivalInfo[ride]) {
-    tilt = ride === 27 || ride === 29 ? 0.14 : ride === 21 ? 0.03 : -0.18;
-    if (ride === 30) look = 0.52;
+    const view = seatView(ride);
+    tilt = view.pitch;
+    look = view.yaw;
   }
   $("#pad").hidden = !!id;
   dock();
@@ -2462,7 +2470,7 @@ document.addEventListener("visibilitychange", () => {
 function menu() {
   reset();
   show(
-    "夢境樂園 · 0.6.8",
+    "夢境樂園 · 0.6.9",
     "拖曳平移，雙指縮放與旋轉，右鍵拖曳調整視角。漫遊用 WASD 或左側搖桿。開新園前請先存檔。" +
       (low && devicePixelRatio > 1 && innerWidth * innerHeight < 600000
         ? "遠景清晰只在管理畫面拉遠時生效，可能增加耗電。"
@@ -3353,7 +3361,7 @@ function frame(now) {
       now,
       park.people.length,
       {
-        version: "0.6.8",
+        version: "0.6.9",
         width: canvas.width,
         height: canvas.height,
         quality: low

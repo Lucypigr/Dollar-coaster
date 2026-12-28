@@ -67,3 +67,6 @@ export function enamel(
   plane.position.set(x, y, z);
   parent.add(plane);
 }
+
+// Shared by the facade geometry, window lamps and clearance tests.
+export const storyFront = { towerX: 3.91, frontZ: 4.12, windowDepth: 1.55 };

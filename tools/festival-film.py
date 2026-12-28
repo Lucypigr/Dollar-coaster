@@ -37,6 +37,7 @@ window.sample=(ticks,part,fp,draw)=>{
  return [b.k,b.clock,b.batch,b.earned,mode,park.people.filter(p=>p.state==="ride"&&p.target===b.id&&(!window.filmIds||window.filmIds.includes(p.uid))).length,park.people.length,mode==="乘坐"?0:Math.hypot(b.x-cam.position.x,b.z-cam.position.z)]
 }
 """
+lens=os.getenv('LENS_VIEW')=='1'
 turn=os.getenv('DISK_TURN')=='1'
 gate=os.getenv('GATE_VIEW')
 live=src.is_file()
@@ -111,6 +112,10 @@ with sync_playwright() as pw:
     assert not turn and ((live and gate=="aisle") or (not live and detail))
     p.evaluate('tag=>{window.rear=tag==="rear";window.aisle=tag==="aisle"}',gate)
     times=[(total-3 if gate=='rear' else 0)+i/8 for i in range(25)]
+   if lens:
+    assert not (turn or gate or detail or live)
+    center={14:.77,15:.5,27:.71,29:.71,30:.43}[k]
+    times=[dwell+cycle*center+(i-12)/8 for i in range(25)]
    for i,t in enumerate(times):
     tick=int(t*5)
     fp=not detail and dwell+cycle*.36<=t<total-dwell
@@ -120,9 +125,10 @@ with sync_playwright() as pw:
     last=tick
     if i%12==0:print(i,state,flush=True)
     p.screenshot(path=Path(temp)/f'{i:04}.jpg',quality=92)
-   if gate or turn:
+   if gate or turn or lens:
     assert not errors and state[5]==(0 if gate=='rear' else n)
-    tag=gate or 'turn'
+    if lens:assert state[4]=="乘坐"
+    tag=gate or ('lens' if lens else 'turn')
     filename=f"Dreamscape-{p.evaluate('window.filmVersion')}-{tag}-{k}.mp4"
     subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','4','-i',temp+'/%04d.jpg','-vf','scale=out_range=tv,format=yuv420p','-c:v','libx264','-crf','18','-movflags','faststart',str(out/filename)],check=True)
     continue
