@@ -1,3 +1,11 @@
+## 2026-12-28 · 0.6.18 晨曦熱氣球
+
+由 art/stable ac32f51 接續。玩家從「＋ 建造 → 家庭 → 旋轉熱氣球」選色並接路，搭乘時會升空、外擺、緩轉觀景。dawn.ts 建立中央升降塔、四組懸吊氣球及反轉籃，motors.ts 接入風聲。保留原 ID 22、八席、站位、票價、週期、存檔、壓桿及迷你飛機。新增支出 NT$0。
+
+[驗收、限制及重播](docs/evidence/v0618/README.md)含途中存讀、舊版對照、飛行軌跡及第一人稱。下一步優先區分鬼屋與故事乘騎機構及店屋外觀。滑筏跨步、跨群交錯、最終美術、硬體 GPU 與 iPhone 實機仍待核對。
+
+工程 [1f75eed](https://github.com/Lucypigr/Dollar-coaster/commit/1f75eedaa8461db053183d918a96f58882b9510b)，[工程 CI](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52277894265)、[Pages 部署 a286a89](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52278274406)、[正式站驗證 e1e78e2](https://github.com/Lucypigr/Dollar-coaster/actions/runs/52278405157) 通過。[正式站](https://lucypigr.github.io/Dollar-coaster/) HTTP 200，Chrome 159 顯示 0.6.18，55 檔雜湊相符，觸控流程與 27 支 MP4 起播成功，頁面錯誤為零。CI 提醒部分官方動作已改由 Node 24 執行。
+
 ## 2026-12-28 · 0.6.17 雙人滑筏
 
 從 art/stable 45f7b43 接續。玩家由「＋ 建造 → 水上 → 水上滑道」建造，接路後搭乘。26 號使用獨立的雙人充氣筏、三處側傾、兩段天窗隧道、升高的登筏平台和八階踏步。保留 24 號泛木、兩人容量、路線、聲音、票款、配色、ID 與存檔。新增支出 NT$0。
